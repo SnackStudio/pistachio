@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 423,
-    "includedBytes": 3818030,
+    "includedBytes": 3817726,
     "excludedCounts": {
       "extension": 146,
       "generated-or-transient-file": 2
@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "a70b80603a0830f3159aa40b0a5e39b687e15283",
+        "commit": "6b5149ffa4707e8854a1f17f07b97d171a7f57aa",
         "branch": "rename/pistachio-app",
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/latchkey.git"
       }
     ]
   },
-  "aggregateSourceDigest": "8403eab963bef1394a633e207162cdcb6dbe29a6fe2b0ad27646ca85cd145ff6",
+  "aggregateSourceDigest": "c4fab148a42643814fd06239357c723ec283d7ee7cff416a2c81be6a93571748",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -729,8 +729,8 @@
     },
     {
       "path": "App/Branding/KeyIcon.icon/icon.json",
-      "bytes": 1215,
-      "sha256": "fe61df95529d7512bb0e5ab3a8b7957fe5b4439741feebf96908fc8a648df2ca"
+      "bytes": 991,
+      "sha256": "93360f5ef997acd07f20dfa292a9d8692a4009aa21d7a30488f25dccd2784bd7"
     },
     {
       "path": "App/Browser/browser-api.js",
@@ -754,8 +754,8 @@
     },
     {
       "path": "App/Latchkey/AppIcon.icon/icon.json",
-      "bytes": 1130,
-      "sha256": "9261d8ec217ef13ec39950671c2396754d7d890de4f9799f490cd92e0c886003"
+      "bytes": 906,
+      "sha256": "378f494f7cc38695f4fcf5f29366509d524403cf22656613dbc819bd2766db45"
     },
     {
       "path": "App/Latchkey/ApprovalPanel.swift",
@@ -1684,8 +1684,8 @@
     },
     {
       "path": "docs/development.md",
-      "bytes": 16333,
-      "sha256": "231e0a7a24b5b4dad72482daceb7380738a831b91015fd135cc2085a840b0ef1"
+      "bytes": 16477,
+      "sha256": "2d630865b021cfb7a64e0ac4700b0e36c196732b38075066815ed972f17a8ab5"
     },
     {
       "path": "docs/evidence/app-store/2026-11-11-cli-transport.json",

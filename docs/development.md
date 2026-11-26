@@ -190,9 +190,10 @@ The choice is reapplied on launch; it changes no broker policy, credentials, bun
 Finder and Safari retain the bundled Pistachio icon. macOS does not provide this running-app preference as a Finder
 icon choice; do not write Finder custom-icon metadata or modify the signed application bundle to simulate it.
 
-`App/Latchkey/AppIcon.icon` is the default Icon Composer document: the full-colour pistachio as one opaque glass layer (no
-translucency, so it isn't washed out) on a solid fill, white in light mode and black in dark (the automatic fill draws
-gray in the Dock's dark style); macOS draws its tinted and clear styles from it.
+`App/Latchkey/AppIcon.icon` is the default Icon Composer document, as designed in Icon Composer (the pistachio group of
+the owner's `Icons-macOS.icon`): the full-colour pistachio as one glass layer with 30% translucency on the automatic
+fill, which macOS draws white in light mode, black with the system's banding in dark, and in its tinted and clear styles.
+`App/Branding/KeyIcon.icon` is the same design's key group. Edit them in Icon Composer rather than by hand.
 `swift scripts/brand-icons.swift`, run through the register, renders the Key/Pistachio runtime image sets (light and
 dark) from both Icon Composer documents with Xcode's `ictool` at design generation 27, as an 824-point tile centred on
 a 1024 canvas (Apple's icon grid, so the Key sits at the Dock's size), and Safari's 48/96/128px icons from the
