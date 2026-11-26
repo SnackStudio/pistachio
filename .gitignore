@@ -56,3 +56,8 @@ __pycache__/
 !AGENTS.md
 # The website publishes its own llms.txt.
 !site/llms.txt
+
+# Design exports and layered source files stay out of Git; media/ keeps the source art (the .icon, the mark, the style
+# guide and its images).
+media/Icons-*-macOS/
+media/*.psd
