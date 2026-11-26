@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 423,
-    "includedBytes": 3811907,
+    "includedBytes": 3811955,
     "excludedCounts": {
       "extension": 146,
       "generated-or-transient-file": 2
@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "cd163308eea8ad2c1935e570ff5a98d96e3ebdf6",
+        "commit": "59e3152fb2b62bfc0ae8e3858d56979cffd51303",
         "branch": "fix/release-changelog",
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/latchkey.git"
       }
     ]
   },
-  "aggregateSourceDigest": "cae8691f127fc89ca01d203561b9ea66101c77bdca5cd7a2a343f51dec22e154",
+  "aggregateSourceDigest": "d8c5cb63da809043ed9ee1b7a2d783701320445e857e070cc8fc8ca9853e2237",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1684,8 +1684,8 @@
     },
     {
       "path": "docs/development.md",
-      "bytes": 16537,
-      "sha256": "051c34a2deb30ab9f7c52fda6c3dd1e9ddf0f40d3d6e4734aff346973fd350c3"
+      "bytes": 16585,
+      "sha256": "5531fb730b7c323aab3fbc3c0d54d4938de080148839cbe09ddb77fcf65e5c28"
     },
     {
       "path": "docs/evidence/app-store/2026-11-11-cli-transport.json",
