@@ -45,23 +45,10 @@ Steps, in order:
 5. TestFlight it on a Mac that has never had Pistachio (the `cleanMacTestFlightReviewFlow` gate), then submit for
    review.
 
-Screenshots come from the app's own views with example data: render the parts from a development-signed store Debug
-build (`scripts/build-appstore-sandbox.py`) into its container (it can't write elsewhere), then compose each with its
-caption. Pass `-paletteChoice "" -appIconChoice pistachio` so the shots use the default look whatever this Mac chose:
-
-```bash
-APP=build/.../Debug/Pistachio.app/Contents/MacOS/Pistachio; C=~/Library/Containers/io.snackstud.latchkey/Data/tmp/pist
-LOOK=(--sample --appearance dark -paletteChoice "" -appIconChoice pistachio -ApplePersistenceIgnoreState YES)
-$APP --snapshot $C/window.png "${LOOK[@]}" --select shop/development/DATABASE_URL --part window
-$APP --snapshot $C/sidebar.png "${LOOK[@]}" --part sidebar --height 900
-swift scripts/compose-screenshot.swift --title "Secrets, sorted by project." \
-  --subtitle "References in your files. Values in iCloud Keychain." \
-  packaging/app-store/screenshots/01-items.jpg $C/window.png $C/sidebar.png
-```
-
-The other shots add a panel as the last argument (`--part approval`, `import` with `--import FILE`, `pushapproval`,
-`menubar`, `welcome --page 1`, `lock`) or change the view with `--filter project:shop|review|activity` on both the
-window and the sidebar. Captions are in packaging/app-store/listing.md.
+The screenshots are designed artwork in `packaging/app-store/screenshots/` (listed in
+packaging/app-store/listing.md), made outside the repo and matched to the app's views. When a view they show changes,
+compare it with the app's own rendering: `Pistachio --snapshot out.png --sample --part <part>` (see
+docs/development.md) draws any view with example data.
 
 ## Reference and Apple SDK choices
 
@@ -287,8 +274,8 @@ vault, packaging and TestFlight.
 ## Privacy, export compliance and listing
 
 The draft state lives in `packaging/app-store/readiness.json`. The support, privacy and marketing URLs are recorded
-(the app's Help menu links the first two and the terms); review contact confirmation, export classification and
-screenshots remain to be completed. Listing text drafts (name, subtitle, promotional text, description, keywords,
+(the app's Help menu links the first two and the terms); the review contact and the screenshots are in App Store
+Connect, and the build declares no non-exempt encryption (`ITSAppUsesNonExemptEncryption` NO). Listing text drafts (name, subtitle, promotional text, description, keywords,
 reviewer notes, App Privacy, age rating and export answers) are in `packaging/app-store/listing.md`, and the
 preflight checks its lengths against Apple's limits. `scripts/release-appstore.py` builds the package; uploading is
 done by the owner.

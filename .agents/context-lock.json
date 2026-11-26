@@ -5,10 +5,10 @@
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 423,
-    "includedBytes": 3817884,
+    "includedCount": 425,
+    "includedBytes": 4088811,
     "excludedCounts": {
-      "extension": 146,
+      "extension": 157,
       "generated-or-transient-file": 2
     }
   },
@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "8d6e909e9d5adc3945cf1f689e03b79c6f53174e",
+        "commit": "1f69a84bc1fe16a18fd6de6e432834c350592b68",
         "branch": "rename/pistachio-app",
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/latchkey.git"
       }
     ]
   },
-  "aggregateSourceDigest": "6db3a37710ae0197efde92f17ae3ef407b4b3301fba702a2b61e59bd2483416b",
+  "aggregateSourceDigest": "235c6ca719c93675177bae6f627f2058ccde079e4d931fef366cd07a0d34fdac",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1594,8 +1594,8 @@
     },
     {
       "path": "docs/app-store.md",
-      "bytes": 28225,
-      "sha256": "08053a58f45b9d90d71ad4f24a44460907120d18b06845c680754308cdaff012"
+      "bytes": 27353,
+      "sha256": "3dd64e06f0ca9e339f3800f000bb56b4abc61a19a0b21ca2421e25ac3f4afbce"
     },
     {
       "path": "docs/app.md",
@@ -1773,9 +1773,24 @@
       "sha256": "ba9a8f0bd0768689e7c36d0d9b34e203f99f920f0284fb17011a3aed1356157c"
     },
     {
+      "path": "media/Icons-macOS.icon/icon.json",
+      "bytes": 1781,
+      "sha256": "df4b282be0e745bdeb295e9e1ec044b2d096ae5293f0efc3a78c3d4d5f895c14"
+    },
+    {
+      "path": "media/README.md",
+      "bytes": 499,
+      "sha256": "b08cb6188802e9e04807d204f665388f8501e4b7f5a6b34591589b50e28951ae"
+    },
+    {
+      "path": "media/site/Pistachio-Website-Style-Guide.html",
+      "bytes": 275540,
+      "sha256": "76046c7faa790dada11dc20b9e88fbc7f591aa219f5e2ef56f77ef9fccda2305"
+    },
+    {
       "path": "packaging/app-store/listing.md",
-      "bytes": 8271,
-      "sha256": "843bac5826ef779d3a7cbb9343084e9a497f30647bbd9f4aee20008924e9f30f"
+      "bytes": 7769,
+      "sha256": "eb803ecb6615c88263805551df4c2a3b0566e84cc5527795986d85c49a596420"
     },
     {
       "path": "packaging/app-store/readiness.json",
@@ -1821,11 +1836,6 @@
       "path": "scripts/changelog-page.py",
       "bytes": 4473,
       "sha256": "c0f37f45510d72096c3b5e2e94952d6b4dd2240c5f94bef0688551b4f1e868f7"
-    },
-    {
-      "path": "scripts/compose-screenshot.swift",
-      "bytes": 5519,
-      "sha256": "351ffc274285535f38b74c34e4ca37324e4d4228b1d597d16a0ba53e0909d000"
     },
     {
       "path": "scripts/discovery.py",
