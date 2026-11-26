@@ -24,8 +24,10 @@ Detection itself runs locally; no remote collection service is added.
 ## Try a development build
 
 First build and install the updated Pistachio app using `scripts/install.sh`, then open it. The app must contain
-`Contents/Helpers/pistachio-browser-host`; an older branded app without this helper cannot connect. The retained
-installation filename is `/Applications/Latchkey.app`.
+`Contents/Helpers/pistachio-browser-host`; an older branded app without this helper cannot connect. The app is
+installed as `/Applications/Pistachio.app`; `scripts/install.sh` also removes an older `/Applications/Latchkey.app` and
+points existing browser connections at the new helper path (`scripts/setup-browser-connection.py --refresh` does the
+same on its own).
 
 1. In Chrome, open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select
    `build/browser-extensions/chrome`. Copy the actual extension ID shown by Chrome.
@@ -38,7 +40,7 @@ python3 scripts/setup-browser-connection.py --chrome-id YOUR_CHROME_EXTENSION_ID
 python3 scripts/setup-browser-connection.py --chrome-id YOUR_CHROME_EXTENSION_ID --firefox
 ```
 
-Omit a browser’s option when it is not needed. `--app /absolute/path/to/Latchkey.app` selects another signed build.
+Omit a browser’s option when it is not needed. `--app /absolute/path/to/Pistachio.app` selects another signed build.
 Setup checks the app, helper signature and shared container, writes per-user native-host manifests, and records
 only allowed extension IDs in `browser-host-allowlist.json` in the app’s existing shared container. Repeated Chrome
 IDs can be supplied; a new Chrome setup replaces the configured Chrome ID list. No browser/site permissions are

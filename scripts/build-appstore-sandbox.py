@@ -48,7 +48,7 @@ def main():
     if result.returncode:
         print("Sandbox experiment did not compile.")
         return result.returncode
-    app = out / "DerivedData/Build/Products/Debug/Latchkey.app"
+    app = out / "DerivedData/Build/Products/Debug/Pistachio.app"
     print(f"Built: {app}")
     print("Compilation is not proof of sandbox behavior or App Store readiness. Nothing was installed or uploaded.")
     return 0

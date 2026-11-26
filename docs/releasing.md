@@ -4,7 +4,7 @@ This page describes direct Developer ID distribution. Mac App Store preparation,
 full-functionality submission gates are in [App Store preparation](app-store.md). Notarization is not an
 App Store upload, and the direct release script must not be used to manufacture a store package.
 
-A release is a Developer ID-signed, notarized and stapled `Latchkey.app`, with the command-line tool inside it, in a
+A release is a Developer ID-signed, notarized and stapled `Pistachio.app`, with the command-line tool inside it, in a
 signed, notarized and stapled disk image.
 
 ## Once per Mac
@@ -51,7 +51,7 @@ signed, notarized and stapled disk image.
    ```
 
    It builds a universal (Apple silicon and Intel) command-line tool, archives the app, exports it with Developer
-   ID, puts the tool in `Latchkey.app/Contents/Helpers/latchkey` and signs both, notarizes and staples the app, then
+   ID, puts the tool in `Pistachio.app/Contents/Helpers/latchkey` and signs both, notarizes and staples the app, then
    builds, signs, notarizes and staples `build/release/VERSION/Latchkey-VERSION.dmg` and writes its SHA-256 next to
    it. `scripts/release.sh --skip-notarize` stops before submitting anything to Apple, to check signing.
 
@@ -87,6 +87,26 @@ Use the built app, with Pistachio quit first:
 - **Icons.** Check each icon choice in the Dock, the menu bar, and in light and dark appearance.
 - **Updates don't take focus** (direct download). In a background run, an update a scheduled check finds appears in
   the menu bar panel as **Pistachio VERSION is available**, not as a window.
+
+## Existing installs after the rename
+
+The bundle is `Pistachio.app` (the Xcode target, scheme, bundle IDs, keychain service and access group, App Group,
+support folder and URL schemes keep their Latchkey names, so items and settings carry over). The disk image and the
+Homebrew URL keep their `Latchkey-VERSION.dmg` name.
+
+- **Sparkle (direct download).** An installed `/Applications/Latchkey.app` finds the new app in the disk image by bundle
+  ID, and installs it at its own path: Sparkle 2.10.1 builds with `SPARKLE_NORMALIZE_INSTALLED_APPLICATION_NAME = 0`
+  (`Configurations/ConfigCommon.xcconfig` in its source), so it does not rename the bundle. Such a Mac ends up with
+  `/Applications/Latchkey.app` holding Pistachio, with executable `Pistachio`. Browser native-host manifests keep
+  working because the helper stays at that path. Running `scripts/install.sh` or dragging the disk image's
+  `Pistachio.app` into Applications moves it to the new name; the drag leaves the old copy behind, and two copies
+  compete for the socket (`LSMultipleInstancesProhibited` is per bundle path), so delete `Latchkey.app` after.
+  Not exercised end to end: this follows from Sparkle's source, not from an update run.
+- **Homebrew.** The cask now installs `Pistachio.app`; `brew upgrade` removes the old artifact under the previous
+  cask's definition first.
+- **`scripts/install.sh`.** Quits the app by bundle ID, waits for both process names, installs `Pistachio.app`, removes
+  `/Applications/Latchkey.app` only when its bundle ID is `io.snackstud.latchkey`, re-registers with Launch Services and
+  runs `scripts/setup-browser-connection.py --refresh` to point existing Chrome and Firefox manifests at the new helper.
 
 ## Homebrew
 

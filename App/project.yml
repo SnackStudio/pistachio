@@ -67,8 +67,7 @@ targets:
       properties:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        # Base name matches the compatibility .app filename; en.lproj supplies the visible product name.
-        CFBundleDisplayName: Latchkey
+        CFBundleDisplayName: Pistachio
         CFBundleName: Pistachio
         LSApplicationCategoryType: public.app-category.developer-tools
         # One Latchkey at a time: two would compete for the broker socket and the approval panel.
@@ -88,6 +87,9 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.snackstud.latchkey
+        # The bundle and executable are Pistachio; the target, scheme, bundle ID and every stored identifier keep their
+        # Latchkey names.
+        PRODUCT_NAME: Pistachio
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

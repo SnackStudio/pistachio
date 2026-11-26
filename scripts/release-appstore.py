@@ -79,7 +79,7 @@ def main():
         print(f"Expected one installer package in {export}, found {len(packages)}")
         return 1
 
-    app = archive / "Products/Applications/Latchkey.app"
+    app = archive / "Products/Applications/Pistachio.app"
     # Files from a download carry com.apple.quarantine, which App Store Connect refuses (since February 2025).
     quarantined = subprocess.run(["xattr", "-r", "-l", str(app)], capture_output=True, text=True).stdout
     if "com.apple.quarantine" in quarantined:
@@ -95,9 +95,9 @@ def main():
         return 1
     expanded = out / "package"
     subprocess.run(["pkgutil", "--expand-full", str(package), str(expanded)], check=True)
-    shipped = sorted(expanded.glob("*/Payload/Latchkey.app"))
+    shipped = sorted(expanded.glob("*/Payload/Pistachio.app"))
     if len(shipped) != 1:
-        print(f"Expected one Latchkey.app in the package's payload, found {len(shipped)}")
+        print(f"Expected one Pistachio.app in the package's payload, found {len(shipped)}")
         return 1
     print("Checking the app in the package")
     preflight = ["python3", str(ROOT / "scripts/appstore-preflight.py"), "--app", str(shipped[0])]

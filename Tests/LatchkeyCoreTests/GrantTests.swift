@@ -184,7 +184,7 @@ final class BrokerGrantTests: XCTestCase {
         let store = MemoryStore()
         try store.save(name: "DB", value: "db-value-123", kind: .password, agentSafe: true, note: "")
         let b = Broker(store: store, approver: recorder, logURL: nil)
-        var ext = PeerInfo(pid: 1, path: "/Applications/Latchkey.app/Contents/PlugIns/LatchkeySafari.appex/Contents/MacOS/LatchkeySafari", cwd: "/", chain: [])
+        var ext = PeerInfo(pid: 1, path: "/Applications/Pistachio.app/Contents/PlugIns/LatchkeySafari.appex/Contents/MacOS/LatchkeySafari", cwd: "/", chain: [])
         ext.isSafariExtension = true
         let gate = Broker.Gate.safariExtension
         // Even an agent-safe value can't be read through the extension's socket.
@@ -224,7 +224,7 @@ final class BrokerGrantTests: XCTestCase {
         try store.save(name: "shop/production/STRIPE_KEY", value: "stripe-value-123", kind: .token, agentSafe: true, note: "",
                        usedIn: nil, service: "Stripe")
         let b = Broker(store: store, approver: recorder, logURL: nil)
-        var ext = PeerInfo(pid: 1, path: "/Applications/Latchkey.app/Contents/PlugIns/LatchkeySafari.appex/Contents/MacOS/LatchkeySafari", cwd: "/", chain: [])
+        var ext = PeerInfo(pid: 1, path: "/Applications/Pistachio.app/Contents/PlugIns/LatchkeySafari.appex/Contents/MacOS/LatchkeySafari", cwd: "/", chain: [])
         ext.isSafariExtension = true
         let gate = Broker.Gate.safariExtension
         let fill = Request(op: "fill", names: ["shop/production/STRIPE_KEY"], page: "https://vercel.com")
@@ -402,7 +402,7 @@ final class BrokerGrantTests: XCTestCase {
         // Only a request from the app's own process counts as from the app, whatever a parent process is called.
         let b = Broker(store: MemoryStore(), approver: RecordingApprover(), logURL: nil)
         _ = b.handle(Request(op: "set", names: ["A"], value: "a-value"), peer: PeerInfo(pid: 4242, path: "/tmp/fake", cwd: "/tmp", chain: [Broker.appCaller]))
-        _ = b.handle(Request(op: "set", names: ["B"], value: "b-value"), peer: PeerInfo(pid: getpid(), path: "/Applications/Latchkey.app", cwd: "", chain: [Broker.appCaller]))
+        _ = b.handle(Request(op: "set", names: ["B"], value: "b-value"), peer: PeerInfo(pid: getpid(), path: "/Applications/Pistachio.app", cwd: "", chain: [Broker.appCaller]))
         let seen = (b.approver as! RecordingApprover).requests
         XCTAssertEqual(seen.map(\.fromApp), [false, true])
         XCTAssertEqual(seen.first?.program, "/tmp/fake", "a program that isn't the signed tool is shown by its path")

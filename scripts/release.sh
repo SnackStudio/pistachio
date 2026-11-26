@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Builds a Developer ID release: a notarized, stapled Latchkey.app with the command-line tool inside it, in a
+# Builds a Developer ID release: a notarized, stapled Pistachio.app with the command-line tool inside it, in a
 # notarized, stapled disk image.
 #
 #   scripts/release.sh                  build, sign, notarize, staple → build/release/<version>/Latchkey-<version>.dmg
@@ -68,7 +68,7 @@ cat > "$OUT/ExportOptions.plist" <<EOF
 EOF
 build xcodebuild -quiet -exportArchive -archivePath "$OUT/Latchkey.xcarchive" -exportPath "$OUT/export" \
   -exportOptionsPlist "$OUT/ExportOptions.plist" -allowProvisioningUpdates
-APP="$OUT/export/Latchkey.app"
+APP="$OUT/export/Pistachio.app"
 [[ -d "$APP" ]] || die "export didn't produce $APP"
 
 # ---------------------------------------------------------------- the CLI inside the app
@@ -125,7 +125,7 @@ ditto -c -k "$OUT/cli" "$CLI_ZIP"
 step "Building the disk image"
 STAGE="$OUT/dmg"
 mkdir -p "$STAGE"
-ditto "$APP" "$STAGE/Latchkey.app"
+ditto "$APP" "$STAGE/Pistachio.app"
 ln -s /Applications "$STAGE/Applications"
 DMG="$OUT/Latchkey-$VERSION.dmg"
 hdiutil create -quiet -volname "Latchkey $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO "$DMG"

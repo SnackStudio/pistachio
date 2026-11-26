@@ -49,7 +49,7 @@ needs your team:
    scripts/install.sh
    ```
 
-   It builds the command-line tool and the app, installs `/Applications/Latchkey.app` and `~/.local/bin/pistachio` (and `pst`),
+   It builds the command-line tool and the app, installs `/Applications/Pistachio.app` and `~/.local/bin/pistachio` (and `pst`),
    and starts the app. Make sure `~/.local/bin` is on your `PATH` (the script says so if it isn't).
 
 4. Check it:
@@ -121,7 +121,7 @@ would go; run it without `--dry-run` (and with `--rewrite`) to bring them all in
 4. Remove the app, the command-line tool, its folder and its settings:
 
    ```bash
-   rm -rf /Applications/Latchkey.app
+   rm -rf /Applications/Pistachio.app
    ```
 
    ```bash

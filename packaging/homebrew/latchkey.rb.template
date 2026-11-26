@@ -11,12 +11,12 @@ cask "latchkey" do
 
   depends_on macos: :sequoia
 
-  app "Latchkey.app"
-  binary "#{appdir}/Latchkey.app/Contents/Helpers/latchkey"
-  binary "#{appdir}/Latchkey.app/Contents/Helpers/latchkey", target: "lk"
-  binary "#{appdir}/Latchkey.app/Contents/Helpers/latchkey", target: "pistachio"
-  binary "#{appdir}/Latchkey.app/Contents/Helpers/latchkey", target: "pst"
-  binary "#{appdir}/Latchkey.app/Contents/Helpers/latchkey", target: "pist"
+  app "Pistachio.app"
+  binary "#{appdir}/Pistachio.app/Contents/Helpers/latchkey"
+  binary "#{appdir}/Pistachio.app/Contents/Helpers/latchkey", target: "lk"
+  binary "#{appdir}/Pistachio.app/Contents/Helpers/latchkey", target: "pistachio"
+  binary "#{appdir}/Pistachio.app/Contents/Helpers/latchkey", target: "pst"
+  binary "#{appdir}/Pistachio.app/Contents/Helpers/latchkey", target: "pist"
 
   # Items stay in iCloud Keychain; remove them in the app first if you want them gone.
   zap trash: [

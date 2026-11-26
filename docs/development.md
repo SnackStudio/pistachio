@@ -146,7 +146,7 @@ compile does not establish runtime sandbox compatibility.
 Debug builds can draw their own UI to a PNG:
 
 ```bash
-build/DerivedData/Build/Products/Debug/Latchkey.app/Contents/MacOS/Pistachio \
+build/DerivedData/Build/Products/Debug/Pistachio.app/Contents/MacOS/Pistachio \
   --snapshot out.png [--sample] [--select ID,...] [--filter all|activity|grants|project:NAME] \
   [--part sidebar|menubar|approval|list|bulk|move|grant|detail|deleted|remote|pushapproval|import] -ApplePersistenceIgnoreState YES
 ```
@@ -214,9 +214,7 @@ in its website worktree; see [site.md](site.md).
 ## Safari branding
 
 Safari’s manifest, toolbar title, popup, context menu, save/fill controls and native handler messages use Pistachio.
-The host’s `en.lproj/InfoPlist.strings` supplies its visible product name. Its base display name matches the retained
-compatibility bundle filename for
-[Finder’s localized display-name lookup](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html).
+The host’s `en.lproj/InfoPlist.strings` supplies its visible product name.
 The page controls use the same three-piece silhouette as `App/Branding/pistachio-template.svg`; the popup and toolbar
 use the generated `App/Safari/Resources/icon-{48,96,128}.png` Pistachio artwork. Safari keeps this bundled artwork
 when the app’s local icon preference is Key.
