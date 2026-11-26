@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 423,
-    "includedBytes": 3817726,
+    "includedBytes": 3817723,
     "excludedCounts": {
       "extension": 146,
       "generated-or-transient-file": 2
@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "6b5149ffa4707e8854a1f17f07b97d171a7f57aa",
+        "commit": "a133c3a169e9f7064d30e19794b9f68afdd1bd93",
         "branch": "rename/pistachio-app",
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/latchkey.git"
       }
     ]
   },
-  "aggregateSourceDigest": "c4fab148a42643814fd06239357c723ec283d7ee7cff416a2c81be6a93571748",
+  "aggregateSourceDigest": "8eb2d811c206717fd0b63d6e168d410de41988b8d621a7b078370d8648360775",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -754,8 +754,8 @@
     },
     {
       "path": "App/Latchkey/AppIcon.icon/icon.json",
-      "bytes": 906,
-      "sha256": "378f494f7cc38695f4fcf5f29366509d524403cf22656613dbc819bd2766db45"
+      "bytes": 891,
+      "sha256": "59eaacc3b14f25b30ae7110a500f146c80359152fd058caccd5e08840c243203"
     },
     {
       "path": "App/Latchkey/ApprovalPanel.swift",
@@ -1684,8 +1684,8 @@
     },
     {
       "path": "docs/development.md",
-      "bytes": 16477,
-      "sha256": "2d630865b021cfb7a64e0ac4700b0e36c196732b38075066815ed972f17a8ab5"
+      "bytes": 16489,
+      "sha256": "3641363c46902e07fdc6e8fe0cffc529df877f1bbd6861610630c96c6767433d"
     },
     {
       "path": "docs/evidence/app-store/2026-11-11-cli-transport.json",
