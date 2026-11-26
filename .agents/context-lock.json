@@ -5,8 +5,8 @@
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 425,
-    "includedBytes": 4089118,
+    "includedCount": 429,
+    "includedBytes": 4096799,
     "excludedCounts": {
       "extension": 157,
       "generated-or-transient-file": 2
@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "7c33993c3eb80e751d47ac41edde62104e3a32d4",
+        "commit": "6610dc17f3b5111ba8ebc2368803ed7c1700ec5e",
         "branch": "rename/pistachio-app",
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/latchkey.git"
       }
     ]
   },
-  "aggregateSourceDigest": "ee2527b0c6c99c65f8855a9015c25a5c8868d0974b104ad332c802ac32cebdcb",
+  "aggregateSourceDigest": "50d8d9bc323607e85d716fe95f14422413e4694a6905f905f81be384513cabb3",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1594,8 +1594,8 @@
     },
     {
       "path": "docs/app-store.md",
-      "bytes": 27354,
-      "sha256": "07372f84889ce131f0580bef3d831e24f3009d439fa819fda2c39b22124db307"
+      "bytes": 28113,
+      "sha256": "1f6f0358a9c51cb143f327322955293a1094b6363039c0a09039c8b3c3a4eb48"
     },
     {
       "path": "docs/app.md",
@@ -1733,6 +1733,26 @@
       "sha256": "b09d8c0a201d930496129ffa92daa41fadd5fd7013e06ae1b68dcc9bc203dfd3"
     },
     {
+      "path": "docs/evidence/app-store/2026-11-26-pistachio-cli.json",
+      "bytes": 2383,
+      "sha256": "f214d81fcbfd31da226e95a9c5683932b21f9b3f3b3bc52e206798ce394188aa"
+    },
+    {
+      "path": "docs/evidence/app-store/2026-11-26-pistachio-files.json",
+      "bytes": 2652,
+      "sha256": "f28786bf21654154c629eeae729a76dd4df2c9abe90d5f67a71cd612152311cb"
+    },
+    {
+      "path": "docs/evidence/app-store/2026-11-26-pistachio-sandbox.json",
+      "bytes": 742,
+      "sha256": "b4a7d9c100d153305e25bdaa457de133710604fc1ce3e632ef48b5332229a505"
+    },
+    {
+      "path": "docs/evidence/app-store/2026-11-26-pistachio-vault.json",
+      "bytes": 1078,
+      "sha256": "14f5af09ec7bb480be2547de0327077d7be6aadd880785fb585d0945da916cfe"
+    },
+    {
       "path": "docs/getting-started.md",
       "bytes": 5780,
       "sha256": "6304c36df43771d891a3b3f8cb9efe39f418609c24aaaa7a56287d19a0434f71"
@@ -1794,8 +1814,8 @@
     },
     {
       "path": "packaging/app-store/readiness.json",
-      "bytes": 2797,
-      "sha256": "c5f96ba85c402234fa1bebea0d1fe1f7b5c72a64c62166de460af022da489f43"
+      "bytes": 2864,
+      "sha256": "3479e5107337a1dfc699a00a15ecec2db380bb813f4f5382fe3ece83bb2e55d7"
     },
     {
       "path": "plugins/latchkey/.claude-plugin/plugin.json",

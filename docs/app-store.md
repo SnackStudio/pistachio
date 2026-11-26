@@ -207,6 +207,14 @@ Manual test (Debug sandbox build, a scratch folder with a `.env` file, no real s
 Gates after this run: `vaultAndHistory` passed (development signing only; TestFlight and migration belong to their own
 gates). `signedFileAccessAndRevocation` and `authenticatedCLITransportAndCallerIdentity` remain pending.
 
+On 2026-11-26 all four scripted probes were rerun against the renamed `Pistachio.app` (0.5.0, development-signed
+sandbox Debug build at `6610dc1`), with the signed command-line tool built from the same source: sandbox components 4
+of 4, vault and history 7 of 7, file access across three launches, and CLI transport plus adversarial cases 18 of 18.
+Reports: [sandbox](evidence/app-store/2026-11-26-pistachio-sandbox.json),
+[vault](evidence/app-store/2026-11-26-pistachio-vault.json), [files](evidence/app-store/2026-11-26-pistachio-files.json),
+[CLI](evidence/app-store/2026-11-26-pistachio-cli.json). The gates are unchanged: `vaultAndHistory` passed, and the file
+access and CLI identity gates still need the manual steps above and PID reuse, MCP and SSH.
+
 ## Terminal execution and broker transport
 
 The sandboxed app serves credentials; a separately signed terminal CLI executes developer commands in its existing
