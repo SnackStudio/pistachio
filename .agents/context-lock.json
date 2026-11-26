@@ -18,7 +18,7 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "1f69a84bc1fe16a18fd6de6e432834c350592b68",
+        "commit": "7e74a0d17972157ab06b36f85722b074701e3e6b",
         "branch": "rename/pistachio-app",
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/latchkey.git"
