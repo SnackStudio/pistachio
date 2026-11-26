@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 423,
-    "includedBytes": 3817723,
+    "includedBytes": 3817884,
     "excludedCounts": {
       "extension": 146,
       "generated-or-transient-file": 2
@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "a133c3a169e9f7064d30e19794b9f68afdd1bd93",
+        "commit": "8d6e909e9d5adc3945cf1f689e03b79c6f53174e",
         "branch": "rename/pistachio-app",
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/latchkey.git"
       }
     ]
   },
-  "aggregateSourceDigest": "8eb2d811c206717fd0b63d6e168d410de41988b8d621a7b078370d8648360775",
+  "aggregateSourceDigest": "6db3a37710ae0197efde92f17ae3ef407b4b3301fba702a2b61e59bd2483416b",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1684,8 +1684,8 @@
     },
     {
       "path": "docs/development.md",
-      "bytes": 16489,
-      "sha256": "3641363c46902e07fdc6e8fe0cffc529df877f1bbd6861610630c96c6767433d"
+      "bytes": 16650,
+      "sha256": "2103924031d276c109d42ad07454b760c75ee84070bbe9d100051c89094c46c7"
     },
     {
       "path": "docs/evidence/app-store/2026-11-11-cli-transport.json",
