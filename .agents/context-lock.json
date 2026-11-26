@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 423,
-    "includedBytes": 3810135,
+    "includedBytes": 3811457,
     "excludedCounts": {
       "extension": 146,
       "generated-or-transient-file": 2
@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "cfae24c0aa45df3c0a4002a588fe91e32f7c1219",
+        "commit": "f23540fdd4ad615edade91c2bdee68eb419058af",
         "branch": "fix/release-changelog",
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/latchkey.git"
       }
     ]
   },
-  "aggregateSourceDigest": "49f6bc6913c0de12199452073d4bf86aaeae450f5d288a62571bf230c12b2a8e",
+  "aggregateSourceDigest": "fdcdac93f40cc445f42f3f5943d93dfb780f1e9e029217600b7160fba5404acb",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -729,8 +729,8 @@
     },
     {
       "path": "App/Branding/KeyIcon.icon/icon.json",
-      "bytes": 991,
-      "sha256": "93360f5ef997acd07f20dfa292a9d8692a4009aa21d7a30488f25dccd2784bd7"
+      "bytes": 990,
+      "sha256": "5de72a6db86604cc22685faf5f4c934b0b10b0874b3fb5c5540f517d94125008"
     },
     {
       "path": "App/Browser/browser-api.js",
@@ -754,8 +754,8 @@
     },
     {
       "path": "App/Latchkey/AppIcon.icon/icon.json",
-      "bytes": 906,
-      "sha256": "378f494f7cc38695f4fcf5f29366509d524403cf22656613dbc819bd2766db45"
+      "bytes": 905,
+      "sha256": "34cd1b69e8d0c278ce0d6d95f9a8a6ac2fce9f7feb55adeff59f9f2c831868de"
     },
     {
       "path": "App/Latchkey/ApprovalPanel.swift",
@@ -1149,8 +1149,8 @@
     },
     {
       "path": "App/project.yml",
-      "bytes": 6214,
-      "sha256": "9f3db94eaa3c4163b5809138899a0d6ce5ab00a8a01b5ea36e5a0f9f2ab7d271"
+      "bytes": 6358,
+      "sha256": "2ac3a3728c5ff4bfa1ca89e2ee3cc77ef9a47590c9cd69101fb4bb13a4b1dc77"
     },
     {
       "path": "CHANGELOG.md",
@@ -1684,8 +1684,8 @@
     },
     {
       "path": "docs/development.md",
-      "bytes": 16385,
-      "sha256": "d5a6a0d68862ab26b6d741e51a2be94b79239fa0300b33694a700b0c6235ee54"
+      "bytes": 16537,
+      "sha256": "051c34a2deb30ab9f7c52fda6c3dd1e9ddf0f40d3d6e4734aff346973fd350c3"
     },
     {
       "path": "docs/evidence/app-store/2026-11-11-cli-transport.json",
@@ -1804,8 +1804,8 @@
     },
     {
       "path": "scripts/brand-icons.swift",
-      "bytes": 4532,
-      "sha256": "44dd08a5d23fd14ddff0d2330d0ae2caf713d6d0d15cfad56f176291244e66d9"
+      "bytes": 5560,
+      "sha256": "7e016bbe25976599f4ae858497b6a474165299ea07255d2dcc7a0d1b44373109"
     },
     {
       "path": "scripts/build-appstore-sandbox.py",
