@@ -147,6 +147,8 @@ targets:
     settings:
       base:
         PRODUCT_NAME: pistachio-browser-host
+        # Copied into the app's Contents/Helpers; installing it on its own would make an archive generic, not an app.
+        SKIP_INSTALL: YES
         OTHER_CODE_SIGN_FLAGS: $(inherited) --identifier io.snackstud.pistachio.browser
         PRODUCT_BUNDLE_IDENTIFIER: io.snackstud.pistachio.browser
         ENABLE_HARDENED_RUNTIME: YES

@@ -45,17 +45,31 @@ func render(source: String, pixels: Int, dark: Bool) throws -> Data {
 // Dock alternatives come from the Icon Composer documents themselves, rendered by Xcode's ictool, so the in-app
 // previews and the Key's runtime Dock icon match what macOS draws for the bundled icon in light and dark.
 let ictool = "/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool"
+// ictool draws the tile edge to edge; a Dock icon is an 824-point tile centred on a 1024 canvas (Apple's macOS icon
+// grid), so the runtime Key icon sits at the same size as every other app's.
 func exportIcon(_ document: String, rendition: String, to output: URL) throws {
+    let tile = output.deletingPathExtension().appendingPathExtension("tile.png")
     let process = Process()
     process.executableURL = URL(fileURLWithPath: ictool)
-    process.arguments = [root.appendingPathComponent(document).path, "--export-image", "--output-file", output.path,
-                         "--platform", "macOS", "--rendition", rendition, "--width", "1024", "--height", "1024",
+    process.arguments = [root.appendingPathComponent(document).path, "--export-image", "--output-file", tile.path,
+                         "--platform", "macOS", "--rendition", rendition, "--width", "824", "--height", "824",
                          "--scale", "1", "--design-generation", "27"]
     process.standardOutput = FileHandle.nullDevice
     try process.run()
     process.waitUntilExit()
-    guard process.terminationStatus == 0, FileManager.default.fileExists(atPath: output.path)
+    defer { try? FileManager.default.removeItem(at: tile) }
+    guard process.terminationStatus == 0, let image = NSImage(contentsOf: tile),
+          let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1024, pixelsHigh: 1024, bitsPerSample: 8,
+                                        samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                                        bytesPerRow: 0, bitsPerPixel: 0),
+          let context = NSGraphicsContext(bitmapImageRep: bitmap)
     else { throw IconError.missingSource(document) }
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = context
+    image.draw(in: NSRect(x: 100, y: 100, width: 824, height: 824))
+    NSGraphicsContext.restoreGraphicsState()
+    guard let png = bitmap.representation(using: .png, properties: [:]) else { throw IconError.encoding }
+    try png.write(to: output)
 }
 
 for (name, document) in [("PistachioDockIcon", "App/Latchkey/AppIcon.icon"), ("KeyDockIcon", "App/Branding/KeyIcon.icon")] {

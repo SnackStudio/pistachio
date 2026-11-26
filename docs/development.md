@@ -199,11 +199,12 @@ The choice is reapplied on launch; it changes no broker policy, credentials, bun
 Finder and Safari retain the bundled Pistachio icon. macOS does not provide this running-app preference as a Finder
 icon choice; do not write Finder custom-icon metadata or modify the signed application bundle to simulate it.
 
-`App/Latchkey/AppIcon.icon` is the default Icon Composer document: the full-colour pistachio as one glass layer on
-the automatic fill, white in light mode and black in dark, so macOS draws its tinted and clear styles from it.
+`App/Latchkey/AppIcon.icon` is the default Icon Composer document: the full-colour pistachio as one opaque glass layer (no
+translucency, so it isn't washed out) on the automatic fill, white in light mode and black in dark, so macOS draws its tinted and clear styles from it.
 `swift scripts/brand-icons.swift`, run through the register, renders the Key/Pistachio runtime image sets (light and
-dark) from both Icon Composer documents with Xcode's `ictool` at design generation 27, and Safari's 48/96/128px icons
-from the checked-in vector.
+dark) from both Icon Composer documents with Xcode's `ictool` at design generation 27, as an 824-point tile centred on
+a 1024 canvas (Apple's icon grid, so the Key sits at the Dock's size), and Safari's 48/96/128px icons from the
+checked-in vector.
 `Logo`/`MenuBarIcon` remain the key assets; `PistachioLogo`/`PistachioMenuBarIcon` are the supplied mark. `LogoMark`,
 `BrandAppIcon` and `AppBranding` centralize the presentation choice. The website’s branding is maintained separately
 in its website worktree; see [site.md](site.md).
