@@ -202,7 +202,9 @@ icon choice; do not write Finder custom-icon metadata or modify the signed appli
 `App/Latchkey/AppIcon.icon` is the default Icon Composer document, as designed in Icon Composer (the pistachio group of
 the owner's `Icons-macOS.icon`): the full-colour pistachio as one glass layer (scale 2.4) with 30% translucency on the automatic
 fill, which macOS draws white in light mode, black with the system's banding in dark, and in its tinted and clear styles.
-`App/Branding/KeyIcon.icon` is the same design's key group. Edit them in Icon Composer rather than by hand.
+`App/Branding/KeyIcon.icon` is the same design's key group. Edit them in Icon Composer rather than by hand. Xcode's
+incremental build can keep a stale compiled icon after an `.icon` edit, so delete `build/DerivedData` before
+`scripts/install.sh` when the icon changed.
 `swift scripts/brand-icons.swift`, run through the register, renders the Key/Pistachio runtime image sets (light and
 dark) from both Icon Composer documents with Xcode's `ictool` at design generation 27, as an 824-point tile centred on
 a 1024 canvas (Apple's icon grid, so the Key sits at the Dock's size), and Safari's 48/96/128px icons from the
