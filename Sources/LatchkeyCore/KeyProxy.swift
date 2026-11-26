@@ -263,13 +263,13 @@ public final class KeyProxy: @unchecked Sendable {
         let p = route.provider
         // Only requests carrying this run's placeholder: anything else on this Mac can't borrow the key.
         guard r.headers[p.header] == p.format(route.placeholder) else {
-            reply(c, status: 401, message: "Latchkey's key proxy: this request doesn't carry the key it was given")
+            reply(c, status: 401, message: "Pistachio's key proxy: this request doesn't carry the key it was given")
             return
         }
         // The placeholder alone isn't enough: other programs of the same user can read it from the command's
         // environment. The connection must also come from the command or something it started.
         guard belongsToCommand(c) else {
-            reply(c, status: 403, message: "Latchkey's key proxy: this request didn't come from the command it was started for")
+            reply(c, status: 403, message: "Pistachio's key proxy: this request didn't come from the command it was started for")
             return
         }
         guard r.target.hasPrefix("/"), let url = URL(string: p.upstream + r.target), url.host == URL(string: p.upstream)?.host else {
@@ -277,7 +277,7 @@ public final class KeyProxy: @unchecked Sendable {
             return
         }
         if let refusal = limits.admit(r) {
-            reply(c, status: refusal.status, message: "Latchkey's key proxy: " + refusal.message)
+            reply(c, status: refusal.status, message: "Pistachio's key proxy: " + refusal.message)
             return
         }
         var req = URLRequest(url: url)

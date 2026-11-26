@@ -43,7 +43,7 @@ public enum NativeRemoteError: Error, Equatable, Sendable {
         case .rejected(let s, let code): return "the service rejected the request (HTTP \(s)\(code.map { ", \($0)" } ?? ""))"
         case .timedOut: return "the service didn't answer in time"
         case .network: return "couldn't reach the service"
-        case .tooLarge: return "the service's response was larger than Latchkey accepts"
+        case .tooLarge: return "the service's response was larger than Pistachio accepts"
         case .badResponse(let why): return "the service's response wasn't what was expected (\(why))"
         }
     }
@@ -156,7 +156,7 @@ public struct NativeRemote: Sendable {
     }
 
     /// Why GitHub pushes are refused in a build without the sealed box.
-    public static let githubUnavailable = "GitHub pushes aren't available in this version of Latchkey"
+    public static let githubUnavailable = "GitHub pushes aren't available in this version of Pistachio"
 
     // MARK: public operations
 
@@ -248,7 +248,7 @@ public struct NativeRemote: Sendable {
         request.httpBody = body
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("Latchkey", forHTTPHeaderField: "User-Agent")
+        request.setValue("Pistachio", forHTTPHeaderField: "User-Agent")
         if body != nil { request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
         for (k, v) in headers { request.setValue(v, forHTTPHeaderField: k) }
 

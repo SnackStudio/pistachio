@@ -10,10 +10,10 @@ public enum ProGate {
     public static let ops = Set(features.keys)
 
     /// Prefix of every refusal, so the app can recognize one and offer the upgrade.
-    static let refusalPrefix = "Latchkey Pro is needed for "
+    static let refusalPrefix = "Pistachio Pro is needed for "
 
     public static func refusal(feature: String) -> String {
-        "\(refusalPrefix)\(feature). Latchkey Pro is a one-time purchase in the Mac App Store version of Latchkey."
+        "\(refusalPrefix)\(feature). Pistachio Pro is a one-time purchase in the Mac App Store version of Pistachio."
     }
 
     public static func isRefusal(_ error: String?) -> Bool { error?.hasPrefix(refusalPrefix) == true }

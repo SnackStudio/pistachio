@@ -16,7 +16,7 @@ public enum SocketError: Error, CustomStringConvertible {
         case .closed: return "connection closed"
         case .tooLarge: return "message too large"
         case .notLatchkey(let path):
-            return "the program answering on Latchkey's socket isn't the Latchkey app (\(path.isEmpty ? "unknown program" : path)); nothing was sent"
+            return "the program answering on Pistachio's socket isn't the Pistachio app (\(path.isEmpty ? "unknown program" : path)); nothing was sent"
         }
     }
 }

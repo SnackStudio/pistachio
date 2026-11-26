@@ -30,7 +30,7 @@ node --test App/Safari/*.test.js App/Browser/*.test.js  # shared browser fixture
 python3 -m unittest discover -s scripts/tests
 python3 scripts/build-browser-extensions.py # Chrome ZIP/unpacked and unsigned Firefox XPI
 LATCHKEY_KEYCHAIN_TESTS=1 swift test        # also round-trips through your real login keychain
-cd App && xcodegen && open Latchkey.xcodeproj
+cd App && xcodegen && open Pistachio.xcodeproj
 scripts/install.sh                          # build Release, install the app and CLI, restart the app
 ```
 

@@ -34,8 +34,8 @@ def main():
         shutil.copy2(ROOT / name, source / name)
     subprocess.run(["xcodegen", "generate", "--spec", str(source / "App/project.appstore.yml"),
                     "--project", str(source / "App")], check=True)
-    command = ["xcodebuild", "-project", str(source / "App/LatchkeyAppStoreSandbox.xcodeproj"),
-               "-scheme", "Latchkey", "-configuration", "Debug", "-destination", "generic/platform=macOS",
+    command = ["xcodebuild", "-project", str(source / "App/PistachioAppStore.xcodeproj"),
+               "-scheme", "Pistachio", "-configuration", "Debug", "-destination", "generic/platform=macOS",
                "-derivedDataPath", str(out / "DerivedData"), "build"]
     if not args.signed:
         command += ["CODE_SIGNING_ALLOWED=NO", "CODE_SIGNING_REQUIRED=NO"]

@@ -24,7 +24,7 @@ signed, notarized and stapled disk image.
    entitlement needs.
 4. **Update signing key** (once, ever). The direct download updates itself with Sparkle, which checks each update
    against an EdDSA key. Resolve the package once (build the app in Xcode, or `cd App && xcodegen && xcodebuild
-   -resolvePackageDependencies -project Latchkey.xcodeproj -scheme Latchkey`), then run Sparkle's tool:
+   -resolvePackageDependencies -project Pistachio.xcodeproj -scheme Pistachio`), then run Sparkle's tool:
 
    ```bash
    ~/Library/Developer/Xcode/DerivedData/Pistachio-*/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_keys --account pistachio
@@ -52,13 +52,13 @@ signed, notarized and stapled disk image.
 
    It builds a universal (Apple silicon and Intel) command-line tool, archives the app, exports it with Developer
    ID, puts the tool in `Pistachio.app/Contents/Helpers/latchkey` and signs both, notarizes and staples the app, then
-   builds, signs, notarizes and staples `build/release/VERSION/Latchkey-VERSION.dmg` and writes its SHA-256 next to
+   builds, signs, notarizes and staples `build/release/VERSION/Pistachio-VERSION.dmg` and writes its SHA-256 next to
    it. `scripts/release.sh --skip-notarize` stops before submitting anything to Apple, to check signing.
 
    If Sparkle's `sign_update` is found (`SPARKLE_BIN`, the folder holding it, or the package Xcode resolved) and your
    keychain has the key, it then signs the disk image and adds this version to `site/appcast.xml` through
    `scripts/update-appcast.py`: the build and version from `App/project.yml`, the GitHub release URL
-   (`https://github.com/SnackStudio/pistachio/releases/download/vVERSION/Latchkey-VERSION.dmg`), length, signature,
+   (`https://github.com/SnackStudio/pistachio/releases/download/vVERSION/Pistachio-VERSION.dmg`), length, signature,
    `minimumSystemVersion` from the deployment target, this version's notes from `CHANGELOG.md` (embedded, so the update
 window shows them; the script refuses a version with no notes), and a link to the site's full changelog. Otherwise it prints why it skipped
    that step; the release itself never fails for it.
@@ -90,9 +90,10 @@ Use the built app, with Pistachio quit first:
 
 ## Existing installs after the rename
 
-The bundle is `Pistachio.app` (the Xcode target, scheme, bundle IDs, keychain service and access group, App Group,
-support folder and URL schemes keep their Latchkey names, so items and settings carry over). The disk image and the
-Homebrew URL keep their `Latchkey-VERSION.dmg` name.
+The bundle, Xcode project, target and scheme are Pistachio (the bundle IDs, keychain service and access group, App
+Group, support folder and URL schemes keep their Latchkey names, so items and settings carry over). Releases ship
+`Pistachio-VERSION.dmg` and `pistachio-cli-VERSION.zip`; earlier releases keep their Latchkey file names, and the
+Homebrew formulas keep their names.
 
 - **Sparkle (direct download).** An installed `/Applications/Latchkey.app` finds the new app in the disk image by bundle
   ID, and installs it at its own path: Sparkle 2.10.1 builds with `SPARKLE_NORMALIZE_INSTALLED_APPLICATION_NAME = 0`
@@ -122,7 +123,7 @@ commit and push. People install with `brew tap zachshallbetter/latchkey`, `brew 
 
 
 The script also packages the command-line tool on its own for people who use the Mac App Store version, which can't
-install it: `latchkey-cli-VERSION.zip` (the same signed binary, notarized, with its `.sha256`) and
+install it: `pistachio-cli-VERSION.zip` (the same signed binary, notarized, with its `.sha256`) and
 `build/release/VERSION/latchkey-cli.rb` from `packaging/homebrew/latchkey-cli.rb.template`. Attach the zip and its
 checksum to the GitHub release, and copy the formula to the tap as `Formula/latchkey-cli.rb`. The tool is signed with
 the app's Team-ID-prefixed App Group (`TEAM.io.snackstud.latchkey`) so it can reach the store app's socket in that

@@ -4,7 +4,7 @@
 class LatchkeyCli < Formula
   desc "Run commands with secrets from the Pistachio app and your keychain"
   homepage "@HOMEPAGE@"
-  url "https://github.com/@RELEASES_REPO@/releases/download/v@VERSION@/latchkey-cli-@VERSION@.zip"
+  url "https://github.com/@RELEASES_REPO@/releases/download/v@VERSION@/pistachio-cli-@VERSION@.zip"
   sha256 "@SHA256@"
 
   depends_on :macos

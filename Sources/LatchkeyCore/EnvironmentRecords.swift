@@ -123,7 +123,7 @@ public struct EnvironmentRecord: Codable, Hashable, Sendable, Identifiable {
     /// The record's env file: references and literals, one per line, sorted by name. `header` is the comment on top.
     public func envFile(values: [String: String] = [:], header: Bool = true) -> String {
         let resolved = resolved(values: values)
-        var out = header ? "# Latchkey environment \(scope)\n" : ""
+        var out = header ? "# Pistachio environment \(scope)\n" : ""
         for name in resolved.keys.sorted() { out += "\(name)=\(EnvFile.quoted(resolved[name]!))\n" }
         return out
     }
@@ -259,7 +259,7 @@ public final class KeychainEnvironmentStore: EnvironmentStore, @unchecked Sendab
     }
 
     public func save(_ record: EnvironmentRecord) throws {
-        try put(record, account: record.scope, service: Self.environmentService, label: "Latchkey environment: \(record.scope)")
+        try put(record, account: record.scope, service: Self.environmentService, label: "Pistachio environment: \(record.scope)")
     }
 
     public func removeEnvironment(_ scope: String) throws {
@@ -272,7 +272,7 @@ public final class KeychainEnvironmentStore: EnvironmentStore, @unchecked Sendab
     }
 
     public func save(_ project: ProjectRecord) throws {
-        try put(project, account: project.id, service: Self.projectService, label: "Latchkey project: \(project.name)")
+        try put(project, account: project.id, service: Self.projectService, label: "Pistachio project: \(project.name)")
     }
 
     public func removeProject(_ id: String) throws {
@@ -469,7 +469,7 @@ public enum EnvironmentMigration {
                     if vars[key] != nil && References.referenceID(value) == nil { continue }
                     if let id = References.referenceID(value) {
                         guard Wire.isValidName(id) else { continue }
-                        if byID[id] == nil { skipped.append("\(key): refers to \(id), which isn't in Latchkey (\(file))"); continue }
+                        if byID[id] == nil { skipped.append("\(key): refers to \(id), which isn't in Pistachio (\(file))"); continue }
                         propose(key, .credential(id), from: file)
                     } else if References.mentionsReference(value) {
                         skipped.append("\(key): mixes text and references (\(file))")

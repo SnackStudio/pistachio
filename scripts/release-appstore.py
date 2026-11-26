@@ -56,9 +56,9 @@ def main():
     subprocess.run(["xcodegen", "generate", "--spec", str(source / "App/project.appstore.yml"), "--project", str(source / "App")],
                    check=True)
 
-    archive = out / "Latchkey.xcarchive"
-    print(f"Archiving Latchkey {version} for the Mac App Store (team {team})")
-    if run(["xcodebuild", "-project", str(source / "App/LatchkeyAppStoreSandbox.xcodeproj"), "-scheme", "Latchkey",
+    archive = out / "Pistachio.xcarchive"
+    print(f"Archiving Pistachio {version} for the Mac App Store (team {team})")
+    if run(["xcodebuild", "-project", str(source / "App/PistachioAppStore.xcodeproj"), "-scheme", "Pistachio",
             "-configuration", "Release", "-destination", "generic/platform=macOS", "-archivePath", str(archive),
             "-derivedDataPath", str(out / "DerivedData"), "-allowProvisioningUpdates", f"DEVELOPMENT_TEAM={team}",
             "archive"], log):

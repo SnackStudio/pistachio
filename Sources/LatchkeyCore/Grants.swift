@@ -12,7 +12,7 @@ public struct Grant: Codable, Identifiable, Hashable, Sendable {
     /// `Date.distantFuture` for a grant that lasts until revoked (`GrantStore.untilRevoked`).
     public var expires: Date
     public var created: Date
-    /// Who asked for it, as the approval described them ("zsh › claude", "the Latchkey app").
+    /// Who asked for it, as the approval described them ("zsh › claude", "the Pistachio app").
     public var createdBy: String
     /// The git repository (its common `.git` directory) the folder belongs to, if any. Commands run from any of
     /// that repository's worktrees are covered too, wherever the worktree lives.
@@ -154,7 +154,7 @@ public final class KeychainGrantBacking: GrantBacking, @unchecked Sendable {
         guard status == errSecItemNotFound else { return false }
         var add = q
         add[kSecValueData as String] = data
-        add[kSecAttrLabel as String] = "Latchkey grants"
+        add[kSecAttrLabel as String] = "Pistachio grants"
         if case .iCloud = items.mode { add[kSecAttrSynchronizable as String] = false }
         return SecItemAdd(add as CFDictionary, nil) == errSecSuccess
     }

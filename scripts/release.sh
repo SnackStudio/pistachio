@@ -2,7 +2,7 @@
 # Builds a Developer ID release: a notarized, stapled Pistachio.app with the command-line tool inside it, in a
 # notarized, stapled disk image.
 #
-#   scripts/release.sh                  build, sign, notarize, staple → build/release/<version>/Latchkey-<version>.dmg
+#   scripts/release.sh                  build, sign, notarize, staple → build/release/<version>/Pistachio-<version>.dmg
 #   scripts/release.sh --skip-notarize  build and sign only (to check signing without submitting to Apple)
 #
 # Needs, once per Mac:
@@ -42,7 +42,7 @@ fi
 command -v xcodegen >/dev/null || die "xcodegen is required: brew install xcodegen"
 [[ -e "$OUT" ]] && rm -rf "$OUT"
 mkdir -p "$OUT"
-step "Latchkey $VERSION, team $TEAM$( (( NOTARIZE )) || print ', not notarizing')"
+step "Pistachio $VERSION, team $TEAM$( (( NOTARIZE )) || print ', not notarizing')"
 
 # ---------------------------------------------------------------- build
 step "Building the command-line tool (Apple silicon and Intel)"
@@ -52,8 +52,8 @@ CLI="$(build swift build -c release --arch arm64 --arch x86_64 --show-bin-path |
 
 step "Archiving the app"
 (cd App && xcodegen -q)
-build xcodebuild -quiet -project App/Latchkey.xcodeproj -scheme Latchkey -configuration Release \
-  -archivePath "$OUT/Latchkey.xcarchive" -destination 'generic/platform=macOS' -allowProvisioningUpdates \
+build xcodebuild -quiet -project App/Pistachio.xcodeproj -scheme Pistachio -configuration Release \
+  -archivePath "$OUT/Pistachio.xcarchive" -destination 'generic/platform=macOS' -allowProvisioningUpdates \
   DEVELOPMENT_TEAM="$TEAM" archive
 
 step "Exporting with Developer ID"
@@ -66,7 +66,7 @@ cat > "$OUT/ExportOptions.plist" <<EOF
   <key>signingStyle</key><string>automatic</string>
 </dict></plist>
 EOF
-build xcodebuild -quiet -exportArchive -archivePath "$OUT/Latchkey.xcarchive" -exportPath "$OUT/export" \
+build xcodebuild -quiet -exportArchive -archivePath "$OUT/Pistachio.xcarchive" -exportPath "$OUT/export" \
   -exportOptionsPlist "$OUT/ExportOptions.plist" -allowProvisioningUpdates
 APP="$OUT/export/Pistachio.app"
 [[ -d "$APP" ]] || die "export didn't produce $APP"
@@ -102,8 +102,8 @@ notarize() {
 }
 if (( NOTARIZE )); then
   step "Notarizing the app"
-  ditto -c -k --keepParent "$APP" "$OUT/Latchkey.zip"
-  notarize "$OUT/Latchkey.zip"
+  ditto -c -k --keepParent "$APP" "$OUT/Pistachio.zip"
+  notarize "$OUT/Pistachio.zip"
   xcrun stapler staple -q "$APP"
   spctl --assess --type execute --verbose=2 "$APP" 2>&1 | tail -1
 fi
@@ -112,7 +112,7 @@ fi
 # For people who use the Mac App Store version, which may not install code outside its container: the same signed
 # binary, notarized on its own, for the Homebrew formula and the download page.
 step "Packaging the standalone command-line tool"
-CLI_ZIP="$OUT/latchkey-cli-$VERSION.zip"
+CLI_ZIP="$OUT/pistachio-cli-$VERSION.zip"
 mkdir -p "$OUT/cli"
 ditto "$APP/Contents/Helpers/latchkey" "$OUT/cli/latchkey"
 # Archive all command names as relative links to the same signed executable.
@@ -127,8 +127,8 @@ STAGE="$OUT/dmg"
 mkdir -p "$STAGE"
 ditto "$APP" "$STAGE/Pistachio.app"
 ln -s /Applications "$STAGE/Applications"
-DMG="$OUT/Latchkey-$VERSION.dmg"
-hdiutil create -quiet -volname "Latchkey $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO "$DMG"
+DMG="$OUT/Pistachio-$VERSION.dmg"
+hdiutil create -quiet -volname "Pistachio $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO "$DMG"
 codesign --force --timestamp --sign "$IDENTITY" "$DMG"
 if (( NOTARIZE )); then
   step "Notarizing the disk image"
@@ -139,14 +139,14 @@ fi
 # Named by file alone, so `shasum -c` works next to a downloaded copy.
 (cd "${DMG:h}" && shasum -a 256 "${DMG:t}") | tee "$DMG.sha256"
 
-# The update feed Latchkey's updater reads (published with the site). Needs Sparkle's sign_update, from the resolved
+# The update feed Pistachio's updater reads (published with the site). Needs Sparkle's sign_update, from the resolved
 # package or SPARKLE_BIN, and the EdDSA key made by generate_keys in your login keychain; without them it's skipped.
 step "Signing the update for the appcast"
 BUILD=$(sed -n 's/^ *CURRENT_PROJECT_VERSION: *"\{0,1\}\([0-9][0-9.]*\)"\{0,1\} *$/\1/p' App/project.yml | head -1)
 MIN_OS=$(sed -n 's/^ *macOS: *"\{0,1\}\([0-9][0-9.]*\)"\{0,1\} *$/\1/p' App/project.yml | head -1)
 SIGN_UPDATE=""
 for candidate in "${SPARKLE_BIN:+$SPARKLE_BIN/sign_update}" \
-    ~/Library/Developer/Xcode/DerivedData/Latchkey-*/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update(N); do
+    ~/Library/Developer/Xcode/DerivedData/Pistachio-*/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update(N); do
   [[ -n "$candidate" && -x "$candidate" ]] && { SIGN_UPDATE="$candidate"; break; }
 done
 if [[ -z "$SIGN_UPDATE" ]]; then

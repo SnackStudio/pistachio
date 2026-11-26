@@ -68,7 +68,7 @@ final class DuplicatesTests: XCTestCase {
         XCTAssertEqual(approver.actions, [.compare])
         XCTAssertNil(r.values)
         XCTAssertEqual(approver.reasons.count, 1)
-        XCTAssertTrue(approver.reasons[0].contains("no value leaves Latchkey"), approver.reasons[0])
+        XCTAssertTrue(approver.reasons[0].contains("no value leaves Pistachio"), approver.reasons[0])
         var agent = Request(op: "duplicates")
         agent.origin = "mcp"
         XCTAssertFalse(b.handle(agent, peer: peer).ok)

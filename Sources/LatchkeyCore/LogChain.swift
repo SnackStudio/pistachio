@@ -35,7 +35,7 @@ public enum LogChain {
     /// Checks every signed entry's MAC and link, then that the last one is the head kept apart from the file.
     /// Entries written before signing began (no `mac`) are counted, not checked; one after a signed entry is a break.
     public static func verify(_ url: URL, keys: LogKeyStore) -> Verdict {
-        guard let key = keys.key() else { return .broken(line: 0, reason: "no log key: this copy of Latchkey can't check the log") }
+        guard let key = keys.key() else { return .broken(line: 0, reason: "no log key: this copy of Pistachio can't check the log") }
         let text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
         let dec = Wire.decoder()
         var prev: String?
@@ -90,7 +90,7 @@ public final class KeychainLogKeyStore: LogKeyStore, @unchecked Sendable {
             if let data = read(Self.keyService) { cached = SymmetricKey(data: data); return cached }
             var bytes = [UInt8](repeating: 0, count: 32)
             guard SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes) == errSecSuccess else { return nil }
-            guard write(Self.keyService, Data(bytes), label: "Latchkey log key") else { return nil }
+            guard write(Self.keyService, Data(bytes), label: "Pistachio log key") else { return nil }
             cached = SymmetricKey(data: Data(bytes))
             return cached
         }
@@ -102,7 +102,7 @@ public final class KeychainLogKeyStore: LogKeyStore, @unchecked Sendable {
 
     public func setHead(_ head: LogHead) {
         guard let data = try? JSONEncoder().encode(head) else { return }
-        _ = write(Self.headService, data, label: "Latchkey log head", account: headAccount)
+        _ = write(Self.headService, data, label: "Pistachio log head", account: headAccount)
     }
 
     private func read(_ service: String, account: String = "log") -> Data? {

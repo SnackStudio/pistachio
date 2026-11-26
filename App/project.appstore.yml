@@ -2,7 +2,7 @@
 # Generate/build through scripts/build-appstore-sandbox.py, which snapshots source before XcodeGen runs.
 include:
   - project.yml
-name: LatchkeyAppStoreSandbox
+name: PistachioAppStore
 
 # The App Store updates through the App Store: no Sparkle package, dependency or Info.plist keys.
 packages:REPLACE:
@@ -10,7 +10,7 @@ packages:REPLACE:
     path: ..
 
 targets:
-  Latchkey:
+  Pistachio:
     dependencies:REPLACE:
       - package: LatchkeyCore
         product: LatchkeyCore
@@ -48,8 +48,8 @@ targets:
       properties:REPLACE:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        # Base name matches the compatibility .app filename; en.lproj supplies the visible product name.
-        CFBundleDisplayName: Latchkey
+        # en.lproj supplies the same localized product name.
+        CFBundleDisplayName: Pistachio
         CFBundleName: Pistachio
         LSApplicationCategoryType: public.app-category.developer-tools
         LSMultipleInstancesProhibited: true
@@ -80,12 +80,12 @@ targets:
         com.apple.security.application-groups:
           - $(TeamIdentifierPrefix)io.snackstud.latchkey
 
-# Same scheme XcodeGen would generate, plus the local StoreKit configuration for testing Latchkey Pro (Debug runs only).
+# Same scheme XcodeGen would generate, plus the local StoreKit configuration for testing Pistachio Pro (Debug runs only).
 schemes:
-  Latchkey:
+  Pistachio:
     build:
       targets:
-        Latchkey: all
+        Pistachio: all
     run:
       config: Debug
       storeKitConfiguration: AppStore/Latchkey.storekit
