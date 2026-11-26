@@ -15,7 +15,8 @@
     "vaultAndHistory": {
       "status": "passed",
       "evidence": [
-        "docs/evidence/app-store/2026-11-13-vault-history.json"
+        "docs/evidence/app-store/2026-11-13-vault-history.json",
+        "docs/evidence/app-store/2026-11-26-pistachio-vault.json"
       ]
     },
     "signedFileAccessAndRevocation": {
