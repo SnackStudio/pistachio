@@ -192,7 +192,7 @@ final class FreshCheckoutTests: XCTestCase {
 
         try lk(["export", "shop/development", "--out", ".env.local"], in: b)
         let refs = try String(contentsOf: b.appendingPathComponent(".env.local"), encoding: .utf8)
-        XCTAssertEqual(refs, "# Latchkey environment shop/development\nDATABASE_URL=latchkey://shop/development/DATABASE_URL\nOPENAI_API_KEY=latchkey://OPENAI_API_KEY\nPORT=3000\n")
+        XCTAssertEqual(refs, "# Pistachio environment shop/development\nDATABASE_URL=latchkey://shop/development/DATABASE_URL\nOPENAI_API_KEY=latchkey://OPENAI_API_KEY\nPORT=3000\n")
         XCTAssertFalse(refs.contains("fixture"))
         try lk(["export", "shop/development", "--out", ".env.local"], in: b, expect: 73)   // exists: left alone
 

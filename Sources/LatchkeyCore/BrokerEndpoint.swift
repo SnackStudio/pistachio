@@ -17,7 +17,7 @@ public struct BrokerEndpoint: Equatable, Sendable {
             switch self {
             case .invalidLocalSocket: return "PISTACHIO_LOCAL_SOCKET (or LATCHKEY_LOCAL_SOCKET) must be an absolute path and cannot be combined with PISTACHIO_SOCKET (or LATCHKEY_SOCKET)."
             case .invalidChannel: return "PISTACHIO_BROKER (or LATCHKEY_BROKER) must be auto, direct or app-store."
-            case .signedToolRequired: return "The App Store broker requires the signed Latchkey CLI from the same developer team."
+            case .signedToolRequired: return "The App Store broker requires the signed Pistachio CLI from the same developer team."
             case .forwardingUnavailable: return "SSH forwarding is not yet supported by the App Store broker. Select the direct broker explicitly."
             }
         }

@@ -11,7 +11,7 @@ final class ProGateTests: XCTestCase {
     func testGatedOpIsRefusedWithoutProNamingProAndTheFeature() {
         let r = broker(pro: false).handle(Request(op: "list"), peer: peer)
         XCTAssertFalse(r.ok)
-        XCTAssertTrue(r.error?.contains("Latchkey Pro") == true)
+        XCTAssertTrue(r.error?.contains("Pistachio Pro") == true)
         XCTAssertTrue(r.error?.contains("the fixture feature") == true)
         XCTAssertTrue(ProGate.isRefusal(r.error))
         XCTAssertNil(r.secrets)

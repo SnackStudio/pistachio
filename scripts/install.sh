@@ -30,7 +30,7 @@ else
   # The keychain-access-groups entitlement needs a real team; an ad hoc app that claims it will not launch.
   SIGN=(CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGN_ENTITLEMENTS= DEVELOPMENT_TEAM=)
 fi
-build xcodebuild -quiet -project App/Latchkey.xcodeproj -scheme Latchkey -configuration Release \
+build xcodebuild -quiet -project App/Pistachio.xcodeproj -scheme Pistachio -configuration Release \
   -derivedDataPath "$DERIVED" "${SIGN[@]}" build
 
 echo "==> Installing"

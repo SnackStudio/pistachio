@@ -512,7 +512,7 @@ public final class KeychainRemoteStore: RemoteStore, @unchecked Sendable {
     public func save(_ link: RemoteLink) throws {
         let data = try Wire.encoder().encode(link)
         let q = items.query(link.id, service: Self.service)
-        let update: [String: Any] = [kSecAttrGeneric as String: data, kSecAttrLabel as String: "Latchkey link: \(link.scope) → \(link.target.label)"]
+        let update: [String: Any] = [kSecAttrGeneric as String: data, kSecAttrLabel as String: "Pistachio link: \(link.scope) → \(link.target.label)"]
         var status = SecItemUpdate(q as CFDictionary, update as CFDictionary)
         if status == errSecItemNotFound {
             var add = q.merging(update) { $1 }

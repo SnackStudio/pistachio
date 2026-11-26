@@ -8,6 +8,8 @@
   activity log, command-line tool (`latchkey`, `pistachio`, `pst`) and browser connections carry over unchanged. The
   installer script replaces an older `/Applications/Latchkey.app` and updates browser connections to the new location;
   an app updated in place keeps its existing location and name.
+- Approvals, messages, keychain item labels (as Keychain Access shows them) and the updater feed say Pistachio, and
+  releases ship `Pistachio-VERSION.dmg` and `pistachio-cli-VERSION.zip`.
 
 ### Browser development builds
 

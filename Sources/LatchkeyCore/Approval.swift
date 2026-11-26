@@ -76,7 +76,7 @@ public struct ApprovalRequest: Sendable, Equatable {
     /// What the request does, as the broker worded it: the reason without its "asked by" part.
     public var summary: String { what ?? reason.range(of: ", asked by ").map { String(reason[..<$0.lowerBound]) } ?? reason }
 
-    /// The line for the system sheet, which macOS shows as "Latchkey is trying to …": what's asked, by whom and from
+    /// The line for the system sheet, which macOS shows as "Pistachio is trying to …": what's asked, by whom and from
     /// which folder. The full process chain and command are in the panel, for anyone who wants them.
     public var touchIDReason: String {
         let what = summary

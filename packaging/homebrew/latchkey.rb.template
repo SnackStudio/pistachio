@@ -4,7 +4,7 @@ cask "latchkey" do
   version "@VERSION@"
   sha256 "@SHA256@"
 
-  url "https://github.com/@RELEASES_REPO@/releases/download/v#{version}/Latchkey-#{version}.dmg"
+  url "https://github.com/@RELEASES_REPO@/releases/download/v#{version}/Pistachio-#{version}.dmg"
   name "Pistachio"
   desc "Secrets for your Mac and your coding agents"
   homepage "@HOMEPAGE@"

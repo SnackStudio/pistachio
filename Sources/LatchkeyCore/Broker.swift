@@ -6,7 +6,7 @@ import Foundation
 /// The app hosts one; `latchkey-broker` hosts one without a window during development.
 public final class Broker: @unchecked Sendable {
     /// How requests from the Latchkey window identify themselves.
-    public static let appCaller = "the Latchkey app"
+    public static let appCaller = "the Pistachio app"
 
     /// The primary endpoint this broker advertises, independent of any extension listener.
     public let socketPath: String
@@ -202,8 +202,8 @@ public final class Broker: @unchecked Sendable {
         let count = (try? store.list().count).map(String.init) ?? "unknown"
         return Response(ok: true, info: [
             "caller": peer.isSSHForward ? "another computer, through your ssh connection (\(peer.redactedCommandLine))"
-                : peer.isLatchkeyTool ? "Latchkey's command-line tool (signature checked)"
-                : "\(peer.path.isEmpty ? "unknown program" : peer.path) (not Latchkey's signed command-line tool)",
+                : peer.isLatchkeyTool ? "Pistachio's command-line tool (signature checked)"
+                : "\(peer.path.isEmpty ? "unknown program" : peer.path) (not Pistachio's signed command-line tool)",
             "storage": store.location,
             "approval": approver.method,
             "items": count,
@@ -318,7 +318,7 @@ public final class Broker: @unchecked Sendable {
         guard let page = req.page, let host = Services.fillHost(page), Services.mayFill(origin: page, item: info) else {
             log("fill", [name], "refused (not a site it may be filled on: \(req.page ?? "no page"))", peer, req)
             let allowed = info.fillSites.map { "only on \($0.joined(separator: ", "))" } ?? "only on its service's own site and where deployments keep their environment variables"
-            return Response(ok: false, error: "\(name) can't be filled on this site. It may be filled \(allowed); change that in Latchkey.")
+            return Response(ok: false, error: "\(name) can't be filled on this site. It may be filled \(allowed); change that in Pistachio.")
         }
         guard try ask(.read, [name], peer, req, "fill \(name) into a field on \(host)").allowed else {
             log("fill", [name], "denied", peer, req)
@@ -483,7 +483,7 @@ public final class Broker: @unchecked Sendable {
             return !Wire.isValidName(entry) || !existing.contains(entry)
         }
         guard missing.isEmpty else { return Response(ok: false, missing: missing) }
-        guard !peer.isSSHForward else { return Response(ok: false, error: "grants can't be made over SSH: make them on the Mac running Latchkey") }
+        guard !peer.isSSHForward else { return Response(ok: false, error: "grants can't be made over SSH: make them on the Mac running Pistachio") }
         let folder = Grant.normalize(req.folder ?? peer.cwd)
         guard !folder.isEmpty, folder != "/" else { return Response(ok: false, error: "a grant needs a folder other than /") }
         let duration = req.duration ?? 3600
@@ -834,7 +834,7 @@ public final class Broker: @unchecked Sendable {
         let items = try store.list().filter { $0.kind.isSecret }
         guard !items.isEmpty else { return Response(ok: true, groups: []) }
         let names = items.map(\.name)
-        guard try ask(.compare, names, peer, req, "compare the values of \(Self.count(names)) to find duplicates (no value leaves Latchkey), asked by \(Self.describe(peer, req))").allowed else {
+        guard try ask(.compare, names, peer, req, "compare the values of \(Self.count(names)) to find duplicates (no value leaves Pistachio), asked by \(Self.describe(peer, req))").allowed else {
             log("duplicates", [], "denied", peer, req)
             return Response(ok: false, error: "finding duplicates was not approved")
         }
@@ -857,7 +857,7 @@ public final class Broker: @unchecked Sendable {
         let items = try store.list().filter { $0.kind.isSecret }
         guard !found.isEmpty, !items.isEmpty else { return Response(ok: true, matches: [:]) }
         let names = items.map(\.name)
-        guard try ask(.scan, names, peer, req, "compare \(found.count) value\(found.count == 1 ? "" : "s") found in files with the values of \(Self.count(names)) (no stored value leaves Latchkey), asked by \(Self.describe(peer, req))").allowed else {
+        guard try ask(.scan, names, peer, req, "compare \(found.count) value\(found.count == 1 ? "" : "s") found in files with the values of \(Self.count(names)) (no stored value leaves Pistachio), asked by \(Self.describe(peer, req))").allowed else {
             log("scan", [], "denied", peer, req)
             return Response(ok: false, error: "scanning was not approved")
         }
@@ -1147,7 +1147,7 @@ public final class Broker: @unchecked Sendable {
     /// Sends an environment's values to its links with the services' own tools. Always asks, every time: no
     /// grant covers a push, production needs its own confirmation, and only the app does it.
     func push(_ req: Request, peer: PeerInfo) throws -> Response {
-        guard allowsPush else { return Response(ok: false, error: "pushes run in the Latchkey app, where production can be confirmed; open it and try again") }
+        guard allowsPush else { return Response(ok: false, error: "pushes run in the Pistachio app, where production can be confirmed; open it and try again") }
         guard let scope = req.names?.first, RemoteLink.isValidScope(scope) else { return Response(ok: false, error: "push takes a project/environment") }
         let links = try remotes.all().filter { $0.scope == scope && (req.link == nil || $0.id == req.link) }
         guard !links.isEmpty else { return Response(ok: false, error: req.link == nil ? "\(scope) isn't linked anywhere" : "no such link for \(scope)") }
@@ -1281,7 +1281,7 @@ public final class Broker: @unchecked Sendable {
         log("revoke", Array(Set(gone.flatMap(\.names))).sorted(), "revoked \(n) grant\(n == 1 ? "" : "s")", peer, req)
         // Ended for now, but not stored: say so rather than report a revoke that a restart would undo.
         if grants.saveFailed {
-            return Response(ok: false, error: "revoked \(n) grant\(n == 1 ? "" : "s") until Latchkey restarts, but couldn't save that to the keychain; revoke again after unlocking it")
+            return Response(ok: false, error: "revoked \(n) grant\(n == 1 ? "" : "s") until Pistachio restarts, but couldn't save that to the keychain; revoke again after unlocking it")
         }
         return Response(ok: true, info: ["revoked": String(n)])
     }
@@ -1408,8 +1408,8 @@ public final class Broker: @unchecked Sendable {
         }
     }
 
-    /// "zsh › claude" or "the Latchkey app".
-    static let unidentifiedProgram = "an unidentified program (it exited or couldn't be read before Latchkey checked it)"
+    /// "zsh › claude" or "the Pistachio app".
+    static let unidentifiedProgram = "an unidentified program (it exited or couldn't be read before Pistachio checked it)"
 
     static func who(_ peer: PeerInfo) -> String {
         let w = peer.chain.prefix(3).joined(separator: " › ")

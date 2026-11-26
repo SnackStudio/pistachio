@@ -13,7 +13,7 @@ extension's tests, and [XcodeGen](https://github.com/yonaskolb/XcodeGen) to buil
 swift build
 swift test                                  # unit tests
 node --test App/Safari/*.test.js            # the Safari extension's tests
-cd App && xcodegen && open Latchkey.xcodeproj
+cd App && xcodegen && open Pistachio.xcodeproj
 scripts/install.sh                          # build Release, install the app and CLI, restart the app
 ```
 

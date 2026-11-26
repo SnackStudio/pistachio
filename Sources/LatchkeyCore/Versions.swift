@@ -158,7 +158,7 @@ public final class KeychainVersionStore: VersionStore, @unchecked Sendable {
         var add = query(version.id)
         add[kSecValueData as String] = Data(value.utf8)
         add[kSecAttrGeneric as String] = try Wire.encoder().encode(version)
-        add[kSecAttrLabel as String] = "Latchkey history: \(version.item)"
+        add[kSecAttrLabel as String] = "Pistachio history: \(version.item)"
         if case .iCloud = items.mode {
             add[kSecAttrSynchronizable as String] = items.synchronizable
             add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock

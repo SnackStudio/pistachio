@@ -174,8 +174,8 @@ public final class KeychainStore: SecretStore, @unchecked Sendable {
         var attrs: [String: Any] = [
             kSecAttrGeneric as String: try JSONEncoder().encode(meta),
             kSecAttrComment as String: note ?? existing?.note ?? "",
-            kSecAttrLabel as String: "Latchkey: \(name)",
-            kSecAttrDescription as String: "Latchkey \(meta.kind.label.lowercased())",
+            kSecAttrLabel as String: "Pistachio: \(name)",
+            kSecAttrDescription as String: "Pistachio \(meta.kind.label.lowercased())",
         ]
         if let value { attrs[kSecValueData as String] = Data(value.utf8) }
 

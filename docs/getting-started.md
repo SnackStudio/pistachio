@@ -41,7 +41,7 @@ needs your team:
 
 1. In Xcode, open **Settings › Accounts** and sign in with your Apple Account. A free personal team works.
 2. Clone the repository and open `App/project.yml`. Set `DEVELOPMENT_TEAM` to your team ID. (To find it, run
-   `cd App && xcodegen && open Latchkey.xcodeproj`, choose your team under **Signing & Capabilities**, and copy the
+   `cd App && xcodegen && open Pistachio.xcodeproj`, choose your team under **Signing & Capabilities**, and copy the
    ID Xcode writes into the project.)
 3. From the repository's folder, run:
 

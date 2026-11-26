@@ -117,7 +117,7 @@ def source_errors(root):
         subprocess.run(["xcodegen", "dump", "--spec", str(root / "App/project.appstore.yml"), "--type", "json",
                         "--file", str(resolved), "--quiet"], check=True)
         spec = json.loads(resolved.read_text())
-    target = spec["targets"]["Latchkey"]
+    target = spec["targets"]["Pistachio"]
     if target["entitlements"]["properties"] != load_plist(root / "App/AppStore/Latchkey.entitlements"):
         errors.append("resolved Xcode entitlements differ from their checked-in source")
     if "Sparkle" in spec.get("packages", {}) or any("Sparkle" in str(d) for d in target.get("dependencies", [])) \
