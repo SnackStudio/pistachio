@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### App name
+
+- The app is now `Pistachio.app` (executable `Pistachio`) instead of `Latchkey.app`. Your items, settings, grants,
+  activity log, command-line tool (`latchkey`, `pistachio`, `pst`) and browser connections carry over unchanged. The
+  installer script replaces an older `/Applications/Latchkey.app` and updates browser connections to the new location;
+  an app updated in place keeps its existing location and name.
+
 ### Browser development builds
 
 - Restyled Safari's save panel: the Pistachio mark and the page's host, a pointer to the key, Project and Name rows,

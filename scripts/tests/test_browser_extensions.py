@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import unittest.mock
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -82,3 +83,17 @@ class BrowserRegistrationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 setup.private_json(path, {"name": setup.HOST})
             self.assertEqual(target.read_text(), '{"name":"other-host"}')
+
+    def test_refresh_reads_only_this_hosts_manifests(self):
+        chrome_id = "a" * 32
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            chrome = home / "Library/Application Support/Google/Chrome/NativeMessagingHosts"
+            firefox = home / "Library/Application Support/Mozilla/NativeMessagingHosts"
+            chrome.mkdir(parents=True)
+            firefox.mkdir(parents=True)
+            (chrome / (setup.HOST + ".json")).write_text(json.dumps(
+                {"name": setup.HOST, "allowed_origins": ["chrome-extension://" + chrome_id + "/"]}))
+            (firefox / (setup.HOST + ".json")).write_text(json.dumps({"name": "other-host", "allowed_extensions": [setup.FIREFOX_ID]}))
+            with unittest.mock.patch.object(Path, "home", return_value=home):
+                self.assertEqual(setup.existing_registrations(), ([chrome_id], False))

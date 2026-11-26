@@ -1,6 +1,6 @@
 #!/bin/zsh
-# Builds Latchkey and installs it:
-#   app → /Applications/Latchkey.app      CLI → ~/.local/bin/latchkey, with pst, pist, pistachio and lk  (override with PISTACHIO_BIN_DIR or LATCHKEY_BIN_DIR)
+# Builds Pistachio and installs it:
+#   app → /Applications/Pistachio.app      CLI → ~/.local/bin/latchkey, with pst, pist, pistachio and lk  (override with PISTACHIO_BIN_DIR or LATCHKEY_BIN_DIR)
 #
 # With DEVELOPMENT_TEAM set in App/project.yml the app is signed with your team and keeps values in
 # iCloud Keychain. Without it, the app is signed ad hoc and keeps values in this Mac's login keychain.
@@ -39,14 +39,29 @@ if pgrep -f '/latchkey-broker$' >/dev/null; then
   exit 1
 fi
 osascript -e 'tell application id "io.snackstud.latchkey" to quit' >/dev/null 2>&1 || true
-# Wait for the old copy to be gone, or `open` below just wakes the one that is quitting.
-for _ in {1..20}; do pgrep -x Latchkey >/dev/null || break; sleep 0.5; done
-if pgrep -x Latchkey >/dev/null; then
-  echo "Latchkey didn't quit (an approval may be waiting); quit it, then run this again." >&2
+# Wait for the old copy to be gone, or `open` below just wakes the one that is quitting. Before the rename the
+# executable was Latchkey, so an older install may still be running under that name.
+for _ in {1..20}; do pgrep -x Pistachio >/dev/null || pgrep -x Latchkey >/dev/null || break; sleep 0.5; done
+if pgrep -x Pistachio >/dev/null || pgrep -x Latchkey >/dev/null; then
+  echo "Pistachio didn't quit (an approval may be waiting); quit it, then run this again." >&2
   exit 1
 fi
-rm -rf /Applications/Latchkey.app
-ditto "$DERIVED/Build/Products/Release/Latchkey.app" /Applications/Latchkey.app
+rm -rf /Applications/Pistachio.app
+ditto "$DERIVED/Build/Products/Release/Pistachio.app" /Applications/Pistachio.app
+# An install from before the rename is /Applications/Latchkey.app. Remove it only if it is this app (same bundle ID);
+# items, settings and the support folder are keyed by the bundle ID and stay as they are.
+OLD_APP=/Applications/Latchkey.app
+if [[ -d "$OLD_APP" ]]; then
+  old_id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$OLD_APP/Contents/Info.plist" 2>/dev/null || true)
+  if [[ "$old_id" == io.snackstud.latchkey ]]; then
+    pluginkit -r "$OLD_APP/Contents/PlugIns/LatchkeySafari.appex" 2>/dev/null || true
+    rm -rf "$OLD_APP"
+    OLD_APP_REMOVED=1
+    echo "    removed the old /Applications/Latchkey.app (now Pistachio.app)"
+  else
+    echo "    left /Applications/Latchkey.app alone: its bundle ID is '${old_id:-unknown}', not io.snackstud.latchkey" >&2
+  fi
+fi
 mkdir -p "$BIN_DIR"
 install -m 0755 .build/release/latchkey "$BIN_DIR/latchkey"
 # `pst` for short and `pistachio` in full; keep `lk` for existing scripts. Leave existing files alone.
@@ -68,9 +83,9 @@ fi
 # one of them, so the app's "Turn On in Safari…" fails with SFErrorDomain error 1. Forget every other copy; the
 # files stay where they are.
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
-{ "$LSREGISTER" -dump 2>/dev/null || true; } | sed -nE 's/^path: +(.*\/Latchkey\.app) \(0x[0-9a-f]+\)$/\1/p' | sort -u |
+{ "$LSREGISTER" -dump 2>/dev/null || true; } | sed -nE 's/^path: +(.*\/(Latchkey|Pistachio)\.app) \(0x[0-9a-f]+\)$/\1/p' | sort -u |
   while IFS= read -r built; do
-    [[ "$built" == /Applications/Latchkey.app ]] && continue
+    [[ "$built" == /Applications/Pistachio.app ]] && continue
     if [[ -d "$built" ]]; then
       id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$built/Contents/Info.plist" 2>/dev/null || true)
       [[ "$id" == io.snackstud.latchkey ]] || continue
@@ -78,15 +93,21 @@ LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchSe
     fi
     "$LSREGISTER" -u "$built" 2>/dev/null || true
   done
-"$LSREGISTER" -f /Applications/Latchkey.app
+"$LSREGISTER" -f /Applications/Pistachio.app
 
-open /Applications/Latchkey.app
+# Native-host manifests written for Chrome or Firefox hold the helper's path inside the app. Point any that exist at the
+# new location (the extension IDs are read from them); nothing is created for a browser that was never set up.
+if (( ${OLD_APP_REMOVED:-0} )) && ! python3 scripts/setup-browser-connection.py --refresh; then
+  echo "note: browser connections still point at the old app; run scripts/setup-browser-connection.py (docs/chrome-extension.md)" >&2
+fi
+
+open /Applications/Pistachio.app
 for _ in {1..20}; do
   "$BIN_DIR/latchkey" status >/dev/null 2>&1 && break
   sleep 0.5
 done
 
 echo
-echo "Installed /Applications/Latchkey.app and $BIN_DIR/latchkey"
+echo "Installed /Applications/Pistachio.app and $BIN_DIR/latchkey"
 "$BIN_DIR/latchkey" status
 case ":$PATH:" in *":$BIN_DIR:"*) ;; *) echo "note: $BIN_DIR is not on your PATH" ;; esac

@@ -2,8 +2,8 @@
 
 Pistachio is the approved new name for Pistachio. The website source uses the owner-reviewed product-led
 mockup and the supplied three-piece vector mark from `media/mark/SVG/pistachio-logo-colo.svg`. The current download
-and all technical names (`Latchkey.app`, `pistachio`, `pst`, `pistachio://`, signing identifiers and support paths) remain
-unchanged. The brand-transition note explains this; the app and domain migrations are separate owner decisions.
+and all technical names (`pistachio`, `pst`, `pistachio://`, signing identifiers and support paths) remain
+unchanged. The app bundle is `Pistachio.app`. The brand-transition note explains this; the domain migration is a separate owner decision.
 
 The product site is static HTML in [`site/`](../site). There is no build step: what's in the folder is what is
 served. It's published at https://latchkey.snackstud.io from a Vercel project that never builds on push: deploys are manual (see Publishing below).

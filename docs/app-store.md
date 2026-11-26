@@ -50,7 +50,7 @@ build (`scripts/build-appstore-sandbox.py`) into its container (it can't write e
 caption. Pass `-paletteChoice "" -appIconChoice pistachio` so the shots use the default look whatever this Mac chose:
 
 ```bash
-APP=build/.../Debug/Latchkey.app/Contents/MacOS/Latchkey; C=~/Library/Containers/io.snackstud.latchkey/Data/tmp/pist
+APP=build/.../Debug/Pistachio.app/Contents/MacOS/Pistachio; C=~/Library/Containers/io.snackstud.latchkey/Data/tmp/pist
 LOOK=(--sample --appearance dark -paletteChoice "" -appIconChoice pistachio -ApplePersistenceIgnoreState YES)
 $APP --snapshot $C/window.png "${LOOK[@]}" --select shop/development/DATABASE_URL --part window
 $APP --snapshot $C/sidebar.png "${LOOK[@]}" --part sidebar --height 900
@@ -140,9 +140,9 @@ compilation only: a binary compiled with sandbox settings but not signed is not 
 resources. A signed run and a later Apple Distribution/TestFlight run are separate evidence requirements.
 
 ```bash
-python3 scripts/appstore-preflight.py --app /path/to/Latchkey.app --dev
-python3 scripts/appstore-preflight.py --distribution --app /path/to/distribution/Latchkey.app
-python3 scripts/appstore-preflight.py --submission --app /path/to/distribution/Latchkey.app
+python3 scripts/appstore-preflight.py --app /path/to/Pistachio.app --dev
+python3 scripts/appstore-preflight.py --distribution --app /path/to/distribution/Pistachio.app
+python3 scripts/appstore-preflight.py --submission --app /path/to/distribution/Pistachio.app
 ```
 
 Signed-bundle inspection uses Security.framework to decode the OS entitlement dictionary and validate nested
@@ -156,7 +156,7 @@ artifact. Static checks and evidence-file existence are not substitutes for revi
 After building with existing development signing, run:
 
 ```bash
-python3 scripts/test-appstore-sandbox.py --app /path/to/Debug/Latchkey.app --report /private/tmp/pistachio-sandbox-report.json
+python3 scripts/test-appstore-sandbox.py --app /path/to/Debug/Pistachio.app --report /private/tmp/pistachio-sandbox-report.json
 ```
 
 The Debug-only `--sandbox-self-test` entry runs before the normal app model, single-instance handling, Keychain,
@@ -190,8 +190,8 @@ Only `vaultAndHistory` is recorded as passed; the other two probes passed but le
 | CLI adversarial cases | Passed 18 of 18 (14 transport plus 4 new); PID reuse, MCP and SSH remain. | [report](evidence/app-store/2026-11-13-cli-adversarial.json) |
 
 ```bash
-python3 scripts/test-appstore-vault.py --app /path/to/Debug/Latchkey.app --report /private/tmp/pistachio-vault-report.json
-python3 scripts/test-appstore-files.py --app /path/to/Debug/Latchkey.app --report /private/tmp/pistachio-files-report.json
+python3 scripts/test-appstore-vault.py --app /path/to/Debug/Pistachio.app --report /private/tmp/pistachio-vault-report.json
+python3 scripts/test-appstore-files.py --app /path/to/Debug/Pistachio.app --report /private/tmp/pistachio-files-report.json
 ```
 
 The vault probe never queries the production item or history services and never synchronizes. It does not
@@ -251,7 +251,7 @@ command for a restricted grant.
 Run the fixture suite against an already development-signed Debug app and independently signed same-team CLI:
 
 ```bash
-python3 scripts/test-appstore-cli.py --app /path/to/Latchkey.app --cli /path/to/signed/pistachio --report /private/tmp/pistachio-cli-report.json
+python3 scripts/test-appstore-cli.py --app /path/to/Pistachio.app --cli /path/to/signed/pistachio --report /private/tmp/pistachio-cli-report.json
 ```
 
 The script requires installed Node/npm, uses a random App Group socket and in-memory store, never opens the real

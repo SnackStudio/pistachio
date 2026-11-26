@@ -70,7 +70,7 @@ class PreflightTests(unittest.TestCase):
 
     def test_store_bundle_rejects_sparkle(self):
         with tempfile.TemporaryDirectory() as directory:
-            app = pathlib.Path(directory) / "Latchkey.app"
+            app = pathlib.Path(directory) / "Pistachio.app"
             (app / "Contents/Resources").mkdir(parents=True)
             (app / "Contents/Resources/PrivacyInfo.xcprivacy").write_text("")
             info = {"CFBundleShortVersionString": "1.0", "CFBundleVersion": "1", "CFBundleIdentifier": "io.example.app"}

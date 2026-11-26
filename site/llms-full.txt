@@ -567,7 +567,7 @@ iCloud Keychain, access group TEAM.io.snackstud.latchkeyItems, earlier values an
 ~/Library/Application Support/Latchkey/broker.sockThe broker socket
 ~/Library/Application Support/Latchkey/access.jsonlThe access log
 The app’s local keychain grant serviceGrants in effect, on this Mac only, changeable only by Pistachio
-/Applications/Latchkey.app/Contents/Helpers/latchkeyThe command-line tool, linked from ~/.local/bin/pistachio
+/Applications/Pistachio.app/Contents/Helpers/latchkeyThe command-line tool, linked from ~/.local/bin/pistachio
 
 ---
 

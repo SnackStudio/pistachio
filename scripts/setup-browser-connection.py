@@ -33,14 +33,41 @@ def private_json(path, value):
             os.unlink(temporary)
 
 
+def existing_registrations():
+    """The Chrome extension IDs and Firefox registration already in this user's native-host manifests."""
+    support = Path.home() / "Library/Application Support"
+    manifests = {}
+    for browser, folder in (("chrome", "Google/Chrome"), ("firefox", "Mozilla")):
+        path = support / folder / "NativeMessagingHosts" / (HOST + ".json")
+        if path.is_symlink() or not path.is_file():
+            continue
+        current = json.loads(path.read_text())
+        if current.get("name") == HOST:
+            manifests[browser] = current
+    ids = [origin[len("chrome-extension://"):-1] for origin in manifests.get("chrome", {}).get("allowed_origins", [])
+           if origin.startswith("chrome-extension://") and origin.endswith("/")]
+    firefox = FIREFOX_ID in manifests.get("firefox", {}).get("allowed_extensions", [])
+    return ids, firefox
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--app", type=Path, default=Path("/Applications/Latchkey.app"))
+    parser.add_argument("--app", type=Path, default=Path("/Applications/Pistachio.app"))
     parser.add_argument("--chrome-id", action="append", default=[])
     parser.add_argument("--firefox", action="store_true")
     parser.add_argument("--remove", action="store_true")
+    parser.add_argument("--refresh", action="store_true",
+                        help="re-register the browsers already set up, reading their extension IDs from the existing "
+                             "manifests (use after the app moves)")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
+    if args.refresh:
+        if args.remove or args.chrome_id or args.firefox:
+            parser.error("--refresh takes no other browser option")
+        args.chrome_id, args.firefox = existing_registrations()
+        if not args.chrome_id and not args.firefox:
+            print("No browser connection is registered; nothing to refresh")
+            return
     if any(not re.fullmatch(r"[a-p]{32}", value) for value in args.chrome_id):
         parser.error("Chrome IDs must contain exactly 32 letters a through p")
     if not args.chrome_id and not args.firefox:

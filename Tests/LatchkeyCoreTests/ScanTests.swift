@@ -40,7 +40,7 @@ final class ScanTests: XCTestCase {
         var agent = Request(op: "scan", items: candidates("sk-shared-123456"))
         agent.origin = "mcp"
         XCTAssertFalse(b.handle(agent, peer: peer).ok)
-        let safari = PeerInfo(pid: 1, path: "/Applications/Latchkey.app/Contents/PlugIns/Safari.appex", cwd: "/tmp", chain: ["Safari"])
+        let safari = PeerInfo(pid: 1, path: "/Applications/Pistachio.app/Contents/PlugIns/Safari.appex", cwd: "/tmp", chain: ["Safari"])
         XCTAssertFalse(b.handle(Request(op: "scan", items: candidates("sk-shared-123456")), peer: safari, gate: .safariExtension).ok)
         let denied = try makeBroker(CountingApprover(false)).handle(Request(op: "scan", items: candidates("sk-shared-123456")), peer: peer)
         XCTAssertFalse(denied.ok)
