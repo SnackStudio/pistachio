@@ -18,14 +18,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "6610dc17f3b5111ba8ebc2368803ed7c1700ec5e",
+        "commit": "7c2e86bd7df8ab6e5a8df1d24c8acaa74b7ee7ba",
         "branch": "rename/pistachio-app",
         "dirty": true,
         "remote": "https://github.com/zachshallbetter/latchkey.git"
       }
     ]
   },
-  "aggregateSourceDigest": "50d8d9bc323607e85d716fe95f14422413e4694a6905f905f81be384513cabb3",
+  "aggregateSourceDigest": "e8b570249435a82d6ce7662e5f7ae10a463e00162005862c5c11518d8b06420a",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1150,7 +1150,7 @@
     {
       "path": "App/project.yml",
       "bytes": 6436,
-      "sha256": "e66b4d617da518df7ecf306a5bd0c59ac9c834ef67ffecd8ba424a33b58bcd93"
+      "sha256": "0c882d3644a234fd8f9ed773c389bb2ed40b49f3e5dc03489388477230d7ccfc"
     },
     {
       "path": "CHANGELOG.md",
