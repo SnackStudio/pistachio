@@ -192,7 +192,7 @@
   </header>
 
   <main id="main" class="wrap docs guides">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <nav class="side" aria-label="Developers and guides"><div class="side-group"><p class="side-title">Developers</p><ul><li><a href="../developers/index.html"><i class="ic ic-book" aria-hidden="true"></i>Overview</a></li><li><a href="../developers/quickstart.html"><i class="ic ic-bolt" aria-hidden="true"></i>Quickstart</a></li><li><a href="../developers/cli.html"><i class="ic ic-terminal" aria-hidden="true"></i>CLI reference</a></li><li><a href="../developers/agents.html"><i class="ic ic-agent" aria-hidden="true"></i>Agents and MCP</a></li><li><a href="../developers/api.html"><i class="ic ic-code" aria-hidden="true"></i>References and API</a></li></ul></div><div class="side-group current"><p class="side-title">Guides</p><ul><li><a href="index.html"><i class="ic ic-grid" aria-hidden="true"></i>All guides</a></li><li><a href="index.html#env"><i class="ic ic-fileenv" aria-hidden="true"></i>Env files</a></li><li><a href="index.html#agents"><i class="ic ic-sparkles" aria-hidden="true"></i>Coding agents</a></li><li><a href="index.html#deploy"><i class="ic ic-upload" aria-hidden="true"></i>Deploying</a></li><li><a href="index.html#everyday" class="here"><i class="ic ic-macs" aria-hidden="true"></i>Everyday use</a></li></ul></div></nav>
     <article class="doc">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Pistachio</a></li><li><a href="index.html">Guides</a></li><li><span aria-current="page">Save from Safari</span></li></ol></nav>
@@ -223,8 +223,8 @@
 </li>
 <li>
 <h3>Approve and copy the reference</h3>
-<p>The app asks you to approve, and shows the page's site. After the save, the panel shows the <code>pistachio://</code> reference, ready to copy, and a new item's note says where it came from. Saving over an existing item keeps the old value in its history.</p>
-<figure class="code"><figcaption><span>Example reference</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="text">STRIPE_KEY=pistachio://shop/development/STRIPE_KEY</code></pre></figure>
+<p>The app asks you to approve, and shows the page's site. After the save, the panel shows the <code>latchkey://</code> reference, ready to copy, and a new item's note says where it came from. Saving over an existing item keeps the old value in its history.</p>
+<figure class="code"><figcaption><span>Example reference</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="text">STRIPE_KEY=latchkey://shop/development/STRIPE_KEY</code></pre></figure>
 </li>
 <li>
 <h3>Fill it back in later</h3>
@@ -246,6 +246,11 @@
     <section class="next" aria-labelledby="next-title">
       <h2 id="next-title">Related</h2>
       <div class="card-grid g2"><a class="card" href="env-files-without-secrets.html"><span class="cico" aria-hidden="true"><i class="ic ic-fileenv"></i></span><b>Keep API keys out of your .env files</b><span>Move values into iCloud Keychain and leave references in the file.</span></a><a class="card" href="duplicate-api-keys.html"><span class="cico" aria-hidden="true"><i class="ic ic-copy"></i></span><b>Find the same API key in many projects</b><span>Find reused keys and give production its own.</span></a></div>
+      <p><strong>Related reading</strong></p>
+      <ul>
+        <li><a href="../articles/how-a-browser-recognizes-an-unfamiliar-key.html">How Does a Browser Recognize a Key It Has Never Seen?</a></li>
+      </ul>
+
     </section>
     </article>
   </main>

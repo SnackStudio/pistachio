@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Find the same API key in many projects · Pistachio</title>
-  <meta name="description" content="Use pst duplicates to find one API key reused across projects and environments, give production its own key, and combine the rest into one item.">
+  <meta name="description" content="Use pistachio duplicates to find one API key reused across projects and environments, give production its own key, and combine the rest into one item.">
   <link rel="canonical" href="https://secretsinashell.com/guides/duplicate-api-keys.html">
   <meta property="og:url" content="https://secretsinashell.com/guides/duplicate-api-keys.html">
   <meta property="og:type" content="article">
@@ -15,7 +15,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Find the same API key in many projects. Pistachio, a Mac app from Snack Studio.">
   <meta property="og:title" content="Find the same API key in many projects · Pistachio">
-  <meta property="og:description" content="Use pst duplicates to find one API key reused across projects and environments, give production its own key, and combine the rest into one item.">
+  <meta property="og:description" content="Use pistachio duplicates to find one API key reused across projects and environments, give production its own key, and combine the rest into one item.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fafaf6" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#151b17" media="(prefers-color-scheme: dark)">
@@ -34,7 +34,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:image:type" content="image/jpeg">
   <meta name="twitter:title" content="Find the same API key in many projects · Pistachio">
-  <meta name="twitter:description" content="Use pst duplicates to find one API key reused across projects and environments, give production its own key, and combine the rest into one item.">
+  <meta name="twitter:description" content="Use pistachio duplicates to find one API key reused across projects and environments, give production its own key, and combine the rest into one item.">
   <meta name="twitter:image" content="https://secretsinashell.com/social/guides-duplicate-api-keys.jpg">
   <meta name="twitter:image:alt" content="Find the same API key in many projects. Pistachio, a Mac app from Snack Studio.">
   <meta property="article:author" content="https://zachshallbetter.com/">
@@ -61,7 +61,7 @@
       "@id": "https://secretsinashell.com/guides/duplicate-api-keys.html#webpage",
       "url": "https://secretsinashell.com/guides/duplicate-api-keys.html",
       "name": "Find the same API key in many projects · Pistachio",
-      "description": "Use pst duplicates to find one API key reused across projects and environments, give production its own key, and combine the rest into one item.",
+      "description": "Use pistachio duplicates to find one API key reused across projects and environments, give production its own key, and combine the rest into one item.",
       "inLanguage": "en",
       "isPartOf": {
         "@id": "https://secretsinashell.com/#website"
@@ -114,7 +114,7 @@
       "@type": "TechArticle",
       "@id": "https://secretsinashell.com/guides/duplicate-api-keys.html#article",
       "headline": "Find the same API key in many projects",
-      "description": "Use pst duplicates to find one API key reused across projects and environments, give production its own key, and combine the rest into one item.",
+      "description": "Use pistachio duplicates to find one API key reused across projects and environments, give production its own key, and combine the rest into one item.",
       "url": "https://secretsinashell.com/guides/duplicate-api-keys.html",
       "datePublished": "2026-11-14",
       "author": {
@@ -192,7 +192,7 @@
   </header>
 
   <main id="main" class="wrap docs guides">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <nav class="side" aria-label="Developers and guides"><div class="side-group"><p class="side-title">Developers</p><ul><li><a href="../developers/index.html"><i class="ic ic-book" aria-hidden="true"></i>Overview</a></li><li><a href="../developers/quickstart.html"><i class="ic ic-bolt" aria-hidden="true"></i>Quickstart</a></li><li><a href="../developers/cli.html"><i class="ic ic-terminal" aria-hidden="true"></i>CLI reference</a></li><li><a href="../developers/agents.html"><i class="ic ic-agent" aria-hidden="true"></i>Agents and MCP</a></li><li><a href="../developers/api.html"><i class="ic ic-code" aria-hidden="true"></i>References and API</a></li></ul></div><div class="side-group current"><p class="side-title">Guides</p><ul><li><a href="index.html"><i class="ic ic-grid" aria-hidden="true"></i>All guides</a></li><li><a href="index.html#env" class="here"><i class="ic ic-fileenv" aria-hidden="true"></i>Env files</a></li><li><a href="index.html#agents"><i class="ic ic-sparkles" aria-hidden="true"></i>Coding agents</a></li><li><a href="index.html#deploy"><i class="ic ic-upload" aria-hidden="true"></i>Deploying</a></li><li><a href="index.html#everyday"><i class="ic ic-macs" aria-hidden="true"></i>Everyday use</a></li></ul></div></nav>
     <article class="doc">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Pistachio</a></li><li><a href="index.html">Guides</a></li><li><span aria-current="page">Duplicate keys</span></li></ol></nav>
@@ -201,7 +201,7 @@
       <p class="lede">Over time one key gets pasted into several projects, and the production key often ends up in a development file too. Pistachio can tell you where the same value is stored twice.</p>
       <p class="byline"><span>By <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a></span><span>Published 14 November 2026</span><span>Needs <a href="../cli.html">the command-line tool</a></span></p>
       <nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#why-it-matters">Why it matters</a></li><li><a href="#find-and-fix-them">Find and fix them</a></li><li><a href="#check-the-result">Check the result</a></li><li><a href="#what-this-doesn-t-do">What this doesn't do</a></li></ul></nav>
-      <div class="short"><p><b>In short</b>Run <code>pst duplicates</code>. It compares values inside Pistachio, groups the items that hold the same one, and prints what to do about each group, with the command to run where one applies: give production its own key, or combine the rest with <code>pst combine</code>.</p></div>
+      <div class="short"><p><b>In short</b>Run <code>pistachio duplicates</code>. It compares values inside Pistachio, groups the items that hold the same one, and prints what to do about each group, with the command to run where one applies: give production its own key, or combine the rest with <code>pistachio combine</code>.</p></div>
 <h2 id="why-it-matters">Why it matters</h2>
 <p>Copies pile up. You import a second project and reuse the key. When production shares a key with development, every place that holds the development copy holds the production key too, and rotating it means finding every copy.</p>
 <p>Pistachio stores each key as an item, so it can compare them. The comparison happens inside the app. You are never shown a value.</p>
@@ -209,19 +209,19 @@
 <ol class="steps">
 <li>
 <h3>Run the check</h3>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst duplicates</code></pre></figure>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio duplicates</code></pre></figure>
 <p>It asks for approval every time, and the approval says it is comparing values. Grants and agent-safe settings do not stand in, and agents cannot ask. Plain values and values shorter than 8 characters are left out. The result is counted by kind at the top, then one group per shared value, each with advice and, where one applies, the command to run. The app does the same under <b>Review › Find Duplicates…</b>.</p>
 </li>
 <li>
 <h3>Give production its own key</h3>
 <p>When production shares a value with another environment, make a new key for production in the service's own dashboard. Pistachio cannot issue it for you. Then save it over the production item. The value is read from standard input or a hidden prompt, and the old one stays as a version.</p>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst set shop/production/STRIPE_KEY</code></pre></figure>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio set shop/production/STRIPE_KEY</code></pre></figure>
 <p>Development keeps the old key, and production now has one of its own.</p>
 </li>
 <li>
 <h3>Combine a key used across projects</h3>
 <p>When the same key sits in several projects, combine the items into one shared item. The IDs here are examples.</p>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst combine shop/development/OPENAI_API_KEY,blog/development/OPENAI_API_KEY --into OPENAI_API_KEY</code></pre></figure>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio combine shop/development/OPENAI_API_KEY,blog/development/OPENAI_API_KEY --into OPENAI_API_KEY</code></pre></figure>
 <p>One approval does the work. Environment records point at the shared item, references are updated in the files the items were imported from, and the originals go to Recently Deleted for 30 days. If the values differ, nothing changes. The suggested name gets the first project as a prefix, such as <code>MANAGER_DATABASE_URL</code>, when another group suggests the same name or a shared item already has it.</p>
 </li>
 <li>
@@ -230,7 +230,7 @@
 </li>
 </ol>
 <h2 id="check-the-result">Check the result</h2>
-<p>Run <code>pst duplicates</code> again to see what is left. For the projects you have not imported yet, <code>pst import --scan ~/Projects --share-identical --dry-run</code> shows which names hold the same value in every file that has them. It needs at least two files.</p>
+<p>Run <code>pistachio duplicates</code> again to see what is left. For the projects you have not imported yet, <code>pistachio import --scan ~/Projects --share-identical --dry-run</code> shows which names hold the same value in every file that has them. It needs at least two files.</p>
 <h2 id="what-this-doesn-t-do">What this doesn't do</h2>
 <ul>
 <li>It finds what Pistachio has stored. An env file that has not been imported is not compared; <a href="pre-commit-secret-check.html">the scan check</a> covers those.</li>

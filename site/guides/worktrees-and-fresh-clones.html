@@ -192,7 +192,7 @@
   </header>
 
   <main id="main" class="wrap docs guides">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <nav class="side" aria-label="Developers and guides"><div class="side-group"><p class="side-title">Developers</p><ul><li><a href="../developers/index.html"><i class="ic ic-book" aria-hidden="true"></i>Overview</a></li><li><a href="../developers/quickstart.html"><i class="ic ic-bolt" aria-hidden="true"></i>Quickstart</a></li><li><a href="../developers/cli.html"><i class="ic ic-terminal" aria-hidden="true"></i>CLI reference</a></li><li><a href="../developers/agents.html"><i class="ic ic-agent" aria-hidden="true"></i>Agents and MCP</a></li><li><a href="../developers/api.html"><i class="ic ic-code" aria-hidden="true"></i>References and API</a></li></ul></div><div class="side-group current"><p class="side-title">Guides</p><ul><li><a href="index.html"><i class="ic ic-grid" aria-hidden="true"></i>All guides</a></li><li><a href="index.html#env" class="here"><i class="ic ic-fileenv" aria-hidden="true"></i>Env files</a></li><li><a href="index.html#agents"><i class="ic ic-sparkles" aria-hidden="true"></i>Coding agents</a></li><li><a href="index.html#deploy"><i class="ic ic-upload" aria-hidden="true"></i>Deploying</a></li><li><a href="index.html#everyday"><i class="ic ic-macs" aria-hidden="true"></i>Everyday use</a></li></ul></div></nav>
     <article class="doc">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Pistachio</a></li><li><a href="index.html">Guides</a></li><li><span aria-current="page">Worktrees and clones</span></li></ol></nav>
@@ -201,7 +201,7 @@
       <p class="lede">A fresh clone or a new git worktree has no .env, because the file was never committed. Copying it from another folder spreads your keys one folder further.</p>
       <p class="byline"><span>By <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a></span><span>Published 14 November 2026</span><span>Needs <a href="../cli.html">the command-line tool</a></span></p>
       <nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#why-the-file-is-missing">Why the file is missing</a></li><li><a href="#set-up-the-new-checkout">Set up the new checkout</a></li><li><a href="#let-an-agent-work-in-the-worktree">Let an agent work in the worktree</a></li><li><a href="#what-this-doesn-t-do">What this doesn't do</a></li></ul></nav>
-      <div class="short"><p><b>In short</b>Run <code>pst project</code> in the new checkout to see which project it is, then either write an env file of references with <code>pst export shop/development --out .env.local</code> or skip the file and start the app with <code>pst run --env shop/development -- npm run dev</code>.</p></div>
+      <div class="short"><p><b>In short</b>Run <code>pistachio project</code> in the new checkout to see which project it is, then either write an env file of references with <code>pistachio export shop/development --out .env.local</code> or skip the file and start the app with <code>pistachio run --env shop/development -- npm run dev</code>.</p></div>
 <h2 id="why-the-file-is-missing">Why the file is missing</h2>
 <p>An env file is gitignored, so it stays in the folder where you made it. <code>git worktree add</code> and <code>git clone</code> give you the tracked files only. The usual fix is to copy the old file across, and every copy is another place a key can leak from.</p>
 <p>Pistachio keeps a record for each environment: its variables, each pointing at a stored item or holding a plain setting such as <code>PORT=3000</code>. The record belongs to the project, not to a folder, so a new checkout can use it. The examples below use an example project called <code>shop</code>.</p>
@@ -210,32 +210,32 @@
 <li>
 <h3>Ask which project this is</h3>
 <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">cd ~/Projects/_worktrees/shop/fix-checkout
-pst project</code></pre></figure>
+pistachio project</code></pre></figure>
 <p>Pistachio matches the checkout to a project by its Git remotes, read from git's config and never with credentials. It shows the matching project, its environments, and a suggested <code>export</code> command.</p>
 </li>
 <li>
 <h3>Link the checkout if nothing matches</h3>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst project link shop</code></pre></figure>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio project link shop</code></pre></figure>
 <p>This remembers the checkout's <code>origin</code> as project <code>shop</code> and asks you first. Use <code>--remote R</code> to name another remote. After that, a clone in any folder resolves to <code>shop</code>, and an import from it names items after the project rather than the folder.</p>
 </li>
 <li>
 <h3>Write an env file of references</h3>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst export shop/development --out .env.local</code></pre></figure>
-<p>The file holds <code>pistachio://</code> references and plain settings, sorted by name, and no values. If the file already exists, it is left alone and the variables that would change are named. <a href="merge-into-an-existing-env-file.html">Merge into an existing .env file</a> covers that case.</p>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio export shop/development --out .env.local</code></pre></figure>
+<p>The file holds <code>latchkey://</code> references and plain settings, sorted by name, and no values. If the file already exists, it is left alone and the variables that would change are named. <a href="merge-into-an-existing-env-file.html">Merge into an existing .env file</a> covers that case.</p>
 <figure class="code"><figcaption><span>.env.local, after</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="text"># Pistachio environment shop/development
-DATABASE_URL=pistachio://shop/development/DATABASE_URL
+DATABASE_URL=latchkey://shop/development/DATABASE_URL
 PORT=3000
-STRIPE_KEY=pistachio://shop/development/STRIPE_KEY</code></pre></figure>
+STRIPE_KEY=latchkey://shop/development/STRIPE_KEY</code></pre></figure>
 </li>
 <li>
 <h3>Or run without a file</h3>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst run --env shop/development -- npm run dev</code></pre></figure>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio run --env shop/development -- npm run dev</code></pre></figure>
 <p><code>--env</code> sets the environment's variables from its record when the command starts. Nothing is written to the folder. Without a record for that environment, it loads what the older lookup finds and says so.</p>
 </li>
 </ol>
 <h2 id="let-an-agent-work-in-the-worktree">Let an agent work in the worktree</h2>
 <p>If a coding agent works in the new worktree, a grant for the main repository's folder covers it. Grants cover the folder, the folders inside it and that repository's worktrees.</p>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst grant &#x27;shop/development/*&#x27; --folder ~/Projects/shop --for 2h</code></pre></figure>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio grant &#x27;shop/development/*&#x27; --folder ~/Projects/shop --for 2h</code></pre></figure>
 <p>The grant asks once, lasts two hours here; <code>--for always</code> makes one that lasts until you revoke it. See <a href="coding-agents-and-api-keys.html">Give coding agents API keys safely</a>.</p>
 <h2 id="what-this-doesn-t-do">What this doesn't do</h2>
 <ul>
@@ -243,12 +243,17 @@ STRIPE_KEY=pistachio://shop/development/STRIPE_KEY</code></pre></figure>
 <li>A match through a remote other than <code>origin</code>, as a fork has, is flagged and never taken as the project.</li>
 <li>Values are still released only after approval, unless an item is agent-safe or a grant covers it.</li>
 <li>A file written without <code>--values</code> holds references, not values, so it needs Pistachio to fill them in when a command starts.</li>
-<li>If an environment has no record yet, <code>pst env migrate</code> builds one from what Pistachio already knows. Variables found through old file locations stay unconfirmed until you run <code>pst env confirm</code>.</li>
+<li>If an environment has no record yet, <code>pistachio env migrate</code> builds one from what Pistachio already knows. Variables found through old file locations stay unconfirmed until you run <code>pistachio env confirm</code>.</li>
 </ul>
 <p>See the <a href="../developers/cli.html#environments">environments</a> and <a href="../developers/cli.html#export">export</a> reference.</p>
     <section class="next" aria-labelledby="next-title">
       <h2 id="next-title">Related</h2>
       <div class="card-grid g2"><a class="card" href="merge-into-an-existing-env-file.html"><span class="cico" aria-hidden="true"><i class="ic ic-merge"></i></span><b>Merge into an existing .env file</b><span>Add variables to a .env and keep your comments and order.</span></a><a class="card" href="coding-agents-and-api-keys.html"><span class="cico" aria-hidden="true"><i class="ic ic-sparkles"></i></span><b>Give coding agents API keys without handing them over</b><span>Approvals, grants, and keys an agent can use but never read.</span></a></div>
+      <p><strong>Related reading</strong></p>
+      <ul>
+        <li><a href="../articles/how-a-fresh-clone-finds-its-project.html">How Does a Fresh Clone Know Which Project It Is?</a></li>
+      </ul>
+
     </section>
     </article>
   </main>

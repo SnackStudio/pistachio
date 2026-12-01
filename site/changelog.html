@@ -153,7 +153,7 @@
   </header>
 
   <main id="main" class="wrap">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <article class="doc">
       <h1>Changelog</h1>
       <p class="lede">What changed in each version of Pistachio, newest first. The app shows the same notes once after it updates, and again from <b>What's New…</b> in the app menu.</p>
@@ -209,7 +209,7 @@
 <h3>Export</h3>
 <ul><li><code>pst export PROJECT/ENV --out FILE --merge</code> updates the variables Pistachio manages in an existing env file, appends the missing ones and keeps every other byte (comments, order, other variables, line endings). It lists the names it adds and updates first and asks to go ahead, unless <code>--yes</code>.</li><li><b>Export Environment…</b> in the app writes an env file of references or values, with the same checks as the command and the same merge.</li><li><code>pst export PROJECT/ENV --values --clipboard</code> and <b>Copy Environment as .env…</b> copy an environment as an env block for dashboards that take a pasted one. Each copy asks, naming the environment and the clipboard; it stays on this Mac, is hidden from clipboard managers and clears after 60 seconds. Agents and Safari can&#x27;t copy. The log says &quot;copied to the clipboard&quot;.</li></ul>
 <h3>App</h3>
-<ul><li>The direct download updates itself with Sparkle: <b>Pistachio › Check for Updates…</b>, and <b>Check for updates automatically</b> in Settings. It reads https://secretsinashell.com/appcast.xml and sends no system profile. The App Store build has no updater. <code>scripts/release.sh</code> signs the disk image and writes <code>site/appcast.xml</code> when Sparkle&#x27;s <code>sign_update</code> and key are available.</li><li><b>Help</b> menu: Pistachio Help, Privacy Policy, Terms of Use and Report a Security Issue.</li><li>App Store build: Pistachio for Safari carries its own privacy manifest (no tracking, no data collected, no required-reason API), and <code>packaging/app-store/listing.md</code> drafts the store listing.</li></ul>
+<ul><li>The direct download updates itself with Sparkle: <b>Pistachio › Check for Updates…</b>, and <b>Check for updates automatically</b> in Settings. It reads https://latchkey.snackstud.io/appcast.xml and sends no system profile. The App Store build has no updater. <code>scripts/release.sh</code> signs the disk image and writes <code>site/appcast.xml</code> when Sparkle&#x27;s <code>sign_update</code> and key are available.</li><li><b>Help</b> menu: Pistachio Help, Privacy Policy, Terms of Use and Report a Security Issue.</li><li>App Store build: Pistachio for Safari carries its own privacy manifest (no tracking, no data collected, no required-reason API), and <code>packaging/app-store/listing.md</code> drafts the store listing.</li></ul>
 
       <h2 id="v0.2.1">0.2.1</h2>
       <p class="fine">12 November 2026</p>

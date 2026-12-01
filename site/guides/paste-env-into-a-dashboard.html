@@ -192,7 +192,7 @@
   </header>
 
   <main id="main" class="wrap docs guides">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <nav class="side" aria-label="Developers and guides"><div class="side-group"><p class="side-title">Developers</p><ul><li><a href="../developers/index.html"><i class="ic ic-book" aria-hidden="true"></i>Overview</a></li><li><a href="../developers/quickstart.html"><i class="ic ic-bolt" aria-hidden="true"></i>Quickstart</a></li><li><a href="../developers/cli.html"><i class="ic ic-terminal" aria-hidden="true"></i>CLI reference</a></li><li><a href="../developers/agents.html"><i class="ic ic-agent" aria-hidden="true"></i>Agents and MCP</a></li><li><a href="../developers/api.html"><i class="ic ic-code" aria-hidden="true"></i>References and API</a></li></ul></div><div class="side-group current"><p class="side-title">Guides</p><ul><li><a href="index.html"><i class="ic ic-grid" aria-hidden="true"></i>All guides</a></li><li><a href="index.html#env" class="here"><i class="ic ic-fileenv" aria-hidden="true"></i>Env files</a></li><li><a href="index.html#agents"><i class="ic ic-sparkles" aria-hidden="true"></i>Coding agents</a></li><li><a href="index.html#deploy"><i class="ic ic-upload" aria-hidden="true"></i>Deploying</a></li><li><a href="index.html#everyday"><i class="ic ic-macs" aria-hidden="true"></i>Everyday use</a></li></ul></div></nav>
     <article class="doc">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Pistachio</a></li><li><a href="index.html">Guides</a></li><li><span aria-current="page">Paste into a dashboard</span></li></ol></nav>
@@ -201,7 +201,7 @@
       <p class="lede">Hosting dashboards let you paste a whole env block. The usual route is to save the values to a file, open it, copy it and forget to delete it. You can skip the file.</p>
       <p class="byline"><span>By <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a></span><span>Published 14 November 2026</span><span>Needs <a href="../cli.html">the command-line tool</a></span></p>
       <nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#why-a-file-is-the-wrong-middle-step">Why a file is the wrong middle step</a></li><li><a href="#copy-and-paste">Copy and paste</a></li><li><a href="#the-same-thing-in-the-app">The same thing in the app</a></li><li><a href="#when-you-want-a-file-or-a-push-instead">When you want a file or a push instead</a></li><li><a href="#what-this-doesn-t-do">What this doesn't do</a></li></ul></nav>
-      <div class="short"><p><b>In short</b>Run <code>pst export shop/production --values --clipboard</code>. Approve it, paste into the dashboard, and the copy clears itself after 60 seconds. In the app, use <b>Copy Environment as .env…</b>. No file is written.</p></div>
+      <div class="short"><p><b>In short</b>Run <code>pistachio export shop/production --values --clipboard</code>. Approve it, paste into the dashboard, and the copy clears itself after 60 seconds. In the app, use <b>Copy Environment as .env…</b>. No file is written.</p></div>
 <h2 id="why-a-file-is-the-wrong-middle-step">Why a file is the wrong middle step</h2>
 <p>A plain-text <code>.env.production</code> holds every value in the open. It sits in your folder, in backups and in cloud-synced directories until you remember to delete it. The dashboard only needs the text once.</p>
 <p>The examples use an example project called <code>shop</code> with a <code>production</code> environment.</p>
@@ -209,7 +209,7 @@
 <ol class="steps">
 <li>
 <h3>Copy the environment</h3>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst export shop/production --values --clipboard</code></pre></figure>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio export shop/production --values --clipboard</code></pre></figure>
 <p>Pistachio builds the env block from the environment's record: its stored values and its plain settings. It asks for approval every time, naming the environment and saying the values go to the clipboard. No grant, agent-safe setting or earlier approval stands in for that.</p>
 </li>
 <li>
@@ -225,8 +225,8 @@
 <p>Open an item in the environment, then choose <b>Edit › Copy Environment as .env…</b>. The approval names the environment, the clipboard and when it clears. The clear time is 60 seconds unless you changed it in <b>Settings › Privacy &amp; Approval</b>, where you can pick 15, 30, 60 or 120 seconds.</p>
 <h2 id="when-you-want-a-file-or-a-push-instead">When you want a file or a push instead</h2>
 <p>If you do need a file, <code>--values --out FILE</code> writes one readable only by you. Inside a Git checkout the file must be ignored and untracked, or nothing is asked or written. A file in a folder that syncs to iCloud Drive, Dropbox, Google Drive or OneDrive gets a warning, because the values would leave the Mac.</p>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst export shop/production --values --out .env.production.local</code></pre></figure>
-<p>If the environment is linked to Vercel, GitHub, Railway or Fly, <code>pst push shop/production</code> sends the values directly. It asks every time, and production needs its own confirmation in the app. See <a href="push-to-deployment-platforms.html">Push to deployment platforms</a>.</p>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio export shop/production --values --out .env.production.local</code></pre></figure>
+<p>If the environment is linked to Vercel, GitHub, Railway or Fly, <code>pistachio push shop/production</code> sends the values directly. It asks every time, and production needs its own confirmation in the app. See <a href="push-to-deployment-platforms.html">Push to deployment platforms</a>.</p>
 <h2 id="what-this-doesn-t-do">What this doesn't do</h2>
 <ul>
 <li>A copy cannot be traced afterwards. The access log records "copied to the clipboard", never the values or where they went.</li>

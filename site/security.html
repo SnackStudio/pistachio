@@ -191,7 +191,7 @@
   </header>
 
   <main id="main" class="wrap sec">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <section class="page-hero" aria-labelledby="title">
       <div>
         <h1 id="title">What Pistachio protects, and where it <span class="halts">stops</span></h1>
@@ -206,7 +206,7 @@
           <div class="canvas">
             <div class="mw tty" style="left:12px;top:12px;width:576px;height:316px">
               <div class="mw-bar"><i></i><i></i><i></i><span>Terminal — ~/Projects/shop</span></div>
-<pre id="dir-tty"><span class="l"><span class="p">~/Projects/shop $</span> git show HEAD:.env.local</span><span class="l">DATABASE_URL=pistachio://shop/development/DATABASE_URL</span><span class="l">STRIPE_KEY=pistachio://shop/development/STRIPE_KEY</span><span class="l"><span class="p">~/Projects/shop $</span> node scripts/sync.js</span><span class="l"><span class="err">refused: shop/development/STRIPE_KEY (not agent-safe, not approved, no grant)</span></span></pre>
+<pre id="dir-tty"><span class="l"><span class="p">~/Projects/shop $</span> git show HEAD:.env.local</span><span class="l">DATABASE_URL=latchkey://shop/development/DATABASE_URL</span><span class="l">STRIPE_KEY=latchkey://shop/development/STRIPE_KEY</span><span class="l"><span class="p">~/Projects/shop $</span> node scripts/sync.js</span><span class="l"><span class="err">refused: shop/development/STRIPE_KEY (not agent-safe, not approved, no grant)</span></span></pre>
             </div>
             <span class="tagnote off" id="dir-note" style="left:300px;top:150px">A committed reference shows a name, never the value</span>
             <div class="sheet off" id="dir-panel" style="left:120px;top:34px;width:360px">
@@ -219,7 +219,7 @@
             <svg class="cursor" viewBox="0 0 18 22" style="transform:translate(480px,300px)"><path d="M1.5 1.5v16.2l4.2-4 2.7 6.3 2.8-1.2-2.7-6.2h5.9z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>
           </div>
         </div>
-        <p class="fine wide-cap">A reference in a committed file names the item and nothing more. A script that asks Pistachio directly, instead of through the signed <code>pst</code> tool, is named by its path with a warning, and is refused unless you allow it. The scene uses example data.</p>
+        <p class="fine wide-cap">A reference in a committed file names the item and nothing more. A script that asks Pistachio directly, instead of through the signed <code>pistachio</code> tool, is named by its path with a warning, and is refused unless you allow it. The scene uses example data.</p>
       </div>
     </section>
 
@@ -227,7 +227,7 @@
     <div class="shead"><h2 id="distinctions-title">Six distinctions worth knowing</h2></div>
     <ul class="card-grid g3">
       <li class="card"><span class="cico" aria-hidden="true"><i class="ic ic-safe"></i></span><b>The keychain protects stored values, not released ones.</b><span>Once a command has a value, it's in that command's memory and environment, and Pistachio can't control what it does with it: print it, write it to a file or send it on. Masking catches exact copies in output, not changed ones.</span></li>
-      <li class="card"><span class="cico" aria-hidden="true"><i class="ic ic-link"></i></span><b>A reference names a secret; it doesn't grant access to it.</b><span><code>pistachio://shop/development/STRIPE_KEY</code> in a committed file reveals a name. Reading the item still needs it to be agent-safe, a grant covering the caller, or your approval.</span></li>
+      <li class="card"><span class="cico" aria-hidden="true"><i class="ic ic-link"></i></span><b>A reference names a secret; it doesn't grant access to it.</b><span><code>latchkey://shop/development/STRIPE_KEY</code> in a committed file reveals a name. Reading the item still needs it to be agent-safe, a grant covering the caller, or your approval.</span></li>
       <li class="card"><span class="cico" aria-hidden="true"><i class="ic ic-shield"></i></span><b>A proxy hides a key without narrowing what it can do.</b><span>With <code>--proxy</code> the command never holds the OpenAI or Anthropic key, but it can still make any call that key allows through the proxy. <code>--proxy-models</code> and <code>--proxy-requests</code> narrow that.</span></li>
       <li class="card"><span class="cico" aria-hidden="true"><i class="ic ic-cloud"></i></span><b>iCloud Keychain sync is separate from agent authorization.</b><span>Items and environment records sync to your Macs. Grants don't: each is kept on the Mac where you made it.</span></li>
       <li class="card"><span class="cico" aria-hidden="true"><i class="ic ic-pulse"></i></span><b>The access log records releases, not provider-side use.</b><span>It shows what Pistachio gave to which program, from where. What that program then did at the service is the service's record.</span></li>
@@ -286,9 +286,9 @@
     <div class="tablebox"><table>
       <thead><tr><th>Path</th><th>What the command holds</th><th>What it protects</th></tr></thead>
       <tbody>
-        <tr><td data-th="Path"><code>pst run</code></td><td data-th="What the command holds">The value, in its environment</td><td data-th="What it protects">Files and transcripts hold references; output that repeats an exact value of 6 characters or more is masked.</td></tr>
-        <tr><td data-th="Path"><code>--proxy</code></td><td data-th="What the command holds">A random placeholder and a base URL on 127.0.0.1</td><td data-th="What it protects">The OpenAI or Anthropic key stays in the signed <code>pst</code> process and goes only to the provider's own host. Requests without that run's placeholder are refused; upstream redirects aren't followed.</td></tr>
-        <tr><td data-th="Path"><code>--aws-session</code></td><td data-th="What the command holds">STS credentials that expire (15 minutes by default)</td><td data-th="What it protects">The long-lived AWS key stays in <code>pst run</code>. A leaked value soon stops working.</td></tr>
+        <tr><td data-th="Path"><code>pistachio run</code></td><td data-th="What the command holds">The value, in its environment</td><td data-th="What it protects">Files and transcripts hold references; output that repeats an exact value of 6 characters or more is masked.</td></tr>
+        <tr><td data-th="Path"><code>--proxy</code></td><td data-th="What the command holds">A random placeholder and a base URL on 127.0.0.1</td><td data-th="What it protects">The OpenAI or Anthropic key stays in the signed <code>pistachio</code> process and goes only to the provider's own host. Requests without that run's placeholder are refused; upstream redirects aren't followed.</td></tr>
+        <tr><td data-th="Path"><code>--aws-session</code></td><td data-th="What the command holds">STS credentials that expire (15 minutes by default)</td><td data-th="What it protects">The long-lived AWS key stays in <code>pistachio run</code>. A leaked value soon stops working.</td></tr>
         <tr><td data-th="Path"><code>--file</code></td><td data-th="What the command holds">The path of a temporary file</td><td data-th="What it protects">The file is in a new folder only you can open, readable only by you, and deleted when the command exits.</td></tr>
         <tr><td data-th="Path"><code>export --values</code></td><td data-th="What the command holds">A plain-text file</td><td data-th="What it protects">Asks every time, naming the file; nothing stands in for that approval. Written readable only by you and renamed into place. Agents can't use it.</td></tr>
       </tbody>
@@ -304,13 +304,13 @@
 
     <section class="section feature" id="log" aria-labelledby="log-title" data-hue="amber">
       <div class="copy"><h2 id="log-title">The access log</h2>
-        <p>Every read, change, grant, move, import and push is logged with the program chain and folder. Stored values aren't logged; likely secrets in command arguments are replaced with <code>&lt;redacted&gt;</code>, which is heuristic, so keep values out of command arguments. Each entry carries a keyed hash (HMAC-SHA256) of itself and the one before it, with the key kept in the keychain, so <code>pst log --verify</code> finds an entry that was changed, removed or added, or a log cut short. It can't stop a program running as you from deleting the file, only show that it happened.</p>
+        <p>Every read, change, grant, move, import and push is logged with the program chain and folder. Stored values aren't logged; likely secrets in command arguments are replaced with <code>&lt;redacted&gt;</code>, which is heuristic, so keep values out of command arguments. Each entry carries a keyed hash (HMAC-SHA256) of itself and the one before it, with the key kept in the keychain, so <code>pistachio log --verify</code> finds an entry that was changed, removed or added, or a log cut short. It can't stop a program running as you from deleting the file, only show that it happened.</p>
       </div>
       <div class="scene-wrap" data-scene="log" style="--w:600;--h:260;--pw:360;--ph:270" aria-hidden="true">
         <div class="canvas">
           <div class="mw tty" style="left:12px;top:12px;width:576px;height:236px">
             <div class="mw-bar"><i></i><i></i><i></i><span>Terminal — ~/Projects/shop</span></div>
-<pre id="log-tty"><span class="l"><span class="p">~/Projects/shop $</span> pst history shop/development/STRIPE_KEY</span><span class="l">1   Nov 11, 2026 at 3:20 PM  replaced  by zsh › Terminal</span><span class="l"><span class="d">Kept: the last 10 per item. `pistachio restore shop/development/STRIPE_KEY --version N` puts one back.</span></span><span class="l"><span class="p">~/Projects/shop $</span> pst log --verify</span><span class="l"><span class="ok">intact: 412 signed entries</span></span></pre>
+<pre id="log-tty"><span class="l"><span class="p">~/Projects/shop $</span> pistachio history shop/development/STRIPE_KEY</span><span class="l">1   Nov 11, 2026 at 3:20 PM  replaced  by zsh › Terminal</span><span class="l"><span class="d">Kept: the last 10 per item. `pistachio restore shop/development/STRIPE_KEY --version N` puts one back.</span></span><span class="l"><span class="p">~/Projects/shop $</span> pistachio log --verify</span><span class="l"><span class="ok">intact: 412 signed entries</span></span></pre>
           </div>
         </div>
       </div>
@@ -341,7 +341,7 @@
     <ul>
       <li><b>Anything running as you can ask.</b> The socket is open to every process in your user account. Agent-safe items and grants are released to any program that asks from the right place, so keep them narrow and short.</li>
       <li><b>A released value is out of Pistachio's hands.</b> A command can write it to a file, send it over the network or transform it. Masking only hides exact copies.</li>
-      <li><b><code>pst get</code> prints the value.</b> Keep agents away from it with your agent instructions or a hook that refuses it.</li>
+      <li><b><code>pistachio get</code> prints the value.</b> Keep agents away from it with your agent instructions or a hook that refuses it.</li>
       <li><b>The same Mac account.</b> Malware running as you could ask for approvals until you click one, or read a temporary key file while the command runs. Pistachio raises the bar; it doesn't replace a clean machine.</li>
       <li><b>History keeps old values</b> for up to 30 days after deletion, or until there are more than 10 versions. Use Forget History when an old value shouldn't linger, and rotate leaked keys at the service either way.</li>
       <li><b>An exported file is a plain copy.</b> Delete it when you're done, and keep it out of Git.</li>
@@ -363,6 +363,12 @@
         <p><span class="cta-lead">Keep your projects, credentials and coding agents working together, with access you can inspect and control. </span>Pistachio is free to download and use, and the core is meant to stay free. Pro will add more for a one-time price in the Mac App Store.</p>
       </div>
       <div class="cta-actions"><a class="button primary" href="https://github.com/zachshallbetter/latchkey/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a><a class="button secondary" href="pricing.html#pro"><i class="ic ic-star" aria-hidden="true"></i>See what Pro adds</a></div>
+    </section>
+    <section class="section" aria-labelledby="article-reading-title">
+      <h2 id="article-reading-title">Related articles</h2>
+      <ul>
+        <li><a href="articles/what-locks-when-you-lock-pistachio.html">What Locks When You Lock Pistachio?</a></li>
+      </ul>
     </section>
   </main>
 

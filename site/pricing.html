@@ -216,7 +216,7 @@
   </header>
 
   <main id="main" class="wrap pr">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <section class="page-hero" aria-labelledby="title" style="margin-top:0">
       <div>
       <h1 id="title"><span class="stays">Free</span> to use. Pro for the work it saves.</h1>
@@ -233,8 +233,8 @@
         <p class="price">$0</p>
         <p class="terms">Available now. Free for every developer.</p>
         <ul>
-          <li>iCloud Keychain storage and <code>pistachio://</code> references</li>
-          <li>Env file import and <code>pst run</code></li>
+          <li>iCloud Keychain storage and <code>latchkey://</code> references</li>
+          <li>Env file import and <code>pistachio run</code></li>
           <li>Approvals, grants and the security protections</li>
           <li>The CLI, the MCP server and the key proxy</li>
           <li>Exporting references and your own values</li>
@@ -318,7 +318,7 @@
           <div class="canvas">
             <div class="mw tty" style="left:12px;top:12px;width:576px;height:336px">
               <div class="mw-bar"><i></i><i></i><i></i><span>Terminal</span></div>
-<pre id="inv-tty"><span class="l"><span class="p">~ $</span> pst import --scan ~/Projects --share-identical --rewrite</span><span class="l">recorded api/development, blog/development, shop/development</span><span class="l">imported 10 new</span><span class="l">rewrote ~/Projects/api/.env: 3 now pistachio://ID</span><span class="l">rewrote ~/Projects/api/.env.local: 4 now pistachio://ID</span><span class="l">rewrote ~/Projects/blog/.env: 2 now pistachio://ID</span><span class="l">rewrote ~/Projects/shop/.env.local: 4 now pistachio://ID</span></pre>
+<pre id="inv-tty"><span class="l"><span class="p">~ $</span> pistachio import --scan ~/Projects --share-identical --rewrite</span><span class="l">recorded api/development, blog/development, shop/development</span><span class="l">imported 10 new</span><span class="l">rewrote ~/Projects/api/.env: 3 now latchkey://ID</span><span class="l">rewrote ~/Projects/api/.env.local: 4 now latchkey://ID</span><span class="l">rewrote ~/Projects/blog/.env: 2 now latchkey://ID</span><span class="l">rewrote ~/Projects/shop/.env.local: 4 now latchkey://ID</span></pre>
             </div>
           </div>
         </div>

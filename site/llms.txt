@@ -1,12 +1,12 @@
 # Pistachio
 
 > Your projects move; your secrets don't. Pistachio keeps API keys, database URLs and key files in iCloud Keychain;
-> project files keep pistachio:// references; Pistachio fills the values in when a command starts, after the owner
+> project files keep latchkey:// references; Pistachio fills the values in when a command starts, after the owner
 > approves with Touch ID, Apple Watch or their password, or under a grant they made. For developers and the coding
 > agents they run. This file is everything an agent needs to work with it; the full text of every page is at
 > https://secretsinashell.com/llms-full.txt.
 
-- Platform: a Mac app, macOS 15 or later, with a command-line tool, `pistachio` (`pst` for short).
+- Platform: a Mac app, macOS 15 or later, with a command-line tool, `pistachio` (`pistachio` for short).
 - Storage: iCloud Keychain, in Pistachio's own access group, synced to the owner's Macs. No Pistachio server or account.
 - Price: free to download and use, and the core is meant to stay free. Pistachio Pro is a planned one-time purchase in the Mac
   App Store version; it isn't on sale.
@@ -18,25 +18,25 @@
 
 Put this in CLAUDE.md, AGENTS.md or your instructions, and follow it:
 
-> Secrets are in Pistachio. Env files hold `pistachio://` references, not values. Run anything that needs secrets as
-> `pst run --env-file .env.local -- <command>` or `pst run --env <project>/<environment> -- <command>`.
-> Never run `pst get`, never print the environment, and never read or write values in `.env` files. If
+> Secrets are in Pistachio. Env files hold `latchkey://` references, not values. Run anything that needs secrets as
+> `pistachio run --env-file .env.local -- <command>` or `pistachio run --env <project>/<environment> -- <command>`.
+> Never run `pistachio get`, never print the environment, and never read or write values in `.env` files. If
 > `pistachio` exits with 77 (refused) or 66 (missing), stop and ask; don't retry.
 
 - Installing the app, approving reads and making grants are the person's job. Ask them; don't work around a refusal.
-- `pst check --env-file .env.local` (or the MCP tool `pistachio_check`) shows what a run would get without
+- `pistachio check --env-file .env.local` (or the MCP tool `pistachio_check`) shows what a run would get without
   asking, what would ask, and what's missing. Use it before a slow run.
 - Never put a value in a command line, a file, a commit or a chat message. If a key is missing, give the person the
-  command to add it: `pst set <project>/<environment>/<NAME>` (the value is read from a hidden prompt or
+  command to add it: `pistachio set <project>/<environment>/<NAME>` (the value is read from a hidden prompt or
   standard input).
 
 ## Is it installed?
 
-- `pst status` prints where values are kept, how the person approves, item and grant counts and the socket. It
+- `pistachio status` prints where values are kept, how the person approves, item and grant counts and the socket. It
   should say `storage: iCloud Keychain`.
 - If `pistachio` isn't found: the person installs the app (https://github.com/zachshallbetter/latchkey/releases/latest,
   or `brew tap zachshallbetter/latchkey`, `brew trust zachshallbetter/latchkey`, `brew install --cask latchkey`, which
-  adds `pistachio` and `pst` to `~/.local/bin`). With the disk image, they choose Pistachio › Install Command Line Tool….
+  adds `pistachio` and `pistachio` to `~/.local/bin`). With the disk image, they choose Pistachio › Install Command Line Tool….
   With the Mac App Store version, the tool is a separate download: after tapping as above, `brew install latchkey-cli`
   (https://secretsinashell.com/cli.html). `~/.local/bin` must be on the PATH.
 - Exit 69 means the app can't be reached: ask the person to open Pistachio.
@@ -44,19 +44,19 @@ Put this in CLAUDE.md, AGENTS.md or your instructions, and follow it:
 ## Running commands
 
 ```bash
-pst run --env-file .env.local -- npm test
-pst run --env shop/development -- npm run dev           # no env file needed
-pst run --file ASC_KEY_PATH=shop/production/ASC_P8 -- fastlane beta   # a key file, as a temporary path
+pistachio run --env-file .env.local -- npm test
+pistachio run --env shop/development -- npm run dev           # no env file needed
+pistachio run --file ASC_KEY_PATH=shop/production/ASC_P8 -- fastlane beta   # a key file, as a temporary path
 ```
 
-- References: `pistachio://ID` is replaced by the value; `pistachio-file://ID` by the path of a temporary file only the
+- References: `latchkey://ID` is replaced by the value; `pistachio-file://ID` by the path of a temporary file only the
   owner can read, deleted when the command exits.
 - Output is masked: exact copies of secret values (6 characters or longer) are hidden in what the command prints.
   Transformed or encoded copies are not.
 - Exit codes: 0 done; 64 wrong usage (fix the command); 66 no item with that ID (stop, ask the person to add it);
   69 app unreachable (ask them to open Pistachio); 73 a file couldn't be rewritten (stop and report); 77 refused (stop,
   ask them to approve or grant; don't retry); 127 the command couldn't start. On 66 and 77 Pistachio prints the IDs and,
-  for 77, the exact `pst grant` command that would allow them.
+  for 77, the exact `pistachio grant` command that would allow them.
 
 ## Approvals and grants
 
@@ -64,8 +64,8 @@ pst run --file ASC_KEY_PATH=shop/production/ASC_P8 -- fastlane beta   # a key fi
   through, the folder and the command. Several requests in a row from the same agent and folder share one panel and
   one Touch ID, so batching reads costs the person one touch; a refusal still means stop and ask.
 - Before they step away, the person can grant what a job needs:
-  `pst grant 'shop/development/*' --session --for 4h` (ends when the agent quits),
-  `pst grant 'shop/development/*' --command "npm test" --for 2h` (only that command), or
+  `pistachio grant 'shop/development/*' --session --for 4h` (ends when the agent quits),
+  `pistachio grant 'shop/development/*' --command "npm test" --for 2h` (only that command), or
   `--folder ~/Projects/shop --for 2h`. A grant for a repository's folder covers its worktrees.
 - Through MCP, `pistachio_request_grant` asks the person for a grant on items in the agent's folder, for the duration
   you ask (`always` for no time limit); it ends when the agent quits, and can't include production environments or a
@@ -73,22 +73,22 @@ pst run --file ASC_KEY_PATH=shop/production/ASC_P8 -- fastlane beta   # a key fi
 
 ## New clones and worktrees
 
-`.env` files are gitignored, so a fresh clone or worktree has none. `pst project` says which project the
-checkout is (from its Git remotes); `pst export <project>/<environment> --out .env.local` writes an env file of
-references and plain settings, never values; or skip the file with `pst run --env <project>/<environment>`.
+`.env` files are gitignored, so a fresh clone or worktree has none. `pistachio project` says which project the
+checkout is (from its Git remotes); `pistachio export <project>/<environment> --out .env.local` writes an env file of
+references and plain settings, never values; or skip the file with `pistachio run --env <project>/<environment>`.
 
 ## Keys an agent can use but never read
 
-- OpenAI and Anthropic: `pst run --proxy --env-file .env.local -- npm test` gives the command a placeholder key
+- OpenAI and Anthropic: `pistachio run --proxy --env-file .env.local -- npm test` gives the command a placeholder key
   and a local base URL; the real key is added only to requests to the provider. `--proxy-models A,B` and
   `--proxy-requests N` limit which models a run may name and how many requests it may make.
-- AWS: `pst run --aws-session` (or `--aws-role ARN`) gives the command credentials that expire after 15 minutes
+- AWS: `pistachio run --aws-session` (or `--aws-role ARN`) gives the command credentials that expire after 15 minutes
   by default instead of the long-lived key; `--aws-for` sets the time, up to 12 hours.
 
 ## MCP
 
 ```bash
-claude mcp add pistachio -- ~/.local/bin/pst mcp
+claude mcp add pistachio -- ~/.local/bin/pistachio mcp
 ```
 
 - Tools: pistachio_status, pistachio_list (IDs, never values), pistachio_check, pistachio_run (runs a command with
@@ -102,17 +102,17 @@ claude mcp add pistachio -- ~/.local/bin/pst mcp
 {
   "command": "pistachio",
   "args": ["run", "--no-masking", "--", "npx", "-y", "some-mcp-server"],
-  "env": { "SOME_API_KEY": "pistachio://SOME_API_KEY" }
+  "env": { "SOME_API_KEY": "latchkey://SOME_API_KEY" }
 }
 ```
 
 ## Keeping values out of files
 
-- `pst import .env.local --dry-run` shows where each value would go (names and counts, never values);
-  `pst import .env.local --rewrite` saves them with one approval and leaves references in the file. Settings
+- `pistachio import .env.local --dry-run` shows where each value would go (names and counts, never values);
+  `pistachio import .env.local --rewrite` saves them with one approval and leaves references in the file. Settings
   such as PORT and NODE_ENV stay in the file; public values are saved plain; anything unclear is a secret.
-- `pst scan --staged` lists env files a commit would add that still hold plain values (file, line and name,
-  never the value) and exits 1 if there are any. `pst scan --install-hook` adds it as a pre-commit hook.
+- `pistachio scan --staged` lists env files a commit would add that still hold plain values (file, line and name,
+  never the value) and exits 1 if there are any. `pistachio scan --install-hook` adds it as a pre-commit hook.
 
 ## What Pistachio can't do
 

@@ -5,8 +5,8 @@
   --bg:#191c19; --bg-2:#202320; --surface:#252825; --raised:#343834; --ink:#f6f7f2; --muted:#c1c7bd; --line:#474d47;
   --accent:#c6ef61; --accent-ink:#17200d; --accent-soft:#2a3120; --ok:#a5d1ae; --warn:#f0bf82;
   --h-blue:#b2bdcc; --h-green:#b4c49f; --h-teal:#a1cfb9; --h-violet:#c7b4ce; --h-orange:#dfb58e; --h-amber:#d9bf8b; --h-rose:#ddb1b8;
-  --scene-wash:#27292c; --code-bg:#202124; --code-fig:#2b2d30; --code-ink:#e4e5e8; --t-act:#b5c5dc; --t-val:#b8c3ae; --t-dim:#b2b4b7;
-  --pw-bg:#252825; --pw-side:#2c2f2c; --pw-line:#474d47; --pw-ink:#f5f5f7; --pw-muted:#b5b5bb; --pw-accent:#75b7ff; --pw-selected:#2c4059; --pw-control:#0769d3;
+  --scene-wash:#27292c; --code-bg:#202124; --code-fig:#2b2d30; --code-ink:#e4e5e8; --t-act:#b5c5dc; --t-flag:#c9a2ff; --t-val:#b8c3ae; --t-dim:#b2b4b7;
+  --pw-bg:#252825; --pw-side:#2c2f2c; --pw-line:#474d47; --pw-ink:#f5f5f7; --pw-muted:#b5b5bb; --pw-accent:#75b7ff; --pw-accent-ink:#172535; --pw-selected:#2c4059; --pw-control:#0769d3;
   --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;
   --shadow:0 2px 4px #0006,0 14px 36px #0008; --card-shadow:0 2px 12px #0005;
   color-scheme:dark;
@@ -16,9 +16,9 @@
   --accent:#435c40; --accent-ink:#ffffff; --accent-soft:#ecefe8; --ok:#306344; --warn:#8c4c00;
   --h-blue:#315842; --h-green:#42653e; --h-teal:#35675a; --h-violet:#65536b; --h-orange:#8b542e; --h-amber:#875c24; --h-rose:#984e5d;
   --scene-wash:#e8e9e6; --code-bg:#f1f1ef; --code-fig:#e9e9e6; --code-ink:#303238;
-  --t-act:#3d526e; --t-val:#596a50; --t-dim:#696b70;
+  --t-act:#3d526e; --t-flag:#7a3cb3; --t-val:#596a50; --t-dim:#696b70;
   --shadow:0 2px 4px #26372a08,0 14px 36px #26372a0d; --card-shadow:0 2px 12px #26372a07;
-  --pw-bg:#fff; --pw-side:#f2f2f4; --pw-line:#dedee3; --pw-ink:#1d1d1f; --pw-muted:#68686d; --pw-accent:#0865c9; --pw-selected:#e3edfa; --pw-control:#0065d1;
+  --pw-bg:#fff; --pw-side:#f2f2f4; --pw-line:#dedee3; --pw-ink:#1d1d1f; --pw-muted:#68686d; --pw-accent:#075bb6; --pw-accent-ink:#fff; --pw-selected:#e3edfa; --pw-control:#0065d1;
   --raised:#f4f4f1;
   color-scheme:light;
 }
@@ -48,6 +48,7 @@ a:focus-visible,button:focus-visible,.button:focus-visible { outline:2px solid v
 .sg-hero .hero-facts { margin:0; }
 .hero-stage { grid-column:6 / span 7; position:relative; display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); align-items:center; isolation:isolate; }
 .hero-stage::before { content:""; position:absolute; z-index:-1; inset:-12% 10% -12% -14%; background:radial-gradient(50% 50% at 40% 50%,#6b7a3266,transparent 72%); pointer-events:none; }
+.hero-nut img { display:block; width:100%; height:auto; }
 .hero-nut { width:116%; max-width:none; height:auto; margin-right:-16%; filter:drop-shadow(0 20px 14px #000a); }
 .sg-demo { margin:0; position:relative; outline:none; }
 .sg-demo:focus-visible .sg-panel { outline:2px solid var(--accent); outline-offset:3px; }
@@ -227,7 +228,7 @@ main.docs>nav.side { top:79px; max-height:calc(100vh - 79px); }
 .appwin,.panel,.lk-card,.sheet,.mw:not(.tty) {
   --bg:var(--pw-bg); --bg-2:var(--pw-side); --surface:var(--pw-bg);
   --ink:var(--pw-ink); --muted:var(--pw-muted); --line:var(--pw-line);
-  --accent:var(--pw-accent); --accent-ink:#fff; --accent-soft:var(--pw-selected);
+  --accent:var(--pw-accent); --accent-ink:var(--pw-accent-ink); --accent-soft:var(--pw-selected);
   --code-bg:var(--pw-side); --code-ink:var(--pw-ink); --code-fig:var(--pw-side);
   --t-act:var(--pw-accent); --scene-wash:var(--pw-side);
   color:var(--pw-ink); accent-color:var(--pw-control);
@@ -263,8 +264,8 @@ figure.code,.note-card,.brand-transition,#for-agents,#proxy-demo .lane { box-sha
   }
   @supports ((animation-timeline:view()) and (animation-range:entry)) {
     @keyframes container-arrive {
-      from { opacity:.72; transform:translateY(18px) scale(.99); }
-      to { opacity:1; transform:none; }
+      from { transform:translateY(18px) scale(.99); }
+      to { transform:none; }
     }
     .home .feature figure.code,.home .scene-wrap,.home .card-grid:not(.audience-paths)>.card,
     .home #proxy-demo,.home .appwrap,.home .cta-band,.home .note-card {

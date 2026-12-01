@@ -2,7 +2,7 @@
 
 Pistachio is the approved new name for Pistachio. The website source uses the owner-reviewed product-led
 mockup and the supplied three-piece vector mark from `media/mark/SVG/pistachio-logo-colo.svg`. The current download
-and all technical names (`Latchkey.app`, `pistachio`, `pst`, `pistachio://`, signing identifiers and support paths) remain
+and technical names used by the current release (`Latchkey.app`, `pistachio`, `latchkey://`, signing identifiers and support paths) remain
 unchanged. The brand-transition note explains this; the app and domain migrations are separate owner decisions.
 
 The product site is static HTML in [`site/`](../site). There is no build step: what's in the folder is what is
@@ -20,10 +20,10 @@ served. It's published at https://secretsinashell.com from a Vercel project that
 | `pistachio.css` | The owner-reviewed visual identity: clean system sans-serif, warm white, restrained green, product-led hero, responsive layouts and explicit light/dark tokens. Loaded after the base and page styles on every page. |
 | `site.css` | Base shared styles: the icon set (`.ic .ic-NAME`, masks drawn in the text colour, after the SF Symbols the app uses; card symbols are `.cico`), colour tokens (light and dark) and section hues (`data-hue` on a section: blue, violet, teal, green, amber, rose, orange for Pro), header, footer, code blocks, the developer docs layout, feature rows, availability labels and the scenes |
 | `app-demo.js` | An interactive Pistachio window on the home page and Features, laid out as the app is, with example data: the sidebar (All Items, Review, Activity, projects, services, Grants, Recently Deleted, the iCloud Keychain badge), a flat list of two-line rows with search and Type and Environment filters, and the item's detail as cards (value, reference, type, access, service, project, environment, note, location, history, recent activity). Row icons and colours follow the app's `ItemType` in `App/Latchkey/Style.swift`; keep them in step. It listens for the approval scene's `lk:activity` and `lk:grant` events, and sends `lk:revoke` when a grant is revoked there. Showing or copying a value and changing access go through a Touch ID sheet, as in the app |
-| `site.js` | Copy buttons, and every code block coloured by part with an explanation of each on hover or focus: `pst` commands (action, option, value, the program it runs) and their synopses' placeholders, the other programs beside them (`SHELL`), env files and references, JSON fields (`JSONKEYS`), the agent note and the architecture diagram. Only the scenes and the home page's live demos are left alone. The same script adds the local appearance control and closes the mobile disclosure menu after navigation. The explanations live in its `ACTIONS`, `FLAGS` and `ACTION_FLAGS`; keep them in step with the CLI and the API. On the home page each code block is one keyboard stop and the arrow keys move between parts; on the developer pages explanations are hover-only, since the tables there cover every option |
+| `site.js` | Copy buttons, and every code block coloured by part with an explanation of each on hover or focus: `pistachio` commands (action, option, value, the program it runs) and their synopses' placeholders, the other programs beside them (`SHELL`), env files and references, JSON fields (`JSONKEYS`), the agent note and the architecture diagram. Only the scenes and the home page's live demos are left alone. The same script adds the local appearance control and closes the mobile disclosure menu after navigation. The explanations live in its `ACTIONS`, `FLAGS` and `ACTION_FLAGS`; keep them in step with the CLI and the API. On the home page each code block is one keyboard stop and the arrow keys move between parts; on the developer pages explanations are hover-only, since the tables there cover every option |
 | `changelog.html` | Every released version's notes, newest first, each under `id="vVERSION"`, written from `CHANGELOG.md` by `scripts/changelog-page.py` in the terms page's layout. The same script points every page's Changelog link here and sets the home page's "Latest version" (`<a data-latest-version>`). The update feed links each version's entry here |
 | `privacy.html`, `terms.html`, `support.html` | The privacy policy, terms of use (the App Store EULA for store copies, FSL for the source) and support, linked from every footer. Keep the privacy policy in step with every network request the app or tool makes |
-| `404.html` | The page for a missing path: `noindex`, root-absolute links, what `pst get` prints for a missing name (copied from `failMissing` in `Sources/latchkey/main.swift`), and cards to Features, Pricing, Security and reporting a broken link |
+| `404.html` | The page for a missing path: `noindex`, root-absolute links, what `pistachio get` prints for a missing name (copied from `failMissing` in `Sources/latchkey/main.swift`), and cards to Features, Pricing, Security and reporting a broken link |
 | `og.png`, `social/` | Social cards, 1200×630, rendered by `scripts/social-images.py` using standard-library Python and native macOS AppKit: `og.png` for the home page, scaled from the supplied artwork in `scripts/og-home.webp`, and a drawn card per page in `social/`. `scripts/og-image.html` previews the drawn card |
 | `cli.html` | Getting the command-line tool: Homebrew or the signed download for the Mac App Store version, or from inside the direct download |
 | `articles/` | Editorial essays and their index, linked from the shared header and footer, Home, and Guides. The index is a `CollectionPage` with an ordered `ItemList` of its articles. Article pages have bylines, original botanical diagrams that illustrate each article’s mechanism, dedicated social cards and links to related guides. Keep draft features explicitly marked in the article and on its card. |
@@ -130,6 +130,12 @@ belongs in both places. Every page shares the same header, sidebar and footer; c
 - The pages say keys and environment records sync to every Mac: try clone, export and run on a second Mac, then
   remove the **Second-Mac test pending** labels from `index.html`, `features.html` and `security.html`.
 
+## Stable download instructions
+
+The home page, Quickstart and CLI installation page identify the exact disk image and CLI archive checked with the
+published release. Update those links and verify command aliases when the public release changes. Use a filename and
+command actually present in the release. The importer writes `latchkey://` references and reads both accepted schemes.
+
 ## Publishing
 
 The site is a Vercel project with its root directory set to the repository root; `vercel.json` serves `site/` as is,
@@ -200,7 +206,7 @@ page titles/metadata, JavaScript syntax, and representative desktop/mobile and l
 public domain, app rename and production deployment remain separate owner-directed work.
 
 The brand line is “Your secrets. In a shell.”: a reference to the Pistachio name and terminal workflows.
-The public site uses `secretsinashell.com`. The former host redirects to it.
+The public site uses `secretsinashell.com`. The former host redirects to it, preserving paths.
 
 App depictions (the working app demo and the approval scenes) use an independent neutral palette with blue
 controls and selections, and don't inherit the site's green. This changes web depictions only.
@@ -211,5 +217,5 @@ Homepage containers gently lift/fade during scroll entry using feature-detected 
 unsupported browsers and reduced-motion users receive static, fully visible content. Keyboard focus
 settles the animated container immediately; clickable cards also lift slightly on precise-pointer hover.
 
-Public documentation uses Pistachio, `pst`, current reference examples and current MCP names. Rename/migration
+Public documentation uses Pistachio, `pistachio`, current reference examples and current MCP names. Rename/migration
 notes are omitted from product pages. Real repository, package, source and signing identifiers remain accurate.

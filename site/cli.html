@@ -153,23 +153,35 @@
   </header>
 
   <main id="main" class="wrap">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <article class="doc">
       <p class="eyebrow">Command line</p>
       <h1>The <span class="moves">command-line tool</span></h1>
-      <p class="lede"><code>pistachio</code>, and <code>pst</code> for short, runs your commands with values filled in from Pistachio, and works with coding agents. Every value it asks for is approved in the Pistachio app.</p>
+      <p class="lede">Install the <code>pistachio</code> command and check that it can reach the running app. The v0.5.0 download and some installer names still say Latchkey.</p>
 
-      <h2>With the Mac App Store version</h2>
-      <p>An App Store app can't install tools outside its own folder, so the command-line tool is a separate, free download, signed by Snack Studio and notarized by Apple. Install it with Homebrew:</p>
+      <h2>With the disk image</h2>
+      <p><a href="https://github.com/zachshallbetter/latchkey/releases/download/v0.5.0/Latchkey-0.5.0.dmg">Download Latchkey-0.5.0.dmg</a>, drag <strong>Latchkey.app</strong> to Applications, and open it. Choose <strong>Latchkey › Install Command Line Tool…</strong>. It links <code>pistachio</code>, <code>latchkey</code> and <code>lk</code> in <code>~/.local/bin</code>.</p>
+
+      <h2>With Homebrew</h2>
+      <p>Use the cask for the app and CLI together. Use <code>brew install latchkey-cli</code> if you already have a compatible app and need just the CLI.</p>
       <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">brew tap zachshallbetter/latchkey
 brew trust zachshallbetter/latchkey
-brew install latchkey-cli</code></pre></figure>
-      <p>Or download <code>latchkey-cli-VERSION.zip</code> from the <a href="https://github.com/zachshallbetter/latchkey/releases/latest">latest release</a>, unzip it, move <code>pistachio</code> to a folder on your <code>PATH</code> (such as <code>~/.local/bin</code>), and add <code>pst</code> as a link to it if you like.</p>
-      <p>Open Pistachio (the current download) once, then check the tool reaches it:</p>
-      <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio status</code></pre></figure>
+brew install --cask latchkey</code></pre></figure>
 
-      <h2>With the direct download</h2>
-      <p>The tool comes inside the app. Choose <b>Pistachio › Install Command Line Tool…</b>, which links <code>~/.local/bin/pistachio</code> and <code>pst</code> to it, or install the app with Homebrew (<code>brew install --cask latchkey</code>), which adds both.</p>
+      <h2>With the standalone ZIP</h2>
+      <p><a href="https://github.com/zachshallbetter/latchkey/releases/download/v0.5.0/latchkey-cli-0.5.0.zip">Download latchkey-cli-0.5.0.zip</a>. The ZIP contains a binary named <code>latchkey</code>. In a terminal, go to the folder where you extracted it, then install it under its shipped name and use a symlink for <code>pistachio</code>:</p>
+      <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">mkdir -p "$HOME/.local/bin"
+install -m 755 latchkey "$HOME/.local/bin/latchkey"
+ln -s latchkey "$HOME/.local/bin/pistachio"
+ln -s latchkey "$HOME/.local/bin/lk"</code></pre></figure>
+      <p>If either install path is already in use, check the existing installation before replacing it. The CLI needs a running compatible app to access its store.</p>
+
+      <h2 id="verify">Verify the install</h2>
+      <p>Open the app, then run:</p>
+      <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">export PATH="$HOME/.local/bin:$PATH"
+command -v pistachio
+pistachio status</code></pre></figure>
+      <p>If <code>command -v</code> prints a path but <code>status</code> can't reach the app, check that the app is running. If <code>command -v</code> returns nothing, check the install location and <code>PATH</code>. Add the export line to <code>~/.zshrc</code> to keep it in new zsh sessions.</p>
 
       <h2>Next</h2>
       <p><a href="developers/quickstart.html">Quickstart</a> · <a href="developers/cli.html">CLI reference</a> · <a href="developers/agents.html">Agents and MCP</a> · <a href="support.html">Support</a></p>

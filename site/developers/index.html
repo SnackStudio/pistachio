@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Developer docs: how Pistachio fits together · Pistachio</title>
-  <meta name="description" content="How Pistachio fits together for developers: the pistachio command-line tool, the app that holds the keychain, pistachio:// references, and how agents and MCP servers use them.">
+  <meta name="description" content="How Pistachio fits together for developers: the pistachio command-line tool, the app that holds the keychain, latchkey:// references, and how agents and MCP servers use them.">
   <link rel="canonical" href="https://secretsinashell.com/developers/">
   <meta property="og:url" content="https://secretsinashell.com/developers/">
   <meta property="og:type" content="article">
@@ -15,7 +15,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Developer docs: how Pistachio fits together. Pistachio, a Mac app from Snack Studio.">
   <meta property="og:title" content="Developer docs: how Pistachio fits together · Pistachio">
-  <meta property="og:description" content="How Pistachio fits together for developers: the pistachio command-line tool, the app that holds the keychain, pistachio:// references, and how agents and MCP servers use them.">
+  <meta property="og:description" content="How Pistachio fits together for developers: the pistachio command-line tool, the app that holds the keychain, latchkey:// references, and how agents and MCP servers use them.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fafaf6" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#151b17" media="(prefers-color-scheme: dark)">
@@ -34,7 +34,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:image:type" content="image/jpeg">
   <meta name="twitter:title" content="Developer docs: how Pistachio fits together · Pistachio">
-  <meta name="twitter:description" content="How Pistachio fits together for developers: the pistachio command-line tool, the app that holds the keychain, pistachio:// references, and how agents and MCP servers use them.">
+  <meta name="twitter:description" content="How Pistachio fits together for developers: the pistachio command-line tool, the app that holds the keychain, latchkey:// references, and how agents and MCP servers use them.">
   <meta name="twitter:image" content="https://secretsinashell.com/social/developers-index.jpg">
   <meta name="twitter:image:alt" content="Developer docs: how Pistachio fits together. Pistachio, a Mac app from Snack Studio.">
   <meta property="article:author" content="https://zachshallbetter.com/">
@@ -49,7 +49,7 @@
       "@id": "https://secretsinashell.com/developers/#webpage",
       "url": "https://secretsinashell.com/developers/",
       "name": "Developer docs: how Pistachio fits together · Pistachio",
-      "description": "How Pistachio fits together for developers: the pistachio command-line tool, the app that holds the keychain, pistachio:// references, and how agents and MCP servers use them.",
+      "description": "How Pistachio fits together for developers: the pistachio command-line tool, the app that holds the keychain, latchkey:// references, and how agents and MCP servers use them.",
       "inLanguage": "en",
       "isPartOf": {
         "@id": "https://secretsinashell.com/#website"
@@ -154,7 +154,7 @@
       </div></details></nav>
   </header>
   <main id="main" class="wrap docs">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <nav class="side" aria-label="Developers and guides"><div class="side-group current"><p class="side-title">Developers</p><ul><li><a href="index.html" aria-current="page"><i class="ic ic-book" aria-hidden="true"></i>Overview</a></li><li><a href="quickstart.html"><i class="ic ic-bolt" aria-hidden="true"></i>Quickstart</a></li><li><a href="cli.html"><i class="ic ic-terminal" aria-hidden="true"></i>CLI reference</a></li><li><a href="agents.html"><i class="ic ic-agent" aria-hidden="true"></i>Agents and MCP</a></li><li><a href="api.html"><i class="ic ic-code" aria-hidden="true"></i>References and API</a></li></ul></div><div class="side-group"><p class="side-title">Guides</p><ul><li><a href="../guides/index.html"><i class="ic ic-grid" aria-hidden="true"></i>All guides</a></li><li><a href="../guides/index.html#env"><i class="ic ic-fileenv" aria-hidden="true"></i>Env files</a></li><li><a href="../guides/index.html#agents"><i class="ic ic-sparkles" aria-hidden="true"></i>Coding agents</a></li><li><a href="../guides/index.html#deploy"><i class="ic ic-upload" aria-hidden="true"></i>Deploying</a></li><li><a href="../guides/index.html#everyday"><i class="ic ic-macs" aria-hidden="true"></i>Everyday use</a></li></ul></div></nav>
     <article class="doc">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Pistachio</a></li><li><span aria-current="page">Developers</span></li></ol></nav>
@@ -166,7 +166,7 @@
 <ul>
 <li>The app holds the keychain. It runs the broker, shows approval panels, and keeps the log, grants and history. Only the signed app can read Pistachio&rsquo;s keychain access group.</li>
 <li><code>pistachio</code>, the command-line tool, asks the app for everything over a Unix socket. It starts the app in the background if it isn&rsquo;t running.</li>
-<li>References such as <code>pistachio://shop/production/DATABASE_URL</code> go in env files and environment variables in place of values.</li>
+<li>References such as <code>latchkey://shop/production/DATABASE_URL</code> go in env files and environment variables in place of values.</li>
 </ul>
 <figure class="code"><figcaption><span>How it fits together</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="text">pistachio (CLI)
    │  JSON over a Unix socket

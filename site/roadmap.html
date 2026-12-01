@@ -204,12 +204,12 @@
   </header>
 
   <main id="main" class="wrap rm">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <section class="page-hero" aria-labelledby="title">
       <div>
         <p class="eyebrow">Roadmap · November 2026</p>
         <h1 id="title">What&rsquo;s built, what&rsquo;s <span class="fills">next</span> and what Pistachio won&rsquo;t do</h1>
-        <p class="lede">Pistachio keeps secrets for one person's Macs and the agents running on them. Files hold <code>pistachio://</code> references; the app holds the values and releases them when a command starts. Below is what's built and what's planned, by tier, and then what Pistachio won't do.</p>
+        <p class="lede">Pistachio keeps secrets for one person's Macs and the agents running on them. Files hold <code>latchkey://</code> references; the app holds the values and releases them when a command starts. Below is what's built and what's planned, by tier, and then what Pistachio won't do.</p>
         <p class="principle"><b>Guiding rule:</b> values move from the keychain straight to the process that needs them. People approve; agents get references.</p>
       </div>
       <ul class="status" aria-label="Where it stands">
@@ -245,7 +245,7 @@
             <div class="ibody">
               <div class="title-row"><h3>Sign the app with your team</h3><span class="pill built">Built</span></div>
               <p class="gap"><b>Gap:</b> unsigned builds can't use iCloud Keychain, so nothing syncs, and every reinstall makes macOS ask for your login password per item.</p>
-              <p class="plan"><b>Built:</b> with <code>DEVELOPMENT_TEAM</code> set in <code>App/project.yml</code>, <code>scripts/install.sh</code> signs with your team and <code>pst status</code> reports iCloud Keychain storage. Notarization only matters for sharing builds.</p>
+              <p class="plan"><b>Built:</b> with <code>DEVELOPMENT_TEAM</code> set in <code>App/project.yml</code>, <code>scripts/install.sh</code> signs with your team and <code>pistachio status</code> reports iCloud Keychain storage. Notarization only matters for sharing builds.</p>
             </div>
             <div class="who"><span class="pill">You</span></div>
           </li>
@@ -318,7 +318,7 @@
             <div class="ibody">
               <div class="title-row"><h3>Compromised: replace it in one place</h3><span class="pill built">Built</span></div>
               <p class="gap"><b>Gap:</b> replacing a leaked key means remembering the console, the new value, and every project and service that used it.</p>
-              <p class="plan"><b>Built:</b> <code>pst rotate</code> ends the grants that cover an item, opens its service's page for a new key, saves what you paste with the old value in history, and pushes to linked environments with <code>--push</code>. <code>pst touched</code> lists what an agent was given.</p>
+              <p class="plan"><b>Built:</b> <code>pistachio rotate</code> ends the grants that cover an item, opens its service's page for a new key, saves what you paste with the old value in history, and pushes to linked environments with <code>--push</code>. <code>pistachio touched</code> lists what an agent was given.</p>
             </div>
             <div class="who"><span class="pill">You</span></div>
           </li>
@@ -327,7 +327,7 @@
             <div class="ibody">
               <div class="title-row"><h3>Projects and environments</h3><span class="pill built">Built</span></div>
               <p class="gap"><b>Gap:</b> one flat list doesn't capture that a project has development, staging and production values.</p>
-              <p class="plan"><b>Built:</b> IDs <code>project/environment/NAME</code> (<code>pistachio://acp/production/DATABASE_URL</code>), import placement from the repo and file name, moving items with their references, project-wide grants, and a service field filled in on import. <b>Next:</b> remote locations (Vercel, GitHub Actions, Fly) recorded alongside local files.</p>
+              <p class="plan"><b>Built:</b> IDs <code>project/environment/NAME</code> (<code>latchkey://acp/production/DATABASE_URL</code>), import placement from the repo and file name, moving items with their references, project-wide grants, and a service field filled in on import. <b>Next:</b> remote locations (Vercel, GitHub Actions, Fly) recorded alongside local files.</p>
             </div>
             <div class="who"><span class="pill">You</span><span class="pill">Agents</span></div>
           </li>
@@ -400,7 +400,7 @@
             <div class="ibody">
               <div class="title-row"><h3>Agent setup kit</h3></div>
               <p class="gap"><b>Gap:</b> every agent needs to be told how to use Pistachio, and nothing stops it from running <code>cat .env</code>.</p>
-              <p class="plan"><b>Built:</b> the Pistachio skill and Claude Code plugin tell an agent to run through <code>pst run</code>, never print values, and stop on 77 or 66. <b>Next:</b> a hook that blocks commands like <code>cat .env</code> and <code>printenv</code>.</p>
+              <p class="plan"><b>Built:</b> the Pistachio skill and Claude Code plugin tell an agent to run through <code>pistachio run</code>, never print values, and stop on 77 or 66. <b>Next:</b> a hook that blocks commands like <code>cat .env</code> and <code>printenv</code>.</p>
             </div>
             <div class="who"><span class="pill">Agents</span></div>
           </li>
@@ -409,7 +409,7 @@
             <div class="ibody">
               <div class="title-row"><h3>Rules beyond one switch</h3><span class="pill built">Built</span></div>
               <p class="gap"><b>Gap:</b> agent-safe is one yes/no per item.</p>
-              <p class="plan"><b>Built:</b> grants per folder and its worktrees, for a time, until the agent quits, for one command or one request, e.g. <code>pst grant shop/development/DATABASE_URL --command "npm test"</code>.</p>
+              <p class="plan"><b>Built:</b> grants per folder and its worktrees, for a time, until the agent quits, for one command or one request, e.g. <code>pistachio grant shop/development/DATABASE_URL --command "npm test"</code>.</p>
             </div>
             <div class="who"><span class="pill">Agents</span><span class="pill">You</span></div>
           </li>
@@ -418,7 +418,7 @@
             <div class="ibody">
               <div class="title-row"><h3>Header-injecting proxy</h3><span class="pill built">Built</span></div>
               <p class="gap"><b>Gap:</b> any value in a process's environment can be printed or written to a file.</p>
-              <p class="plan"><b>Built:</b> <code>pst run --proxy</code> gives the command a placeholder and a local base URL, and adds the real OpenAI or Anthropic key only to requests for the provider's host. <b>Next:</b> more providers.</p>
+              <p class="plan"><b>Built:</b> <code>pistachio run --proxy</code> gives the command a placeholder and a local base URL, and adds the real OpenAI or Anthropic key only to requests for the provider's host. <b>Next:</b> more providers.</p>
             </div>
             <div class="who"><span class="pill">Agents</span></div>
           </li>

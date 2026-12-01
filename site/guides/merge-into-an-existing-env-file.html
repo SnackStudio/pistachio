@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Update a .env file without overwriting it · Pistachio</title>
-  <meta name="description" content="Add or update variables in an existing .env with pst export --merge. Your comments, order and other variables stay exactly as they were.">
+  <meta name="description" content="Add or update variables in an existing .env with pistachio export --merge. Your comments, order and other variables stay exactly as they were.">
   <link rel="canonical" href="https://secretsinashell.com/guides/merge-into-an-existing-env-file.html">
   <meta property="og:url" content="https://secretsinashell.com/guides/merge-into-an-existing-env-file.html">
   <meta property="og:type" content="article">
@@ -15,7 +15,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Update a .env file without overwriting it. Pistachio, a Mac app from Snack Studio.">
   <meta property="og:title" content="Update a .env file without overwriting it · Pistachio">
-  <meta property="og:description" content="Add or update variables in an existing .env with pst export --merge. Your comments, order and other variables stay exactly as they were.">
+  <meta property="og:description" content="Add or update variables in an existing .env with pistachio export --merge. Your comments, order and other variables stay exactly as they were.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fafaf6" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#151b17" media="(prefers-color-scheme: dark)">
@@ -34,7 +34,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:image:type" content="image/jpeg">
   <meta name="twitter:title" content="Update a .env file without overwriting it · Pistachio">
-  <meta name="twitter:description" content="Add or update variables in an existing .env with pst export --merge. Your comments, order and other variables stay exactly as they were.">
+  <meta name="twitter:description" content="Add or update variables in an existing .env with pistachio export --merge. Your comments, order and other variables stay exactly as they were.">
   <meta name="twitter:image" content="https://secretsinashell.com/social/guides-merge-into-an-existing-env-file.jpg">
   <meta name="twitter:image:alt" content="Update a .env file without overwriting it. Pistachio, a Mac app from Snack Studio.">
   <meta property="article:author" content="https://zachshallbetter.com/">
@@ -61,7 +61,7 @@
       "@id": "https://secretsinashell.com/guides/merge-into-an-existing-env-file.html#webpage",
       "url": "https://secretsinashell.com/guides/merge-into-an-existing-env-file.html",
       "name": "Update a .env file without overwriting it · Pistachio",
-      "description": "Add or update variables in an existing .env with pst export --merge. Your comments, order and other variables stay exactly as they were.",
+      "description": "Add or update variables in an existing .env with pistachio export --merge. Your comments, order and other variables stay exactly as they were.",
       "inLanguage": "en",
       "isPartOf": {
         "@id": "https://secretsinashell.com/#website"
@@ -114,7 +114,7 @@
       "@type": "TechArticle",
       "@id": "https://secretsinashell.com/guides/merge-into-an-existing-env-file.html#article",
       "headline": "Merge into an existing .env file",
-      "description": "Add or update variables in an existing .env with pst export --merge. Your comments, order and other variables stay exactly as they were.",
+      "description": "Add or update variables in an existing .env with pistachio export --merge. Your comments, order and other variables stay exactly as they were.",
       "url": "https://secretsinashell.com/guides/merge-into-an-existing-env-file.html",
       "datePublished": "2026-11-14",
       "author": {
@@ -192,7 +192,7 @@
   </header>
 
   <main id="main" class="wrap docs guides">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <nav class="side" aria-label="Developers and guides"><div class="side-group"><p class="side-title">Developers</p><ul><li><a href="../developers/index.html"><i class="ic ic-book" aria-hidden="true"></i>Overview</a></li><li><a href="../developers/quickstart.html"><i class="ic ic-bolt" aria-hidden="true"></i>Quickstart</a></li><li><a href="../developers/cli.html"><i class="ic ic-terminal" aria-hidden="true"></i>CLI reference</a></li><li><a href="../developers/agents.html"><i class="ic ic-agent" aria-hidden="true"></i>Agents and MCP</a></li><li><a href="../developers/api.html"><i class="ic ic-code" aria-hidden="true"></i>References and API</a></li></ul></div><div class="side-group current"><p class="side-title">Guides</p><ul><li><a href="index.html"><i class="ic ic-grid" aria-hidden="true"></i>All guides</a></li><li><a href="index.html#env" class="here"><i class="ic ic-fileenv" aria-hidden="true"></i>Env files</a></li><li><a href="index.html#agents"><i class="ic ic-sparkles" aria-hidden="true"></i>Coding agents</a></li><li><a href="index.html#deploy"><i class="ic ic-upload" aria-hidden="true"></i>Deploying</a></li><li><a href="index.html#everyday"><i class="ic ic-macs" aria-hidden="true"></i>Everyday use</a></li></ul></div></nav>
     <article class="doc">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Pistachio</a></li><li><a href="index.html">Guides</a></li><li><span aria-current="page">Merge into .env</span></li></ol></nav>
@@ -201,20 +201,20 @@
       <p class="lede">You have a .env with your own comments and settings, and you want to add the project's variables to it. Writing a fresh file would throw all of that away.</p>
       <p class="byline"><span>By <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a></span><span>Published 14 November 2026</span><span>Needs <a href="../cli.html">the command-line tool</a></span></p>
       <nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#why-a-plain-export-is-careful">Why a plain export is careful</a></li><li><a href="#merge-the-variables">Merge the variables</a></li><li><a href="#in-the-app">In the app</a></li><li><a href="#merging-values">Merging values</a></li><li><a href="#what-this-doesn-t-do">What this doesn't do</a></li></ul></nav>
-      <div class="short"><p><b>In short</b>Run <code>pst export shop/development --out .env.local --merge</code>. Pistachio lists the names it will add and update, asks to go ahead, and leaves every other byte of the file as it is. <code>--replace</code> rewrites the whole file instead.</p></div>
+      <div class="short"><p><b>In short</b>Run <code>pistachio export shop/development --out .env.local --merge</code>. Pistachio lists the names it will add and update, asks to go ahead, and leaves every other byte of the file as it is. <code>--replace</code> rewrites the whole file instead.</p></div>
 <h2 id="why-a-plain-export-is-careful">Why a plain export is careful</h2>
-<p>An env file collects things over time: notes to yourself, a variable you added for one experiment, blank lines that group sections. A tool that regenerates the file removes all of it. So <code>pst export</code> does not overwrite an existing file. It leaves the file alone and names the variables that would change.</p>
+<p>An env file collects things over time: notes to yourself, a variable you added for one experiment, blank lines that group sections. A tool that regenerates the file removes all of it. So <code>pistachio export</code> does not overwrite an existing file. It leaves the file alone and names the variables that would change.</p>
 <p>The examples use an example project called <code>shop</code>.</p>
 <h2 id="merge-the-variables">Merge the variables</h2>
 <ol class="steps">
 <li>
 <h3>See what would change</h3>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst export shop/development --out .env.local</code></pre></figure>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio export shop/development --out .env.local</code></pre></figure>
 <p>With the file already there and no flag, nothing is written. Pistachio names the variables that would change, so you can decide before anything moves.</p>
 </li>
 <li>
 <h3>Merge</h3>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst export shop/development --out .env.local --merge</code></pre></figure>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio export shop/development --out .env.local --merge</code></pre></figure>
 <p>It updates the variables the environment's record has, appends the ones the file is missing, and lists the names it will <code>add</code> and <code>update</code>. Then it asks to go ahead. Given this file:</p>
 <figure class="code"><figcaption><span>.env.local, before</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="text"># Stripe, test mode
 STRIPE_KEY=example-only
@@ -223,21 +223,21 @@ STRIPE_KEY=example-only
 DEBUG_SQL=1</code></pre></figure>
 <p>the result keeps the comments, the blank line, the order and <code>DEBUG_SQL</code>:</p>
 <figure class="code"><figcaption><span>.env.local, after</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="text"># Stripe, test mode
-STRIPE_KEY=pistachio://shop/development/STRIPE_KEY
+STRIPE_KEY=latchkey://shop/development/STRIPE_KEY
 
 # my own notes
 DEBUG_SQL=1
-DATABASE_URL=pistachio://shop/development/DATABASE_URL</code></pre></figure>
+DATABASE_URL=latchkey://shop/development/DATABASE_URL</code></pre></figure>
 <p>A variable that already holds the right value is left as written. An updated line keeps its indentation and any <code>export</code> prefix, but loses an inline comment. Line endings and a last line without a newline are kept. If there is nothing to change, nothing is written.</p>
 </li>
 <li>
 <h3>Skip the question in a script</h3>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst export shop/development --out .env.local --merge --yes</code></pre></figure>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio export shop/development --out .env.local --merge --yes</code></pre></figure>
 <p><code>--yes</code> skips the confirmation. Without a terminal it is required.</p>
 </li>
 <li>
 <h3>Or replace the file</h3>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst export shop/development --out .env.local --replace</code></pre></figure>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio export shop/development --out .env.local --replace</code></pre></figure>
 <p><code>--replace</code> rewrites the whole file and loses its comments and other variables. Use it when you want the file to match the record exactly.</p>
 </li>
 </ol>
