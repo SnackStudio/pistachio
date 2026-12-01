@@ -105,9 +105,9 @@ struct PistachioApp: App {
             }
             ItemCommands(model: model)
             CommandGroup(replacing: .help) {
-                Link("Pistachio Help", destination: URL(string: "https://latchkey.snackstud.io/support.html")!)
-                Link("Privacy Policy", destination: URL(string: "https://latchkey.snackstud.io/privacy.html")!)
-                Link("Terms of Use", destination: URL(string: "https://latchkey.snackstud.io/terms.html")!)
+                Link("Pistachio Help", destination: URL(string: "https://secretsinashell.com/support.html")!)
+                Link("Privacy Policy", destination: URL(string: "https://secretsinashell.com/privacy.html")!)
+                Link("Terms of Use", destination: URL(string: "https://secretsinashell.com/terms.html")!)
                 Divider()
                 Link("Report a Security Issue", destination: URL(string: "mailto:latchkey@snackstud.io?subject=Security")!)
             }
@@ -912,7 +912,7 @@ final class AppModel {
 
     /// Where users of the App Store version get the command-line tool: a separately signed download, since an App
     /// Store app may not install code outside its own container (guidelines 2.4.5, 2.5.2).
-    static let commandLineToolPage = URL(string: "https://latchkey.snackstud.io/cli.html")!
+    static let commandLineToolPage = URL(string: "https://secretsinashell.com/cli.html")!
 
     /// A copy of the command-line tool installed outside the app (scripts/install.sh, Homebrew or the download), for
     /// copies of Latchkey without one inside.

@@ -48,7 +48,7 @@ def main():
         root = ET.Element("rss", {"version": "2.0"})
         channel = ET.SubElement(root, "channel")
         ET.SubElement(channel, "title").text = "Pistachio"
-        ET.SubElement(channel, "link").text = "https://latchkey.snackstud.io/"
+        ET.SubElement(channel, "link").text = "https://secretsinashell.com/"
         ET.SubElement(channel, "description").text = "Pistachio releases"
         tree = ET.ElementTree(root)
     for item in channel.findall("item"):
@@ -63,7 +63,7 @@ def main():
     ET.SubElement(item, q("minimumSystemVersion")).text = args.min_os
     # The update window shows this version's notes, embedded, rather than loading the whole changelog from GitHub.
     ET.SubElement(item, "description").text = release_notes.release_html(notes)
-    ET.SubElement(item, q("fullReleaseNotesLink")).text = f"https://latchkey.snackstud.io/changelog.html#v{args.version}"
+    ET.SubElement(item, q("fullReleaseNotesLink")).text = f"https://secretsinashell.com/changelog.html#v{args.version}"
     ET.SubElement(item, "enclosure", {
         "url": f"{REPO}/releases/download/v{args.version}/Pistachio-{args.version}.dmg",
         "length": length.group(1), "type": "application/octet-stream", q("edSignature"): signature.group(1)})

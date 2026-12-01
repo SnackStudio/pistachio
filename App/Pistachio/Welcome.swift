@@ -432,7 +432,7 @@ struct AgentsPage: View {
     @State private var defaultOn = false
     @State private var defaultError: String?
 
-    private static let guide = URL(string: "https://latchkey.snackstud.io/developers/agents.html")!
+    private static let guide = URL(string: "https://secretsinashell.com/developers/agents.html")!
     private var home: URL { URL(fileURLWithPath: NSHomeDirectory()) }
     private var found: [AgentSetup.Agent] { AgentSetup.Agent.allCases.filter { (statuses[$0] ?? .notFound) != .notFound } }
 
