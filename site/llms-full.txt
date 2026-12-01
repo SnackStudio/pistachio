@@ -1,11 +1,11 @@
-# Pistachio: the full text of latchkey.snackstud.io
+# Pistachio: the full text of secretsinashell.com
 
 Every page's main content as plain text. The curated index is llms.txt. Scenes and the app window show example data and are left out.
 
 ---
 
 Page: A Key the Command Can Use Without Receiving · Pistachio
-URL: https://latchkey.snackstud.io/articles/a-key-the-command-can-use-without-receiving.html
+URL: https://secretsinashell.com/articles/a-key-the-command-can-use-without-receiving.html
 
 # A Key the Command Can Use Without Receiving
 By Zach Shallbetter
@@ -23,7 +23,7 @@ There are plenty of jobs where the command actually needs the credential. For th
 ---
 
 Page: How Does a Browser Recognize a Key It Has Never Seen? · Pistachio
-URL: https://latchkey.snackstud.io/articles/how-a-browser-recognizes-an-unfamiliar-key.html
+URL: https://secretsinashell.com/articles/how-a-browser-recognizes-an-unfamiliar-key.html
 
 # How Does a Browser Recognize a Key It Has Never Seen?
 By Zach Shallbetter In development
@@ -41,7 +41,7 @@ The save panel I’d want on that one-time key page shows me the proposed name, 
 ---
 
 Page: How Does a Fresh Clone Know Which Project It Is? · Pistachio
-URL: https://latchkey.snackstud.io/articles/how-a-fresh-clone-finds-its-project.html
+URL: https://secretsinashell.com/articles/how-a-fresh-clone-finds-its-project.html
 
 # How Does a Fresh Clone Know Which Project It Is?
 By Zach Shallbetter
@@ -60,7 +60,7 @@ When I open the fourth clone, I want to start by running the reproduction. If th
 ---
 
 Page: Articles on Developer Credentials · Pistachio
-URL: https://latchkey.snackstud.io/articles/
+URL: https://secretsinashell.com/articles/
 
 # Articles
 Ten essays on how Pistachio handles approvals, credentials, and the places developers put them.
@@ -78,7 +78,7 @@ Ten essays on how Pistachio handles approvals, credentials, and the places devel
 ---
 
 Page: How to Rename an App Without Breaking Its Users’ Projects · Pistachio
-URL: https://latchkey.snackstud.io/articles/renaming-an-app-without-breaking-projects.html
+URL: https://secretsinashell.com/articles/renaming-an-app-without-breaking-projects.html
 
 # How to Rename an App Without Breaking Its Users’ Projects
 By Zach Shallbetter
@@ -96,7 +96,7 @@ I’m happy to see Pistachio in the Dock. In a project that already has a workin
 ---
 
 Page: The .env File That Changed While You Were Reading It · Pistachio
-URL: https://latchkey.snackstud.io/articles/the-env-file-that-changed.html
+URL: https://secretsinashell.com/articles/the-env-file-that-changed.html
 
 # The .env File That Changed While You Were Reading It
 By Zach Shallbetter
@@ -114,7 +114,7 @@ The result I’d put in front of someone is “Values saved. File changed before
 ---
 
 Page: Undoing a Secret Change · Pistachio
-URL: https://latchkey.snackstud.io/articles/undoing-a-secret-change.html
+URL: https://secretsinashell.com/articles/undoing-a-secret-change.html
 
 # Undoing a Secret Change
 By Zach Shallbetter
@@ -133,7 +133,7 @@ I want undo for the local edit I just made. I want the approval to name what wil
 ---
 
 Page: What Can a Credential Access Log Prove? · Pistachio
-URL: https://latchkey.snackstud.io/articles/what-a-credential-access-log-can-prove.html
+URL: https://secretsinashell.com/articles/what-a-credential-access-log-can-prove.html
 
 # What Can a Credential Access Log Prove?
 By Zach Shallbetter
@@ -151,7 +151,7 @@ I’d put the distinction in the interface. A verified record should say that th
 ---
 
 Page: What If the Key Changes While You’re Approving It? · Pistachio
-URL: https://latchkey.snackstud.io/articles/what-if-the-key-changes.html
+URL: https://secretsinashell.com/articles/what-if-the-key-changes.html
 
 # What If the Key Changes While You’re Approving It?
 By Zach Shallbetter
@@ -171,7 +171,7 @@ The promise I want from Allow is small. Let this request do what I just agreed t
 ---
 
 Page: What Locks When You Lock Pistachio? · Pistachio
-URL: https://latchkey.snackstud.io/articles/what-locks-when-you-lock-pistachio.html
+URL: https://secretsinashell.com/articles/what-locks-when-you-lock-pistachio.html
 
 # What Locks When You Lock Pistachio?
 By Zach Shallbetter
@@ -191,7 +191,7 @@ On the lock screen, I’d say plainly that the app is hidden and existing grants
 ---
 
 Page: What Does “Pushed to Production” Actually Tell You? · Pistachio
-URL: https://latchkey.snackstud.io/articles/what-pushed-to-production-tells-you.html
+URL: https://secretsinashell.com/articles/what-pushed-to-production-tells-you.html
 
 # What Does “Pushed to Production” Actually Tell You?
 By Zach Shallbetter
@@ -212,7 +212,7 @@ The next thing I’d do with PAYMENTS_API_TOKEN is check the application’s own
 ---
 
 Page: Changelog · Pistachio
-URL: https://latchkey.snackstud.io/changelog.html
+URL: https://secretsinashell.com/changelog.html
 
 # Changelog
 What changed in each version of Pistachio, newest first. The app shows the same notes once after it updates, and again from What's New… in the app menu.
@@ -338,7 +338,7 @@ Latest: 0.5.0, 23 November 2026. Download.
 - Export Environment… in the app writes an env file of references or values, with the same checks as the command and the same merge.
 - pst export PROJECT/ENV --values --clipboard and Copy Environment as .env… copy an environment as an env block for dashboards that take a pasted one. Each copy asks, naming the environment and the clipboard; it stays on this Mac, is hidden from clipboard managers and clears after 60 seconds. Agents and Safari can't copy. The log says "copied to the clipboard".
 ### App
-- The direct download updates itself with Sparkle: Pistachio › Check for Updates…, and Check for updates automatically in Settings. It reads https://latchkey.snackstud.io/appcast.xml and sends no system profile. The App Store build has no updater. scripts/release.sh signs the disk image and writes site/appcast.xml when Sparkle's sign_update and key are available.
+- The direct download updates itself with Sparkle: Pistachio › Check for Updates…, and Check for updates automatically in Settings. It reads https://secretsinashell.com/appcast.xml and sends no system profile. The App Store build has no updater. scripts/release.sh signs the disk image and writes site/appcast.xml when Sparkle's sign_update and key are available.
 - Help menu: Pistachio Help, Privacy Policy, Terms of Use and Report a Security Issue.
 - App Store build: Pistachio for Safari carries its own privacy manifest (no tracking, no data collected, no required-reason API), and packaging/app-store/listing.md drafts the store listing.
 ## 0.2.1
@@ -474,7 +474,7 @@ Latest: 0.5.0, 23 November 2026. Download.
 ---
 
 Page: Get the pistachio command-line tool · Pistachio
-URL: https://latchkey.snackstud.io/cli.html
+URL: https://secretsinashell.com/cli.html
 
 Command line
 # The command-line tool
@@ -501,7 +501,7 @@ Quickstart · CLI reference · Agents and MCP · Support
 ---
 
 Page: Coding agents and MCP: grants and exit codes · Pistachio
-URL: https://latchkey.snackstud.io/developers/agents.html
+URL: https://secretsinashell.com/developers/agents.html
 
 # Agents and MCP
 Coding agents need your keys to run tests and dev servers. With Pistachio they get them through pistachio run: the values reach the command, not the agent’s files, and you decide what an agent may use without asking.
@@ -654,7 +654,7 @@ A value you release to a command is in that command’s memory and environment. 
 ---
 
 Page: pistachio:// references and the broker API · Pistachio
-URL: https://latchkey.snackstud.io/developers/api.html
+URL: https://secretsinashell.com/developers/api.html
 
 # References and API
 The formats Pistachio reads and writes: references in your files, the protocol between the command-line tool and the app, and the files it keeps on disk.
@@ -779,7 +779,7 @@ The app’s local keychain grant serviceGrants in effect, on this Mac only, chan
 ---
 
 Page: CLI reference for pistachio and pst · Pistachio
-URL: https://latchkey.snackstud.io/developers/cli.html
+URL: https://secretsinashell.com/developers/cli.html
 
 # CLI reference
 Every pistachio command and option. pistachio help prints a summary. Nothing here prints a value except pistachio get.
@@ -1033,7 +1033,7 @@ On 66 and 77, Pistachio prints the item IDs and what to do, including the pistac
 ---
 
 Page: Developer docs: how Pistachio fits together · Pistachio
-URL: https://latchkey.snackstud.io/developers/
+URL: https://secretsinashell.com/developers/
 
 # Pistachio for developers
 Everything you can script: the pistachio command-line tool, the references your files hold, the protocol the tool speaks to the app, and how to put agents and MCP servers behind it.
@@ -1076,7 +1076,7 @@ A read is released without a prompt only when the item is agent-safe (No Approva
 ---
 
 Page: Quickstart: install, import and run · Pistachio
-URL: https://latchkey.snackstud.io/developers/quickstart.html
+URL: https://secretsinashell.com/developers/quickstart.html
 
 # Quickstart
 From an env file full of secrets to a command that gets them at start-up, in four steps.
@@ -1129,7 +1129,7 @@ Then tell the agent how to run things; see instructions for agents.
 ---
 
 Page: Features: env references, Keychain and agent access · Pistachio
-URL: https://latchkey.snackstud.io/features.html
+URL: https://secretsinashell.com/features.html
 
 # Credentials kept by name in Keychain, and filled in when a command starts.
 Credentials that have IDs, history and a home outside any one project. Env files that hold references. Environments that rebuild on another Mac. Commands and agents that use values only when you've said so, and a record of every time they did.
@@ -1363,7 +1363,7 @@ Download freeSee what Pro adds
 ---
 
 Page: Audit which programs read your secrets · Pistachio
-URL: https://latchkey.snackstud.io/guides/audit-secret-access.html
+URL: https://secretsinashell.com/guides/audit-secret-access.html
 
 Guide · Audit
 # See which programs read your secrets
@@ -1419,7 +1419,7 @@ Rotate the keys an AI agent touchedList what an agent was given, then replace ea
 ---
 
 Page: Give coding agents API keys without handing them over · Pistachio
-URL: https://latchkey.snackstud.io/guides/coding-agents-and-api-keys.html
+URL: https://secretsinashell.com/guides/coding-agents-and-api-keys.html
 
 Guide · Coding agents
 # Give coding agents API keys without handing them over
@@ -1472,7 +1472,7 @@ Hide your OpenAI or Anthropic key from an AI agentLet a command call OpenAI or A
 ---
 
 Page: Find the same API key in many projects · Pistachio
-URL: https://latchkey.snackstud.io/guides/duplicate-api-keys.html
+URL: https://secretsinashell.com/guides/duplicate-api-keys.html
 
 Guide · Duplicates
 # Find the same API key in many projects
@@ -1519,7 +1519,7 @@ Keep API keys out of your .env filesMove values into iCloud Keychain and leave r
 ---
 
 Page: How to keep API keys out of .env files on a Mac · Pistachio
-URL: https://latchkey.snackstud.io/guides/env-files-without-secrets.html
+URL: https://secretsinashell.com/guides/env-files-without-secrets.html
 
 Guide · Env files
 # Keep API keys out of your .env files
@@ -1575,7 +1575,7 @@ Block commits that contain secretsRefuse commits that add plain secrets to env f
 ---
 
 Page: fastlane and an App Store Connect key · Pistachio
-URL: https://latchkey.snackstud.io/guides/fastlane-app-store-connect-key.html
+URL: https://secretsinashell.com/guides/fastlane-app-store-connect-key.html
 
 Guide · fastlane
 # Use an App Store Connect key with fastlane
@@ -1630,7 +1630,7 @@ Give coding agents API keys without handing them overApprovals, grants, and keys
 ---
 
 Page: Guides: development secrets on a Mac · Pistachio
-URL: https://latchkey.snackstud.io/guides/
+URL: https://secretsinashell.com/guides/
 
 Guides
 # Practical guides
@@ -1652,7 +1652,7 @@ Use your secrets on another Mac over SSHRun commands on another Mac and approve 
 ---
 
 Page: Push credentials to a Linux server over SSH · Pistachio
-URL: https://latchkey.snackstud.io/guides/linux-server-credentials.html
+URL: https://secretsinashell.com/guides/linux-server-credentials.html
 
 Guide · Deploy
 # Send credentials to your Linux server
@@ -1726,7 +1726,7 @@ Push env vars to your deploy platformsSend one environment's values to Vercel, G
 ---
 
 Page: How to keep API keys out of MCP server configs · Pistachio
-URL: https://latchkey.snackstud.io/guides/mcp-server-api-keys.html
+URL: https://secretsinashell.com/guides/mcp-server-api-keys.html
 
 Guide · MCP servers
 # Keep API keys out of MCP server configs
@@ -1772,7 +1772,7 @@ Give coding agents API keys without handing them overApprovals, grants, and keys
 ---
 
 Page: Update a .env file without overwriting it · Pistachio
-URL: https://latchkey.snackstud.io/guides/merge-into-an-existing-env-file.html
+URL: https://secretsinashell.com/guides/merge-into-an-existing-env-file.html
 
 Guide · Merge
 # Merge into an existing .env file
@@ -1843,7 +1843,7 @@ Set up a clone or worktree without .envGet a new clone or worktree running witho
 ---
 
 Page: Copy env vars to a dashboard without a file · Pistachio
-URL: https://latchkey.snackstud.io/guides/paste-env-into-a-dashboard.html
+URL: https://secretsinashell.com/guides/paste-env-into-a-dashboard.html
 
 Guide · Dashboards
 # Paste env vars into a dashboard, no file
@@ -1885,7 +1885,7 @@ Merge into an existing .env fileAdd variables to a .env and keep your comments a
 ---
 
 Page: Stop committing secrets in env files · Pistachio
-URL: https://latchkey.snackstud.io/guides/pre-commit-secret-check.html
+URL: https://secretsinashell.com/guides/pre-commit-secret-check.html
 
 Guide · Pre-commit
 # Block commits that contain secrets
@@ -1943,7 +1943,7 @@ Keep API keys out of your .env filesMove values into iCloud Keychain and leave r
 ---
 
 Page: Hide an OpenAI or Anthropic key from an agent · Pistachio
-URL: https://latchkey.snackstud.io/guides/proxy-api-keys-for-agents.html
+URL: https://secretsinashell.com/guides/proxy-api-keys-for-agents.html
 
 Guide · Key proxy
 # Hide your OpenAI or Anthropic key from an AI agent
@@ -1991,7 +1991,7 @@ Give coding agents API keys without handing them overApprovals, grants, and keys
 ---
 
 Page: Push env vars to Vercel, GitHub and more · Pistachio
-URL: https://latchkey.snackstud.io/guides/push-to-deployment-platforms.html
+URL: https://secretsinashell.com/guides/push-to-deployment-platforms.html
 
 Guide · Deploy
 # Push env vars to your deploy platforms
@@ -2057,7 +2057,7 @@ Paste env vars into a dashboard, no filePaste an environment into a hosting dash
 ---
 
 Page: Rotate the keys an AI agent touched · Pistachio
-URL: https://latchkey.snackstud.io/guides/rotate-after-an-agent-session.html
+URL: https://secretsinashell.com/guides/rotate-after-an-agent-session.html
 
 Guide · Rotation
 # Rotate the keys an AI agent touched
@@ -2106,7 +2106,7 @@ Give coding agents API keys without handing them overApprovals, grants, and keys
 ---
 
 Page: Save an API key from Safari to Pistachio · Pistachio
-URL: https://latchkey.snackstud.io/guides/save-keys-from-safari.html
+URL: https://secretsinashell.com/guides/save-keys-from-safari.html
 
 Guide · Safari
 # Save an API key straight from the provider's page
@@ -2146,7 +2146,7 @@ Keep API keys out of your .env filesMove values into iCloud Keychain and leave r
 ---
 
 Page: Use local secrets on a Mac over SSH · Pistachio
-URL: https://latchkey.snackstud.io/guides/secrets-over-ssh.html
+URL: https://secretsinashell.com/guides/secrets-over-ssh.html
 
 Guide · SSH
 # Use your secrets on another Mac over SSH
@@ -2196,7 +2196,7 @@ Give coding agents API keys without handing them overApprovals, grants, and keys
 ---
 
 Page: Temporary AWS credentials for local commands · Pistachio
-URL: https://latchkey.snackstud.io/guides/short-lived-aws-credentials.html
+URL: https://secretsinashell.com/guides/short-lived-aws-credentials.html
 
 Guide · AWS
 # Use short-lived AWS credentials locally
@@ -2248,7 +2248,7 @@ Rotate the keys an AI agent touchedList what an agent was given, then replace ea
 ---
 
 Page: Set up a git worktree without copying .env · Pistachio
-URL: https://latchkey.snackstud.io/guides/worktrees-and-fresh-clones.html
+URL: https://secretsinashell.com/guides/worktrees-and-fresh-clones.html
 
 Guide · Worktrees
 # Set up a clone or worktree without .env
@@ -2311,7 +2311,7 @@ Merge into an existing .env fileAdd variables to a .env and keep your comments a
 ---
 
 Page: Pistachio: Your secrets. In a shell.
-URL: https://latchkey.snackstud.io/
+URL: https://secretsinashell.com/
 
 # Your secrets.In a shell.
 Keep API keys in Apple’s Keychain. Choose which commands and coding agents can use them.
@@ -2441,7 +2441,7 @@ Development previewLatest version 0.5.0 (what's new). Notarized by Apple and fre
 ---
 
 Page: Pricing: free today, with Pistachio Pro planned · Pistachio
-URL: https://latchkey.snackstud.io/pricing.html
+URL: https://secretsinashell.com/pricing.html
 
 # Free to use. Pro for the work it saves.
 Pistachio is free to download and use: everything it does today costs nothing, and the core is meant to stay free. When it's ready, Pistachio Pro will be a one-time purchase in the Mac App Store, for working across projects, Macs and coding agents. Pistachio Teams is a separate subscription for organizations. Neither is on sale yet.
@@ -2530,7 +2530,7 @@ Download freeSee what Pro adds
 ---
 
 Page: Privacy policy · Pistachio
-URL: https://latchkey.snackstud.io/privacy.html
+URL: https://secretsinashell.com/privacy.html
 
 # Privacy policy
 Pistachio itself collects nothing about you. There is no Pistachio server, account, telemetry, analytics or advertising. Snack Studio never receives your credentials or anything about how you use them.
@@ -2548,7 +2548,7 @@ Only when you, or a command you allowed, sends them:
 - The Safari extension fills or saves values on the pages you choose, after your approval.
 - The clipboard: copied values stay on this Mac, are hidden from clipboard history apps, and are cleared after a short time.
 ## Updates
-The copy of Pistachio downloaded from this site checks https://latchkey.snackstud.io/appcast.xml for new versions. That's a standard web request with Pistachio's version number; no system profile (hardware, operating system or usage details) is sent. Turn it off in Settings with Check for updates automatically, or check by hand with Check for Updates…. The Mac App Store version is updated by the App Store.
+The copy of Pistachio downloaded from this site checks https://secretsinashell.com/appcast.xml for new versions. That's a standard web request with Pistachio's version number; no system profile (hardware, operating system or usage details) is sent. Turn it off in Settings with Check for updates automatically, or check by hand with Check for Updates…. The Mac App Store version is updated by the App Store.
 ## Purchases
 Pistachio Pro will be sold by Apple through the Mac App Store; it isn't on sale yet. Apple processes the payment and tells the app, on your Mac, that Pro is unlocked; we receive Apple's standard sales reports, which don't identify you. Apple's privacy policy applies to the purchase.
 ## Crash reports
@@ -2565,7 +2565,7 @@ Changes to this policy are published on this page with a new effective date. Pis
 ---
 
 Page: Roadmap: what's built and what's next · Pistachio
-URL: https://latchkey.snackstud.io/roadmap.html
+URL: https://secretsinashell.com/roadmap.html
 
 Roadmap · November 2026
 # What’s built, what’s next and what Pistachio won’t do
@@ -2781,7 +2781,7 @@ Download freeSee what Pro adds
 ---
 
 Page: Security model: what's protected and where it stops · Pistachio
-URL: https://latchkey.snackstud.io/security.html
+URL: https://secretsinashell.com/security.html
 
 # What Pistachio protects, and where it stops
 Pistachio keeps secret values out of files and transcripts, and makes you the one who decides which command gets which value. Every mechanism has a boundary, and the boundaries matter as much as the mechanisms.
@@ -2873,7 +2873,7 @@ Download freeSee what Pro adds
 ---
 
 Page: Support and troubleshooting · Pistachio
-URL: https://latchkey.snackstud.io/support.html
+URL: https://secretsinashell.com/support.html
 
 # Support and troubleshooting
 Most answers are in the docs. For anything else, write to Contact support; we answer by email.
@@ -2898,7 +2898,7 @@ Privacy policy · Terms · Roadmap
 ---
 
 Page: Developer Credential Migration for small teams · Pistachio
-URL: https://latchkey.snackstud.io/teams.html
+URL: https://secretsinashell.com/teams.html
 
 For teams · Snack Studio
 # Developer Credential Migration
@@ -2953,7 +2953,7 @@ Request an assessmentDownload free
 ---
 
 Page: Terms of use · Pistachio
-URL: https://latchkey.snackstud.io/terms.html
+URL: https://secretsinashell.com/terms.html
 
 # Terms of use
 Pistachio is made by Snack Studio. These terms cover the app, its command-line tool, MCP server and Safari extension, and this website.

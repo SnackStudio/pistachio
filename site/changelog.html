@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Changelog · Pistachio</title>
   <meta name="description" content="What changed in each version of Pistachio, newest first. The app shows the same notes after it updates.">
-  <link rel="canonical" href="https://latchkey.snackstud.io/changelog.html">
-  <meta property="og:url" content="https://latchkey.snackstud.io/changelog.html">
+  <link rel="canonical" href="https://secretsinashell.com/changelog.html">
+  <meta property="og:url" content="https://secretsinashell.com/changelog.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Pistachio">
-  <meta property="og:image" content="https://latchkey.snackstud.io/social/changelog.jpg">
+  <meta property="og:image" content="https://secretsinashell.com/social/changelog.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Changelog. Pistachio, a Mac app from Snack Studio.">
@@ -25,7 +25,7 @@
   <meta property="og:image:type" content="image/jpeg">
   <meta name="twitter:title" content="Changelog · Pistachio">
   <meta name="twitter:description" content="What changed in each version of Pistachio, newest first. The app shows the same notes after it updates.">
-  <meta name="twitter:image" content="https://latchkey.snackstud.io/social/changelog.jpg">
+  <meta name="twitter:image" content="https://secretsinashell.com/social/changelog.jpg">
   <meta name="twitter:image:alt" content="Changelog. Pistachio, a Mac app from Snack Studio.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fafaf6" media="(prefers-color-scheme: light)">
@@ -44,16 +44,16 @@
   "@graph": [
     {
       "@type": "WebPage",
-      "@id": "https://latchkey.snackstud.io/changelog.html#webpage",
-      "url": "https://latchkey.snackstud.io/changelog.html",
+      "@id": "https://secretsinashell.com/changelog.html#webpage",
+      "url": "https://secretsinashell.com/changelog.html",
       "name": "Changelog · Pistachio",
       "description": "What changed in each version of Pistachio, newest first. The app shows the same notes after it updates.",
       "inLanguage": "en",
       "isPartOf": {
-        "@id": "https://latchkey.snackstud.io/#website"
+        "@id": "https://secretsinashell.com/#website"
       },
       "about": {
-        "@id": "https://latchkey.snackstud.io/#latchkey"
+        "@id": "https://secretsinashell.com/#latchkey"
       },
       "author": {
         "@id": "https://zachshallbetter.com/#person"
@@ -63,13 +63,13 @@
       },
       "primaryImageOfPage": {
         "@type": "ImageObject",
-        "url": "https://latchkey.snackstud.io/social/changelog.jpg",
+        "url": "https://secretsinashell.com/social/changelog.jpg",
         "width": 1200,
         "height": 630,
         "caption": "Changelog. Pistachio, a Mac app from Snack Studio."
       },
       "breadcrumb": {
-        "@id": "https://latchkey.snackstud.io/changelog.html#breadcrumb"
+        "@id": "https://secretsinashell.com/changelog.html#breadcrumb"
       }
     },
     {
@@ -79,16 +79,16 @@
           "@type": "ListItem",
           "position": 1,
           "name": "Pistachio",
-          "item": "https://latchkey.snackstud.io/"
+          "item": "https://secretsinashell.com/"
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Changelog",
-          "item": "https://latchkey.snackstud.io/changelog.html"
+          "item": "https://secretsinashell.com/changelog.html"
         }
       ],
-      "@id": "https://latchkey.snackstud.io/changelog.html#breadcrumb"
+      "@id": "https://secretsinashell.com/changelog.html#breadcrumb"
     },
     {
       "@type": "Person",
@@ -119,7 +119,7 @@
       },
       "logo": {
         "@type": "ImageObject",
-        "url": "https://latchkey.snackstud.io/icon-512.png",
+        "url": "https://secretsinashell.com/icon-512.png",
         "width": 512,
         "height": 512
       }
@@ -209,7 +209,7 @@
 <h3>Export</h3>
 <ul><li><code>pst export PROJECT/ENV --out FILE --merge</code> updates the variables Pistachio manages in an existing env file, appends the missing ones and keeps every other byte (comments, order, other variables, line endings). It lists the names it adds and updates first and asks to go ahead, unless <code>--yes</code>.</li><li><b>Export Environment…</b> in the app writes an env file of references or values, with the same checks as the command and the same merge.</li><li><code>pst export PROJECT/ENV --values --clipboard</code> and <b>Copy Environment as .env…</b> copy an environment as an env block for dashboards that take a pasted one. Each copy asks, naming the environment and the clipboard; it stays on this Mac, is hidden from clipboard managers and clears after 60 seconds. Agents and Safari can&#x27;t copy. The log says &quot;copied to the clipboard&quot;.</li></ul>
 <h3>App</h3>
-<ul><li>The direct download updates itself with Sparkle: <b>Pistachio › Check for Updates…</b>, and <b>Check for updates automatically</b> in Settings. It reads https://latchkey.snackstud.io/appcast.xml and sends no system profile. The App Store build has no updater. <code>scripts/release.sh</code> signs the disk image and writes <code>site/appcast.xml</code> when Sparkle&#x27;s <code>sign_update</code> and key are available.</li><li><b>Help</b> menu: Pistachio Help, Privacy Policy, Terms of Use and Report a Security Issue.</li><li>App Store build: Pistachio for Safari carries its own privacy manifest (no tracking, no data collected, no required-reason API), and <code>packaging/app-store/listing.md</code> drafts the store listing.</li></ul>
+<ul><li>The direct download updates itself with Sparkle: <b>Pistachio › Check for Updates…</b>, and <b>Check for updates automatically</b> in Settings. It reads https://secretsinashell.com/appcast.xml and sends no system profile. The App Store build has no updater. <code>scripts/release.sh</code> signs the disk image and writes <code>site/appcast.xml</code> when Sparkle&#x27;s <code>sign_update</code> and key are available.</li><li><b>Help</b> menu: Pistachio Help, Privacy Policy, Terms of Use and Report a Security Issue.</li><li>App Store build: Pistachio for Safari carries its own privacy manifest (no tracking, no data collected, no required-reason API), and <code>packaging/app-store/listing.md</code> drafts the store listing.</li></ul>
 
       <h2 id="v0.2.1">0.2.1</h2>
       <p class="fine">12 November 2026</p>

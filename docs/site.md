@@ -6,7 +6,7 @@ and all technical names (`Latchkey.app`, `pistachio`, `pst`, `pistachio://`, sig
 unchanged. The brand-transition note explains this; the app and domain migrations are separate owner decisions.
 
 The product site is static HTML in [`site/`](../site). There is no build step: what's in the folder is what is
-served. It's published at https://latchkey.snackstud.io from a Vercel project that never builds on push: deploys are manual (see Publishing below).
+served. It's published at https://secretsinashell.com from a Vercel project that never builds on push: deploys are manual (see Publishing below).
 
 | File | What it is |
 |---|---|
@@ -152,12 +152,12 @@ python3 scripts/social-images.py
 python3 scripts/discovery.py
 ```
 
-Canonical URLs, `og:url`, the JSON-LD `@id` and `sitemap.xml` use https://latchkey.snackstud.io/; a new page
+Canonical URLs, `og:url`, the JSON-LD `@id` and `sitemap.xml` use https://secretsinashell.com/; a new page
 needs its canonical link (the scripts pick it up). After a publish, the owner may tell IndexNow about changed pages
 (Bing, Yandex and others; not Google), with the key in `site/`:
 
 ```bash
-curl "https://api.indexnow.org/indexnow?url=https://latchkey.snackstud.io/&key=cd052edf0f35d73aff8be1e0017f88e0"
+curl "https://api.indexnow.org/indexnow?url=https://secretsinashell.com/&key=cd052edf0f35d73aff8be1e0017f88e0"
 ```
 
 Search Console and Bing Webmaster Tools need the owner's verification; neither is set up. After a publish, fetch each sitemap URL and record the
@@ -200,8 +200,7 @@ page titles/metadata, JavaScript syntax, and representative desktop/mobile and l
 public domain, app rename and production deployment remain separate owner-directed work.
 
 The brand line is “Your secrets. In a shell.”: a reference to the Pistachio name and terminal workflows.
-The owner-selected future domain is `secretsinashell.com`; canonical URLs and the production host remain
-unchanged until a separate domain migration.
+The public site uses `secretsinashell.com`. The former host redirects to it.
 
 App depictions (the working app demo and the approval scenes) use an independent neutral palette with blue
 controls and selections, and don't inherit the site's green. This changes web depictions only.
