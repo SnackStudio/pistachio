@@ -5,6 +5,7 @@
 ### Website
 
 - Added ten illustrated articles about Pistachio’s credential and developer workflows.
+- Aligned installation instructions and examples with the public download, and improved site accessibility, mobile loading and article discovery.
 
 ### Browser development builds
 

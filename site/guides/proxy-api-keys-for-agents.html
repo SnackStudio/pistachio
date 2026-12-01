@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hide an OpenAI or Anthropic key from an agent · Pistachio</title>
-  <meta name="description" content="Let a coding agent call OpenAI or Anthropic without ever holding the key: run the command with pst run --proxy and cap the models and request count.">
+  <meta name="description" content="Let a coding agent call OpenAI or Anthropic without ever holding the key: run the command with pistachio run --proxy and cap the models and request count.">
   <link rel="canonical" href="https://secretsinashell.com/guides/proxy-api-keys-for-agents.html">
   <meta property="og:url" content="https://secretsinashell.com/guides/proxy-api-keys-for-agents.html">
   <meta property="og:type" content="article">
@@ -15,7 +15,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Hide an OpenAI or Anthropic key from an agent. Pistachio, a Mac app from Snack Studio.">
   <meta property="og:title" content="Hide an OpenAI or Anthropic key from an agent · Pistachio">
-  <meta property="og:description" content="Let a coding agent call OpenAI or Anthropic without ever holding the key: run the command with pst run --proxy and cap the models and request count.">
+  <meta property="og:description" content="Let a coding agent call OpenAI or Anthropic without ever holding the key: run the command with pistachio run --proxy and cap the models and request count.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fafaf6" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#151b17" media="(prefers-color-scheme: dark)">
@@ -34,7 +34,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:image:type" content="image/jpeg">
   <meta name="twitter:title" content="Hide an OpenAI or Anthropic key from an agent · Pistachio">
-  <meta name="twitter:description" content="Let a coding agent call OpenAI or Anthropic without ever holding the key: run the command with pst run --proxy and cap the models and request count.">
+  <meta name="twitter:description" content="Let a coding agent call OpenAI or Anthropic without ever holding the key: run the command with pistachio run --proxy and cap the models and request count.">
   <meta name="twitter:image" content="https://secretsinashell.com/social/guides-proxy-api-keys-for-agents.jpg">
   <meta name="twitter:image:alt" content="Hide an OpenAI or Anthropic key from an agent. Pistachio, a Mac app from Snack Studio.">
   <meta property="article:author" content="https://zachshallbetter.com/">
@@ -61,7 +61,7 @@
       "@id": "https://secretsinashell.com/guides/proxy-api-keys-for-agents.html#webpage",
       "url": "https://secretsinashell.com/guides/proxy-api-keys-for-agents.html",
       "name": "Hide an OpenAI or Anthropic key from an agent · Pistachio",
-      "description": "Let a coding agent call OpenAI or Anthropic without ever holding the key: run the command with pst run --proxy and cap the models and request count.",
+      "description": "Let a coding agent call OpenAI or Anthropic without ever holding the key: run the command with pistachio run --proxy and cap the models and request count.",
       "inLanguage": "en",
       "isPartOf": {
         "@id": "https://secretsinashell.com/#website"
@@ -114,7 +114,7 @@
       "@type": "TechArticle",
       "@id": "https://secretsinashell.com/guides/proxy-api-keys-for-agents.html#article",
       "headline": "Hide your OpenAI or Anthropic key from an AI agent",
-      "description": "Let a coding agent call OpenAI or Anthropic without ever holding the key: run the command with pst run --proxy and cap the models and request count.",
+      "description": "Let a coding agent call OpenAI or Anthropic without ever holding the key: run the command with pistachio run --proxy and cap the models and request count.",
       "url": "https://secretsinashell.com/guides/proxy-api-keys-for-agents.html",
       "datePublished": "2026-11-14",
       "author": {
@@ -192,7 +192,7 @@
   </header>
 
   <main id="main" class="wrap docs guides">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <nav class="side" aria-label="Developers and guides"><div class="side-group"><p class="side-title">Developers</p><ul><li><a href="../developers/index.html"><i class="ic ic-book" aria-hidden="true"></i>Overview</a></li><li><a href="../developers/quickstart.html"><i class="ic ic-bolt" aria-hidden="true"></i>Quickstart</a></li><li><a href="../developers/cli.html"><i class="ic ic-terminal" aria-hidden="true"></i>CLI reference</a></li><li><a href="../developers/agents.html"><i class="ic ic-agent" aria-hidden="true"></i>Agents and MCP</a></li><li><a href="../developers/api.html"><i class="ic ic-code" aria-hidden="true"></i>References and API</a></li></ul></div><div class="side-group current"><p class="side-title">Guides</p><ul><li><a href="index.html"><i class="ic ic-grid" aria-hidden="true"></i>All guides</a></li><li><a href="index.html#env"><i class="ic ic-fileenv" aria-hidden="true"></i>Env files</a></li><li><a href="index.html#agents" class="here"><i class="ic ic-sparkles" aria-hidden="true"></i>Coding agents</a></li><li><a href="index.html#deploy"><i class="ic ic-upload" aria-hidden="true"></i>Deploying</a></li><li><a href="index.html#everyday"><i class="ic ic-macs" aria-hidden="true"></i>Everyday use</a></li></ul></div></nav>
     <article class="doc">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Pistachio</a></li><li><a href="index.html">Guides</a></li><li><span aria-current="page">Proxy keys for agents</span></li></ol></nav>
@@ -201,27 +201,27 @@
       <p class="lede">Your tests call OpenAI or Anthropic, so the agent that runs them needs a working key. It doesn't need to hold the key, and what it holds it can print.</p>
       <p class="byline"><span>By <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a></span><span>Published 14 November 2026</span><span>Needs <a href="../cli.html">the command-line tool</a></span></p>
       <nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#why-a-working-key-means-an-exposed-key">Why a working key means an exposed key</a></li><li><a href="#run-the-command-through-the-proxy">Run the command through the proxy</a></li><li><a href="#who-can-use-the-proxy">Who can use the proxy</a></li><li><a href="#what-this-doesn-t-do">What this doesn't do</a></li></ul></nav>
-      <div class="short"><p><b>In short</b>Run the command as <code>pst run --proxy --env-file .env.local -- npm test</code>. It gets a placeholder and a local base URL instead of the key, and Pistachio adds the real key only to requests bound for the provider. Add <code>--proxy-models</code> and <code>--proxy-requests</code> to narrow what it can do.</p></div>
+      <div class="short"><p><b>In short</b>Run the command as <code>pistachio run --proxy --env-file .env.local -- npm test</code>. It gets a placeholder and a local base URL instead of the key, and Pistachio adds the real key only to requests bound for the provider. Add <code>--proxy-models</code> and <code>--proxy-requests</code> to narrow what it can do.</p></div>
 <h2 id="why-a-working-key-means-an-exposed-key">Why a working key means an exposed key</h2>
-<p>Normally <code>pst run</code> puts the real value in the command's environment. That is how <code>process.env.OPENAI_API_KEY</code> works. It also means the command, and any agent driving it, can print the value, write it to a file or send it somewhere. Masking hides exact copies in the output, nothing more.</p>
+<p>Normally <code>pistachio run</code> puts the real value in the command's environment. That is how <code>process.env.OPENAI_API_KEY</code> works. It also means the command, and any agent driving it, can print the value, write it to a file or send it somewhere. Masking hides exact copies in the output, nothing more.</p>
 <p>For OpenAI and Anthropic keys there is a better arrangement. The command doesn't need the key. It needs to make API calls that carry it. So Pistachio adds the key to those calls outside the command.</p>
 <h2 id="run-the-command-through-the-proxy">Run the command through the proxy</h2>
 <ol class="steps">
 <li>
 <h3>Keep the key as a whole reference</h3>
-<p>The variable must be exactly a <code>pistachio://</code> reference to the key, in an env file or in the environment's record. If you haven't moved your keys yet, start with <a href="env-files-without-secrets.html">Keep API keys out of your .env files</a>.</p>
-<figure class="code"><figcaption><span>.env.local</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="text">OPENAI_API_KEY=pistachio://shop/development/OPENAI_API_KEY</code></pre></figure>
+<p>The variable must be exactly a <code>latchkey://</code> reference to the key, in an env file or in the environment's record. If you haven't moved your keys yet, start with <a href="env-files-without-secrets.html">Keep API keys out of your .env files</a>.</p>
+<figure class="code"><figcaption><span>.env.local</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="text">OPENAI_API_KEY=latchkey://shop/development/OPENAI_API_KEY</code></pre></figure>
 </li>
 <li>
 <h3>Add <code>--proxy</code></h3>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst run --proxy --env-file .env.local -- npm test</code></pre></figure>
-<p>The command gets a random placeholder in <code>OPENAI_API_KEY</code>, and <code>OPENAI_BASE_URL</code> points at a port on this Mac that <code>pst run</code> listens on. The same applies to <code>ANTHROPIC_API_KEY</code> and <code>ANTHROPIC_BASE_URL</code>. Requests that carry the placeholder go to <code>api.openai.com</code> or <code>api.anthropic.com</code> with the real key in its place. Anything else is refused. Programs that use the OpenAI or Anthropic SDKs, or read those base URL variables, work without changes.</p>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio run --proxy --env-file .env.local -- npm test</code></pre></figure>
+<p>The command gets a random placeholder in <code>OPENAI_API_KEY</code>, and <code>OPENAI_BASE_URL</code> points at a port on this Mac that <code>pistachio run</code> listens on. The same applies to <code>ANTHROPIC_API_KEY</code> and <code>ANTHROPIC_BASE_URL</code>. Requests that carry the placeholder go to <code>api.openai.com</code> or <code>api.anthropic.com</code> with the real key in its place. Anything else is refused. Programs that use the OpenAI or Anthropic SDKs, or read those base URL variables, work without changes.</p>
 </li>
 <li>
 <h3>Narrow what the command may do</h3>
 <p>The proxy lets the command use the key. These two options limit how.</p>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst run --proxy --proxy-models gpt-4o-mini --proxy-requests 100 --env-file .env.local -- npm test</code></pre></figure>
-<p><code>--proxy-models A,B</code> forwards only requests whose JSON body names a listed model. A request with no body, a compressed or malformed body, or a call such as <code>GET /v1/models</code> is refused. <code>--proxy-requests N</code> refuses requests after N have been forwarded, across both providers. When either is set, <code>pst run</code> prints <code>pistachio: proxy limits enforced: ...</code> on standard error, so you can see it took effect. Both need <code>--proxy</code>.</p>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio run --proxy --proxy-models gpt-4o-mini --proxy-requests 100 --env-file .env.local -- npm test</code></pre></figure>
+<p><code>--proxy-models A,B</code> forwards only requests whose JSON body names a listed model. A request with no body, a compressed or malformed body, or a call such as <code>GET /v1/models</code> is refused. <code>--proxy-requests N</code> refuses requests after N have been forwarded, across both providers. When either is set, <code>pistachio run</code> prints <code>pistachio: proxy limits enforced: ...</code> on standard error, so you can see it took effect. Both need <code>--proxy</code>.</p>
 </li>
 <li>
 <h3>Use it from an agent that has no shell</h3>
@@ -243,6 +243,11 @@
     <section class="next" aria-labelledby="next-title">
       <h2 id="next-title">Related</h2>
       <div class="card-grid g2"><a class="card" href="coding-agents-and-api-keys.html"><span class="cico" aria-hidden="true"><i class="ic ic-sparkles"></i></span><b>Give coding agents API keys without handing them over</b><span>Approvals, grants, and keys an agent can use but never read.</span></a><a class="card" href="mcp-server-api-keys.html"><span class="cico" aria-hidden="true"><i class="ic ic-plug"></i></span><b>Keep API keys out of MCP server configs</b><span>Start the server through pistachio run so the config holds references.</span></a></div>
+      <p><strong>Related reading</strong></p>
+      <ul>
+        <li><a href="../articles/a-key-the-command-can-use-without-receiving.html">A Key the Command Can Use Without Receiving</a></li>
+      </ul>
+
     </section>
     </article>
   </main>

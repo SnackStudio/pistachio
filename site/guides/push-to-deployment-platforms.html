@@ -192,7 +192,7 @@
   </header>
 
   <main id="main" class="wrap docs guides">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <nav class="side" aria-label="Developers and guides"><div class="side-group"><p class="side-title">Developers</p><ul><li><a href="../developers/index.html"><i class="ic ic-book" aria-hidden="true"></i>Overview</a></li><li><a href="../developers/quickstart.html"><i class="ic ic-bolt" aria-hidden="true"></i>Quickstart</a></li><li><a href="../developers/cli.html"><i class="ic ic-terminal" aria-hidden="true"></i>CLI reference</a></li><li><a href="../developers/agents.html"><i class="ic ic-agent" aria-hidden="true"></i>Agents and MCP</a></li><li><a href="../developers/api.html"><i class="ic ic-code" aria-hidden="true"></i>References and API</a></li></ul></div><div class="side-group current"><p class="side-title">Guides</p><ul><li><a href="index.html"><i class="ic ic-grid" aria-hidden="true"></i>All guides</a></li><li><a href="index.html#env"><i class="ic ic-fileenv" aria-hidden="true"></i>Env files</a></li><li><a href="index.html#agents"><i class="ic ic-sparkles" aria-hidden="true"></i>Coding agents</a></li><li><a href="index.html#deploy" class="here"><i class="ic ic-upload" aria-hidden="true"></i>Deploying</a></li><li><a href="index.html#everyday"><i class="ic ic-macs" aria-hidden="true"></i>Everyday use</a></li></ul></div></nav>
     <article class="doc">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Pistachio</a></li><li><a href="index.html">Guides</a></li><li><span aria-current="page">Push to platforms</span></li></ol></nav>
@@ -201,7 +201,7 @@
       <p class="lede">Your keys live in one place on your Mac and in a dashboard for each service that runs your code. Every change means pasting the same value again, and nobody remembers which copy is stale.</p>
       <p class="byline"><span>By <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a></span><span>Published 14 November 2026</span><span>Needs <a href="../cli.html">the command-line tool</a></span></p>
       <nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#why-the-copies-drift">Why the copies drift</a></li><li><a href="#push-an-environment">Push an environment</a></li><li><a href="#push-through-an-api-instead">Push through an API instead</a></li><li><a href="#a-service-on-a-linux-server">A service on a Linux server</a></li><li><a href="#what-this-doesn-t-do">What this doesn't do</a></li></ul></nav>
-      <div class="short"><p><b>In short</b>Link an environment once with <code>pst remote link</code>, check it with <code>pst remote status</code>, and send it with <code>pst push</code>. Every push asks you to approve it, and nothing is deployed: new values apply on the service's next deploy.</p></div>
+      <div class="short"><p><b>In short</b>Link an environment once with <code>pistachio remote link</code>, check it with <code>pistachio remote status</code>, and send it with <code>pistachio push</code>. Every push asks you to approve it, and nothing is deployed: new values apply on the service's next deploy.</p></div>
 <h2 id="why-the-copies-drift">Why the copies drift</h2>
 <p>A deployed app can't read your keychain, so each platform keeps its own copy of every value. Vercel has one, GitHub Actions has another, Railway and Fly have more. You change a key on your Mac, paste it into one dashboard, and forget the other two. Weeks later a build fails and nothing says which copy is old.</p>
 <p>Pistachio can hold the list of places an environment goes. It then compares names and sends values from one place.</p>
@@ -212,23 +212,23 @@
 <li>
 <h3>Link the environment</h3>
 <p>Each link names a service and the target on it. Linking asks for approval. A link covers the whole environment, including items you add later.</p>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst remote link shop/vercel.preview vercel project=shop environment=preview
-pst remote link shop/production github repo=me/shop environment=production
-pst remote link shop/production fly app=shop-api</code></pre></figure>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio remote link shop/vercel.preview vercel project=shop environment=preview
+pistachio remote link shop/production github repo=me/shop environment=production
+pistachio remote link shop/production fly app=shop-api</code></pre></figure>
 <p>In the app, open an item's <b>Edit</b> menu, choose <b>Remote Locations…</b>, then <b>Add a Location…</b>. The sheet asks for the service's details and says whether its command-line tool is installed. <b>Add Location</b> turns on once the details are complete. It never asks for a service token.</p>
 </li>
 <li>
 <h3>Check what differs</h3>
 <p>Status shows names missing on each side, and items whose value changed since they were last pushed. It compares names and doesn't use values.</p>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst remote status shop/production</code></pre></figure>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio remote status shop/production</code></pre></figure>
 </li>
 <li>
 <h3>Rehearse, then push</h3>
 <p>Use <code>--dry-run</code> for a first look before a real push. Then run the push. You can limit it to one link with <code>--to</code> or to chosen items with <code>--only</code>.</p>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst push shop/production --dry-run
-pst push shop/production
-pst push shop/production --to LINK_ID --only shop/production/DATABASE_URL</code></pre></figure>
-<p>Every push asks, every time, and no grant covers one. A production target also needs <b>I mean to change production</b> ticked in the approval panel. The Pistachio app does the pushing, so it must be running; <code>pst push</code> asks it. With a command-line tool, values reach the tool on standard input, never as arguments. Find a link's ID for <code>--to</code> with <code>pst remote list shop/production</code>.</p>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio push shop/production --dry-run
+pistachio push shop/production
+pistachio push shop/production --to LINK_ID --only shop/production/DATABASE_URL</code></pre></figure>
+<p>Every push asks, every time, and no grant covers one. A production target also needs <b>I mean to change production</b> ticked in the approval panel. The Pistachio app does the pushing, so it must be running; <code>pistachio push</code> asks it. With a command-line tool, values reach the tool on standard input, never as arguments. Find a link's ID for <code>--to</code> with <code>pistachio remote list shop/production</code>.</p>
 </li>
 <li>
 <h3>See what changed since the last push</h3>
@@ -238,15 +238,15 @@ pst push shop/production --to LINK_ID --only shop/production/DATABASE_URL</code>
 
 <h2 id="push-through-an-api-instead">Push through an API instead</h2>
 <p>If you'd rather not depend on the command-line tools, keep the service's access token as an ordinary Pistachio item and name it in the link. Use a token limited to what you push.</p>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst set VERCEL_TOKEN --kind token
-pst remote link shop/vercel.preview vercel project=shop environment=preview token=VERCEL_TOKEN</code></pre></figure>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio set VERCEL_TOKEN --kind token
+pistachio remote link shop/vercel.preview vercel project=shop environment=preview token=VERCEL_TOKEN</code></pre></figure>
 <p>The Mac App Store version can only push this way, and it can't push to GitHub. The <a href="../developers/cli.html#remote">CLI reference</a> lists every key each service takes.</p>
 
 <h2 id="a-service-on-a-linux-server">A service on a Linux server</h2>
 <p>A service on your own Linux server can read its credentials from files, for example a systemd unit with <code>LoadCredential=</code>. Give the server a script that stores one credential from standard input, and link the environment to it over ssh. Name each item <code>ADAPTER.ACCOUNT</code>:</p>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst set distribution/production/bluesky.someone.bsky.social --kind token
-pst remote link distribution/production ssh host=myserver script=/srv/app/add-credential.sh
-pst push distribution/production</code></pre></figure>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio set distribution/production/bluesky.someone.bsky.social --kind token
+pistachio remote link distribution/production ssh host=myserver script=/srv/app/add-credential.sh
+pistachio push distribution/production</code></pre></figure>
 <p>Pistachio runs <code>sudo -n bash SCRIPT ADAPTER ACCOUNT --stdin</code> on the server once per item, with your SSH keys and the value on standard input, and counts it as pushed only when the script prints <code>stored ADAPTER.ACCOUNT</code>. Your account needs a sudoers rule to run that script without a password. Every push to a server counts as production, since the script restarts the service. The <a href="https://github.com/zachshallbetter/latchkey/blob/main/docs/remote.md#ssh-credential-scripts">script contract</a> has the details; the direct download only.</p>
 
 <h2 id="what-this-doesn-t-do">What this doesn't do</h2>
@@ -259,6 +259,11 @@ pst push distribution/production</code></pre></figure>
     <section class="next" aria-labelledby="next-title">
       <h2 id="next-title">Related</h2>
       <div class="card-grid g2"><a class="card" href="paste-env-into-a-dashboard.html"><span class="cico" aria-hidden="true"><i class="ic ic-export"></i></span><b>Paste env vars into a dashboard, no file</b><span>Paste an environment into a hosting dashboard, no file on disk.</span></a><a class="card" href="rotate-after-an-agent-session.html"><span class="cico" aria-hidden="true"><i class="ic ic-history"></i></span><b>Rotate the keys an AI agent touched</b><span>List what an agent was given, then replace each key in one pass.</span></a></div>
+      <p><strong>Related reading</strong></p>
+      <ul>
+        <li><a href="../articles/what-pushed-to-production-tells-you.html">What Does “Pushed to Production” Actually Tell You?</a></li>
+      </ul>
+
     </section>
     </article>
   </main>

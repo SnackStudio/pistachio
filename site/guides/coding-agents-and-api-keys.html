@@ -192,7 +192,7 @@
   </header>
 
   <main id="main" class="wrap docs guides">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <nav class="side" aria-label="Developers and guides"><div class="side-group"><p class="side-title">Developers</p><ul><li><a href="../developers/index.html"><i class="ic ic-book" aria-hidden="true"></i>Overview</a></li><li><a href="../developers/quickstart.html"><i class="ic ic-bolt" aria-hidden="true"></i>Quickstart</a></li><li><a href="../developers/cli.html"><i class="ic ic-terminal" aria-hidden="true"></i>CLI reference</a></li><li><a href="../developers/agents.html"><i class="ic ic-agent" aria-hidden="true"></i>Agents and MCP</a></li><li><a href="../developers/api.html"><i class="ic ic-code" aria-hidden="true"></i>References and API</a></li></ul></div><div class="side-group current"><p class="side-title">Guides</p><ul><li><a href="index.html"><i class="ic ic-grid" aria-hidden="true"></i>All guides</a></li><li><a href="index.html#env"><i class="ic ic-fileenv" aria-hidden="true"></i>Env files</a></li><li><a href="index.html#agents" class="here"><i class="ic ic-sparkles" aria-hidden="true"></i>Coding agents</a></li><li><a href="index.html#deploy"><i class="ic ic-upload" aria-hidden="true"></i>Deploying</a></li><li><a href="index.html#everyday"><i class="ic ic-macs" aria-hidden="true"></i>Everyday use</a></li></ul></div></nav>
     <article class="doc">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Pistachio</a></li><li><a href="index.html">Guides</a></li><li><span aria-current="page">Coding agents</span></li></ol></nav>
@@ -201,7 +201,7 @@
       <p class="lede">An agent that runs your tests needs the keys your tests use. It doesn't need to see them, keep them, or have them pasted into a chat window.</p>
       <p class="byline"><span>By <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a></span><span>Published 14 November 2026</span><span>Needs <a href="../cli.html">the command-line tool</a></span></p>
       <nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#the-usual-shortcuts">The usual shortcuts</a></li><li><a href="#set-it-up">Set it up</a></li><li><a href="#keys-the-agent-can-use-but-never-read">Keys the agent can use but never read</a></li><li><a href="#after-the-session">After the session</a></li><li><a href="#what-this-doesn-t-do">What this doesn't do</a></li></ul></nav>
-      <div class="short"><p><b>In short</b>Keep <code>pistachio://</code> references in your env files and tell the agent to run commands through <code>pistachio run</code>. Each read asks you with Touch ID, showing the agent, folder and command, unless a grant you made covers it. For OpenAI and Anthropic keys, <code>--proxy</code> lets the command call the API without ever holding the key.</p></div>
+      <div class="short"><p><b>In short</b>Keep <code>latchkey://</code> references in your env files and tell the agent to run commands through <code>pistachio run</code>. Each read asks you with Touch ID, showing the agent, folder and command, unless a grant you made covers it. For OpenAI and Anthropic keys, <code>--proxy</code> lets the command call the API without ever holding the key.</p></div>
 <h2 id="the-usual-shortcuts">The usual shortcuts</h2>
     <p>Pasting a key into the conversation puts it in a transcript. Leaving it in <code>.env</code> lets the agent read the file, and so print, log or commit it. Exporting it in your shell hands it to everything that shell starts, for as long as it runs.</p>
 
@@ -209,12 +209,12 @@
     <ol class="steps">
       <li>
         <h3>Put references in the env files</h3>
-        <p><a href="env-files-without-secrets.html">Import the files</a> so they hold <code>pistachio://</code> references rather than values.</p>
+        <p><a href="env-files-without-secrets.html">Import the files</a> so they hold <code>latchkey://</code> references rather than values.</p>
       </li>
       <li>
         <h3>Tell the agent how to run things</h3>
         <p>Add this to <code>CLAUDE.md</code>, <code>AGENTS.md</code> or your agent's instructions:</p>
-        <figure class="code"><figcaption><span>Agent instructions</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="markdown">Secrets are in Pistachio. Env files hold pistachio:// references, not values.
+        <figure class="code"><figcaption><span>Agent instructions</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="markdown">Secrets are in Pistachio. Env files hold latchkey:// references, not values.
 Run anything that needs secrets as
 `pistachio run --env-file .env.local -- &lt;command&gt;`.
 Never run `pistachio get`, never print the environment, and never read or
@@ -227,19 +227,19 @@ write values in .env files. If pistachio exits with 77 (refused) or 66
       </li>
       <li>
         <h3>Grant before you step away</h3>
-        <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst grant &#x27;shop/development/*&#x27; --session --for 4h
-pst grant &#x27;shop/development/*&#x27; --command &quot;npm test&quot; --for 2h</code></pre></figure>
+        <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio grant &#x27;shop/development/*&#x27; --session --for 4h
+pistachio grant &#x27;shop/development/*&#x27; --command &quot;npm test&quot; --for 2h</code></pre></figure>
         <p>A session grant ends when the agent quits; a command grant covers only that command. Every read under a grant is listed in Activity, and you can revoke it early.</p>
       </li>
     </ol>
 
     <h2 id="keys-the-agent-can-use-but-never-read">Keys the agent can use but never read</h2>
-    <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst run --proxy --env shop/development -- npm test</code></pre></figure>
+    <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio run --proxy --env shop/development -- npm test</code></pre></figure>
     <p>With <code>--proxy</code>, the command gets a placeholder and a local address, and the real OpenAI or Anthropic key is added only to requests bound for that provider. <code>--proxy-models</code> and <code>--proxy-requests</code> limit which models it may name and how many calls it may make.</p>
 
     <h2 id="after-the-session">After the session</h2>
-    <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst touched --since 4h --by claude
-pst rotate --touched --since 4h --by claude --open</code></pre></figure>
+    <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio touched --since 4h --by claude
+pistachio rotate --touched --since 4h --by claude --open</code></pre></figure>
     <p>See every key released to programs the agent started, then replace the ones you'd rather it no longer knew. Rotation ends the grants that covered them.</p>
 
     <h2 id="what-this-doesn-t-do">What this doesn't do</h2>
@@ -247,6 +247,11 @@ pst rotate --touched --since 4h --by claude --open</code></pre></figure>
     <section class="next" aria-labelledby="next-title">
       <h2 id="next-title">Related</h2>
       <div class="card-grid g2"><a class="card" href="proxy-api-keys-for-agents.html"><span class="cico" aria-hidden="true"><i class="ic ic-shield"></i></span><b>Hide your OpenAI or Anthropic key from an AI agent</b><span>Let a command call OpenAI or Anthropic without holding the key.</span></a><a class="card" href="rotate-after-an-agent-session.html"><span class="cico" aria-hidden="true"><i class="ic ic-history"></i></span><b>Rotate the keys an AI agent touched</b><span>List what an agent was given, then replace each key in one pass.</span></a></div>
+      <p><strong>Related reading</strong></p>
+      <ul>
+        <li><a href="../articles/what-if-the-key-changes.html">What If the Key Changes While You’re Approving It?</a></li>
+      </ul>
+
     </section>
     </article>
   </main>

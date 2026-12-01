@@ -192,7 +192,7 @@
   </header>
 
   <main id="main" class="wrap docs guides">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <nav class="side" aria-label="Developers and guides"><div class="side-group"><p class="side-title">Developers</p><ul><li><a href="../developers/index.html"><i class="ic ic-book" aria-hidden="true"></i>Overview</a></li><li><a href="../developers/quickstart.html"><i class="ic ic-bolt" aria-hidden="true"></i>Quickstart</a></li><li><a href="../developers/cli.html"><i class="ic ic-terminal" aria-hidden="true"></i>CLI reference</a></li><li><a href="../developers/agents.html"><i class="ic ic-agent" aria-hidden="true"></i>Agents and MCP</a></li><li><a href="../developers/api.html"><i class="ic ic-code" aria-hidden="true"></i>References and API</a></li></ul></div><div class="side-group current"><p class="side-title">Guides</p><ul><li><a href="index.html"><i class="ic ic-grid" aria-hidden="true"></i>All guides</a></li><li><a href="index.html#env"><i class="ic ic-fileenv" aria-hidden="true"></i>Env files</a></li><li><a href="index.html#agents"><i class="ic ic-sparkles" aria-hidden="true"></i>Coding agents</a></li><li><a href="index.html#deploy" class="here"><i class="ic ic-upload" aria-hidden="true"></i>Deploying</a></li><li><a href="index.html#everyday"><i class="ic ic-macs" aria-hidden="true"></i>Everyday use</a></li></ul></div></nav>
     <article class="doc">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Pistachio</a></li><li><a href="index.html">Guides</a></li><li><span aria-current="page">fastlane and .p8 keys</span></li></ol></nav>
@@ -201,7 +201,7 @@
       <p class="lede">fastlane wants the path of a .p8 file. That file ends up in the repo folder, a Downloads folder or a backup, and it can sign in as your team.</p>
       <p class="byline"><span>By <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a></span><span>Published 14 November 2026</span><span>Needs <a href="../cli.html">the command-line tool</a></span></p>
       <nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#why-the-p8-file-lingers">Why the .p8 file lingers</a></li><li><a href="#set-it-up">Set it up</a></li><li><a href="#with-an-agent">With an agent</a></li><li><a href="#what-this-doesn-t-do">What this doesn't do</a></li></ul></nav>
-      <div class="short"><p><b>In short</b>Save the .p8 as a key item, then run <code>pst run --file ASC_KEY_PATH=shop/production/ASC_P8 -- fastlane beta</code>. The command gets the path of a temporary file only you can read, and Pistachio deletes it when the command exits.</p></div>
+      <div class="short"><p><b>In short</b>Save the .p8 as a key item, then run <code>pistachio run --file ASC_KEY_PATH=shop/production/ASC_P8 -- fastlane beta</code>. The command gets the path of a temporary file only you can read, and Pistachio deletes it when the command exits.</p></div>
 <h2 id="why-the-p8-file-lingers">Why the .p8 file lingers</h2>
 <p>The App Store Connect key is a <code>.p8</code> file, and fastlane reads it from a path. So the file gets saved somewhere and stays there: in the project, in a shared folder, in a backup, sometimes in Git. Anyone who can read it can use the key. Replacing it means finding every copy.</p>
 <p>The tool needs a file, not a value in the environment. Pistachio stores the key as an item in iCloud Keychain and writes a file only for the length of the command. Your project folder never holds it, and neither does a backup of that folder.</p>
@@ -210,24 +210,24 @@
 <li>
 <h3>Save the key as a key item</h3>
 <p>Use the <code>key</code> kind, the one meant for SSH, GPG, <code>.p8</code> and <code>.pem</code> files. The value is read from standard input. The file name below is an example.</p>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst set shop/production/ASC_P8 --kind key &lt; ~/Downloads/AuthKey_EXAMPLE.p8</code></pre></figure>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio set shop/production/ASC_P8 --kind key &lt; ~/Downloads/AuthKey_EXAMPLE.p8</code></pre></figure>
 <p>Saving asks for approval. Once the item is stored, delete the downloaded file. Key items are masked in command output, line by line, and only exact copies are hidden.</p>
 </li>
 <li>
 <h3>Run fastlane with <code>--file</code></h3>
 <p><code>NAME=ID</code> sets the variable NAME to the path of a temporary file holding the item's value. Use the name your lane reads for the key's path.</p>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst run --file ASC_KEY_PATH=shop/production/ASC_P8 -- fastlane beta</code></pre></figure>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio run --file ASC_KEY_PATH=shop/production/ASC_P8 -- fastlane beta</code></pre></figure>
 <p>The file is readable only by you. Pistachio deletes it when the command exits. Temporary files for different item IDs get different paths, even if the final names match.</p>
 </li>
 <li>
 <h3>Keep the setting in the project</h3>
 <p>If you run the lane the same way every time, put it in an env file. <code>NAME=pistachio-file://ID</code> does the same as <code>--file</code>, and the file contains no value.</p>
-<figure class="code"><figcaption><span>.env.local</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="text">ASC_KEY_PATH=pistachio-file://shop/production/ASC_P8</code></pre></figure><figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst run --env-file .env.local -- fastlane beta</code></pre></figure>
+<figure class="code"><figcaption><span>.env.local</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="text">ASC_KEY_PATH=pistachio-file://shop/production/ASC_P8</code></pre></figure><figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio run --env-file .env.local -- fastlane beta</code></pre></figure>
 </li>
 <li>
 <h3>Check before a slow run</h3>
-<p><code>pst check</code> accepts the same options. It shows whether the item would be released without asking, would ask you, or is missing, and it releases nothing.</p>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst check --file ASC_KEY_PATH=shop/production/ASC_P8</code></pre></figure>
+<p><code>pistachio check</code> accepts the same options. It shows whether the item would be released without asking, would ask you, or is missing, and it releases nothing.</p>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio check --file ASC_KEY_PATH=shop/production/ASC_P8</code></pre></figure>
 </li>
 </ol>
 <h2 id="with-an-agent">With an agent</h2>

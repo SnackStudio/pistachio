@@ -179,7 +179,7 @@
   </header>
 
   <main id="main" class="wrap tm">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <section class="page-hero" aria-labelledby="title" style="margin-top:0">
       <div>
         <p class="eyebrow">For teams · Snack Studio</p>
@@ -194,7 +194,7 @@
           <div class="canvas">
             <div class="mw tty" style="left:12px;top:12px;width:576px;height:336px">
               <div class="mw-bar"><i></i><i></i><i></i><span>Terminal</span></div>
-<pre id="inv-tty"><span class="l"><span class="p">~ $</span> pst import --scan ~/Projects --share-identical --rewrite</span><span class="l">recorded api/development, blog/development, shop/development</span><span class="l">imported 10 new</span><span class="l">rewrote ~/Projects/api/.env: 3 now pistachio://ID</span><span class="l">rewrote ~/Projects/api/.env.local: 4 now pistachio://ID</span><span class="l">rewrote ~/Projects/blog/.env: 2 now pistachio://ID</span><span class="l">rewrote ~/Projects/shop/.env.local: 4 now pistachio://ID</span></pre>
+<pre id="inv-tty"><span class="l"><span class="p">~ $</span> pistachio import --scan ~/Projects --share-identical --rewrite</span><span class="l">recorded api/development, blog/development, shop/development</span><span class="l">imported 10 new</span><span class="l">rewrote ~/Projects/api/.env: 3 now latchkey://ID</span><span class="l">rewrote ~/Projects/api/.env.local: 4 now latchkey://ID</span><span class="l">rewrote ~/Projects/blog/.env: 2 now latchkey://ID</span><span class="l">rewrote ~/Projects/shop/.env.local: 4 now latchkey://ID</span></pre>
             </div>
           </div>
         </div>
@@ -228,7 +228,7 @@
       <div class="copy">
         <h2 id="handling-title">How your credentials are handled</h2>
         <ul class="handling">
-          <li>Values are stored in each developer's iCloud Keychain, not on a Snack Studio server; the inventory and reports work from names and counts, which is all <code>pst import --dry-run</code> prints.</li>
+          <li>Values are stored in each developer's iCloud Keychain, not on a Snack Studio server; the inventory and reports work from names and counts, which is all <code>pistachio import --dry-run</code> prints.</li>
           <li>Each import and grant is approved by the developer whose Mac it is, with Touch ID.</li>
           <li>Scope, confidentiality and credential-handling terms are agreed in writing before we start. We don't accept customer secrets outside those terms.</li>
         </ul>
@@ -238,11 +238,11 @@
           <div class="canvas">
             <div class="mw ed" id="imp-env" style="left:12px;top:12px;width:576px;height:134px">
               <div class="mw-bar"><i></i><i></i><i></i><span>shop/.env.local</span></div>
-<pre><span class="ln kept"><span class="key">PORT</span>=<span class="lit">3000</span></span><span class="ln"><span class="key">DATABASE_URL</span>=<span class="v ref" data-before="postgres://app:9fK2…@db.neon.tech/shop" data-after="pistachio://shop/development/DATABASE_URL">pistachio://shop/development/DATABASE_URL</span></span><span class="ln"><span class="key">STRIPE_KEY</span>=<span class="v ref" data-before="sk_test_51Hx…" data-after="pistachio://shop/development/STRIPE_KEY">pistachio://shop/development/STRIPE_KEY</span></span><span class="ln"><span class="key">OPENAI_API_KEY</span>=<span class="v ref" data-before="sk-proj-Qx8…" data-after="pistachio://shop/development/OPENAI_API_KEY">pistachio://shop/development/OPENAI_API_KEY</span></span></pre>
+<pre><span class="ln kept"><span class="key">PORT</span>=<span class="lit">3000</span></span><span class="ln"><span class="key">DATABASE_URL</span>=<span class="v ref" data-before="postgres://app:9fK2…@db.neon.tech/shop" data-after="latchkey://shop/development/DATABASE_URL">latchkey://shop/development/DATABASE_URL</span></span><span class="ln"><span class="key">STRIPE_KEY</span>=<span class="v ref" data-before="sk_test_51Hx…" data-after="latchkey://shop/development/STRIPE_KEY">latchkey://shop/development/STRIPE_KEY</span></span><span class="ln"><span class="key">OPENAI_API_KEY</span>=<span class="v ref" data-before="sk-proj-Qx8…" data-after="latchkey://shop/development/OPENAI_API_KEY">latchkey://shop/development/OPENAI_API_KEY</span></span></pre>
             </div>
             <div class="mw tty" style="left:12px;top:158px;width:576px;height:210px">
               <div class="mw-bar"><i></i><i></i><i></i><span>Terminal — ~/Projects/shop</span></div>
-<pre id="imp-tty"><span class="l"><span class="p">~/Projects/shop $</span> pst import .env.local --rewrite --skip PORT</span><span class="l">recorded shop/development: DATABASE_URL, OPENAI_API_KEY, STRIPE_KEY</span><span class="l">added    shop/development/DATABASE_URL  password</span><span class="l">added    shop/development/OPENAI_API_KEY  token</span><span class="l">added    shop/development/STRIPE_KEY  token</span><span class="l">rewrote .env.local: 3 values now pistachio://ID</span><span class="l"><span class="d">next: pst run --env-file .env.local -- &lt;your command&gt;</span></span></pre>
+<pre id="imp-tty"><span class="l"><span class="p">~/Projects/shop $</span> pistachio import .env.local --rewrite --skip PORT</span><span class="l">recorded shop/development: DATABASE_URL, OPENAI_API_KEY, STRIPE_KEY</span><span class="l">added    shop/development/DATABASE_URL  password</span><span class="l">added    shop/development/OPENAI_API_KEY  token</span><span class="l">added    shop/development/STRIPE_KEY  token</span><span class="l">rewrote .env.local: 3 values now latchkey://ID</span><span class="l"><span class="d">next: pistachio run --env-file .env.local -- &lt;your command&gt;</span></span></pre>
             </div>
             <div class="sheet off" id="imp-touch" style="left:185px;top:120px;width:230px">
               <div class="sheet-head"><span class="mark"><img src="logo.svg" alt=""></span><div><p class="sh">Terminal wants to import 3 items</p><small>Terminal in ~/Projects/shop</small></div></div>

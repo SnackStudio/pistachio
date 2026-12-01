@@ -192,7 +192,7 @@
   </header>
 
   <main id="main" class="wrap docs guides">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <nav class="side" aria-label="Developers and guides"><div class="side-group"><p class="side-title">Developers</p><ul><li><a href="../developers/index.html"><i class="ic ic-book" aria-hidden="true"></i>Overview</a></li><li><a href="../developers/quickstart.html"><i class="ic ic-bolt" aria-hidden="true"></i>Quickstart</a></li><li><a href="../developers/cli.html"><i class="ic ic-terminal" aria-hidden="true"></i>CLI reference</a></li><li><a href="../developers/agents.html"><i class="ic ic-agent" aria-hidden="true"></i>Agents and MCP</a></li><li><a href="../developers/api.html"><i class="ic ic-code" aria-hidden="true"></i>References and API</a></li></ul></div><div class="side-group current"><p class="side-title">Guides</p><ul><li><a href="index.html"><i class="ic ic-grid" aria-hidden="true"></i>All guides</a></li><li><a href="index.html#env"><i class="ic ic-fileenv" aria-hidden="true"></i>Env files</a></li><li><a href="index.html#agents" class="here"><i class="ic ic-sparkles" aria-hidden="true"></i>Coding agents</a></li><li><a href="index.html#deploy"><i class="ic ic-upload" aria-hidden="true"></i>Deploying</a></li><li><a href="index.html#everyday"><i class="ic ic-macs" aria-hidden="true"></i>Everyday use</a></li></ul></div></nav>
     <article class="doc">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Pistachio</a></li><li><a href="index.html">Guides</a></li><li><span aria-current="page">Rotate after an agent</span></li></ol></nav>
@@ -201,7 +201,7 @@
       <p class="lede">After a long agent session you can't say for sure which keys it ran with. Pistachio keeps a log of every release, so you can list those keys and replace them instead of guessing.</p>
       <p class="byline"><span>By <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a></span><span>Published 14 November 2026</span><span>Needs <a href="../cli.html">the command-line tool</a></span></p>
       <nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#why-you-end-up-rotating-everything">Why you end up rotating everything</a></li><li><a href="#list-the-keys-then-replace-them">List the keys, then replace them</a></li><li><a href="#shorten-the-list-next-time">Shorten the list next time</a></li><li><a href="#what-this-doesn-t-do">What this doesn't do</a></li></ul></nav>
-      <div class="short"><p><b>In short</b>Run <code>pst touched --since 4h --by claude</code> to list the items Pistachio released to programs under <code>claude</code>. Then run <code>pst rotate --touched --since 4h --by claude --open --push</code> to replace each one, end the grants that covered it and push the new value to linked environments.</p></div>
+      <div class="short"><p><b>In short</b>Run <code>pistachio touched --since 4h --by claude</code> to list the items Pistachio released to programs under <code>claude</code>. Then run <code>pistachio rotate --touched --since 4h --by claude --open --push</code> to replace each one, end the grants that covered it and push the new value to linked environments.</p></div>
 <h2 id="why-you-end-up-rotating-everything">Why you end up rotating everything</h2>
 <p>An agent runs commands for you, and those commands need keys. Once a command has a value, it is in that command's memory and environment. Masking hides exact copies in the output, but it can't stop a command that prints, sends or encodes the value in another form. So after a session you can't prove which keys stayed private.</p>
 <p>The usual answer is to rotate every key in the project. That is slow, and people skip it. A better answer is to rotate only what the agent could have seen, and to have a list of that. Pistachio writes one entry to its access log for each release, with the program chain, folder and command. It never logs values. The list comes from that log.</p>
@@ -210,20 +210,20 @@
 <ol class="steps">
 <li>
 <h3>See what was released</h3>
-<p><code>pst touched</code> lists the items released to commands in a time window, including through <code>pst run</code>. <code>--by claude</code> narrows it to programs running under <code>claude</code>, so keys you read yourself in the same hours don't show up. Use the same window you worked in.</p>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst touched --since 4h --by claude</code></pre></figure>
+<p><code>pistachio touched</code> lists the items released to commands in a time window, including through <code>pistachio run</code>. <code>--by claude</code> narrows it to programs running under <code>claude</code>, so keys you read yourself in the same hours don't show up. Use the same window you worked in.</p>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio touched --since 4h --by claude</code></pre></figure>
 <p>Without <code>--by</code> you get every release in that time, to anything. If you worked under a single grant, <code>--grant ID</code> lists what that grant released. Add <code>--json</code> for scripts.</p>
 </li>
 <li>
 <h3>Replace them with one command</h3>
-<p>Give <code>pst rotate</code> the same filters and it works through the same list, one item at a time. Add <code>--open</code> to open the service's key page where Pistachio knows it, and <code>--push</code> to send the new values to the environments you linked.</p>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst rotate --touched --since 4h --by claude --open --push</code></pre></figure>
+<p>Give <code>pistachio rotate</code> the same filters and it works through the same list, one item at a time. Add <code>--open</code> to open the service's key page where Pistachio knows it, and <code>--push</code> to send the new values to the environments you linked.</p>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio rotate --touched --since 4h --by claude --open --push</code></pre></figure>
 <p>First it ends any grant that covers these items. Then, for each item, it shows where to make the new key and asks for the new value; leave it empty to skip that item. You make the key in the service's dashboard and paste it in. The old value stays in the item's history. With <code>--push</code>, the new value then goes to each linked environment, such as a Vercel project. A push asks every time, and production needs its own confirmation in the app.</p>
 </li>
 <li>
 <h3>Rotate one key by name</h3>
 <p>You can also name items or use a pattern. This is useful when the list shows one key that matters more than the rest.</p>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst rotate shop/development/STRIPE_KEY --open --push</code></pre></figure>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio rotate shop/development/STRIPE_KEY --open --push</code></pre></figure>
 </li>
 <li>
 <h3>Check Activity</h3>
@@ -231,12 +231,12 @@
 </li>
 </ol>
 <h2 id="shorten-the-list-next-time">Shorten the list next time</h2>
-<p>The smaller the grant, the shorter the list. A grant can end when the agent quits (<code>--session</code>), cover one command (<code>--command</code>) or last one use (<code>--once</code>). Keys behind <code>--proxy</code> never reach the command, so you can leave them out of the rotation, though they still appear in the list because <code>pst run</code> itself fetched them. <a href="proxy-api-keys-for-agents.html">The proxy guide</a> covers that.</p>
+<p>The smaller the grant, the shorter the list. A grant can end when the agent quits (<code>--session</code>), cover one command (<code>--command</code>) or last one use (<code>--once</code>). Keys behind <code>--proxy</code> never reach the command, so you can leave them out of the rotation, though they still appear in the list because <code>pistachio run</code> itself fetched them. <a href="proxy-api-keys-for-agents.html">The proxy guide</a> covers that.</p>
 <h2 id="what-this-doesn-t-do">What this doesn't do</h2>
 <ul>
 <li>It can't make the new key. Stripe, GitHub, OpenAI and most services only issue keys in their dashboards. Pistachio takes you to the page and saves what you paste.</li>
 <li><code>touched</code> reads Pistachio's access log for values released to commands. It says nothing about what a command did with a value.</li>
-<li>Values copied or written with <code>pst export --values</code>, filled by Safari or shown from history are logged but not listed by <code>touched</code>; check Activity for those.</li>
+<li>Values copied or written with <code>pistachio export --values</code>, filled by Safari or shown from history are logged but not listed by <code>touched</code>; check Activity for those.</li>
 <li>Rotation replaces the stored value and ends grants. It does not recall a value that was already released, and it does not disable the old key at the service. Do that in the service.</li>
 <li>History keeps old values, with your approval to read them, for up to 30 days after deletion or until they are more than 10 versions old. Use <b>Forget History</b> when an old value shouldn't linger.</li>
 </ul>
@@ -244,6 +244,11 @@
     <section class="next" aria-labelledby="next-title">
       <h2 id="next-title">Related</h2>
       <div class="card-grid g2"><a class="card" href="coding-agents-and-api-keys.html"><span class="cico" aria-hidden="true"><i class="ic ic-sparkles"></i></span><b>Give coding agents API keys without handing them over</b><span>Approvals, grants, and keys an agent can use but never read.</span></a><a class="card" href="proxy-api-keys-for-agents.html"><span class="cico" aria-hidden="true"><i class="ic ic-shield"></i></span><b>Hide your OpenAI or Anthropic key from an AI agent</b><span>Let a command call OpenAI or Anthropic without holding the key.</span></a></div>
+      <p><strong>Related reading</strong></p>
+      <ul>
+        <li><a href="../articles/undoing-a-secret-change.html">Undoing a Secret Change</a></li>
+      </ul>
+
     </section>
     </article>
   </main>

@@ -161,7 +161,7 @@
       </div></details></nav>
   </header>
   <main id="main" class="wrap docs">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <nav class="side" aria-label="Developers and guides"><div class="side-group current"><p class="side-title">Developers</p><ul><li><a href="index.html"><i class="ic ic-book" aria-hidden="true"></i>Overview</a></li><li><a href="quickstart.html"><i class="ic ic-bolt" aria-hidden="true"></i>Quickstart</a></li><li><a href="cli.html"><i class="ic ic-terminal" aria-hidden="true"></i>CLI reference</a></li><li><a href="agents.html" aria-current="page"><i class="ic ic-agent" aria-hidden="true"></i>Agents and MCP</a></li><li><a href="api.html"><i class="ic ic-code" aria-hidden="true"></i>References and API</a></li></ul></div><div class="side-group"><p class="side-title">Guides</p><ul><li><a href="../guides/index.html"><i class="ic ic-grid" aria-hidden="true"></i>All guides</a></li><li><a href="../guides/index.html#env"><i class="ic ic-fileenv" aria-hidden="true"></i>Env files</a></li><li><a href="../guides/index.html#agents"><i class="ic ic-sparkles" aria-hidden="true"></i>Coding agents</a></li><li><a href="../guides/index.html#deploy"><i class="ic ic-upload" aria-hidden="true"></i>Deploying</a></li><li><a href="../guides/index.html#everyday"><i class="ic ic-macs" aria-hidden="true"></i>Everyday use</a></li></ul></div></nav>
     <article class="doc">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Pistachio</a></li><li><a href="index.html">Developers</a></li><li><span aria-current="page">Agents and MCP</span></li></ol></nav>
@@ -181,32 +181,32 @@
           <div class="canvas">
             <div class="mw tty" style="left:12px;top:12px;width:576px;height:336px">
               <div class="mw-bar"><i></i><i></i><i></i><span>claude in ~/Projects/shop</span></div>
-<pre id="agent-tty"><span class="l"><span class="p">~/Projects/shop $</span> pst run --env shop/development -- npm test -- --watch=false</span><span class="l"><span class="d"> Test Files  2 passed (2)</span></span><span class="l"><span class="p">~/Projects/shop $</span> pst run --env shop/production -- npm run migrate</span><span class="l"><span class="err">pistachio: refused: shop/production/DATABASE_URL (not agent-safe, not approved, no grant)</span></span><span class="l"><span class="k">⏺ Claude</span> <span class="d">Pistachio refused that (exit 77), so I'll stop and ask you.</span></span></pre>
+<pre id="agent-tty"><span class="l"><span class="p">~/Projects/shop $</span> pistachio run --env shop/development -- npm test -- --watch=false</span><span class="l"><span class="d"> Test Files  2 passed (2)</span></span><span class="l"><span class="p">~/Projects/shop $</span> pistachio run --env shop/production -- npm run migrate</span><span class="l"><span class="err">pistachio: refused: shop/production/DATABASE_URL (not agent-safe, not approved, no grant)</span></span><span class="l"><span class="k">⏺ Claude</span> <span class="d">Pistachio refused that (exit 77), so I'll stop and ask you.</span></span></pre>
             </div>
             <div class="sheet off" id="agent-panel" style="left:132px;top:34px;width:336px">
               <div class="sheet-head"><span class="mark"><img src="../logo.svg" alt=""></span><div><p class="sh" id="agent-title">Claude wants to use 2 items</p><small>Pistachio</small></div></div>
-              <dl><dt>Items</dt><dd id="agent-items">shop/development/DATABASE_URL, shop/development/STRIPE_KEY</dd><dt>Asked by</dt><dd>Claude, via zsh › claude › Terminal</dd><dt>Folder</dt><dd>~/Projects/shop</dd><dt>Command</dt><dd id="agent-cmd">pst run --env shop/development -- npm test</dd></dl>
+              <dl><dt>Items</dt><dd id="agent-items">shop/development/DATABASE_URL, shop/development/STRIPE_KEY</dd><dt>Asked by</dt><dd>Claude, via zsh › claude › Terminal</dd><dt>Folder</dt><dd>~/Projects/shop</dd><dt>Command</dt><dd id="agent-cmd">pistachio run --env shop/development -- npm test</dd></dl>
               <div class="box"><div class="chk" id="agent-grant"><i></i>Allow from this folder <span class="pop">until claude quits ▾</span></div><div class="chk dim" id="agent-only"><i></i><span>Only for npm test</span></div></div>
               <div class="acts"><small>Touch ID confirms your choice.</small><span class="b" id="agent-deny">Deny</span><span class="b go" id="agent-allow">Allow Once</span></div>
             </div>
             <span class="tagnote off" id="agent-note" style="left:330px;top:250px">No panel: the folder grant covers this run</span>
             <svg class="cursor" viewBox="0 0 18 22" style="transform:translate(470px,300px)"><path d="M1.5 1.5v16.2l4.2-4 2.7 6.3 2.8-1.2-2.7-6.2h5.9z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>
           </div>
-        </div><figcaption class="fine wide-cap">An agent runs its tests through <code>pst run</code>, and you allow the folder until the agent quits. Its next run goes through. A production item isn't covered, so it asks again, and a denial is exit 77. Example data; the output is what Pistachio prints.</figcaption></figure>
+        </div><figcaption class="fine wide-cap">An agent runs its tests through <code>pistachio run</code>, and you allow the folder until the agent quits. Its next run goes through. A production item isn't covered, so it asks again, and a denial is exit 77. Example data; the output is what Pistachio prints.</figcaption></figure>
 
 <h2 id="skills">Skills and plugins</h2>
-<p>The Pistachio skill tells an agent to run commands through <code>pst run</code>, check before a slow run, never print or write a value, put references in env files, give you the <code>pst set</code> command for a missing key, suggest a session grant when you step away, and stop on 77 or 66.</p>
+<p>The Pistachio skill tells an agent to run commands through <code>pistachio run</code>, check before a slow run, never print or write a value, put references in env files, give you the <code>pistachio set</code> command for a missing key, suggest a session grant when you step away, and stop on 77 or 66.</p>
 <ul>
-<li>Claude Code: the plugin installs the skill and registers <code>pst mcp</code> as an MCP server. <code>~/.local/bin</code> must be on the <code>PATH</code> Claude Code starts with.</li>
+<li>Claude Code: the plugin installs the skill and registers <code>pistachio mcp</code> as an MCP server. <code>~/.local/bin</code> must be on the <code>PATH</code> Claude Code starts with.</li>
 <li>Codex CLI, Gemini CLI, Cursor and other tools that read the Agent Skills format: copy the <code>plugins/latchkey/skills/latchkey</code> folder into the skills folder your tool reads, such as <code>.agents/skills/</code> for Codex.</li>
-<li>Claude Desktop and other MCP clients without a shell: add <code>pst mcp</code> as a local MCP server. Chat apps that only reach MCP servers on the internet can&rsquo;t use Pistachio, since its MCP server runs on your Mac.</li>
+<li>Claude Desktop and other MCP clients without a shell: add <code>pistachio mcp</code> as a local MCP server. Chat apps that only reach MCP servers on the internet can&rsquo;t use Pistachio, since its MCP server runs on your Mac.</li>
 </ul>
 <figure class="code"><figcaption><span>Claude Code</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="text">/plugin install latchkey --marketplace zachshallbetter/latchkey</code></pre></figure>
 <p>The repository is public, so the marketplace install should work, though it hasn&rsquo;t been tried end to end yet. You can also add the plugin from a local checkout with <code>/plugin marketplace add /path/to/pistachio</code>.</p>
 
 <h2 id="instructions">Instructions for agents</h2>
 <p>Without the skill, put this in <code>CLAUDE.md</code>, <code>AGENTS.md</code> or your agent&rsquo;s equivalent:</p>
-<figure class="code"><figcaption><span>CLAUDE.md / AGENTS.md</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="markdown">Secrets are in Pistachio. Env files hold pistachio:// references, not values.
+<figure class="code"><figcaption><span>CLAUDE.md / AGENTS.md</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="markdown">Secrets are in Pistachio. Env files hold latchkey:// references, not values.
 Run anything that needs secrets as
 `pistachio run --env-file .env.local -- &lt;command&gt;` or
 `pistachio run --env &lt;project&gt;/&lt;environment&gt; -- &lt;command&gt;`.
@@ -284,7 +284,7 @@ pistachio run --env shop/development -- npm test</code></pre></figure>
     &quot;some-server&quot;: {
       &quot;command&quot;: &quot;pistachio&quot;,
       &quot;args&quot;: [&quot;run&quot;, &quot;--no-masking&quot;, &quot;--&quot;, &quot;npx&quot;, &quot;-y&quot;, &quot;some-mcp-server&quot;],
-      &quot;env&quot;: { &quot;SOME_API_KEY&quot;: &quot;pistachio://SOME_API_KEY&quot; }
+      &quot;env&quot;: { &quot;SOME_API_KEY&quot;: &quot;latchkey://SOME_API_KEY&quot; }
     }
   }
 }</code></pre></figure>

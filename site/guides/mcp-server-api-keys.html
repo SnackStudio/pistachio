@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How to keep API keys out of MCP server configs · Pistachio</title>
-  <meta name="description" content="Start an MCP server through pistachio run so its config holds a pistachio:// reference instead of the API key, and the key stays in iCloud Keychain.">
+  <meta name="description" content="Start an MCP server through pistachio run so its config holds a latchkey:// reference instead of the API key, and the key stays in iCloud Keychain.">
   <link rel="canonical" href="https://secretsinashell.com/guides/mcp-server-api-keys.html">
   <meta property="og:url" content="https://secretsinashell.com/guides/mcp-server-api-keys.html">
   <meta property="og:type" content="article">
@@ -15,7 +15,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="How to keep API keys out of MCP server configs. Pistachio, a Mac app from Snack Studio.">
   <meta property="og:title" content="How to keep API keys out of MCP server configs · Pistachio">
-  <meta property="og:description" content="Start an MCP server through pistachio run so its config holds a pistachio:// reference instead of the API key, and the key stays in iCloud Keychain.">
+  <meta property="og:description" content="Start an MCP server through pistachio run so its config holds a latchkey:// reference instead of the API key, and the key stays in iCloud Keychain.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fafaf6" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#151b17" media="(prefers-color-scheme: dark)">
@@ -34,7 +34,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:image:type" content="image/jpeg">
   <meta name="twitter:title" content="How to keep API keys out of MCP server configs · Pistachio">
-  <meta name="twitter:description" content="Start an MCP server through pistachio run so its config holds a pistachio:// reference instead of the API key, and the key stays in iCloud Keychain.">
+  <meta name="twitter:description" content="Start an MCP server through pistachio run so its config holds a latchkey:// reference instead of the API key, and the key stays in iCloud Keychain.">
   <meta name="twitter:image" content="https://secretsinashell.com/social/guides-mcp-server-api-keys.jpg">
   <meta name="twitter:image:alt" content="How to keep API keys out of MCP server configs. Pistachio, a Mac app from Snack Studio.">
   <meta property="article:author" content="https://zachshallbetter.com/">
@@ -61,7 +61,7 @@
       "@id": "https://secretsinashell.com/guides/mcp-server-api-keys.html#webpage",
       "url": "https://secretsinashell.com/guides/mcp-server-api-keys.html",
       "name": "How to keep API keys out of MCP server configs · Pistachio",
-      "description": "Start an MCP server through pistachio run so its config holds a pistachio:// reference instead of the API key, and the key stays in iCloud Keychain.",
+      "description": "Start an MCP server through pistachio run so its config holds a latchkey:// reference instead of the API key, and the key stays in iCloud Keychain.",
       "inLanguage": "en",
       "isPartOf": {
         "@id": "https://secretsinashell.com/#website"
@@ -114,7 +114,7 @@
       "@type": "TechArticle",
       "@id": "https://secretsinashell.com/guides/mcp-server-api-keys.html#article",
       "headline": "Keep API keys out of MCP server configs",
-      "description": "Start an MCP server through pistachio run so its config holds a pistachio:// reference instead of the API key, and the key stays in iCloud Keychain.",
+      "description": "Start an MCP server through pistachio run so its config holds a latchkey:// reference instead of the API key, and the key stays in iCloud Keychain.",
       "url": "https://secretsinashell.com/guides/mcp-server-api-keys.html",
       "datePublished": "2026-11-14",
       "author": {
@@ -192,7 +192,7 @@
   </header>
 
   <main id="main" class="wrap docs guides">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <nav class="side" aria-label="Developers and guides"><div class="side-group"><p class="side-title">Developers</p><ul><li><a href="../developers/index.html"><i class="ic ic-book" aria-hidden="true"></i>Overview</a></li><li><a href="../developers/quickstart.html"><i class="ic ic-bolt" aria-hidden="true"></i>Quickstart</a></li><li><a href="../developers/cli.html"><i class="ic ic-terminal" aria-hidden="true"></i>CLI reference</a></li><li><a href="../developers/agents.html"><i class="ic ic-agent" aria-hidden="true"></i>Agents and MCP</a></li><li><a href="../developers/api.html"><i class="ic ic-code" aria-hidden="true"></i>References and API</a></li></ul></div><div class="side-group current"><p class="side-title">Guides</p><ul><li><a href="index.html"><i class="ic ic-grid" aria-hidden="true"></i>All guides</a></li><li><a href="index.html#env"><i class="ic ic-fileenv" aria-hidden="true"></i>Env files</a></li><li><a href="index.html#agents" class="here"><i class="ic ic-sparkles" aria-hidden="true"></i>Coding agents</a></li><li><a href="index.html#deploy"><i class="ic ic-upload" aria-hidden="true"></i>Deploying</a></li><li><a href="index.html#everyday"><i class="ic ic-macs" aria-hidden="true"></i>Everyday use</a></li></ul></div></nav>
     <article class="doc">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Pistachio</a></li><li><a href="index.html">Guides</a></li><li><span aria-current="page">MCP servers</span></li></ol></nav>
@@ -201,7 +201,7 @@
       <p class="lede">MCP clients start servers from a JSON config, and the usual way to give a server its key is to type the key into that file. Pistachio lets the config hold a reference instead.</p>
       <p class="byline"><span>By <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a></span><span>Published 14 November 2026</span><span>Needs <a href="../cli.html">the command-line tool</a></span></p>
       <nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#why-the-config-is-a-problem">Why the config is a problem</a></li><li><a href="#wrap-the-server">Wrap the server</a></li><li><a href="#pistachio-s-own-mcp-server">Pistachio's own MCP server</a></li><li><a href="#what-this-doesn-t-do">What this doesn't do</a></li></ul></nav>
-      <div class="short"><p><b>In short</b>Save the key in Pistachio, then change the server's command to <code>pistachio run --no-masking -- …</code> and put <code>pistachio://NAME</code> in its <code>env</code>. The client starts the server as before; Pistachio fills the key in for that process.</p></div>
+      <div class="short"><p><b>In short</b>Save the key in Pistachio, then change the server's command to <code>pistachio run --no-masking -- …</code> and put <code>latchkey://NAME</code> in its <code>env</code>. The client starts the server as before; Pistachio fills the key in for that process.</p></div>
 <h2 id="why-the-config-is-a-problem">Why the config is a problem</h2>
     <p>A config such as <code>.mcp.json</code> or Claude Desktop's settings file holds every server's keys in plain text. It gets shared to set up a teammate, checked into a repository for a project's tools, or synced between Macs, and every key in it goes along.</p>
 
@@ -209,7 +209,7 @@
     <ol class="steps">
       <li>
         <h3>Save the key in Pistachio</h3>
-        <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst set SOME_API_KEY --kind token</code></pre></figure>
+        <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio set SOME_API_KEY --kind token</code></pre></figure>
         <p>The value is read from a hidden prompt or standard input, so it never appears in your shell history.</p>
       </li>
       <li>
@@ -217,14 +217,14 @@
         <figure class="code"><figcaption><span>MCP server config</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="json">{
   &quot;command&quot;: &quot;pistachio&quot;,
   &quot;args&quot;: [&quot;run&quot;, &quot;--no-masking&quot;, &quot;--&quot;, &quot;npx&quot;, &quot;-y&quot;, &quot;some-mcp-server&quot;],
-  &quot;env&quot;: { &quot;SOME_API_KEY&quot;: &quot;pistachio://SOME_API_KEY&quot; }
+  &quot;env&quot;: { &quot;SOME_API_KEY&quot;: &quot;latchkey://SOME_API_KEY&quot; }
 }</code></pre></figure>
         <p><code>--no-masking</code> matters here: MCP speaks over standard output, which must pass through untouched.</p>
       </li>
       <li>
         <h3>Decide how it may read the key</h3>
         <p>The server is started by your agent, so its reads come from the agent's process chain. Either mark the item agent-safe, or grant it for the time you'll be working; otherwise each start asks you.</p>
-        <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pst update SOME_API_KEY --agent-safe yes</code></pre></figure>
+        <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio update SOME_API_KEY --agent-safe yes</code></pre></figure>
       </li>
     </ol>
 

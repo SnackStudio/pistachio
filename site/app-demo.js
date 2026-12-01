@@ -193,7 +193,7 @@
       '<div class="pane-card">' +
       kv("Value", '<code class="val">' + (open ? esc(i.sample) : "••••••••••••••") + '</code><button type="button" class="ib" data-reveal="' + esc(i.id) + '" aria-label="' +
         (open ? "Hide the value" : "Show the value") + '">' + ic(open ? "eyeoff" : "eye") + '</button><button type="button" class="ib" data-copyvalue="' + esc(i.id) + '" aria-label="Copy the value">' + ic("copy") + "</button>") +
-      kv("Reference", '<code class="ref">pistachio://' + esc(i.id) + '</code><button type="button" class="ib" data-copy="pistachio://' + esc(i.id) + '" aria-label="Copy the reference">' + ic("copy") + "</button>") +
+      kv("Reference", '<code class="ref">latchkey://' + esc(i.id) + '</code><button type="button" class="ib" data-copy="latchkey://' + esc(i.id) + '" aria-label="Copy the reference">' + ic("copy") + "</button>") +
       "</div>" +
       '<div class="pane-card">' +
       kv("Type", '<em><span class="tint-' + t[2] + '">' + ic(t[1]) + "</span>" + t[0] + "</em>") +

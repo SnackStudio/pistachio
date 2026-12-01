@@ -1,6 +1,6 @@
-// Copy buttons, and `pst` commands coloured by part with an explanation of each, shown on hover or focus.
+// Copy buttons, and `pistachio` commands coloured by part with an explanation of each, shown on hover or focus.
 (function () {
-  // ---- What each part of an pst command means (from the CLI reference).
+  // ---- What each part of a pistachio command means (from the CLI reference).
   var ACTIONS = {
     run: "Start a command with its pistachio:// references filled in",
     import: "Move an env file's values into iCloud Keychain",
@@ -58,14 +58,14 @@
     "--agent-safe-pattern": ["Import matching names as values agents may read", "patterns, such as NEXT_PUBLIC_*"],
     "--project": ["Put items in this project", "a project"],
     "--session": ["End the grant when the agent you run this under quits"],
-    "--command": ["Only for this command, run through pst run", "the command"],
+    "--command": ["Only for this command, run through pistachio run", "the command"],
     "--once": ["End the grant after one use"],
     "--for": ["How long", "a time: 30m, 2h, 1d"],
     "--folder": ["The folder the grant covers (default: here)", "a folder"],
     "--since": ["How far back", "a time: 4h, 2d"],
     "--by": ["Only what went to programs started under this one", "a program name"],
     "--grant": ["Only what one grant released", "a grant ID"],
-    "--touched": ["Rotate what pst touched lists"],
+    "--touched": ["Rotate what pistachio touched lists"],
     "--open": ["Open each service's page for making a new key"],
     "--push": ["Push the new values to linked environments"],
     "--only": ["Only these", "item IDs or keys"],
@@ -86,10 +86,10 @@
   };
   var POSITIONAL = { import: "The env file", scan: "The folder to scan", export: "project/environment" };
   var TIP = {
-    program: "Pistachio's command-line tool (pst or pistachio)",
-    sep: "Everything after this is the command pst starts",
+    program: "Pistachio's command-line tool (pistachio, latchkey, or lk)",
+    sep: "Everything after this is the command pistachio starts",
     item: "An item: NAME, project/environment/NAME, or a project/environment/* pattern",
-    child: "The command pst starts, with the values filled in",
+    child: "The command pistachio starts, with the values filled in",
     options: "Any of the options in the table below",
     comment: ""
   };
@@ -102,7 +102,7 @@
     PATH: "A path", R: "A Git remote"
   };
 
-  // ---- Programs other than pst that appear beside it: [what it is, its subcommands, its options, its arguments].
+  // ---- Programs other than pistachio that appear beside it: [what it is, its subcommands, its options, its arguments].
   var SHELL = {
     brew: ["Homebrew, the Mac package manager",
       { tap: "Adds a tap: a repository of formulas and casks", trust: "Trusts the tap, so Homebrew installs from it", install: "Installs a package" },
@@ -119,7 +119,7 @@
     printf: ["Prints its arguments exactly, without adding a newline", {}, {}, { "%s": "Print the next argument as it is", '"$TOKEN"': "A value already in a shell variable, so it never appears in your shell history" }]
   };
   var ENVVARS = {
-    LATCHKEY_SOCKET: "Where pst finds Pistachio: a socket forwarded over SSH from the Mac running it",
+    LATCHKEY_SOCKET: "Where pistachio finds Pistachio: a socket forwarded over SSH from the Mac running it",
     LATCHKEY_NO_LAUNCH: "Don't start the app if it isn't running; fail with exit 69 instead",
     OPENAI_API_KEY: "What the command sees in place of the key: a placeholder only the proxy accepts",
     OPENAI_BASE_URL: "Points the OpenAI library at Pistachio's local proxy"
@@ -133,12 +133,12 @@
     agentSafe: "Read without asking", kind: "token, password, key or value", name: "The item ID", note: "Free text", service: "Who issued it, optional",
     updatedAt: "When the value or settings last changed", usedIn: "Files that reference it, recorded on import and move",
     created: "When the grant was made", createdBy: "The program chain that asked for it", expires: "When it ends",
-    folder: "The folder it covers, with its subfolders", id: "The grant's ID, for pst revoke", names: "Item IDs involved",
+    folder: "The folder it covers, with its subfolders", id: "The grant's ID, for pistachio revoke", names: "Item IDs involved",
     repo: "The repository it covers, so the checkout's worktrees are included",
     chain: "The calling process and its parents, nearest first", command: "The caller's command line, from the kernel",
     cwd: "The folder the caller ran in, from the kernel", decision: "What happened: allowed and why, denied, refused", time: "When",
     program: "The calling program's path, when it isn't Pistachio's signed command-line tool",
-    mcpServers: "The MCP servers this client starts", args: "Its arguments", env: "Variables for it; pistachio:// references are filled in by pst run",
+    mcpServers: "The MCP servers this client starts", args: "Its arguments", env: "Variables for it; latchkey:// references are filled in by pistachio run",
     content: "What the agent reads", type: "The kind of content", text: "The exit code and masked output, as text",
     structuredContent: "The same result as fields", exitCode: "The command's exit status", timedOut: "Whether it was stopped for running too long",
     stdout: "Standard output, masked", stdoutTruncated: "Whether standard output was cut short", stderr: "Standard error, masked",
@@ -179,7 +179,7 @@
   function isPlaceholder(w) { return /^[A-Z][A-Z0-9_\/,.=|-]*$/.test(w) && w.length > 0; }
   function placeholderTip(w) { return PLACEHOLDER[w] || PLACEHOLDER[w.split("=")[0]] || "A placeholder: put your own value here"; }
 
-  /// One line of shell as HTML. Only lines that run pst or latchkey are coloured.
+  /// One line of shell as HTML. Lines that run Pistachio’s CLI are coloured.
   function highlight(line, opts) {
     var focusable = !(opts && opts.inert);
     var syn = !!(opts && opts.synopsis);
@@ -208,7 +208,7 @@
         continue;
       }
       if (!action && ACTIONS[w]) { action = w; html += tok("t-act", w, ACTIONS[w], focusable); continue; }
-      // In pst run, the first word that isn't an option starts the command.
+      // In pistachio run, the first word that isn't an option starts the command.
       if (action === "run") { child = true; first = false; html += tok("t-child", w, TIP.child, focusable); continue; }
       if (syn && isPlaceholder(w)) { html += tok("t-ph", w, placeholderTip(w), focusable); continue; }
       html += tok("t-val", w, POSITIONAL[action] || TIP.item, focusable);
@@ -228,7 +228,7 @@
     return html + tok(tip ? "t-ref" : "t-str", v, tip || "A plain value, kept as written", focusable);
   }
 
-  /// One line of shell: pst lines as above, other programs from SHELL, joined by pipes and the like.
+  /// One line of shell: pistachio lines as above, other programs from SHELL, joined by pipes and the like.
   function shell(line, opts) {
     var focusable = !(opts && opts.inert);
     var hash = line.search(/\s#\s/), comment = "";
@@ -293,7 +293,7 @@
     if (/^\s*[A-Za-z_][A-Za-z0-9_]*=/.test(line)) return assign(line, focusable);
     // The line to give an agent: the llms.txt address it should read.
     if (/llms\.txt/.test(line) && /^Read https?:/.test(line)) return esc(line).replace(/https?:\/\/\S+llms\.txt/, function (u) { return tok("t-ref", u, "Plain text for language-model tools: the rules, setup, commands and exit codes", focusable); });
-    // A finding from pst scan: place, variable, and why it was flagged.
+    // A finding from pistachio scan: place, variable, and why it was flagged.
     var sc = line.match(/^(\S+:\d+)(\s+)(\S+)(\s+)(holds the value of|looks like a secret)(.*)$/);
     if (sc) return tok("t-val", sc[1], "The env file and line", focusable) + sc[2] + tok("t-key", sc[3], "The variable holding a plain value", focusable) + sc[4] +
       tok("t-act", sc[5], sc[5] === "looks like a secret" ? "Its name and value look like a credential" : "Its value equals an item already stored in Pistachio", focusable) + esc(sc[6]);
@@ -302,7 +302,7 @@
     return esc(line);
   }
 
-  // ---- Explain every code block: pst and the programs beside it, env files, JSON, synopses, the agent note and the
+  // ---- Explain every code block: pistachio and the programs beside it, env files, JSON, synopses, the agent note and the
   // diagram. The scenes are drawings that type themselves, and the home page's live demos rewrite their own text, so
   // they're left alone. The developer pages explain every option in their tables, so there the explanations come on
   // hover only and the parts don't add stops to the keyboard's path.
@@ -461,6 +461,13 @@
   label(); footer.appendChild(button);
 }());
 
-document.querySelectorAll('.mobile-menu a').forEach(function (link) {
-  link.addEventListener('click', function () { link.closest('details').removeAttribute('open'); });
+document.querySelectorAll('.mobile-menu').forEach(function (menu) {
+  menu.querySelectorAll('a').forEach(function (link) {
+    link.addEventListener('click', function () { menu.open = false; });
+  });
+  menu.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape' || !menu.open) return;
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  });
 });

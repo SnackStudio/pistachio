@@ -153,7 +153,7 @@
   </header>
 
   <main id="main" class="wrap">
-    <aside class="brand-transition" aria-label="Product name update">Pistachio is the new name for Pistachio. The current download, <code>pst</code> commands and <code>pistachio://</code> references still use the original names.</aside>
+
     <article class="doc">
       <h1>Support and troubleshooting</h1>
       <p class="lede">Most answers are in the docs. For anything else, write to <a href="mailto:latchkey@snackstud.io">Contact support</a>; we answer by email.</p>
@@ -169,7 +169,7 @@
       <h2>Common problems</h2>
       <ul>
         <li><b>"cannot reach the Pistachio app" (exit 69)</b>: the tool starts Pistachio itself, so this usually means <code>PISTACHIO_NO_LAUNCH=1</code> is set or the app can't start. Open Pistachio (the current download) once and try again. It stays in the menu bar after you close its window, and keeps answering the tool.</li>
-        <li><b>A command still sees <code>pistachio://</code> references</b>: run it through <code>pst run -- …</code>, which replaces them with values for that command only.</li>
+        <li><b>A command still sees <code>latchkey://</code> references</b>: run it through <code>pistachio run -- …</code>, which replaces them with values for that command only.</li>
         <li><b>Values don't appear on another Mac</b>: both Macs need iCloud Keychain turned on with the same Apple Account, and the items must have been saved to iCloud Keychain. Syncing to a second Mac hasn't been tested end to end yet.</li>
       </ul>
 
