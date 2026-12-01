@@ -330,7 +330,7 @@ struct SettingsView: View {
             Link("Pistachio Help", destination: SettingsLinks.support)
             Link("Privacy Policy", destination: SettingsLinks.privacy)
             Link("Terms of Use", destination: SettingsLinks.terms)
-            Link("Report a Security Issue", destination: URL(string: "mailto:latchkey@snackstud.io?subject=Security")!)
+            Link("Report a Security Issue", destination: URL(string: "mailto:info@snackstud.io?subject=Security")!)
         }
     }
 }

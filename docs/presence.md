@@ -27,7 +27,7 @@ about how a search engine or AI system treats the site.
 | `lk:pro` | Pistachio Pro | Planned one-time in-app purchase | Snack Studio | https://secretsinashell.com/pricing.html#pro | Product `io.snackstud.latchkey.pro` |
 | `lk:teams` | Pistachio Teams | Proposed product, in design | Snack Studio | https://secretsinashell.com/teams.html#teams | None yet |
 | `lk:migration` | Developer Credential Migration | Fixed-scope service | Snack Studio | https://secretsinashell.com/teams.html | None |
-| `lk:snack-studio` | Snack Studio | Organization, publisher | Snack Studio | https://www.snackstud.io | JSON-LD `https://www.snackstud.io/#organization` (shared with Snack Studio's other sites); latchkey@snackstud.io |
+| `lk:snack-studio` | Snack Studio | Organization, publisher | Snack Studio | https://www.snackstud.io | JSON-LD `https://www.snackstud.io/#organization` (shared with Snack Studio's other sites); info@snackstud.io |
 | `lk:maker` | Zach Shallbetter | Person, designer and builder of Pistachio; founder of Snack Studio | Himself | https://zachshallbetter.com/ | JSON-LD `https://zachshallbetter.com/#person` (shared with his other sites); github.com/zachshallbetter |
 
 The GitHub repository's description matches the site and links to it (owner updated it on 2026-11-13; it had read

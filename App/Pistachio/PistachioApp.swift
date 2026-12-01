@@ -109,7 +109,7 @@ struct PistachioApp: App {
                 Link("Privacy Policy", destination: URL(string: "https://secretsinashell.com/privacy.html")!)
                 Link("Terms of Use", destination: URL(string: "https://secretsinashell.com/terms.html")!)
                 Divider()
-                Link("Report a Security Issue", destination: URL(string: "mailto:latchkey@snackstud.io?subject=Security")!)
+                Link("Report a Security Issue", destination: URL(string: "mailto:info@snackstud.io?subject=Security")!)
             }
         }
 

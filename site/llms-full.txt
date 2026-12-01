@@ -2980,7 +2980,7 @@ For teams · Snack Studio
 We help a small development team find every env file it depends on, see which credentials are duplicated, stale or in conflict, and move its supported local workflows into Pistachio, with safer access for its coding agents.
 From $2,500per small-team engagement · fixed scope
 Request an assessmentWhat's included
-Requests go to latchkey@snackstud.io. Scope, confidentiality and credential handling are agreed in writing before any work starts.
+Requests go to info@snackstud.io. Scope, confidentiality and credential handling are agreed in writing before any work starts.
 The inventory starts with a dry run that prints names and counts, never values: where each file goes, the key every project shares, what expires, and files that disagree. Example data; the output is what Pistachio prints.
 ## What the engagement leaves you with
 A result, not a license: your team's credentials organized, its Macs set up, and the procedures written down.
@@ -3014,7 +3014,7 @@ Pistachio, and Pistachio Pro after it, are for one developer's Macs. Teams would
 $15 per user a month, billed yearly, planned
 We'll build it with two or three teams who would pay for it, before building a hosted service. If your team wants shared environments, organizational controls and audit evidence, we'd like to hear what it would need to do.
 Become a design partner
-In design. Write to latchkey@snackstud.io to be one of the first two or three teams.
+In design. Write to info@snackstud.io to be one of the first two or three teams.
 ## Evaluating Pistachio first?
 Everything an engineer needs to judge it is public on this site.
 - The security modelWhat each mechanism protects, where it stops, and the trust boundaries.
