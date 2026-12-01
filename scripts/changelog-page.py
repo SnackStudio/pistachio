@@ -19,7 +19,7 @@ import release_notes  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
-GITHUB_CHANGELOG = "https://github.com/zachshallbetter/latchkey/blob/main/CHANGELOG.md"
+GITHUB_CHANGELOG = "https://github.com/SnackStudio/pistachio/blob/main/CHANGELOG.md"
 TITLE = "Changelog"
 DESCRIPTION = "What changed in each version of Pistachio, newest first. The app shows the same notes after it updates."
 
@@ -39,7 +39,7 @@ def article(releases):
         "      <p class=\"lede\">What changed in each version of Pistachio, newest first. The app shows the same notes once "
         "after it updates, and again from <b>What's New…</b> in the app menu.</p>",
         f"      <p class=\"fine\">Latest: <a href=\"#v{html.escape(latest['version'])}\">{html.escape(latest['version'])}</a>, "
-        f"{html.escape(long_date(latest['date']))}. <a href=\"https://github.com/zachshallbetter/latchkey/releases/latest\">Download</a>.</p>",
+        f"{html.escape(long_date(latest['date']))}. <a href=\"https://github.com/SnackStudio/pistachio/releases/latest\">Download</a>.</p>",
     ]
     for r in releases:
         v = html.escape(r["version"])

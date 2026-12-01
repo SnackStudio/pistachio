@@ -211,11 +211,11 @@
       <div class="editorial-copy editorial-body">
         <p>The easiest starting point for a detector is a list of shapes. Some services put recognizable prefixes on their keys. A familiar shape is useful evidence, and it lets a tool make a suggestion quickly. The trouble with relying entirely on the shape is that a provider can change it. A site can also show plenty of long strings that are request IDs, fingerprints, or examples from its documentation.</p>
         <h2>Pay attention to the neighboring words</h2>
-        <p>In Pistachio’s development Safari detector, the string is one piece of evidence. The immediate label, neighboring creation or copy controls, and a recognized provider page can help place it. The detector has fixtures for unfamiliar dotted tokens, where keeping the whole string matters. It can recognize a candidate and suggest a name even when the token itself doesn’t match a familiar provider prefix. The development tests also cover cases where page-level hints alone are too weak, and where a string looks more like a sample or an identifier. <a href="https://github.com/zachshallbetter/latchkey/blob/cfae24c/App/Safari/detector-context.test.js">Detector tests</a>, <a href="https://github.com/zachshallbetter/latchkey/blob/cfae24c/CHANGELOG.md">development changelog</a></p>
+        <p>In Pistachio’s development Safari detector, the string is one piece of evidence. The immediate label, neighboring creation or copy controls, and a recognized provider page can help place it. The detector has fixtures for unfamiliar dotted tokens, where keeping the whole string matters. It can recognize a candidate and suggest a name even when the token itself doesn’t match a familiar provider prefix. The development tests also cover cases where page-level hints alone are too weak, and where a string looks more like a sample or an identifier. <a href="https://github.com/SnackStudio/pistachio/blob/cfae24c/App/Safari/detector-context.test.js">Detector tests</a>, <a href="https://github.com/SnackStudio/pistachio/blob/cfae24c/CHANGELOG.md">development changelog</a></p>
         <p>That makes the suggestion a little closer to what I do when I read the page. I look at the field alongside the string, then at what I was doing when it appeared. If I’ve just asked the site to create a key, a nearby copy control has a different meaning than the Copy button on a block of documentation. The distinction is local enough that I still want to see why the tool thinks I should save this particular value.</p>
         <h2>A suggestion has a small job</h2>
         <p>A candidate can be the wrong string. A suggested name can be wrong even when the string is right. Neither tells you that the provider accepts it, that it belongs to the right account, or that it has the permissions you need. Useful suggestions reduce the work of naming and copying, and they leave the decision with the person already looking at the page.</p>
-        <p>In the Safari design, detection runs in the page, and the value goes to the app only when you choose Save. The app still asks for its own approval. The contextual behavior described here is marked unreleased in the changelog. The detector tests use fixtures, so I’d judge their results as evidence about the recognition rules. Live save and fill in other browser builds have their own verification. <a href="https://github.com/zachshallbetter/latchkey/blob/cfae24c/docs/security.md">Browser security model</a>, <a href="https://github.com/zachshallbetter/latchkey/blob/cfae24c/CHANGELOG.md">development build status</a></p>
+        <p>In the Safari design, detection runs in the page, and the value goes to the app only when you choose Save. The app still asks for its own approval. The contextual behavior described here is marked unreleased in the changelog. The detector tests use fixtures, so I’d judge their results as evidence about the recognition rules. Live save and fill in other browser builds have their own verification. <a href="https://github.com/SnackStudio/pistachio/blob/cfae24c/docs/security.md">Browser security model</a>, <a href="https://github.com/SnackStudio/pistachio/blob/cfae24c/CHANGELOG.md">development build status</a></p>
         <p>The save panel I’d want on that one-time key page shows me the proposed name, where it came from, and why the extension noticed it. Give me enough to confirm the exact thing I intended to save. Then let me do that before the page disappears.</p>
         <nav class="editorial-related" aria-label="Keep reading">
           <a class="more" href="index.html">All articles</a>
@@ -230,7 +230,7 @@
         <div class="foot-brand">
           <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
           <p>Development credentials in your Mac's iCloud Keychain, filled in when a command starts.</p>
-          <a class="button primary small" href="https://github.com/zachshallbetter/latchkey/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
+          <a class="button primary small" href="https://github.com/SnackStudio/pistachio/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
         </div>
         <nav class="foot-col" aria-label="Product">
           <h2>Product</h2>
@@ -254,7 +254,7 @@
             <li><a href="../developers/cli.html">CLI reference</a></li>
             <li><a href="../developers/agents.html">Agents and MCP</a></li>
             <li><a href="../developers/api.html">References and API</a></li>
-            <li><a href="https://github.com/zachshallbetter/latchkey">Source on GitHub</a></li>
+            <li><a href="https://github.com/SnackStudio/pistachio">Source on GitHub</a></li>
             <li><a href="../llms.txt">For agents (llms.txt)</a></li>
           </ul>
         </nav>

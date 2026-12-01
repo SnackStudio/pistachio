@@ -23,7 +23,7 @@ about how a search engine or AI system treats the site.
 
 | ID | Entity | Type | Controller | Canonical source | Identifiers |
 |---|---|---|---|---|---|
-| `lk:latchkey` | Latchkey | Mac app and command-line tool | Snack Studio | https://latchkey.snackstud.io/ | Bundle `io.snackstud.latchkey`; Safari extension `io.snackstud.latchkey.safari`; tools `latchkey` and `lk`; repository github.com/zachshallbetter/latchkey; Homebrew cask `latchkey` in the `zachshallbetter/latchkey` tap |
+| `lk:latchkey` | Latchkey | Mac app and command-line tool | Snack Studio | https://latchkey.snackstud.io/ | Bundle `io.snackstud.latchkey`; Safari extension `io.snackstud.latchkey.safari`; tools `latchkey` and `lk`; repository github.com/SnackStudio/pistachio; Homebrew cask `latchkey` in the `zachshallbetter/latchkey` tap |
 | `lk:pro` | Latchkey Pro | Planned one-time in-app purchase | Snack Studio | https://latchkey.snackstud.io/pricing.html#pro | Product `io.snackstud.latchkey.pro` |
 | `lk:teams` | Latchkey Teams | Proposed product, in design | Snack Studio | https://latchkey.snackstud.io/teams.html#teams | None yet |
 | `lk:migration` | Developer Credential Migration | Fixed-scope service | Snack Studio | https://latchkey.snackstud.io/teams.html | None |
@@ -71,8 +71,8 @@ in `CHANGELOG.md`.
 | `humans.txt`, `llms-full.txt` | Site root | Direct reference; `llms-full.txt` from `llms.txt` | Same |
 | IndexNow key | `site/<key>.txt` | Read by IndexNow when the owner submits URLs | Owner |
 | Update feed | latchkey.snackstud.io/appcast.xml | Read by the app (Sparkle); not in the sitemap | Same |
-| Repository and README | github.com/zachshallbetter/latchkey | Links from every footer and the docs | GitHub issues |
-| Releases | github.com/zachshallbetter/latchkey/releases | Download buttons | GitHub issues |
+| Repository and README | github.com/SnackStudio/pistachio | Links from every footer and the docs | GitHub issues |
+| Releases | github.com/SnackStudio/pistachio/releases | Download buttons | GitHub issues |
 | Homebrew tap | `zachshallbetter/latchkey` (its own repository) | Install steps | That repository's issues |
 | Mac App Store listing | `packaging/app-store/listing.md` (draft, not published) | Not live | Owner |
 | App Help menu | Links to Help, Privacy, Terms and security reporting | In the app | Support |

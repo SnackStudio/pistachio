@@ -211,13 +211,13 @@
       <div class="editorial-copy editorial-body">
         <p>A credential app deals with at least three kinds of access. A person can see what’s in the window. A program can ask for a value. A program may already have permission to read an item under a grant. Those sound interchangeable when you call all three “access.” They feel quite different when you’re trying to get work done.</p>
         <h2>The window</h2>
-        <p>The app lock covers the main window, Settings, and the menu bar panel. Revealed values are hidden, and the views behind the lock aren’t drawn. It can engage when the app opens, after time in the background, and when the Mac sleeps or the screen locks. You can use Touch ID or your Mac password to get back into the app. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/docs/security.md">Pistachio’s security model</a></p>
+        <p>The app lock covers the main window, Settings, and the menu bar panel. Revealed values are hidden, and the views behind the lock aren’t drawn. It can engage when the app opens, after time in the background, and when the Mac sleeps or the screen locks. You can use Touch ID or your Mac password to get back into the app. <a href="https://github.com/SnackStudio/pistachio/blob/v0.5.0/docs/security.md">Pistachio’s security model</a></p>
         <p>This is the behavior I want when I plug into a projector or somebody sits down next to me. I can put the app behind a privacy screen and know what they’ll see if I accidentally bring it forward. The Mac’s own screen lock answers a broader question about whether someone can use the desktop at all. Pistachio’s app lock also matters when the desktop is open and I’m using it in front of someone else.</p>
         <h2>The request</h2>
         <p>A terminal command can still ask for a credential while the window is locked. The broker applies its normal rules. If it needs your approval, opening the app first wouldn’t answer the broker’s question. Unlocking the window confirms you can look at the app. An approval is about a particular request.</p>
         <p>Consider a test runner and a production deployment tool. Both can ask for credentials. I might already have enough context to approve the test runner while the Pistachio window is closed. I still want the deployment request to tell me what it’s asking for when the app has been open all morning. Making the app’s visible state decide either outcome would give a window action consequences I hadn’t agreed to.</p>
         <h2>The grant</h2>
-        <p>A grant carries a decision forward under its own rules. Pistachio keeps grants on the Mac where they were issued, and their lifetimes can be timed, tied to a session, or set to last until you revoke them. Locking the app leaves those rules in effect. If you want to end a grant, that’s a separate action. The distinction is especially important for a grant without an end time. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/docs/security.md">Pistachio’s security model</a></p>
+        <p>A grant carries a decision forward under its own rules. Pistachio keeps grants on the Mac where they were issued, and their lifetimes can be timed, tied to a session, or set to last until you revoke them. Locking the app leaves those rules in effect. If you want to end a grant, that’s a separate action. The distinction is especially important for a grant without an end time. <a href="https://github.com/SnackStudio/pistachio/blob/v0.5.0/docs/security.md">Pistachio’s security model</a></p>
         <p>On the lock screen, I’d say plainly that the app is hidden and existing grants still apply. In a grant list, I’d put the scope and end condition where I can see them at a glance. The security question changes with the action. When I’m sharing a screen, I want the window hidden. When I’m done giving a tool access, I want a way to terminate that permission and see that it ended.</p>
         <nav class="editorial-related" aria-label="Keep reading">
           <a class="more" href="index.html">All articles</a>
@@ -232,7 +232,7 @@
         <div class="foot-brand">
           <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
           <p>Development credentials in your Mac's iCloud Keychain, filled in when a command starts.</p>
-          <a class="button primary small" href="https://github.com/zachshallbetter/latchkey/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
+          <a class="button primary small" href="https://github.com/SnackStudio/pistachio/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
         </div>
         <nav class="foot-col" aria-label="Product">
           <h2>Product</h2>
@@ -256,7 +256,7 @@
             <li><a href="../developers/cli.html">CLI reference</a></li>
             <li><a href="../developers/agents.html">Agents and MCP</a></li>
             <li><a href="../developers/api.html">References and API</a></li>
-            <li><a href="https://github.com/zachshallbetter/latchkey">Source on GitHub</a></li>
+            <li><a href="https://github.com/SnackStudio/pistachio">Source on GitHub</a></li>
             <li><a href="../llms.txt">For agents (llms.txt)</a></li>
           </ul>
         </nav>

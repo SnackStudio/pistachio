@@ -10,7 +10,7 @@
 
 ## Install a release
 
-Download the latest disk image from [Releases](https://github.com/zachshallbetter/latchkey/releases/latest), or install with Homebrew:
+Download the latest disk image from [Releases](https://github.com/SnackStudio/pistachio/releases/latest), or install with Homebrew:
 
 ```bash
 brew tap zachshallbetter/latchkey

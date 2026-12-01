@@ -17,7 +17,7 @@
 &lt;h3&gt;Website&lt;/h3&gt;
 &lt;ul&gt;&lt;li&gt;Rebranded the website as Pistachio with the supplied mark and “Your secrets. In a shell.” brand line. Updated supporting pages, browser icons, social cards and discovery files.&lt;/li&gt;&lt;li&gt;Refined the product-led hero, compact audience navigation and interactive proxy panel. Added a mobile menu and a browser-local appearance preference that persists across pages.&lt;/li&gt;&lt;li&gt;Used neutral page and code surfaces with restrained green accents, plus independent neutral/blue app depictions. Added layered container shadows and subtle scroll-entry motion that respects reduced motion.&lt;/li&gt;&lt;li&gt;Documented &lt;code&gt;secretsinashell.com&lt;/code&gt; as the intended future domain. Existing downloads, commands, reference scheme, signing identities and published URLs retain their current names; this change does not deploy the site.&lt;/li&gt;&lt;/ul&gt;</description>
       <sparkle:fullReleaseNotesLink>https://latchkey.snackstud.io/changelog.html#v0.5.0</sparkle:fullReleaseNotesLink>
-      <enclosure url="https://github.com/zachshallbetter/latchkey/releases/download/v0.5.0/Latchkey-0.5.0.dmg" length="11300881" type="application/octet-stream" sparkle:edSignature="eNjdon+wXUzqxIT2pkRwoCGsqgojYQcnU0aE6RaY84dF5E8ijZNK9RV96k0/zs7Fi1itJqsDt3MQwciMnKbBAQ==" />
+      <enclosure url="https://github.com/SnackStudio/pistachio/releases/download/v0.5.0/Latchkey-0.5.0.dmg" length="11300881" type="application/octet-stream" sparkle:edSignature="eNjdon+wXUzqxIT2pkRwoCGsqgojYQcnU0aE6RaY84dF5E8ijZNK9RV96k0/zs7Fi1itJqsDt3MQwciMnKbBAQ==" />
     </item>
     <item>
       <title>Latchkey 0.4.0</title>
@@ -34,7 +34,7 @@
 &lt;h3&gt;Site&lt;/h3&gt;
 &lt;ul&gt;&lt;li&gt;The privacy policy says the App Store version doesn&amp;#x27;t push to GitHub, and the pricing page lists pushes to deployment platforms as free, as they are today.&lt;/li&gt;&lt;/ul&gt;</description>
       <sparkle:fullReleaseNotesLink>https://latchkey.snackstud.io/changelog.html#v0.4.0</sparkle:fullReleaseNotesLink>
-      <enclosure url="https://github.com/zachshallbetter/latchkey/releases/download/v0.4.0/Latchkey-0.4.0.dmg" length="11296523" type="application/octet-stream" sparkle:edSignature="bbvluZuwy0YwYn11b9vt1SQV35fOz9/JkOBNZpCqn7l5XPtwKTQ7LpYpvlVDRGTVtYOD/GVu8TCc1PsITXGYAw==" />
+      <enclosure url="https://github.com/SnackStudio/pistachio/releases/download/v0.4.0/Latchkey-0.4.0.dmg" length="11296523" type="application/octet-stream" sparkle:edSignature="bbvluZuwy0YwYn11b9vt1SQV35fOz9/JkOBNZpCqn7l5XPtwKTQ7LpYpvlVDRGTVtYOD/GVu8TCc1PsITXGYAw==" />
     </item>
     <item>
       <title>Latchkey 0.3.1</title>
@@ -42,8 +42,8 @@
       <sparkle:version>5</sparkle:version>
       <sparkle:shortVersionString>0.3.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-      <sparkle:releaseNotesLink>https://github.com/zachshallbetter/latchkey/blob/main/CHANGELOG.md</sparkle:releaseNotesLink>
-      <enclosure url="https://github.com/zachshallbetter/latchkey/releases/download/v0.3.1/Latchkey-0.3.1.dmg" length="10934515" type="application/octet-stream" sparkle:edSignature="t+dAVZZMdbSiqcysQSGVcAXr8pIr5i7fdCwsYGxo8DY/d++EMPMeNYZ16XG1J+u4AIz7hMIdE3fhBsZUq3y3CA==" />
+      <sparkle:releaseNotesLink>https://github.com/SnackStudio/pistachio/blob/main/CHANGELOG.md</sparkle:releaseNotesLink>
+      <enclosure url="https://github.com/SnackStudio/pistachio/releases/download/v0.3.1/Latchkey-0.3.1.dmg" length="10934515" type="application/octet-stream" sparkle:edSignature="t+dAVZZMdbSiqcysQSGVcAXr8pIr5i7fdCwsYGxo8DY/d++EMPMeNYZ16XG1J+u4AIz7hMIdE3fhBsZUq3y3CA==" />
     </item>
     <item>
       <title>Latchkey 0.3.0</title>
@@ -51,8 +51,8 @@
       <sparkle:version>4</sparkle:version>
       <sparkle:shortVersionString>0.3.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-      <sparkle:releaseNotesLink>https://github.com/zachshallbetter/latchkey/blob/main/CHANGELOG.md</sparkle:releaseNotesLink>
-      <enclosure url="https://github.com/zachshallbetter/latchkey/releases/download/v0.3.0/Latchkey-0.3.0.dmg" length="10729829" type="application/octet-stream" sparkle:edSignature="Q4gqwGc6YFIG3xJnF1ZcuQ9Ba7xQTtIUkf3gciTEjzAiytn3O5axnZhhpE0OJshqQ4/XfcCFj7bEpXAHdLwLDQ==" />
+      <sparkle:releaseNotesLink>https://github.com/SnackStudio/pistachio/blob/main/CHANGELOG.md</sparkle:releaseNotesLink>
+      <enclosure url="https://github.com/SnackStudio/pistachio/releases/download/v0.3.0/Latchkey-0.3.0.dmg" length="10729829" type="application/octet-stream" sparkle:edSignature="Q4gqwGc6YFIG3xJnF1ZcuQ9Ba7xQTtIUkf3gciTEjzAiytn3O5axnZhhpE0OJshqQ4/XfcCFj7bEpXAHdLwLDQ==" />
     </item>
   </channel>
 </rss>

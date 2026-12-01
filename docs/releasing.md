@@ -58,7 +58,7 @@ signed, notarized and stapled disk image.
    If Sparkle's `sign_update` is found (`SPARKLE_BIN`, the folder holding it, or the package Xcode resolved) and your
    keychain has the key, it then signs the disk image and adds this version to `site/appcast.xml` through
    `scripts/update-appcast.py`: the build and version from `App/project.yml`, the GitHub release URL
-   (`https://github.com/zachshallbetter/latchkey/releases/download/vVERSION/Latchkey-VERSION.dmg`), length, signature,
+   (`https://github.com/SnackStudio/pistachio/releases/download/vVERSION/Latchkey-VERSION.dmg`), length, signature,
    `minimumSystemVersion` from the deployment target, this version's notes from `CHANGELOG.md` (embedded, so the update
 window shows them; the script refuses a version with no notes), and a link to the site's full changelog. Otherwise it prints why it skipped
    that step; the release itself never fails for it.
@@ -74,7 +74,7 @@ window shows them; the script refuses a version with no notes), and a link to th
 
 The script writes `build/release/VERSION/latchkey.rb` from `packaging/homebrew/latchkey.rb.template`: the app,
 `pistachio`, `pst` and `pistachio` on the PATH, and a `zap` that removes Pistachio's folder and settings (not keychain items). The
-download repository and homepage default to `zachshallbetter/latchkey` and https://latchkey.snackstud.io/
+download repository and homepage default to `SnackStudio/pistachio` and https://latchkey.snackstud.io/
 (override with `LATCHKEY_RELEASES_REPO` and `LATCHKEY_HOMEPAGE`).
 
 After the GitHub release is published, copy it to the tap,

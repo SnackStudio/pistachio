@@ -211,9 +211,9 @@
       <div class="editorial-copy editorial-body">
         <p>A name can appear on a Dock icon, in a menu, in a shell script, or inside a file that another program will read. The first two are yours to change when you ship the app. The other two also belong to the person who wrote that script or file. Updating an app is a poor time to make somebody find all the places where they put its old name.</p>
         <h2>Reading the new name is only half the job</h2>
-        <p>Version 0.5.0 reads both latchkey:// and pistachio:// item references, with equivalent forms for file references. When it writes a reference, it still uses the older spelling. That’s the useful asymmetry. An updated reader can understand either form, but updating one reader doesn’t mean you updated every consumer of the file it writes. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/Sources/LatchkeyCore/References.swift">Reference implementation in 0.5.0</a></p>
+        <p>Version 0.5.0 reads both latchkey:// and pistachio:// item references, with equivalent forms for file references. When it writes a reference, it still uses the older spelling. That’s the useful asymmetry. An updated reader can understand either form, but updating one reader doesn’t mean you updated every consumer of the file it writes. <a href="https://github.com/SnackStudio/pistachio/blob/v0.5.0/Sources/LatchkeyCore/References.swift">Reference implementation in 0.5.0</a></p>
         <p>Consider two checkouts of the same project and a teammate who hasn’t updated the app. A file written by the new version may reach that teammate. If the only reason the file stops working is that I opened it in a newer tool, I’ve moved an app upgrade into the project’s critical path. The older emitted form keeps a reference compatible with a reader that understands only that form.</p>
-        <p>The same concern comes up lower down. The display name is free to change while identifiers used for stored data and local communication keep serving the role they already had. The release has tests that hold those identifiers steady. That gives the rename a more meaningful acceptance check than searching source files for the old word and deleting every occurrence. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/Tests/LatchkeyCoreTests/StoredIdentifierTests.swift">Stored identity tests</a>, <a href="https://github.com/zachshallbetter/latchkey/releases/tag/v0.5.0">0.5.0 release</a></p>
+        <p>The same concern comes up lower down. The display name is free to change while identifiers used for stored data and local communication keep serving the role they already had. The release has tests that hold those identifiers steady. That gives the rename a more meaningful acceptance check than searching source files for the old word and deleting every occurrence. <a href="https://github.com/SnackStudio/pistachio/blob/v0.5.0/Tests/LatchkeyCoreTests/StoredIdentifierTests.swift">Stored identity tests</a>, <a href="https://github.com/SnackStudio/pistachio/releases/tag/v0.5.0">0.5.0 release</a></p>
         <h2>Test the thing you’d hate to repair</h2>
         <p>A clean install can tell me whether an app works under its new name. I’d also test the update against a project created before the rename. Open it. Resolve its old reference. Write a new file. See whether the old reader can still open that file. Each step has a different chance to break the work someone already did. The file round trip is the one I’d pay the most attention to, because it travels further than the app.</p>
         <p>I’m happy to see Pistachio in the Dock. In a project that already has a working reference, I want the rename to be as uneventful as opening the same file again. The release earns the new name by carrying the old promises forward.</p>
@@ -230,7 +230,7 @@
         <div class="foot-brand">
           <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
           <p>Development credentials in your Mac's iCloud Keychain, filled in when a command starts.</p>
-          <a class="button primary small" href="https://github.com/zachshallbetter/latchkey/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
+          <a class="button primary small" href="https://github.com/SnackStudio/pistachio/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
         </div>
         <nav class="foot-col" aria-label="Product">
           <h2>Product</h2>
@@ -254,7 +254,7 @@
             <li><a href="../developers/cli.html">CLI reference</a></li>
             <li><a href="../developers/agents.html">Agents and MCP</a></li>
             <li><a href="../developers/api.html">References and API</a></li>
-            <li><a href="https://github.com/zachshallbetter/latchkey">Source on GitHub</a></li>
+            <li><a href="https://github.com/SnackStudio/pistachio">Source on GitHub</a></li>
             <li><a href="../llms.txt">For agents (llms.txt)</a></li>
           </ul>
         </nav>

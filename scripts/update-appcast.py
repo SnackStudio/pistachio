@@ -15,7 +15,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import release_notes  # noqa: E402
 
 SPARKLE = "http://www.andymatuschak.org/xml-namespaces/sparkle"
-REPO = "https://github.com/zachshallbetter/latchkey"
+REPO = "https://github.com/SnackStudio/pistachio"
 ET.register_namespace("sparkle", SPARKLE)
 
 

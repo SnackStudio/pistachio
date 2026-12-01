@@ -209,10 +209,10 @@
         <figcaption>The proxy forwards the request and keeps the provider key out of the command.</figcaption>
       </figure>
       <div class="editorial-copy editorial-body">
-        <p>With an ordinary run, Pistachio can deliver a stored value to an approved process. That process has the value. Masking its output can make an accidental print less likely to show up in a transcript, but the value is still in the process’s hands. Giving a command a real credential is a legitimate operation. I want to be able to choose when that’s necessary. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/docs/security.md">Where protection ends</a></p>
+        <p>With an ordinary run, Pistachio can deliver a stored value to an approved process. That process has the value. Masking its output can make an accidental print less likely to show up in a transcript, but the value is still in the process’s hands. Giving a command a real credential is a legitimate operation. I want to be able to choose when that’s necessary. <a href="https://github.com/SnackStudio/pistachio/blob/v0.5.0/docs/security.md">Where protection ends</a></p>
         <h2>Give the command something it can use</h2>
-        <p>Pistachio has a local proxy for supported OpenAI and Anthropic requests. Its signed process keeps the real provider key. The command gets a fresh placeholder and a local endpoint. When the proxy accepts a request, it sends the request to the provider’s own host using the real key. Custom base URLs are refused. Other credentials still follow the ordinary delivery path. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/docs/security.md">Proxy implementation and scope</a></p>
-        <p>The placeholder is useful only with the proxy and under its local rules. The proxy checks that the connection belongs to the command or a qualifying descendant, and stops serving when the command exits. A child the command starts can make requests within that boundary. This matters for tools that start a worker to do their API calls. Putting the real key outside the worker also gives the proxy a place to enforce two useful optional limits, an allowed model list and a count of forwarded requests across both providers. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/Tests/LatchkeyCoreTests/ProxyTests.swift">Proxy tests</a></p>
+        <p>Pistachio has a local proxy for supported OpenAI and Anthropic requests. Its signed process keeps the real provider key. The command gets a fresh placeholder and a local endpoint. When the proxy accepts a request, it sends the request to the provider’s own host using the real key. Custom base URLs are refused. Other credentials still follow the ordinary delivery path. <a href="https://github.com/SnackStudio/pistachio/blob/v0.5.0/docs/security.md">Proxy implementation and scope</a></p>
+        <p>The placeholder is useful only with the proxy and under its local rules. The proxy checks that the connection belongs to the command or a qualifying descendant, and stops serving when the command exits. A child the command starts can make requests within that boundary. This matters for tools that start a worker to do their API calls. Putting the real key outside the worker also gives the proxy a place to enforce two useful optional limits, an allowed model list and a count of forwarded requests across both providers. <a href="https://github.com/SnackStudio/pistachio/blob/v0.5.0/Tests/LatchkeyCoreTests/ProxyTests.swift">Proxy tests</a></p>
         <p>The count is the number of forwarded requests. A request can still be large, and a command that has data can put that data into a request. The proxy doesn’t set a monetary or token budget or inspect prompts and files for sensitive information. I’d want those distinctions right next to any limits I chose. “Three requests” is a fact about how many requests may leave, with room for several orders of magnitude in what they cost.</p>
         <h2>Decide what the job actually needs</h2>
         <p>For a small experiment, I’d start with the model I want and the number of calls I need to make. I’d use a tool I trust with the inputs because those inputs can still reach the provider. The result I want is that the job can make its calls while it runs. When it’s done, the path it used to make them closes.</p>
@@ -230,7 +230,7 @@
         <div class="foot-brand">
           <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
           <p>Development credentials in your Mac's iCloud Keychain, filled in when a command starts.</p>
-          <a class="button primary small" href="https://github.com/zachshallbetter/latchkey/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
+          <a class="button primary small" href="https://github.com/SnackStudio/pistachio/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
         </div>
         <nav class="foot-col" aria-label="Product">
           <h2>Product</h2>
@@ -254,7 +254,7 @@
             <li><a href="../developers/cli.html">CLI reference</a></li>
             <li><a href="../developers/agents.html">Agents and MCP</a></li>
             <li><a href="../developers/api.html">References and API</a></li>
-            <li><a href="https://github.com/zachshallbetter/latchkey">Source on GitHub</a></li>
+            <li><a href="https://github.com/SnackStudio/pistachio">Source on GitHub</a></li>
             <li><a href="../llms.txt">For agents (llms.txt)</a></li>
           </ul>
         </nav>

@@ -33,7 +33,7 @@ person the `pst set` command for a missing key, suggest a session grant when the
 - **Claude Code:** the plugin installs the skill and registers `pst mcp` as an MCP server.
 
   ```
-  /plugin install latchkey --marketplace zachshallbetter/latchkey
+  /plugin install latchkey --marketplace SnackStudio/pistachio
   ```
 
   The MCP server is started as `pst`, so `~/.local/bin` must be on the `PATH` Claude Code starts with.

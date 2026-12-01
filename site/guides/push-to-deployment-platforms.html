@@ -247,7 +247,7 @@ pistachio remote link shop/vercel.preview vercel project=shop environment=previe
 <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio set distribution/production/bluesky.someone.bsky.social --kind token
 pistachio remote link distribution/production ssh host=myserver script=/srv/app/add-credential.sh
 pistachio push distribution/production</code></pre></figure>
-<p>Pistachio runs <code>sudo -n bash SCRIPT ADAPTER ACCOUNT --stdin</code> on the server once per item, with your SSH keys and the value on standard input, and counts it as pushed only when the script prints <code>stored ADAPTER.ACCOUNT</code>. Your account needs a sudoers rule to run that script without a password. Every push to a server counts as production, since the script restarts the service. The <a href="https://github.com/zachshallbetter/latchkey/blob/main/docs/remote.md#ssh-credential-scripts">script contract</a> has the details; the direct download only.</p>
+<p>Pistachio runs <code>sudo -n bash SCRIPT ADAPTER ACCOUNT --stdin</code> on the server once per item, with your SSH keys and the value on standard input, and counts it as pushed only when the script prints <code>stored ADAPTER.ACCOUNT</code>. Your account needs a sudoers rule to run that script without a password. Every push to a server counts as production, since the script restarts the service. The <a href="https://github.com/SnackStudio/pistachio/blob/main/docs/remote.md#ssh-credential-scripts">script contract</a> has the details; the direct download only.</p>
 
 <h2 id="what-this-doesn-t-do">What this doesn't do</h2>
 <ul>
@@ -274,7 +274,7 @@ pistachio push distribution/production</code></pre></figure>
         <div class="foot-brand">
           <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
           <p>Development credentials in your Mac's iCloud Keychain, filled in when a command starts.</p>
-          <a class="button primary small" href="https://github.com/zachshallbetter/latchkey/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
+          <a class="button primary small" href="https://github.com/SnackStudio/pistachio/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
         </div>
         <nav class="foot-col" aria-label="Product">
           <h2>Product</h2>
@@ -298,7 +298,7 @@ pistachio push distribution/production</code></pre></figure>
             <li><a href="../developers/cli.html">CLI reference</a></li>
             <li><a href="../developers/agents.html">Agents and MCP</a></li>
             <li><a href="../developers/api.html">References and API</a></li>
-            <li><a href="https://github.com/zachshallbetter/latchkey">Source on GitHub</a></li>
+            <li><a href="https://github.com/SnackStudio/pistachio">Source on GitHub</a></li>
             <li><a href="../llms.txt">For agents (llms.txt)</a></li>
           </ul>
         </nav>

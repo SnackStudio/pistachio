@@ -213,9 +213,9 @@
         <p>The simplest implementation would hold the broker’s lock from the moment it works out the question until you answer. That would keep the state stable. It would also make every unrelated operation wait for you. A human can take a minute deciding whether a request looks right. A process that only needs to list an environment has no reason to spend that minute waiting behind it.</p>
         <h2>Ask, wait, then check again</h2>
         <p>Pistachio’s broker runs the request far enough to work out what approval it needs. For a release of stored values, it takes an in-memory fingerprint of each value. Then it lets go of the lock and asks. Other requests can proceed while the question is on screen.</p>
-        <p>After you answer, the broker runs the request again. It checks the question against the one you saw. For a release, the same items or a subset can qualify, and the values for those items have to match their fingerprints. If the request needs more items or a value changed, the old answer can’t cover it. Pistachio asks again. There are at most three attempts before it refuses. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/docs/security.md">Pistachio’s security model</a></p>
+        <p>After you answer, the broker runs the request again. It checks the question against the one you saw. For a release, the same items or a subset can qualify, and the values for those items have to match their fingerprints. If the request needs more items or a value changed, the old answer can’t cover it. Pistachio asks again. There are at most three attempts before it refuses. <a href="https://github.com/SnackStudio/pistachio/blob/v0.5.0/docs/security.md">Pistachio’s security model</a></p>
         <p>The subset rule is worth a closer look. Suppose a command was waiting for permission to read two items. During the wait, it gains independent permission for one of them. The outstanding question can shrink to the remaining item without expanding what your answer permits. If the remaining item is the one that rotated, the question must come back. No credential value needs to appear in the dialog for that check to work.</p>
-        <p>There are two kinds of waiting here. The operating system’s approval sheet may need to show one question at a time. The broker can still make progress on requests that don’t need the sheet. The tests hold an approval open while another operation completes, and they change a value while a request is waiting. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/Tests/LatchkeyCoreTests/ApprovalOutsideLockTests.swift">Approval tests</a></p>
+        <p>There are two kinds of waiting here. The operating system’s approval sheet may need to show one question at a time. The broker can still make progress on requests that don’t need the sheet. The tests hold an approval open while another operation completes, and they change a value while a request is waiting. <a href="https://github.com/SnackStudio/pistachio/blob/v0.5.0/Tests/LatchkeyCoreTests/ApprovalOutsideLockTests.swift">Approval tests</a></p>
         <h2>What Allow should carry forward</h2>
         <p>I’d rather see a question twice than have the first answer silently apply to a replacement key. When that happens, the next improvement I’d make is in the prompt itself. Tell me what changed, in terms I can act on. “The value of SERVICE_API_TOKEN changed while this request was waiting” is enough. The value itself can stay out of the conversation.</p>
         <p>The promise I want from Allow is small. Let this request do what I just agreed to, with the same credential state the broker was asking about. If that promise can no longer be kept, give me the decision back.</p>
@@ -232,7 +232,7 @@
         <div class="foot-brand">
           <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
           <p>Development credentials in your Mac's iCloud Keychain, filled in when a command starts.</p>
-          <a class="button primary small" href="https://github.com/zachshallbetter/latchkey/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
+          <a class="button primary small" href="https://github.com/SnackStudio/pistachio/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
         </div>
         <nav class="foot-col" aria-label="Product">
           <h2>Product</h2>
@@ -256,7 +256,7 @@
             <li><a href="../developers/cli.html">CLI reference</a></li>
             <li><a href="../developers/agents.html">Agents and MCP</a></li>
             <li><a href="../developers/api.html">References and API</a></li>
-            <li><a href="https://github.com/zachshallbetter/latchkey">Source on GitHub</a></li>
+            <li><a href="https://github.com/SnackStudio/pistachio">Source on GitHub</a></li>
             <li><a href="../llms.txt">For agents (llms.txt)</a></li>
           </ul>
         </nav>

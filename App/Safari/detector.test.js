@@ -101,7 +101,7 @@ check("decoys are ignored", () => {
     rand(40, HEX),                                   // a commit hash
     "your_api_key_goes_here_and_more_text_123",
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "https://github.com/zachshallbetter/latchkey/blob/main/docs/security.md",
+    "https://github.com/SnackStudio/pistachio/blob/main/docs/security.md",
     j("ey", "J", rand(20), ".eyJ", rand(40), ".", rand(43)),   // a JWT with no secret-sounding label
   ];
   for (const d of decoys) assert.strictEqual(D.classify(d, {}), null, "should ignore " + d.slice(0, 24));

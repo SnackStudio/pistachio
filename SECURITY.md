@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Report it privately through GitHub: [report a vulnerability](https://github.com/zachshallbetter/latchkey/security/advisories/new)
+Report it privately through GitHub: [report a vulnerability](https://github.com/SnackStudio/pistachio/security/advisories/new)
 (the repository's **Security** tab › **Report a vulnerability**). Please don't open a public issue, pull request or
 discussion for it.
 

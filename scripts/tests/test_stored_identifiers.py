@@ -1,4 +1,4 @@
-"""The app's stored identifiers stay the same through a rename (zachshallbetter/latchkey#121).
+"""The app's stored identifiers stay the same through a rename (SnackStudio/pistachio#121).
 
 Bundle IDs, access groups, the App Group and the Pro product ID decide which Keychain items, containers and
 purchases a build can reach. A build that changes any of them can't read what an earlier build stored, and App

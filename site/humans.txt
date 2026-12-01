@@ -11,8 +11,8 @@ Questions, corrections and security reports: latchkey@snackstud.io
 
 /* LATCHKEY */
 What it is: a free Mac app and command-line tool that keeps development credentials in iCloud Keychain
-Source: https://github.com/zachshallbetter/latchkey (FSL-1.1-ALv2)
-Changes: https://github.com/zachshallbetter/latchkey/blob/main/CHANGELOG.md
+Source: https://github.com/SnackStudio/pistachio (FSL-1.1-ALv2)
+Changes: https://github.com/SnackStudio/pistachio/blob/main/CHANGELOG.md
 
 /* THIS SITE */
 Built with: hand-written HTML, CSS and JavaScript; no framework and no build step

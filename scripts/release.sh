@@ -162,7 +162,7 @@ fi
 
 # The Homebrew cask, once there's a public place to download from (PISTACHIO_RELEASES_REPO or LATCHKEY_RELEASES_REPO,
 # as owner/name) and a homepage (PISTACHIO_HOMEPAGE or LATCHKEY_HOMEPAGE).
-LATCHKEY_RELEASES_REPO="${PISTACHIO_RELEASES_REPO:-${LATCHKEY_RELEASES_REPO:-zachshallbetter/latchkey}}"
+LATCHKEY_RELEASES_REPO="${PISTACHIO_RELEASES_REPO:-${LATCHKEY_RELEASES_REPO:-SnackStudio/pistachio}}"
 LATCHKEY_HOMEPAGE="${PISTACHIO_HOMEPAGE:-${LATCHKEY_HOMEPAGE:-https://latchkey.snackstud.io/}}"
 if [[ -n "${LATCHKEY_RELEASES_REPO:-}" && -n "${LATCHKEY_HOMEPAGE:-}" ]]; then
   step "Writing the Homebrew cask and formula"

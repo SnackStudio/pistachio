@@ -160,7 +160,7 @@
       <p class="lede">Install the <code>pistachio</code> command and check that it can reach the running app. The v0.5.0 download and some installer names still say Latchkey.</p>
 
       <h2>With the disk image</h2>
-      <p><a href="https://github.com/zachshallbetter/latchkey/releases/download/v0.5.0/Latchkey-0.5.0.dmg">Download Latchkey-0.5.0.dmg</a>, drag <strong>Latchkey.app</strong> to Applications, and open it. Choose <strong>Latchkey › Install Command Line Tool…</strong>. It links <code>pistachio</code>, <code>latchkey</code> and <code>lk</code> in <code>~/.local/bin</code>.</p>
+      <p><a href="https://github.com/SnackStudio/pistachio/releases/download/v0.5.0/Latchkey-0.5.0.dmg">Download Latchkey-0.5.0.dmg</a>, drag <strong>Latchkey.app</strong> to Applications, and open it. Choose <strong>Latchkey › Install Command Line Tool…</strong>. It links <code>pistachio</code>, <code>latchkey</code> and <code>lk</code> in <code>~/.local/bin</code>.</p>
 
       <h2>With Homebrew</h2>
       <p>Use the cask for the app and CLI together. Use <code>brew install latchkey-cli</code> if you already have a compatible app and need just the CLI.</p>
@@ -169,7 +169,7 @@ brew trust zachshallbetter/latchkey
 brew install --cask latchkey</code></pre></figure>
 
       <h2>With the standalone ZIP</h2>
-      <p><a href="https://github.com/zachshallbetter/latchkey/releases/download/v0.5.0/latchkey-cli-0.5.0.zip">Download latchkey-cli-0.5.0.zip</a>. The ZIP contains a binary named <code>latchkey</code>. In a terminal, go to the folder where you extracted it, then install it under its shipped name and use a symlink for <code>pistachio</code>:</p>
+      <p><a href="https://github.com/SnackStudio/pistachio/releases/download/v0.5.0/latchkey-cli-0.5.0.zip">Download latchkey-cli-0.5.0.zip</a>. The ZIP contains a binary named <code>latchkey</code>. In a terminal, go to the folder where you extracted it, then install it under its shipped name and use a symlink for <code>pistachio</code>:</p>
       <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">mkdir -p "$HOME/.local/bin"
 install -m 755 latchkey "$HOME/.local/bin/latchkey"
 ln -s latchkey "$HOME/.local/bin/pistachio"
@@ -194,7 +194,7 @@ pistachio status</code></pre></figure>
         <div class="foot-brand">
           <a class="brand" href="index.html"><img class="logo" src="logo.svg" alt="">Pistachio</a>
           <p>Development credentials in your Mac's iCloud Keychain, filled in when a command starts.</p>
-          <a class="button primary small" href="https://github.com/zachshallbetter/latchkey/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
+          <a class="button primary small" href="https://github.com/SnackStudio/pistachio/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
         </div>
         <nav class="foot-col" aria-label="Product">
           <h2>Product</h2>
@@ -218,7 +218,7 @@ pistachio status</code></pre></figure>
             <li><a href="developers/cli.html">CLI reference</a></li>
             <li><a href="developers/agents.html">Agents and MCP</a></li>
             <li><a href="developers/api.html">References and API</a></li>
-            <li><a href="https://github.com/zachshallbetter/latchkey">Source on GitHub</a></li>
+            <li><a href="https://github.com/SnackStudio/pistachio">Source on GitHub</a></li>
             <li><a href="llms.txt">For agents (llms.txt)</a></li>
           </ul>
         </nav>

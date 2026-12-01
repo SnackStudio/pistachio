@@ -212,8 +212,8 @@
         <p>The usual answer is to copy a .env file. If you have three working copies, you may already have three such files. At first they’re identical. Then one points at a test service and another carries the key you replaced last month. On the day you make a fourth clone, you have to remember which one you meant to copy.</p>
         <p>Naming the project after the checkout folder is just as fragile. I might call the fourth directory “repro” because that’s what I’m doing with it. Another person might call it “checkout-two.” The folder name tells me something about the job in front of me. It doesn’t tell the credential store which project owns the development settings.</p>
         <h2>Follow the repository</h2>
-        <p>Pistachio can link a project to a Git remote. A checkout of the same repository can use that link even if it lives somewhere else. The project’s environment record describes its variables, which can include both references to stored items and plain settings. That lets a legitimate second checkout use the same environment definition without taking the first checkout’s plaintext file as its source of truth. A test covers recording an environment and using it from a fresh clone in another directory. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/Tests/LatchkeyCoreTests/EnvironmentRecordTests.swift">Project matching tests</a>, <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/Tests/LatchkeyRunTests/EnvironmentRunTests.swift">fresh-clone test</a></p>
-        <p>A fork makes the distinction visible. Your origin might be the fork, and a separate upstream remote might identify the original project. Pistachio flags a match through a remote other than origin. I want to see that difference when I’m working on somebody else’s code. An upstream configured for pulling fixes gives me useful context. It doesn’t tell me which credentials the code ought to use. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/docs/security.md">Project-link security</a></p>
+        <p>Pistachio can link a project to a Git remote. A checkout of the same repository can use that link even if it lives somewhere else. The project’s environment record describes its variables, which can include both references to stored items and plain settings. That lets a legitimate second checkout use the same environment definition without taking the first checkout’s plaintext file as its source of truth. A test covers recording an environment and using it from a fresh clone in another directory. <a href="https://github.com/SnackStudio/pistachio/blob/v0.5.0/Tests/LatchkeyCoreTests/EnvironmentRecordTests.swift">Project matching tests</a>, <a href="https://github.com/SnackStudio/pistachio/blob/v0.5.0/Tests/LatchkeyRunTests/EnvironmentRunTests.swift">fresh-clone test</a></p>
+        <p>A fork makes the distinction visible. Your origin might be the fork, and a separate upstream remote might identify the original project. Pistachio flags a match through a remote other than origin. I want to see that difference when I’m working on somebody else’s code. An upstream configured for pulling fixes gives me useful context. It doesn’t tell me which credentials the code ought to use. <a href="https://github.com/SnackStudio/pistachio/blob/v0.5.0/docs/security.md">Project-link security</a></p>
         <h2>Matching and permission are separate decisions</h2>
         <p>A remote is a piece of configuration you can edit. If it handed out values on its own, the checkout could decide what it was allowed to read. Matching gives the broker a project name. Requests for values still go through the broker’s authorization rules, and the match doesn’t widen an existing grant.</p>
         <p>I’d make the result easy to read before running anything. Tell me the matched project and remote, then show the environment I’m about to use. If the match came through upstream, put that next to the name. The first decision belongs to the person who knows which job this checkout is for. The later decision belongs to whoever can approve access to the credential.</p>
@@ -231,7 +231,7 @@
         <div class="foot-brand">
           <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
           <p>Development credentials in your Mac's iCloud Keychain, filled in when a command starts.</p>
-          <a class="button primary small" href="https://github.com/zachshallbetter/latchkey/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
+          <a class="button primary small" href="https://github.com/SnackStudio/pistachio/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
         </div>
         <nav class="foot-col" aria-label="Product">
           <h2>Product</h2>
@@ -255,7 +255,7 @@
             <li><a href="../developers/cli.html">CLI reference</a></li>
             <li><a href="../developers/agents.html">Agents and MCP</a></li>
             <li><a href="../developers/api.html">References and API</a></li>
-            <li><a href="https://github.com/zachshallbetter/latchkey">Source on GitHub</a></li>
+            <li><a href="https://github.com/SnackStudio/pistachio">Source on GitHub</a></li>
             <li><a href="../llms.txt">For agents (llms.txt)</a></li>
           </ul>
         </nav>

@@ -10,7 +10,7 @@
 - Storage: iCloud Keychain, in Pistachio's own access group, synced to the owner's Macs. No Pistachio server or account.
 - Price: free to download and use, and the core is meant to stay free. Pistachio Pro is a planned one-time purchase in the Mac
   App Store version; it isn't on sale.
-- Source: https://github.com/zachshallbetter/latchkey (FSL-1.1-ALv2).
+- Source: https://github.com/SnackStudio/pistachio (FSL-1.1-ALv2).
 - Made by Zach Shallbetter (https://zachshallbetter.com/), a systems engineer in Spokane, Washington; published by
   his studio, Snack Studio (https://www.snackstud.io). Contact: use the support page.
 
@@ -34,7 +34,7 @@ Put this in CLAUDE.md, AGENTS.md or your instructions, and follow it:
 
 - `pistachio status` prints where values are kept, how the person approves, item and grant counts and the socket. It
   should say `storage: iCloud Keychain`.
-- If `pistachio` isn't found: the person installs the app (https://github.com/zachshallbetter/latchkey/releases/latest,
+- If `pistachio` isn't found: the person installs the app (https://github.com/SnackStudio/pistachio/releases/latest,
   or `brew tap zachshallbetter/latchkey`, `brew trust zachshallbetter/latchkey`, `brew install --cask latchkey`, which
   adds `pistachio` and `pistachio` to `~/.local/bin`). With the disk image, they choose Pistachio › Install Command Line Tool….
   With the Mac App Store version, the tool is a separate download: after tapping as above, `brew install latchkey-cli`
