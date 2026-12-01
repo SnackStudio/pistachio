@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>try{var savedTheme=localStorage.getItem("pistachio-theme");if(savedTheme==="light"||savedTheme==="dark")document.documentElement.dataset.theme=savedTheme}catch(e){}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>What Locks When You Lock Pistachio? · Pistachio</title>
+  <meta name="description" content="What the app lock hides, how the broker handles requests, and when an existing grant ends.">
+  <link rel="canonical" href="https://latchkey.snackstud.io/articles/what-locks-when-you-lock-pistachio.html">
+  <meta property="og:url" content="https://latchkey.snackstud.io/articles/what-locks-when-you-lock-pistachio.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Pistachio">
+  <meta property="og:image" content="https://latchkey.snackstud.io/social/articles-what-locks-when-you-lock-pistachio.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A closed shutter with a pistachio emblem sits beside an open approval prompt.">
+  <meta property="og:title" content="What Locks When You Lock Pistachio? · Pistachio">
+  <meta property="og:description" content="What the app lock hides, how the broker handles requests, and when an existing grant ends.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fafaf6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151b17" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="author" href="https://zachshallbetter.com/">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="Pistachio for language models">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="author" content="Zach Shallbetter">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="application-name" content="Pistachio">
+  <meta name="apple-mobile-web-app-title" content="Pistachio">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta name="twitter:title" content="What Locks When You Lock Pistachio? · Pistachio">
+  <meta name="twitter:description" content="What the app lock hides, how the broker handles requests, and when an existing grant ends.">
+  <meta name="twitter:image" content="https://latchkey.snackstud.io/social/articles-what-locks-when-you-lock-pistachio.jpg">
+  <meta name="twitter:image:alt" content="A closed shutter with a pistachio emblem sits beside an open approval prompt.">
+  <meta property="article:author" content="https://zachshallbetter.com/">
+  <meta property="article:section" content="Articles">
+  <link rel="stylesheet" href="../site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://latchkey.snackstud.io/articles/what-locks-when-you-lock-pistachio.html#webpage",
+      "url": "https://latchkey.snackstud.io/articles/what-locks-when-you-lock-pistachio.html",
+      "name": "What Locks When You Lock Pistachio? · Pistachio",
+      "description": "What the app lock hides, how the broker handles requests, and when an existing grant ends.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://latchkey.snackstud.io/#website"
+      },
+      "about": {
+        "@id": "https://latchkey.snackstud.io/#latchkey"
+      },
+      "author": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "publisher": {
+        "@id": "https://www.snackstud.io/#organization"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://latchkey.snackstud.io/social/articles-what-locks-when-you-lock-pistachio.jpg",
+        "width": 1200,
+        "height": 630,
+        "caption": "A closed shutter with a pistachio emblem sits beside an open approval prompt."
+      },
+      "breadcrumb": {
+        "@id": "https://latchkey.snackstud.io/articles/what-locks-when-you-lock-pistachio.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://latchkey.snackstud.io/articles/what-locks-when-you-lock-pistachio.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Pistachio",
+          "item": "https://latchkey.snackstud.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Articles",
+          "item": "https://latchkey.snackstud.io/articles/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "App lock",
+          "item": "https://latchkey.snackstud.io/articles/what-locks-when-you-lock-pistachio.html"
+        }
+      ]
+    },
+    {
+      "@type": "Article",
+      "@id": "https://latchkey.snackstud.io/articles/what-locks-when-you-lock-pistachio.html#article",
+      "mainEntityOfPage": {
+        "@id": "https://latchkey.snackstud.io/articles/what-locks-when-you-lock-pistachio.html#webpage"
+      },
+      "headline": "What Locks When You Lock Pistachio?",
+      "description": "What the app lock hides, how the broker handles requests, and when an existing grant ends.",
+      "url": "https://latchkey.snackstud.io/articles/what-locks-when-you-lock-pistachio.html",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://latchkey.snackstud.io/social/articles-what-locks-when-you-lock-pistachio.jpg",
+        "width": 1200,
+        "height": 630,
+        "caption": "A closed shutter with a pistachio emblem sits beside an open approval prompt."
+      },
+      "author": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "publisher": {
+        "@id": "https://www.snackstud.io/#organization"
+      },
+      "about": {
+        "@id": "https://latchkey.snackstud.io/#latchkey"
+      },
+      "articleSection": "Articles",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://zachshallbetter.com/#person",
+      "name": "Zach Shallbetter",
+      "url": "https://zachshallbetter.com/",
+      "sameAs": [
+        "https://github.com/zachshallbetter"
+      ],
+      "jobTitle": "Systems engineer",
+      "description": "Zach Shallbetter designs and builds Pistachio. He is a systems engineer in Spokane, Washington, and the founder of Snack Studio, which publishes it.",
+      "homeLocation": {
+        "@type": "Place",
+        "name": "Spokane, Washington"
+      },
+      "worksFor": {
+        "@id": "https://www.snackstud.io/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://www.snackstud.io/#organization",
+      "name": "Snack Studio",
+      "url": "https://www.snackstud.io",
+      "email": "latchkey@snackstud.io",
+      "founder": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://latchkey.snackstud.io/icon-512.png",
+        "width": 512,
+        "height": 512
+      }
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="../pistachio.css?v=20261125-guide">
+  <link rel="stylesheet" href="articles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site">
+    <nav class="top wrap" aria-label="Main">
+      <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
+      <ul>
+        <li><a href="../index.html#how">How it works</a></li>
+        <li><a href="../pricing.html">Pricing</a></li>
+        <li><a href="../security.html">Security</a></li>
+        <li><a href="../developers/index.html">Developers</a></li>
+        <li><a href="index.html">Articles</a></li>
+        <li><a href="../developers/agents.html">Agents</a></li>
+      </ul>
+    <details class="mobile-menu"><summary><i class="ic ic-menu" aria-hidden="true"></i>Menu</summary><div class="mobile-menu-links">
+        <a href="../index.html#how">How it works</a>
+        <a href="../pricing.html">Pricing</a>
+        <a href="../security.html">Security</a>
+        <a href="../developers/index.html">Developers</a>
+        <a href="index.html">Articles</a>
+        <a href="../developers/agents.html">Agents</a>
+      </div></details></nav>
+  </header>
+
+  <main id="main" class="wrap editorial">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../index.html">Pistachio</a></li>
+        <li><a href="index.html">Articles</a></li>
+        <li><span aria-current="page">App lock</span></li>
+      </ol>
+    </nav>
+    <article aria-labelledby="article-title">
+      <div class="editorial-copy editorial-intro">
+        <h1 id="article-title">What Locks When You Lock Pistachio?</h1>
+      <p class="byline">By <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a></p>
+        <p class="lede">You’re sharing your screen. The Pistachio window locks, and the credential you had revealed disappears. Then a command asks to use an item from the same store. The approval still appears. Both behaviors are deliberate, and working out why leads to a better question than whether the app is locked. What, exactly, did you lock?</p>
+      </div>
+      <figure class="editorial-art">
+        <img class="editorial-cover" src="covers/what-locks-when-you-lock-pistachio.webp" srcset="covers/what-locks-when-you-lock-pistachio-small.webp 560w, covers/what-locks-when-you-lock-pistachio.webp 1672w" sizes="(max-width: 952px) calc(100vw - 32px), 920px" width="1672" height="941" alt="A closed shutter with a pistachio emblem sits beside an open approval prompt." fetchpriority="high">
+        <figcaption>The app lock hides the window. Requests still follow the broker’s authorization rules.</figcaption>
+      </figure>
+      <div class="editorial-copy editorial-body">
+        <p>A credential app deals with at least three kinds of access. A person can see what’s in the window. A program can ask for a value. A program may already have permission to read an item under a grant. Those sound interchangeable when you call all three “access.” They feel quite different when you’re trying to get work done.</p>
+        <h2>The window</h2>
+        <p>The app lock covers the main window, Settings, and the menu bar panel. Revealed values are hidden, and the views behind the lock aren’t drawn. It can engage when the app opens, after time in the background, and when the Mac sleeps or the screen locks. You can use Touch ID or your Mac password to get back into the app. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/docs/security.md">Pistachio’s security model</a></p>
+        <p>This is the behavior I want when I plug into a projector or somebody sits down next to me. I can put the app behind a privacy screen and know what they’ll see if I accidentally bring it forward. The Mac’s own screen lock answers a broader question about whether someone can use the desktop at all. Pistachio’s app lock also matters when the desktop is open and I’m using it in front of someone else.</p>
+        <h2>The request</h2>
+        <p>A terminal command can still ask for a credential while the window is locked. The broker applies its normal rules. If it needs your approval, opening the app first wouldn’t answer the broker’s question. Unlocking the window confirms you can look at the app. An approval is about a particular request.</p>
+        <p>Consider a test runner and a production deployment tool. Both can ask for credentials. I might already have enough context to approve the test runner while the Pistachio window is closed. I still want the deployment request to tell me what it’s asking for when the app has been open all morning. Making the app’s visible state decide either outcome would give a window action consequences I hadn’t agreed to.</p>
+        <h2>The grant</h2>
+        <p>A grant carries a decision forward under its own rules. Pistachio keeps grants on the Mac where they were issued, and their lifetimes can be timed, tied to a session, or set to last until you revoke them. Locking the app leaves those rules in effect. If you want to end a grant, that’s a separate action. The distinction is especially important for a grant without an end time. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/docs/security.md">Pistachio’s security model</a></p>
+        <p>On the lock screen, I’d say plainly that the app is hidden and existing grants still apply. In a grant list, I’d put the scope and end condition where I can see them at a glance. The security question changes with the action. When I’m sharing a screen, I want the window hidden. When I’m done giving a tool access, I want a way to terminate that permission and see that it ended.</p>
+        <nav class="editorial-related" aria-label="Keep reading">
+          <a class="more" href="index.html">All articles</a>
+          <a class="more" href="../security.html">Pistachio’s security model</a>
+        </nav>
+      </div>
+    </article>
+  </main>
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
+          <p>Development credentials in your Mac's iCloud Keychain, filled in when a command starts.</p>
+          <a class="button primary small" href="https://github.com/zachshallbetter/latchkey/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
+        </div>
+        <nav class="foot-col" aria-label="Product">
+          <h2>Product</h2>
+          <ul>
+            <li><a href="../features.html">Features</a></li>
+            <li><a href="../index.html#how">How it works</a></li>
+            <li><a href="../pricing.html">Pricing</a></li>
+            <li><a href="../teams.html">For teams</a></li>
+            <li><a href="../roadmap.html">Roadmap</a></li>
+            <li><a href="../changelog.html">Changelog</a></li>
+          </ul>
+        </nav>
+        <nav class="foot-col" aria-label="Developers">
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="../developers/index.html">Developers</a></li>
+            <li><a href="../guides/index.html">Guides</a></li>
+            <li><a href="index.html">Articles</a></li>
+            <li><a href="../developers/quickstart.html">Quickstart</a></li>
+            <li><a href="../cli.html">Command-line tool</a></li>
+            <li><a href="../developers/cli.html">CLI reference</a></li>
+            <li><a href="../developers/agents.html">Agents and MCP</a></li>
+            <li><a href="../developers/api.html">References and API</a></li>
+            <li><a href="https://github.com/zachshallbetter/latchkey">Source on GitHub</a></li>
+            <li><a href="../llms.txt">For agents (llms.txt)</a></li>
+          </ul>
+        </nav>
+        <nav class="foot-col" aria-label="Trust and help">
+          <h2>Trust and help</h2>
+          <ul>
+            <li><a href="../security.html">Security</a></li>
+            <li><a href="../support.html">Support</a></li>
+            <li><a href="../support.html#mistake">Report a mistake</a></li>
+            <li><a href="../privacy.html">Privacy</a></li>
+            <li><a href="../terms.html">Terms</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <span>Designed and built by <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a> at <a href="https://www.snackstud.io">Snack Studio</a></span>
+        <span>Source-available under FSL-1.1-ALv2. This site makes no third-party requests.</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../site.js"></script>
+</body>
+</html>

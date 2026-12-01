@@ -77,6 +77,13 @@ def main():
     out.mkdir(exist_ok=True)
     jobs = []
     pages = sorted(p for p in SITE.rglob('*.html') if p.name != '404.html')
+    editorial = [page for page in pages if page.parent == SITE / 'articles']
+    for page in editorial:
+        # Editorial pages use their own artwork as the social card.
+        card = out / f'articles-{page.stem}.jpg'
+        if not card.is_file():
+            raise SystemExit(f'Missing editorial social card: {card}')
+    pages = [page for page in pages if page not in editorial]
     with tempfile.TemporaryDirectory(prefix='pistachio-artwork-') as temporary:
         temporary = pathlib.Path(temporary)
         for index, page in enumerate(pages):

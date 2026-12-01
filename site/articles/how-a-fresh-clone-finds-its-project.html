@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>try{var savedTheme=localStorage.getItem("pistachio-theme");if(savedTheme==="light"||savedTheme==="dark")document.documentElement.dataset.theme=savedTheme}catch(e){}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How Does a Fresh Clone Know Which Project It Is? · Pistachio</title>
+  <meta name="description" content="How a Git remote helps Pistachio match a fresh clone to an existing environment and where access approval still applies.">
+  <link rel="canonical" href="https://latchkey.snackstud.io/articles/how-a-fresh-clone-finds-its-project.html">
+  <meta property="og:url" content="https://latchkey.snackstud.io/articles/how-a-fresh-clone-finds-its-project.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Pistachio">
+  <meta property="og:image" content="https://latchkey.snackstud.io/social/articles-how-a-fresh-clone-finds-its-project.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Two pistachio branches have matching marks at different positions, connected by a line labeled same origin.">
+  <meta property="og:title" content="How Does a Fresh Clone Know Which Project It Is? · Pistachio">
+  <meta property="og:description" content="How a Git remote helps Pistachio match a fresh clone to an existing environment and where access approval still applies.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fafaf6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151b17" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="author" href="https://zachshallbetter.com/">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="Pistachio for language models">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="author" content="Zach Shallbetter">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="application-name" content="Pistachio">
+  <meta name="apple-mobile-web-app-title" content="Pistachio">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta name="twitter:title" content="How Does a Fresh Clone Know Which Project It Is? · Pistachio">
+  <meta name="twitter:description" content="How a Git remote helps Pistachio match a fresh clone to an existing environment and where access approval still applies.">
+  <meta name="twitter:image" content="https://latchkey.snackstud.io/social/articles-how-a-fresh-clone-finds-its-project.jpg">
+  <meta name="twitter:image:alt" content="Two pistachio branches have matching marks at different positions, connected by a line labeled same origin.">
+  <meta property="article:author" content="https://zachshallbetter.com/">
+  <meta property="article:section" content="Articles">
+  <link rel="stylesheet" href="../site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://latchkey.snackstud.io/articles/how-a-fresh-clone-finds-its-project.html#webpage",
+      "url": "https://latchkey.snackstud.io/articles/how-a-fresh-clone-finds-its-project.html",
+      "name": "How Does a Fresh Clone Know Which Project It Is? · Pistachio",
+      "description": "How a Git remote helps Pistachio match a fresh clone to an existing environment and where access approval still applies.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://latchkey.snackstud.io/#website"
+      },
+      "about": {
+        "@id": "https://latchkey.snackstud.io/#latchkey"
+      },
+      "author": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "publisher": {
+        "@id": "https://www.snackstud.io/#organization"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://latchkey.snackstud.io/social/articles-how-a-fresh-clone-finds-its-project.jpg",
+        "width": 1200,
+        "height": 630,
+        "caption": "Two pistachio branches have matching marks at different positions, connected by a line labeled same origin."
+      },
+      "breadcrumb": {
+        "@id": "https://latchkey.snackstud.io/articles/how-a-fresh-clone-finds-its-project.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://latchkey.snackstud.io/articles/how-a-fresh-clone-finds-its-project.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Pistachio",
+          "item": "https://latchkey.snackstud.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Articles",
+          "item": "https://latchkey.snackstud.io/articles/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Fresh clones",
+          "item": "https://latchkey.snackstud.io/articles/how-a-fresh-clone-finds-its-project.html"
+        }
+      ]
+    },
+    {
+      "@type": "Article",
+      "@id": "https://latchkey.snackstud.io/articles/how-a-fresh-clone-finds-its-project.html#article",
+      "mainEntityOfPage": {
+        "@id": "https://latchkey.snackstud.io/articles/how-a-fresh-clone-finds-its-project.html#webpage"
+      },
+      "headline": "How Does a Fresh Clone Know Which Project It Is?",
+      "description": "How a Git remote helps Pistachio match a fresh clone to an existing environment and where access approval still applies.",
+      "url": "https://latchkey.snackstud.io/articles/how-a-fresh-clone-finds-its-project.html",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://latchkey.snackstud.io/social/articles-how-a-fresh-clone-finds-its-project.jpg",
+        "width": 1200,
+        "height": 630,
+        "caption": "Two pistachio branches have matching marks at different positions, connected by a line labeled same origin."
+      },
+      "author": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "publisher": {
+        "@id": "https://www.snackstud.io/#organization"
+      },
+      "about": {
+        "@id": "https://latchkey.snackstud.io/#latchkey"
+      },
+      "articleSection": "Articles",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://zachshallbetter.com/#person",
+      "name": "Zach Shallbetter",
+      "url": "https://zachshallbetter.com/",
+      "sameAs": [
+        "https://github.com/zachshallbetter"
+      ],
+      "jobTitle": "Systems engineer",
+      "description": "Zach Shallbetter designs and builds Pistachio. He is a systems engineer in Spokane, Washington, and the founder of Snack Studio, which publishes it.",
+      "homeLocation": {
+        "@type": "Place",
+        "name": "Spokane, Washington"
+      },
+      "worksFor": {
+        "@id": "https://www.snackstud.io/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://www.snackstud.io/#organization",
+      "name": "Snack Studio",
+      "url": "https://www.snackstud.io",
+      "email": "latchkey@snackstud.io",
+      "founder": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://latchkey.snackstud.io/icon-512.png",
+        "width": 512,
+        "height": 512
+      }
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="../pistachio.css?v=20261125-guide">
+  <link rel="stylesheet" href="articles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site">
+    <nav class="top wrap" aria-label="Main">
+      <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
+      <ul>
+        <li><a href="../index.html#how">How it works</a></li>
+        <li><a href="../pricing.html">Pricing</a></li>
+        <li><a href="../security.html">Security</a></li>
+        <li><a href="../developers/index.html">Developers</a></li>
+        <li><a href="index.html">Articles</a></li>
+        <li><a href="../developers/agents.html">Agents</a></li>
+      </ul>
+    <details class="mobile-menu"><summary><i class="ic ic-menu" aria-hidden="true"></i>Menu</summary><div class="mobile-menu-links">
+        <a href="../index.html#how">How it works</a>
+        <a href="../pricing.html">Pricing</a>
+        <a href="../security.html">Security</a>
+        <a href="../developers/index.html">Developers</a>
+        <a href="index.html">Articles</a>
+        <a href="../developers/agents.html">Agents</a>
+      </div></details></nav>
+  </header>
+
+  <main id="main" class="wrap editorial">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../index.html">Pistachio</a></li>
+        <li><a href="index.html">Articles</a></li>
+        <li><span aria-current="page">Fresh clones</span></li>
+      </ol>
+    </nav>
+    <article aria-labelledby="article-title">
+      <div class="editorial-copy editorial-intro">
+        <h1 id="article-title">How Does a Fresh Clone Know Which Project It Is?</h1>
+      <p class="byline">By <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a></p>
+        <p class="lede">You clone a repository into a new folder to reproduce a bug. The checkout has the code. Its configuration expects a development environment you set up in another checkout. Where should the tool look for it?</p>
+      </div>
+      <figure class="editorial-art">
+        <img class="editorial-cover" src="covers/how-a-fresh-clone-finds-its-project.webp" srcset="covers/how-a-fresh-clone-finds-its-project-small.webp 560w, covers/how-a-fresh-clone-finds-its-project.webp 1672w" sizes="(max-width: 952px) calc(100vw - 32px), 920px" width="1672" height="941" alt="Two pistachio branches have matching marks at different positions, connected by a line labeled same origin." fetchpriority="high">
+        <figcaption>Two checkout paths can point to the same Git origin.</figcaption>
+      </figure>
+      <div class="editorial-copy editorial-body">
+        <p>The usual answer is to copy a .env file. If you have three working copies, you may already have three such files. At first they’re identical. Then one points at a test service and another carries the key you replaced last month. On the day you make a fourth clone, you have to remember which one you meant to copy.</p>
+        <p>Naming the project after the checkout folder is just as fragile. I might call the fourth directory “repro” because that’s what I’m doing with it. Another person might call it “checkout-two.” The folder name tells me something about the job in front of me. It doesn’t tell the credential store which project owns the development settings.</p>
+        <h2>Follow the repository</h2>
+        <p>Pistachio can link a project to a Git remote. A checkout of the same repository can use that link even if it lives somewhere else. The project’s environment record describes its variables, which can include both references to stored items and plain settings. That lets a legitimate second checkout use the same environment definition without taking the first checkout’s plaintext file as its source of truth. A test covers recording an environment and using it from a fresh clone in another directory. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/Tests/LatchkeyCoreTests/EnvironmentRecordTests.swift">Project matching tests</a>, <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/Tests/LatchkeyRunTests/EnvironmentRunTests.swift">fresh-clone test</a></p>
+        <p>A fork makes the distinction visible. Your origin might be the fork, and a separate upstream remote might identify the original project. Pistachio flags a match through a remote other than origin. I want to see that difference when I’m working on somebody else’s code. An upstream configured for pulling fixes gives me useful context. It doesn’t tell me which credentials the code ought to use. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/docs/security.md">Project-link security</a></p>
+        <h2>Matching and permission are separate decisions</h2>
+        <p>A remote is a piece of configuration you can edit. If it handed out values on its own, the checkout could decide what it was allowed to read. Matching gives the broker a project name. Requests for values still go through the broker’s authorization rules, and the match doesn’t widen an existing grant.</p>
+        <p>I’d make the result easy to read before running anything. Tell me the matched project and remote, then show the environment I’m about to use. If the match came through upstream, put that next to the name. The first decision belongs to the person who knows which job this checkout is for. The later decision belongs to whoever can approve access to the credential.</p>
+        <p>When I open the fourth clone, I want to start by running the reproduction. If the environment needs a choice, show me the choice. If a command needs a key, tell me which one. Neither job should start with figuring out which of my other folders has the good .env file.</p>
+        <nav class="editorial-related" aria-label="Keep reading">
+          <a class="more" href="index.html">All articles</a>
+          <a class="more" href="../guides/worktrees-and-fresh-clones.html">Guide to setting up a fresh clone or worktree</a>
+        </nav>
+      </div>
+    </article>
+  </main>
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
+          <p>Development credentials in your Mac's iCloud Keychain, filled in when a command starts.</p>
+          <a class="button primary small" href="https://github.com/zachshallbetter/latchkey/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
+        </div>
+        <nav class="foot-col" aria-label="Product">
+          <h2>Product</h2>
+          <ul>
+            <li><a href="../features.html">Features</a></li>
+            <li><a href="../index.html#how">How it works</a></li>
+            <li><a href="../pricing.html">Pricing</a></li>
+            <li><a href="../teams.html">For teams</a></li>
+            <li><a href="../roadmap.html">Roadmap</a></li>
+            <li><a href="../changelog.html">Changelog</a></li>
+          </ul>
+        </nav>
+        <nav class="foot-col" aria-label="Developers">
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="../developers/index.html">Developers</a></li>
+            <li><a href="../guides/index.html">Guides</a></li>
+            <li><a href="index.html">Articles</a></li>
+            <li><a href="../developers/quickstart.html">Quickstart</a></li>
+            <li><a href="../cli.html">Command-line tool</a></li>
+            <li><a href="../developers/cli.html">CLI reference</a></li>
+            <li><a href="../developers/agents.html">Agents and MCP</a></li>
+            <li><a href="../developers/api.html">References and API</a></li>
+            <li><a href="https://github.com/zachshallbetter/latchkey">Source on GitHub</a></li>
+            <li><a href="../llms.txt">For agents (llms.txt)</a></li>
+          </ul>
+        </nav>
+        <nav class="foot-col" aria-label="Trust and help">
+          <h2>Trust and help</h2>
+          <ul>
+            <li><a href="../security.html">Security</a></li>
+            <li><a href="../support.html">Support</a></li>
+            <li><a href="../support.html#mistake">Report a mistake</a></li>
+            <li><a href="../privacy.html">Privacy</a></li>
+            <li><a href="../terms.html">Terms</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <span>Designed and built by <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a> at <a href="https://www.snackstud.io">Snack Studio</a></span>
+        <span>Source-available under FSL-1.1-ALv2. This site makes no third-party requests.</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../site.js"></script>
+</body>
+</html>

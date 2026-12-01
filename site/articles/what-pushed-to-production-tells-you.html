@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>try{var savedTheme=localStorage.getItem("pistachio-theme");if(savedTheme==="light"||savedTheme==="dark")document.documentElement.dataset.theme=savedTheme}catch(e){}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>What Does “Pushed to Production” Actually Tell You? · Pistachio</title>
+  <meta name="description" content="What a successful credential push tells you about the destination and what to check in the running service.">
+  <link rel="canonical" href="https://latchkey.snackstud.io/articles/what-pushed-to-production-tells-you.html">
+  <meta property="og:url" content="https://latchkey.snackstud.io/articles/what-pushed-to-production-tells-you.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Pistachio">
+  <meta property="og:image" content="https://latchkey.snackstud.io/social/articles-what-pushed-to-production-tells-you.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A pistachio bunch leads to a filled shipping tray. A dotted route ends at a question mark over the running service.">
+  <meta property="og:title" content="What Does “Pushed to Production” Actually Tell You? · Pistachio">
+  <meta property="og:description" content="What a successful credential push tells you about the destination and what to check in the running service.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fafaf6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151b17" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="author" href="https://zachshallbetter.com/">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="Pistachio for language models">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="author" content="Zach Shallbetter">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="application-name" content="Pistachio">
+  <meta name="apple-mobile-web-app-title" content="Pistachio">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta name="twitter:title" content="What Does “Pushed to Production” Actually Tell You? · Pistachio">
+  <meta name="twitter:description" content="What a successful credential push tells you about the destination and what to check in the running service.">
+  <meta name="twitter:image" content="https://latchkey.snackstud.io/social/articles-what-pushed-to-production-tells-you.jpg">
+  <meta name="twitter:image:alt" content="A pistachio bunch leads to a filled shipping tray. A dotted route ends at a question mark over the running service.">
+  <meta property="article:author" content="https://zachshallbetter.com/">
+  <meta property="article:section" content="Articles">
+  <link rel="stylesheet" href="../site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://latchkey.snackstud.io/articles/what-pushed-to-production-tells-you.html#webpage",
+      "url": "https://latchkey.snackstud.io/articles/what-pushed-to-production-tells-you.html",
+      "name": "What Does “Pushed to Production” Actually Tell You? · Pistachio",
+      "description": "What a successful credential push tells you about the destination and what to check in the running service.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://latchkey.snackstud.io/#website"
+      },
+      "about": {
+        "@id": "https://latchkey.snackstud.io/#latchkey"
+      },
+      "author": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "publisher": {
+        "@id": "https://www.snackstud.io/#organization"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://latchkey.snackstud.io/social/articles-what-pushed-to-production-tells-you.jpg",
+        "width": 1200,
+        "height": 630,
+        "caption": "A pistachio bunch leads to a filled shipping tray. A dotted route ends at a question mark over the running service."
+      },
+      "breadcrumb": {
+        "@id": "https://latchkey.snackstud.io/articles/what-pushed-to-production-tells-you.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://latchkey.snackstud.io/articles/what-pushed-to-production-tells-you.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Pistachio",
+          "item": "https://latchkey.snackstud.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Articles",
+          "item": "https://latchkey.snackstud.io/articles/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Production pushes",
+          "item": "https://latchkey.snackstud.io/articles/what-pushed-to-production-tells-you.html"
+        }
+      ]
+    },
+    {
+      "@type": "Article",
+      "@id": "https://latchkey.snackstud.io/articles/what-pushed-to-production-tells-you.html#article",
+      "mainEntityOfPage": {
+        "@id": "https://latchkey.snackstud.io/articles/what-pushed-to-production-tells-you.html#webpage"
+      },
+      "headline": "What Does “Pushed to Production” Actually Tell You?",
+      "description": "What a successful credential push tells you about the destination and what to check in the running service.",
+      "url": "https://latchkey.snackstud.io/articles/what-pushed-to-production-tells-you.html",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://latchkey.snackstud.io/social/articles-what-pushed-to-production-tells-you.jpg",
+        "width": 1200,
+        "height": 630,
+        "caption": "A pistachio bunch leads to a filled shipping tray. A dotted route ends at a question mark over the running service."
+      },
+      "author": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "publisher": {
+        "@id": "https://www.snackstud.io/#organization"
+      },
+      "about": {
+        "@id": "https://latchkey.snackstud.io/#latchkey"
+      },
+      "articleSection": "Articles",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://zachshallbetter.com/#person",
+      "name": "Zach Shallbetter",
+      "url": "https://zachshallbetter.com/",
+      "sameAs": [
+        "https://github.com/zachshallbetter"
+      ],
+      "jobTitle": "Systems engineer",
+      "description": "Zach Shallbetter designs and builds Pistachio. He is a systems engineer in Spokane, Washington, and the founder of Snack Studio, which publishes it.",
+      "homeLocation": {
+        "@type": "Place",
+        "name": "Spokane, Washington"
+      },
+      "worksFor": {
+        "@id": "https://www.snackstud.io/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://www.snackstud.io/#organization",
+      "name": "Snack Studio",
+      "url": "https://www.snackstud.io",
+      "email": "latchkey@snackstud.io",
+      "founder": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://latchkey.snackstud.io/icon-512.png",
+        "width": 512,
+        "height": 512
+      }
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="../pistachio.css?v=20261125-guide">
+  <link rel="stylesheet" href="articles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site">
+    <nav class="top wrap" aria-label="Main">
+      <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
+      <ul>
+        <li><a href="../index.html#how">How it works</a></li>
+        <li><a href="../pricing.html">Pricing</a></li>
+        <li><a href="../security.html">Security</a></li>
+        <li><a href="../developers/index.html">Developers</a></li>
+        <li><a href="index.html">Articles</a></li>
+        <li><a href="../developers/agents.html">Agents</a></li>
+      </ul>
+    <details class="mobile-menu"><summary><i class="ic ic-menu" aria-hidden="true"></i>Menu</summary><div class="mobile-menu-links">
+        <a href="../index.html#how">How it works</a>
+        <a href="../pricing.html">Pricing</a>
+        <a href="../security.html">Security</a>
+        <a href="../developers/index.html">Developers</a>
+        <a href="index.html">Articles</a>
+        <a href="../developers/agents.html">Agents</a>
+      </div></details></nav>
+  </header>
+
+  <main id="main" class="wrap editorial">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../index.html">Pistachio</a></li>
+        <li><a href="index.html">Articles</a></li>
+        <li><span aria-current="page">Production pushes</span></li>
+      </ol>
+    </nav>
+    <article aria-labelledby="article-title">
+      <div class="editorial-copy editorial-intro">
+        <h1 id="article-title">What Does “Pushed to Production” Actually Tell You?</h1>
+      <p class="byline">By <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a></p>
+        <p class="lede">You rotate PAYMENTS_API_TOKEN and push the production environment. The destination accepts it. On the next page you see the same variable name that was there before. Has anything actually changed for the process that takes payments?</p>
+      </div>
+      <figure class="editorial-art">
+        <img class="editorial-cover" src="covers/what-pushed-to-production-tells-you.webp" srcset="covers/what-pushed-to-production-tells-you-small.webp 560w, covers/what-pushed-to-production-tells-you.webp 1672w" sizes="(max-width: 952px) calc(100vw - 32px), 920px" width="1672" height="941" alt="A pistachio bunch leads to a filled shipping tray. A dotted route ends at a question mark over the running service." fetchpriority="high">
+        <figcaption>A destination can accept the push before you know what the running service is using.</figcaption>
+      </figure>
+      <div class="editorial-copy editorial-body">
+        <p>There’s the value you store locally, the destination that accepts the update, and the running service that eventually has to use it. A tool can have evidence about one stage and very little about the next. “Pushed to production” flattens them into an outcome that sounds stronger than the evidence.</p>
+        <h2>Before the push</h2>
+        <p>A Pistachio remote link names a destination and describes which local environment goes there. The next push uses that link. It asks you to approve the push, with an additional confirmation for a production target. The question I want to see at this point is concrete. Which names are going to which target? It doesn’t help to see the secret itself. I need to know whether I’m about to give the wrong deployment the right key. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/docs/remote.md">Remote links and approvals</a></p>
+        <p>A push uses the route defined for that destination. Some routes talk to a deployment provider. An SSH credential script can write the environment data and restart the service that reads it. Those routes can have different downstream effects. Whether a process reloads its configuration depends on the destination and the operation it performs.</p>
+        <h2>After the push</h2>
+        <p>Pistachio can show that a value changed locally since the last recorded push. Where the destination supports listing configuration names, it can report names missing remotely or names present only on the other side. An SSH target’s status comes from local push history. These are useful distinctions when deciding what to send, but a name is still just a name. If PAYMENTS_API_TOKEN exists in both places, the name comparison says nothing about whether the two values match. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/docs/remote.md">What remote status reports</a></p>
+        <p>That limitation matters in both directions. A status check can flag a local rotation you forgot to push. It can’t tell you that somebody later replaced the value directly at the provider under the same name. Nor does acceptance of an update mean the right process started using it. Some targets may stage a change. A remote command might restart a service. In either case, the application that has to authenticate is the place to look for evidence that authentication now works.</p>
+        <p>The project’s remote tests use controlled runners to check target selection, approvals, and status behavior. They’re evidence about how Pistachio handles the operation. The health of the application belongs to its own deployment and runtime checks. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/Tests/LatchkeyCoreTests/RemoteTests.swift">Remote operation tests</a></p>
+        <h2>The receipt I’d want</h2>
+        <p>After a push I’d show the target, the variable names, and what the tool heard back. If the target accepted the update, say so. If the route also ran a restart command, that belongs on its own line. If we have no observation of the running service, leave that question visible.</p>
+        <p>The next thing I’d do with PAYMENTS_API_TOKEN is check the application’s own evidence that it can authenticate, without printing the token. I can do that faster when the push receipt tells me precisely where Pistachio’s part of the job ended.</p>
+        <nav class="editorial-related" aria-label="Keep reading">
+          <a class="more" href="index.html">All articles</a>
+          <a class="more" href="../guides/push-to-deployment-platforms.html">Guide to pushing env vars to deployment platforms</a>
+        </nav>
+      </div>
+    </article>
+  </main>
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
+          <p>Development credentials in your Mac's iCloud Keychain, filled in when a command starts.</p>
+          <a class="button primary small" href="https://github.com/zachshallbetter/latchkey/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
+        </div>
+        <nav class="foot-col" aria-label="Product">
+          <h2>Product</h2>
+          <ul>
+            <li><a href="../features.html">Features</a></li>
+            <li><a href="../index.html#how">How it works</a></li>
+            <li><a href="../pricing.html">Pricing</a></li>
+            <li><a href="../teams.html">For teams</a></li>
+            <li><a href="../roadmap.html">Roadmap</a></li>
+            <li><a href="../changelog.html">Changelog</a></li>
+          </ul>
+        </nav>
+        <nav class="foot-col" aria-label="Developers">
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="../developers/index.html">Developers</a></li>
+            <li><a href="../guides/index.html">Guides</a></li>
+            <li><a href="index.html">Articles</a></li>
+            <li><a href="../developers/quickstart.html">Quickstart</a></li>
+            <li><a href="../cli.html">Command-line tool</a></li>
+            <li><a href="../developers/cli.html">CLI reference</a></li>
+            <li><a href="../developers/agents.html">Agents and MCP</a></li>
+            <li><a href="../developers/api.html">References and API</a></li>
+            <li><a href="https://github.com/zachshallbetter/latchkey">Source on GitHub</a></li>
+            <li><a href="../llms.txt">For agents (llms.txt)</a></li>
+          </ul>
+        </nav>
+        <nav class="foot-col" aria-label="Trust and help">
+          <h2>Trust and help</h2>
+          <ul>
+            <li><a href="../security.html">Security</a></li>
+            <li><a href="../support.html">Support</a></li>
+            <li><a href="../support.html#mistake">Report a mistake</a></li>
+            <li><a href="../privacy.html">Privacy</a></li>
+            <li><a href="../terms.html">Terms</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <span>Designed and built by <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a> at <a href="https://www.snackstud.io">Snack Studio</a></span>
+        <span>Source-available under FSL-1.1-ALv2. This site makes no third-party requests.</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../site.js"></script>
+</body>
+</html>

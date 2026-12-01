@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>try{var savedTheme=localStorage.getItem("pistachio-theme");if(savedTheme==="light"||savedTheme==="dark")document.documentElement.dataset.theme=savedTheme}catch(e){}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>A Key the Command Can Use Without Receiving · Pistachio</title>
+  <meta name="description" content="How Pistachio’s local proxy lets a command call OpenAI or Anthropic while keeping the provider key outside the command.">
+  <link rel="canonical" href="https://latchkey.snackstud.io/articles/a-key-the-command-can-use-without-receiving.html">
+  <meta property="og:url" content="https://latchkey.snackstud.io/articles/a-key-the-command-can-use-without-receiving.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Pistachio">
+  <meta property="og:image" content="https://latchkey.snackstud.io/social/articles-a-key-the-command-can-use-without-receiving.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Arrows lead from Command through a box to Provider. The pistachio kernel remains inside the box.">
+  <meta property="og:title" content="A Key the Command Can Use Without Receiving · Pistachio">
+  <meta property="og:description" content="How Pistachio’s local proxy lets a command call OpenAI or Anthropic while keeping the provider key outside the command.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fafaf6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151b17" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="author" href="https://zachshallbetter.com/">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="Pistachio for language models">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="author" content="Zach Shallbetter">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="application-name" content="Pistachio">
+  <meta name="apple-mobile-web-app-title" content="Pistachio">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta name="twitter:title" content="A Key the Command Can Use Without Receiving · Pistachio">
+  <meta name="twitter:description" content="How Pistachio’s local proxy lets a command call OpenAI or Anthropic while keeping the provider key outside the command.">
+  <meta name="twitter:image" content="https://latchkey.snackstud.io/social/articles-a-key-the-command-can-use-without-receiving.jpg">
+  <meta name="twitter:image:alt" content="Arrows lead from Command through a box to Provider. The pistachio kernel remains inside the box.">
+  <meta property="article:author" content="https://zachshallbetter.com/">
+  <meta property="article:section" content="Articles">
+  <link rel="stylesheet" href="../site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://latchkey.snackstud.io/articles/a-key-the-command-can-use-without-receiving.html#webpage",
+      "url": "https://latchkey.snackstud.io/articles/a-key-the-command-can-use-without-receiving.html",
+      "name": "A Key the Command Can Use Without Receiving · Pistachio",
+      "description": "How Pistachio’s local proxy lets a command call OpenAI or Anthropic while keeping the provider key outside the command.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://latchkey.snackstud.io/#website"
+      },
+      "about": {
+        "@id": "https://latchkey.snackstud.io/#latchkey"
+      },
+      "author": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "publisher": {
+        "@id": "https://www.snackstud.io/#organization"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://latchkey.snackstud.io/social/articles-a-key-the-command-can-use-without-receiving.jpg",
+        "width": 1200,
+        "height": 630,
+        "caption": "Arrows lead from Command through a box to Provider. The pistachio kernel remains inside the box."
+      },
+      "breadcrumb": {
+        "@id": "https://latchkey.snackstud.io/articles/a-key-the-command-can-use-without-receiving.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://latchkey.snackstud.io/articles/a-key-the-command-can-use-without-receiving.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Pistachio",
+          "item": "https://latchkey.snackstud.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Articles",
+          "item": "https://latchkey.snackstud.io/articles/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "The key proxy",
+          "item": "https://latchkey.snackstud.io/articles/a-key-the-command-can-use-without-receiving.html"
+        }
+      ]
+    },
+    {
+      "@type": "Article",
+      "@id": "https://latchkey.snackstud.io/articles/a-key-the-command-can-use-without-receiving.html#article",
+      "mainEntityOfPage": {
+        "@id": "https://latchkey.snackstud.io/articles/a-key-the-command-can-use-without-receiving.html#webpage"
+      },
+      "headline": "A Key the Command Can Use Without Receiving",
+      "description": "How Pistachio’s local proxy lets a command call OpenAI or Anthropic while keeping the provider key outside the command.",
+      "url": "https://latchkey.snackstud.io/articles/a-key-the-command-can-use-without-receiving.html",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://latchkey.snackstud.io/social/articles-a-key-the-command-can-use-without-receiving.jpg",
+        "width": 1200,
+        "height": 630,
+        "caption": "Arrows lead from Command through a box to Provider. The pistachio kernel remains inside the box."
+      },
+      "author": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "publisher": {
+        "@id": "https://www.snackstud.io/#organization"
+      },
+      "about": {
+        "@id": "https://latchkey.snackstud.io/#latchkey"
+      },
+      "articleSection": "Articles",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://zachshallbetter.com/#person",
+      "name": "Zach Shallbetter",
+      "url": "https://zachshallbetter.com/",
+      "sameAs": [
+        "https://github.com/zachshallbetter"
+      ],
+      "jobTitle": "Systems engineer",
+      "description": "Zach Shallbetter designs and builds Pistachio. He is a systems engineer in Spokane, Washington, and the founder of Snack Studio, which publishes it.",
+      "homeLocation": {
+        "@type": "Place",
+        "name": "Spokane, Washington"
+      },
+      "worksFor": {
+        "@id": "https://www.snackstud.io/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://www.snackstud.io/#organization",
+      "name": "Snack Studio",
+      "url": "https://www.snackstud.io",
+      "email": "latchkey@snackstud.io",
+      "founder": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://latchkey.snackstud.io/icon-512.png",
+        "width": 512,
+        "height": 512
+      }
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="../pistachio.css?v=20261125-guide">
+  <link rel="stylesheet" href="articles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site">
+    <nav class="top wrap" aria-label="Main">
+      <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
+      <ul>
+        <li><a href="../index.html#how">How it works</a></li>
+        <li><a href="../pricing.html">Pricing</a></li>
+        <li><a href="../security.html">Security</a></li>
+        <li><a href="../developers/index.html">Developers</a></li>
+        <li><a href="index.html">Articles</a></li>
+        <li><a href="../developers/agents.html">Agents</a></li>
+      </ul>
+    <details class="mobile-menu"><summary><i class="ic ic-menu" aria-hidden="true"></i>Menu</summary><div class="mobile-menu-links">
+        <a href="../index.html#how">How it works</a>
+        <a href="../pricing.html">Pricing</a>
+        <a href="../security.html">Security</a>
+        <a href="../developers/index.html">Developers</a>
+        <a href="index.html">Articles</a>
+        <a href="../developers/agents.html">Agents</a>
+      </div></details></nav>
+  </header>
+
+  <main id="main" class="wrap editorial">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../index.html">Pistachio</a></li>
+        <li><a href="index.html">Articles</a></li>
+        <li><span aria-current="page">The key proxy</span></li>
+      </ol>
+    </nav>
+    <article aria-labelledby="article-title">
+      <div class="editorial-copy editorial-intro">
+        <h1 id="article-title">A Key the Command Can Use Without Receiving</h1>
+      <p class="byline">By <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a></p>
+        <p class="lede">You want a tool to make a few model requests from your terminal. It expects an API key in its environment. You can give it the real one, and it’ll probably work. You’ve also given that process something it can keep using after the job you had in mind. The small design question here is whether the tool needs the key or simply needs the requests to succeed.</p>
+      </div>
+      <figure class="editorial-art">
+        <img class="editorial-cover" src="covers/a-key-the-command-can-use-without-receiving.webp" srcset="covers/a-key-the-command-can-use-without-receiving-small.webp 560w, covers/a-key-the-command-can-use-without-receiving.webp 1672w" sizes="(max-width: 952px) calc(100vw - 32px), 920px" width="1672" height="941" alt="Arrows lead from Command through a box to Provider. The pistachio kernel remains inside the box." fetchpriority="high">
+        <figcaption>The proxy forwards the request and keeps the provider key out of the command.</figcaption>
+      </figure>
+      <div class="editorial-copy editorial-body">
+        <p>With an ordinary run, Pistachio can deliver a stored value to an approved process. That process has the value. Masking its output can make an accidental print less likely to show up in a transcript, but the value is still in the process’s hands. Giving a command a real credential is a legitimate operation. I want to be able to choose when that’s necessary. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/docs/security.md">Where protection ends</a></p>
+        <h2>Give the command something it can use</h2>
+        <p>Pistachio has a local proxy for supported OpenAI and Anthropic requests. Its signed process keeps the real provider key. The command gets a fresh placeholder and a local endpoint. When the proxy accepts a request, it sends the request to the provider’s own host using the real key. Custom base URLs are refused. Other credentials still follow the ordinary delivery path. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/docs/security.md">Proxy implementation and scope</a></p>
+        <p>The placeholder is useful only with the proxy and under its local rules. The proxy checks that the connection belongs to the command or a qualifying descendant, and stops serving when the command exits. A child the command starts can make requests within that boundary. This matters for tools that start a worker to do their API calls. Putting the real key outside the worker also gives the proxy a place to enforce two useful optional limits, an allowed model list and a count of forwarded requests across both providers. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/Tests/LatchkeyCoreTests/ProxyTests.swift">Proxy tests</a></p>
+        <p>The count is the number of forwarded requests. A request can still be large, and a command that has data can put that data into a request. The proxy doesn’t set a monetary or token budget or inspect prompts and files for sensitive information. I’d want those distinctions right next to any limits I chose. “Three requests” is a fact about how many requests may leave, with room for several orders of magnitude in what they cost.</p>
+        <h2>Decide what the job actually needs</h2>
+        <p>For a small experiment, I’d start with the model I want and the number of calls I need to make. I’d use a tool I trust with the inputs because those inputs can still reach the provider. The result I want is that the job can make its calls while it runs. When it’s done, the path it used to make them closes.</p>
+        <p>There are plenty of jobs where the command actually needs the credential. For the model call in front of me, I can start with a narrower request. Let this command send a few requests through an endpoint that stops when the command does. I can evaluate that without giving the command a durable copy of the thing that authorizes them.</p>
+        <nav class="editorial-related" aria-label="Keep reading">
+          <a class="more" href="index.html">All articles</a>
+          <a class="more" href="../guides/proxy-api-keys-for-agents.html">Guide to using the local API key proxy</a>
+        </nav>
+      </div>
+    </article>
+  </main>
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
+          <p>Development credentials in your Mac's iCloud Keychain, filled in when a command starts.</p>
+          <a class="button primary small" href="https://github.com/zachshallbetter/latchkey/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
+        </div>
+        <nav class="foot-col" aria-label="Product">
+          <h2>Product</h2>
+          <ul>
+            <li><a href="../features.html">Features</a></li>
+            <li><a href="../index.html#how">How it works</a></li>
+            <li><a href="../pricing.html">Pricing</a></li>
+            <li><a href="../teams.html">For teams</a></li>
+            <li><a href="../roadmap.html">Roadmap</a></li>
+            <li><a href="../changelog.html">Changelog</a></li>
+          </ul>
+        </nav>
+        <nav class="foot-col" aria-label="Developers">
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="../developers/index.html">Developers</a></li>
+            <li><a href="../guides/index.html">Guides</a></li>
+            <li><a href="index.html">Articles</a></li>
+            <li><a href="../developers/quickstart.html">Quickstart</a></li>
+            <li><a href="../cli.html">Command-line tool</a></li>
+            <li><a href="../developers/cli.html">CLI reference</a></li>
+            <li><a href="../developers/agents.html">Agents and MCP</a></li>
+            <li><a href="../developers/api.html">References and API</a></li>
+            <li><a href="https://github.com/zachshallbetter/latchkey">Source on GitHub</a></li>
+            <li><a href="../llms.txt">For agents (llms.txt)</a></li>
+          </ul>
+        </nav>
+        <nav class="foot-col" aria-label="Trust and help">
+          <h2>Trust and help</h2>
+          <ul>
+            <li><a href="../security.html">Security</a></li>
+            <li><a href="../support.html">Support</a></li>
+            <li><a href="../support.html#mistake">Report a mistake</a></li>
+            <li><a href="../privacy.html">Privacy</a></li>
+            <li><a href="../terms.html">Terms</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <span>Designed and built by <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a> at <a href="https://www.snackstud.io">Snack Studio</a></span>
+        <span>Source-available under FSL-1.1-ALv2. This site makes no third-party requests.</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../site.js"></script>
+</body>
+</html>

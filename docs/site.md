@@ -26,6 +26,7 @@ served. It's published at https://latchkey.snackstud.io from a Vercel project th
 | `404.html` | The page for a missing path: `noindex`, root-absolute links, what `pst get` prints for a missing name (copied from `failMissing` in `Sources/latchkey/main.swift`), and cards to Features, Pricing, Security and reporting a broken link |
 | `og.png`, `social/` | Social cards, 1200×630, rendered by `scripts/social-images.py` using standard-library Python and native macOS AppKit: `og.png` for the home page, scaled from the supplied artwork in `scripts/og-home.webp`, and a drawn card per page in `social/`. `scripts/og-image.html` previews the drawn card |
 | `cli.html` | Getting the command-line tool: Homebrew or the signed download for the Mac App Store version, or from inside the direct download |
+| `articles/` | Editorial essays and their index, linked from the shared header and footer, Home, and Guides. The index is a `CollectionPage` with an ordered `ItemList` of its articles. Article pages have bylines, original botanical diagrams that illustrate each article’s mechanism, dedicated social cards and links to related guides. Keep draft features explicitly marked in the article and on its card. |
 | `guides/` | Seventeen task-sized guides in four categories (env files, coding agents, deploying, everyday use) and their index, in the developer docs' layout: the shared sidebar (which links to the categories), breadcrumbs, "On this page", an "In short" answer and a "What this doesn't do" section. Each is a `TechArticle` with a byline; commands and limits come from `docs/`, as on every page. Links start with `../` |
 | `humans.txt` | Who makes Pistachio and how the site is built |
 | `favicon.ico`, `favicon-32.png`, `icon-*.png`, `site.webmanifest` | Browser and home-screen icons rendered by `scripts/social-images.py` from the supplied website mark; native app icons are not changed |
@@ -34,7 +35,7 @@ served. It's published at https://latchkey.snackstud.io from a Vercel project th
 | `logo.svg` | The supplied three-piece Pistachio vector mark, used in the header, the illustrated interfaces and generated web assets. Geometry and colors are retained from the owner’s asset |
 | `apple-touch-icon.png` | 180×180, rendered from `logo.svg` by `scripts/social-images.py` |
 | `developers/` | Developer docs: overview, quickstart, CLI reference, agents and MCP, references and API. The Quickstart plays the import and run scenes, Agents and MCP the agent scene. Code wraps instead of scrolling, and tables become one labelled block per row on phones (each `td` carries `data-th`) |
-| `llms.txt` | Everything an agent needs in one file: the facts, the rules to follow, whether Pistachio is installed and how to get it, running commands, exit codes, approvals and grants, new clones, the proxy and AWS, MCP, keeping values out of files, the limits, and absolute links to every page and guide. Keep it in step with `docs/agents.md` and `docs/cli.md`. Every page's header links here as **For agents**, and every footer as **For agents (llms.txt)** |
+| `llms.txt` | Everything an agent needs in one file: the facts, the rules to follow, whether Pistachio is installed and how to get it, running commands, exit codes, approvals and grants, new clones, the proxy and AWS, MCP, keeping values out of files, the limits, and absolute links to every page and guide. Keep it in step with `docs/agents.md` and `docs/cli.md`. Every page links it in head metadata and in the footer as **For agents (llms.txt)**. The header’s **Agents** link opens the Agents and MCP developer guide |
 | `robots.txt` | Crawl policy |
 
 The footer’s Appearance button cycles System, Light and Dark, saves `pistachio-theme` in this browser only, and restores it before paint. The privacy page states this local storage use.
@@ -56,7 +57,7 @@ system's, so pages make no third-party requests.
 Apply these rules to every page. Verify representative product, developer and guide pages at wide and narrow
 widths in light and dark; a static link/metadata audit covers all pages:
 
-- One header (Features, How it works, Pricing, Security, Developers, Guides, and **Download for Mac**) and one footer on every
+- One header (How it works, Pricing, Security, Developers, Articles, and Agents) and one footer on every
   page. The footer has the mark, a line on what Pistachio does and the download, then Product, Developers and Trust and
   help columns, and a base line with the publisher and license; generate it for every page at once, since docs pages
   link with `../` and the 404 with `/`. Product pages end with the closing call-to-action band (`.cta-band`): **Download free** first, **See what Pro adds** second. Free leads every primary button; Pro is shown as planned until it is on sale.
@@ -89,7 +90,8 @@ widths in light and dark; a static link/metadata audit covers all pages:
 - "Read more" links are small and quiet (`.more`), and a card that goes somewhere is one link (`.card-link`, `.tool`),
   not an underlined title.
 - On phones (checked at 320, 375 and 430 wide): controls are at least 40-44px tall, the pause button shows without
-  hover, scenes run edge to edge with larger terminal type, and the header stays one row: below 1000px it drops How it works and Security, below 720px the download button, and below 480px Features, leaving Pricing, Developers and Guides.
+  hover, and scenes run edge to edge with larger terminal type. At 800px and below, the header keeps the brand and
+  places the navigation links in the Menu disclosure.
 - Content reads without scripts, every image has alt text, each page has one `h1`, a title and a description, and
   loading or playing a page logs no errors.
 
