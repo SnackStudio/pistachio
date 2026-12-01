@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Website
+
+- Added ten illustrated articles about Pistachio’s credential and developer workflows.
+
 ### Browser development builds
 
 - Restyled Safari's save panel: the Pistachio mark and the page's host, a pointer to the key, Project and Name rows,

@@ -142,9 +142,9 @@ h3 { font-weight:650; }
 .mobile-menu summary .ic { font-size:18px; }
 .mobile-menu-links { position:absolute; top:calc(100% + 10px); right:0; width:min(280px,calc(100vw - 40px)); padding:8px; background:var(--surface); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); }
 .mobile-menu-links>a { display:flex; min-height:44px; padding:10px 12px; border-radius:6px; align-items:center; font:550 15px/1.4 var(--sans); color:var(--ink); text-decoration:none; }
-.mobile-menu-links>a:hover { background:var(--accent-soft); }
+.mobile-menu-links>a:hover,.mobile-menu-links>a[aria-current="page"] { background:var(--accent-soft); }
 .mobile-menu-links>a.button.primary { margin-top:6px; color:var(--accent-ink); justify-content:center; background:var(--accent); }
-@media (max-width:560px) {
+@media (max-width:800px) {
   nav.top>ul { display:none; }
   .mobile-menu { display:block; }
 }

@@ -62,10 +62,11 @@ in `CHANGELOG.md`.
 
 | Surface | Location | Discovery | Correction route |
 |---|---|---|---|
-| Product site, 32 pages | latchkey.snackstud.io | Links, `sitemap.xml`, `robots.txt` | Support › Report a mistake (email or GitHub issue) |
+| Product site | secretsinashell.com | Links, `sitemap.xml`, `robots.txt` | Support › Report a mistake (email or GitHub issue) |
 | 404 page | `site/404.html` | Served for missing paths; `noindex`, not in the sitemap | Same |
-| `llms.txt` | latchkey.snackstud.io/llms.txt | Direct reference | Same |
+| `llms.txt` | secretsinashell.com/llms.txt | Direct reference | Same |
 | Social cards | `site/og.png` (home) and `site/social/` (one per page), from `scripts/og-image.html` | `og:image`, `twitter:image`, JSON-LD `primaryImageOfPage` | Same |
+| Editorial articles | `site/articles/` | Header, footer, Home, Guides, sitemap, `llms.txt` | Same |
 | Guides | `site/guides/` | Footer, home page, sitemap, `llms.txt` | Same |
 | `humans.txt`, `llms-full.txt` | Site root | Direct reference; `llms-full.txt` from `llms.txt` | Same |
 | IndexNow key | `site/<key>.txt` | Read by IndexNow when the owner submits URLs | Owner |

@@ -1,11 +1,218 @@
-# Pistachio: the full text of latchkey.snackstud.io
+# Pistachio: the full text of secretsinashell.com
 
 Every page's main content as plain text. The curated index is llms.txt. Scenes and the app window show example data and are left out.
 
 ---
 
+Page: A Key the Command Can Use Without Receiving · Pistachio
+URL: https://secretsinashell.com/articles/a-key-the-command-can-use-without-receiving.html
+
+# A Key the Command Can Use Without Receiving
+By Zach Shallbetter
+You want a tool to make a few model requests from your terminal. It expects an API key in its environment. You can give it the real one, and it’ll probably work. You’ve also given that process something it can keep using after the job you had in mind. The small design question here is whether the tool needs the key or simply needs the requests to succeed.
+The proxy forwards the request and keeps the provider key out of the command.
+With an ordinary run, Pistachio can deliver a stored value to an approved process. That process has the value. Masking its output can make an accidental print less likely to show up in a transcript, but the value is still in the process’s hands. Giving a command a real credential is a legitimate operation. I want to be able to choose when that’s necessary. Where protection ends
+## Give the command something it can use
+Pistachio has a local proxy for supported OpenAI and Anthropic requests. Its signed process keeps the real provider key. The command gets a fresh placeholder and a local endpoint. When the proxy accepts a request, it sends the request to the provider’s own host using the real key. Custom base URLs are refused. Other credentials still follow the ordinary delivery path. Proxy implementation and scope
+The placeholder is useful only with the proxy and under its local rules. The proxy checks that the connection belongs to the command or a qualifying descendant, and stops serving when the command exits. A child the command starts can make requests within that boundary. This matters for tools that start a worker to do their API calls. Putting the real key outside the worker also gives the proxy a place to enforce two useful optional limits, an allowed model list and a count of forwarded requests across both providers. Proxy tests
+The count is the number of forwarded requests. A request can still be large, and a command that has data can put that data into a request. The proxy doesn’t set a monetary or token budget or inspect prompts and files for sensitive information. I’d want those distinctions right next to any limits I chose. “Three requests” is a fact about how many requests may leave, with room for several orders of magnitude in what they cost.
+## Decide what the job actually needs
+For a small experiment, I’d start with the model I want and the number of calls I need to make. I’d use a tool I trust with the inputs because those inputs can still reach the provider. The result I want is that the job can make its calls while it runs. When it’s done, the path it used to make them closes.
+There are plenty of jobs where the command actually needs the credential. For the model call in front of me, I can start with a narrower request. Let this command send a few requests through an endpoint that stops when the command does. I can evaluate that without giving the command a durable copy of the thing that authorizes them.
+
+---
+
+Page: How Does a Browser Recognize a Key It Has Never Seen? · Pistachio
+URL: https://secretsinashell.com/articles/how-a-browser-recognizes-an-unfamiliar-key.html
+
+# How Does a Browser Recognize a Key It Has Never Seen?
+By Zach Shallbetter In development
+A provider shows you a new API key. You have one chance to copy it. The string doesn’t look like the keys you’ve seen from that company before. The text just above it says “API key,” and the button alongside it says “Copy.” You know which thing to save. How much of that decision can the browser help with?
+The development detector considers the clues beside an unfamiliar value.
+The easiest starting point for a detector is a list of shapes. Some services put recognizable prefixes on their keys. A familiar shape is useful evidence, and it lets a tool make a suggestion quickly. The trouble with relying entirely on the shape is that a provider can change it. A site can also show plenty of long strings that are request IDs, fingerprints, or examples from its documentation.
+## Pay attention to the neighboring words
+In Pistachio’s development Safari detector, the string is one piece of evidence. The immediate label, neighboring creation or copy controls, and a recognized provider page can help place it. The detector has fixtures for unfamiliar dotted tokens, where keeping the whole string matters. It can recognize a candidate and suggest a name even when the token itself doesn’t match a familiar provider prefix. The development tests also cover cases where page-level hints alone are too weak, and where a string looks more like a sample or an identifier. Detector tests, development changelog
+That makes the suggestion a little closer to what I do when I read the page. I look at the field alongside the string, then at what I was doing when it appeared. If I’ve just asked the site to create a key, a nearby copy control has a different meaning than the Copy button on a block of documentation. The distinction is local enough that I still want to see why the tool thinks I should save this particular value.
+## A suggestion has a small job
+A candidate can be the wrong string. A suggested name can be wrong even when the string is right. Neither tells you that the provider accepts it, that it belongs to the right account, or that it has the permissions you need. Useful suggestions reduce the work of naming and copying, and they leave the decision with the person already looking at the page.
+In the Safari design, detection runs in the page, and the value goes to the app only when you choose Save. The app still asks for its own approval. The contextual behavior described here is marked unreleased in the changelog. The detector tests use fixtures, so I’d judge their results as evidence about the recognition rules. Live save and fill in other browser builds have their own verification. Browser security model, development build status
+The save panel I’d want on that one-time key page shows me the proposed name, where it came from, and why the extension noticed it. Give me enough to confirm the exact thing I intended to save. Then let me do that before the page disappears.
+
+---
+
+Page: How Does a Fresh Clone Know Which Project It Is? · Pistachio
+URL: https://secretsinashell.com/articles/how-a-fresh-clone-finds-its-project.html
+
+# How Does a Fresh Clone Know Which Project It Is?
+By Zach Shallbetter
+You clone a repository into a new folder to reproduce a bug. The checkout has the code. Its configuration expects a development environment you set up in another checkout. Where should the tool look for it?
+Two checkout paths can point to the same Git origin.
+The usual answer is to copy a .env file. If you have three working copies, you may already have three such files. At first they’re identical. Then one points at a test service and another carries the key you replaced last month. On the day you make a fourth clone, you have to remember which one you meant to copy.
+Naming the project after the checkout folder is just as fragile. I might call the fourth directory “repro” because that’s what I’m doing with it. Another person might call it “checkout-two.” The folder name tells me something about the job in front of me. It doesn’t tell the credential store which project owns the development settings.
+## Follow the repository
+Pistachio can link a project to a Git remote. A checkout of the same repository can use that link even if it lives somewhere else. The project’s environment record describes its variables, which can include both references to stored items and plain settings. That lets a legitimate second checkout use the same environment definition without taking the first checkout’s plaintext file as its source of truth. A test covers recording an environment and using it from a fresh clone in another directory. Project matching tests, fresh-clone test
+A fork makes the distinction visible. Your origin might be the fork, and a separate upstream remote might identify the original project. Pistachio flags a match through a remote other than origin. I want to see that difference when I’m working on somebody else’s code. An upstream configured for pulling fixes gives me useful context. It doesn’t tell me which credentials the code ought to use. Project-link security
+## Matching and permission are separate decisions
+A remote is a piece of configuration you can edit. If it handed out values on its own, the checkout could decide what it was allowed to read. Matching gives the broker a project name. Requests for values still go through the broker’s authorization rules, and the match doesn’t widen an existing grant.
+I’d make the result easy to read before running anything. Tell me the matched project and remote, then show the environment I’m about to use. If the match came through upstream, put that next to the name. The first decision belongs to the person who knows which job this checkout is for. The later decision belongs to whoever can approve access to the credential.
+When I open the fourth clone, I want to start by running the reproduction. If the environment needs a choice, show me the choice. If a command needs a key, tell me which one. Neither job should start with figuring out which of my other folders has the good .env file.
+
+---
+
+Page: Articles on Developer Credentials · Pistachio
+URL: https://secretsinashell.com/articles/
+
+# Articles
+Ten essays on how Pistachio handles approvals, credentials, and the places developers put them.
+- What If the Key Changes While You’re Approving It? What happens when a credential changes while a command is waiting for your approval.
+- What Locks When You Lock Pistachio? What the app lock hides, how the broker handles requests, and when an existing grant ends.
+- What Does “Pushed to Production” Actually Tell You? What a successful credential push tells you about the destination and what to check in the running service.
+- What Can a Credential Access Log Prove? How to read Pistachio’s access log and tell what the broker saw apart from what reached the provider.
+- Undoing a Secret Change What Pistachio restores from credential history and how that differs from reversing a rotation at the provider.
+- The .env File That Changed While You Were Reading It Why Pistachio can save approved values and leave a .env file alone when you edit it during an import.
+- How Does a Fresh Clone Know Which Project It Is? How a Git remote helps Pistachio match a fresh clone to an existing environment and where access approval still applies.
+- A Key the Command Can Use Without Receiving How Pistachio’s local proxy lets a command call OpenAI or Anthropic while keeping the provider key outside the command.
+- How to Rename an App Without Breaking Its Users’ Projects Why Pistachio reads both reference spellings and continues to write the one older tools understand.
+- How Does a Browser Recognize a Key It Has Never Seen? A look at the unreleased Safari detector and how nearby words help it recognize unfamiliar credential formats. In development
+
+---
+
+Page: How to Rename an App Without Breaking Its Users’ Projects · Pistachio
+URL: https://secretsinashell.com/articles/renaming-an-app-without-breaking-projects.html
+
+# How to Rename an App Without Breaking Its Users’ Projects
+By Zach Shallbetter
+You update to Pistachio and open a project that still contains a latchkey:// reference. You may have written it six months ago or inherited it from somebody else. The file loads. Its credential still resolves. That’s the part of the rename I care about.
+Both reference spellings resolve to the same stored item.
+A name can appear on a Dock icon, in a menu, in a shell script, or inside a file that another program will read. The first two are yours to change when you ship the app. The other two also belong to the person who wrote that script or file. Updating an app is a poor time to make somebody find all the places where they put its old name.
+## Reading the new name is only half the job
+Version 0.5.0 reads both latchkey:// and pistachio:// item references, with equivalent forms for file references. When it writes a reference, it still uses the older spelling. That’s the useful asymmetry. An updated reader can understand either form, but updating one reader doesn’t mean you updated every consumer of the file it writes. Reference implementation in 0.5.0
+Consider two checkouts of the same project and a teammate who hasn’t updated the app. A file written by the new version may reach that teammate. If the only reason the file stops working is that I opened it in a newer tool, I’ve moved an app upgrade into the project’s critical path. The older emitted form keeps a reference compatible with a reader that understands only that form.
+The same concern comes up lower down. The display name is free to change while identifiers used for stored data and local communication keep serving the role they already had. The release has tests that hold those identifiers steady. That gives the rename a more meaningful acceptance check than searching source files for the old word and deleting every occurrence. Stored identity tests, 0.5.0 release
+## Test the thing you’d hate to repair
+A clean install can tell me whether an app works under its new name. I’d also test the update against a project created before the rename. Open it. Resolve its old reference. Write a new file. See whether the old reader can still open that file. Each step has a different chance to break the work someone already did. The file round trip is the one I’d pay the most attention to, because it travels further than the app.
+I’m happy to see Pistachio in the Dock. In a project that already has a working reference, I want the rename to be as uneventful as opening the same file again. The release earns the new name by carrying the old promises forward.
+
+---
+
+Page: The .env File That Changed While You Were Reading It · Pistachio
+URL: https://secretsinashell.com/articles/the-env-file-that-changed.html
+
+# The .env File That Changed While You Were Reading It
+By Zach Shallbetter
+You ask Pistachio to import a .env file and replace its secrets with references. While the approval is on screen, you flip back to your editor and change the file. Maybe you remembered that the service uses a different sandbox. Maybe you just added a port. Now you click Allow. Which version of the file should get rewritten?
+The import can save the reviewed value. The rewrite stops when the file on disk has changed.
+The original file was the basis of the import. The one on disk is the version you expect to see when you return to your editor. Both are real. Using the first to overwrite the second would lose your edit. Re-reading the second and silently acting on it would substitute a different file for the one you reviewed.
+## Read it as a file
+A .env file looks trivial until the input is a private key that takes up several lines, a quoted value containing a hash, or a variable assigned twice. The importer treats values as literal data. It parses supported quoting and escapes without running shell commands. It refuses malformed input before saving any values. And rewriting a multiline secret replaces the whole quoted assignment, including the lines between the quotes. The parser and rewriter have tests for those cases. Import behavior, file safety tests
+Every line deserves that attention. The next person to open the file may care about its comments, the groupings you left with blank lines, and which settings stayed on disk. Pistachio keeps the formatting on untouched lines and preserves file permissions. Replaced assignments lose their inline comments. If the only copy of an important note is beside a value that will be rewritten, that note needs its own line. Rewrite behavior
+## The import can succeed before the rewrite does
+The import and rewrite affect different places. The values reviewed for import can already have been saved when the rewriter discovers the file has changed. Pistachio refuses the rewrite and leaves your newer file intact. You can wind up with a stored value from the version you reviewed and a different plaintext value still in your editor. That’s a concrete outcome with its own next step. Calling it either “done” or “failed” would leave you guessing which half happened. Interrupted rewrite behavior
+If I changed the credential itself, I’d review the current file and the proposed import again. Existing items are skipped by default. That matters here because a second pass may encounter items saved by the first pass. Replacing one is a separate decision, and the old value becomes a version. If all I added was a setting, I’d still review the new file before replacing anything there.
+The result I’d put in front of someone is “Values saved. File changed before rewrite, so it was left as you edited it.” I’d show the affected names and give them a way back to the current file, with the values still masked. That leaves me able to do the one thing I opened the import for. Get the secrets out of the working file without losing the work that lives around them.
+
+---
+
+Page: Undoing a Secret Change · Pistachio
+URL: https://secretsinashell.com/articles/undoing-a-secret-change.html
+
+# Undoing a Secret Change
+By Zach Shallbetter
+You replace a sandbox credential and run the test that needs it. Authentication fails. That could mean the new value is wrong, or it could mean the test is talking to the wrong environment. Restoring the previous value can help answer the question, provided you know what Restore actually puts back.
+Restoring an older value also saves the value it replaces.
+The comparison I want is simple. Same test, same environment, same command. Change the one thing I just edited and see whether the outcome changes with it. You can do that by keeping copies of old values yourself. Then you have to remember where the copies went and when to remove them. Pistachio keeps version history with the item and asks for approval to restore an older value. History and deleted items
+## The item keeps its place
+Restoring an earlier value into an existing item changes what the item resolves to. Its current metadata stays with it. If you tightened the current item’s safety setting after that older version was saved, bringing back the older value doesn’t silently bring back the old setting. The value you replaced becomes part of history in turn, so the new value is still available if your experiment points somewhere else. Restore disclosure tests, version-history tests
+Restoring a deleted item is a different operation. There’s no current item with metadata to preserve. Restoring that record can reinstate its former safety setting, and Pistachio’s approval discloses it. This is a detail I’d keep next to the button. “Restore value” and “restore deleted item” give me a better idea of what I’m deciding than two identical labels.
+## The service keeps its own history
+Sometimes the previous key is gone at the provider. A local history can recover the bytes, but the service still decides whether it accepts them. A restore also leaves a remote destination as it was until there’s a separate push.
+In the sandbox example, I’d restore only a key I expected the service to accept, rerun the same test, and use the result to narrow the diagnosis. If the old key had been revoked during rotation, I’d look at the service’s state before making the comparison. “The test failed again” would tell me almost nothing if I was already giving it an invalid credential.
+There’s a cost to keeping an undo button. Pistachio keeps up to ten older values and deleted history for up to thirty days. If a value should no longer be retained, there’s a separate Forget History action. If it leaked, revocation or rotation has to happen at the service. History retention
+I want undo for the local edit I just made. I want the approval to name what will come back and say whether the old access setting comes with it. Then I want to run the test. The service gets the last word on whether the restored key still works.
+
+---
+
+Page: What Can a Credential Access Log Prove? · Pistachio
+URL: https://secretsinashell.com/articles/what-a-credential-access-log-can-prove.html
+
+# What Can a Credential Access Log Prove?
+By Zach Shallbetter
+An API provider reports an unexpected request. You open Pistachio’s log and find that a command received the relevant credential earlier that afternoon. You recognize the folder and the tool. You still have two different events, and a useful log lets you keep them separate long enough to investigate.
+The log can show a missing record. It cannot say where a released value went.
+“Key accessed” sounds as if one tool watched the whole journey. Pistachio is in a position to record certain operations on its own store. The provider is in a position to see requests reaching its API. A credential can make that journey after Pistachio releases it, and the broker has limited visibility once the value leaves.
+## What the broker saw
+The local log can tell you which item was involved in a broker operation and include details about the request, such as the process chain and working folder. The chain is a clue to what you ran. It doesn’t by itself prove who was at the keyboard or what each parent process was doing. Values from the store stay out of the log. Command-line redaction is a separate, best-effort measure, one reason credentials belong out of arguments in the first place. Logging and caller context
+If you’re comparing the access record with an event from the provider, time, item, and folder give you somewhere to start. A successful release to your test runner might account for what you see. An earlier release to a different process might be relevant too. A process can keep using a value it already has without asking Pistachio for it on every request. One row per release doesn’t mean one row per API call.
+## What verification adds
+Each signed log entry includes a keyed hash tied to the previous entry. Pistachio keeps the key and a record of the latest hash and entry count in Keychain. The count and head matter because a chain of valid entries can still be a shortened chain. By comparing the file with its protected record of where the chain ought to end, Pistachio can flag truncation as well as changes within it. Older unsigned records are reported separately. Log-chain implementation
+A verified chain gives me confidence about the signed broker history available on that Mac. It can’t keep the log file from being deleted. It also can’t verify that the provider saw a specific request or that a command used its release for the reason I expected. Those questions require different evidence.
+I’d put the distinction in the interface. A verified record should say that the log verified, and an access row should name the action the broker witnessed. When the provider flags an unexpected request, I’d use those rows to choose which command and folder to examine first, then look at the provider’s own records to find out what reached it. The strongest thing a log can do is keep me from mistaking a good lead for a conclusion.
+
+---
+
+Page: What If the Key Changes While You’re Approving It? · Pistachio
+URL: https://secretsinashell.com/articles/what-if-the-key-changes.html
+
+# What If the Key Changes While You’re Approving It?
+By Zach Shallbetter
+Pistachio asks you to approve a command that needs a credential. While the dialog is open, you replace the credential. The item still has the same name. The command still asks for the same thing. If you click Allow now, which value did you approve?
+When the value changes during approval, the broker asks again.
+An approval dialog makes a moving system look still. The box stays on screen. You can read it, get coffee, and come back. In the meantime, another terminal command might be waiting on its own request, or you might rotate the key from a different window. The system has to decide which of those changes can happen without making your answer mean something else.
+The simplest implementation would hold the broker’s lock from the moment it works out the question until you answer. That would keep the state stable. It would also make every unrelated operation wait for you. A human can take a minute deciding whether a request looks right. A process that only needs to list an environment has no reason to spend that minute waiting behind it.
+## Ask, wait, then check again
+Pistachio’s broker runs the request far enough to work out what approval it needs. For a release of stored values, it takes an in-memory fingerprint of each value. Then it lets go of the lock and asks. Other requests can proceed while the question is on screen.
+After you answer, the broker runs the request again. It checks the question against the one you saw. For a release, the same items or a subset can qualify, and the values for those items have to match their fingerprints. If the request needs more items or a value changed, the old answer can’t cover it. Pistachio asks again. There are at most three attempts before it refuses. Pistachio’s security model
+The subset rule is worth a closer look. Suppose a command was waiting for permission to read two items. During the wait, it gains independent permission for one of them. The outstanding question can shrink to the remaining item without expanding what your answer permits. If the remaining item is the one that rotated, the question must come back. No credential value needs to appear in the dialog for that check to work.
+There are two kinds of waiting here. The operating system’s approval sheet may need to show one question at a time. The broker can still make progress on requests that don’t need the sheet. The tests hold an approval open while another operation completes, and they change a value while a request is waiting. Approval tests
+## What Allow should carry forward
+I’d rather see a question twice than have the first answer silently apply to a replacement key. When that happens, the next improvement I’d make is in the prompt itself. Tell me what changed, in terms I can act on. “The value of SERVICE_API_TOKEN changed while this request was waiting” is enough. The value itself can stay out of the conversation.
+The promise I want from Allow is small. Let this request do what I just agreed to, with the same credential state the broker was asking about. If that promise can no longer be kept, give me the decision back.
+
+---
+
+Page: What Locks When You Lock Pistachio? · Pistachio
+URL: https://secretsinashell.com/articles/what-locks-when-you-lock-pistachio.html
+
+# What Locks When You Lock Pistachio?
+By Zach Shallbetter
+You’re sharing your screen. The Pistachio window locks, and the credential you had revealed disappears. Then a command asks to use an item from the same store. The approval still appears. Both behaviors are deliberate, and working out why leads to a better question than whether the app is locked. What, exactly, did you lock?
+The app lock hides the window. Requests still follow the broker’s authorization rules.
+A credential app deals with at least three kinds of access. A person can see what’s in the window. A program can ask for a value. A program may already have permission to read an item under a grant. Those sound interchangeable when you call all three “access.” They feel quite different when you’re trying to get work done.
+## The window
+The app lock covers the main window, Settings, and the menu bar panel. Revealed values are hidden, and the views behind the lock aren’t drawn. It can engage when the app opens, after time in the background, and when the Mac sleeps or the screen locks. You can use Touch ID or your Mac password to get back into the app. Pistachio’s security model
+This is the behavior I want when I plug into a projector or somebody sits down next to me. I can put the app behind a privacy screen and know what they’ll see if I accidentally bring it forward. The Mac’s own screen lock answers a broader question about whether someone can use the desktop at all. Pistachio’s app lock also matters when the desktop is open and I’m using it in front of someone else.
+## The request
+A terminal command can still ask for a credential while the window is locked. The broker applies its normal rules. If it needs your approval, opening the app first wouldn’t answer the broker’s question. Unlocking the window confirms you can look at the app. An approval is about a particular request.
+Consider a test runner and a production deployment tool. Both can ask for credentials. I might already have enough context to approve the test runner while the Pistachio window is closed. I still want the deployment request to tell me what it’s asking for when the app has been open all morning. Making the app’s visible state decide either outcome would give a window action consequences I hadn’t agreed to.
+## The grant
+A grant carries a decision forward under its own rules. Pistachio keeps grants on the Mac where they were issued, and their lifetimes can be timed, tied to a session, or set to last until you revoke them. Locking the app leaves those rules in effect. If you want to end a grant, that’s a separate action. The distinction is especially important for a grant without an end time. Pistachio’s security model
+On the lock screen, I’d say plainly that the app is hidden and existing grants still apply. In a grant list, I’d put the scope and end condition where I can see them at a glance. The security question changes with the action. When I’m sharing a screen, I want the window hidden. When I’m done giving a tool access, I want a way to terminate that permission and see that it ended.
+
+---
+
+Page: What Does “Pushed to Production” Actually Tell You? · Pistachio
+URL: https://secretsinashell.com/articles/what-pushed-to-production-tells-you.html
+
+# What Does “Pushed to Production” Actually Tell You?
+By Zach Shallbetter
+You rotate PAYMENTS_API_TOKEN and push the production environment. The destination accepts it. On the next page you see the same variable name that was there before. Has anything actually changed for the process that takes payments?
+A destination can accept the push before you know what the running service is using.
+There’s the value you store locally, the destination that accepts the update, and the running service that eventually has to use it. A tool can have evidence about one stage and very little about the next. “Pushed to production” flattens them into an outcome that sounds stronger than the evidence.
+## Before the push
+A Pistachio remote link names a destination and describes which local environment goes there. The next push uses that link. It asks you to approve the push, with an additional confirmation for a production target. The question I want to see at this point is concrete. Which names are going to which target? It doesn’t help to see the secret itself. I need to know whether I’m about to give the wrong deployment the right key. Remote links and approvals
+A push uses the route defined for that destination. Some routes talk to a deployment provider. An SSH credential script can write the environment data and restart the service that reads it. Those routes can have different downstream effects. Whether a process reloads its configuration depends on the destination and the operation it performs.
+## After the push
+Pistachio can show that a value changed locally since the last recorded push. Where the destination supports listing configuration names, it can report names missing remotely or names present only on the other side. An SSH target’s status comes from local push history. These are useful distinctions when deciding what to send, but a name is still just a name. If PAYMENTS_API_TOKEN exists in both places, the name comparison says nothing about whether the two values match. What remote status reports
+That limitation matters in both directions. A status check can flag a local rotation you forgot to push. It can’t tell you that somebody later replaced the value directly at the provider under the same name. Nor does acceptance of an update mean the right process started using it. Some targets may stage a change. A remote command might restart a service. In either case, the application that has to authenticate is the place to look for evidence that authentication now works.
+The project’s remote tests use controlled runners to check target selection, approvals, and status behavior. They’re evidence about how Pistachio handles the operation. The health of the application belongs to its own deployment and runtime checks. Remote operation tests
+## The receipt I’d want
+After a push I’d show the target, the variable names, and what the tool heard back. If the target accepted the update, say so. If the route also ran a restart command, that belongs on its own line. If we have no observation of the running service, leave that question visible.
+The next thing I’d do with PAYMENTS_API_TOKEN is check the application’s own evidence that it can authenticate, without printing the token. I can do that faster when the push receipt tells me precisely where Pistachio’s part of the job ended.
+
+---
+
 Page: Changelog · Pistachio
-URL: https://latchkey.snackstud.io/changelog.html
+URL: https://secretsinashell.com/changelog.html
 
 # Changelog
 What changed in each version of Pistachio, newest first. The app shows the same notes once after it updates, and again from What's New… in the app menu.
@@ -131,7 +338,7 @@ Latest: 0.5.0, 23 November 2026. Download.
 - Export Environment… in the app writes an env file of references or values, with the same checks as the command and the same merge.
 - pst export PROJECT/ENV --values --clipboard and Copy Environment as .env… copy an environment as an env block for dashboards that take a pasted one. Each copy asks, naming the environment and the clipboard; it stays on this Mac, is hidden from clipboard managers and clears after 60 seconds. Agents and Safari can't copy. The log says "copied to the clipboard".
 ### App
-- The direct download updates itself with Sparkle: Pistachio › Check for Updates…, and Check for updates automatically in Settings. It reads https://latchkey.snackstud.io/appcast.xml and sends no system profile. The App Store build has no updater. scripts/release.sh signs the disk image and writes site/appcast.xml when Sparkle's sign_update and key are available.
+- The direct download updates itself with Sparkle: Pistachio › Check for Updates…, and Check for updates automatically in Settings. It reads https://secretsinashell.com/appcast.xml and sends no system profile. The App Store build has no updater. scripts/release.sh signs the disk image and writes site/appcast.xml when Sparkle's sign_update and key are available.
 - Help menu: Pistachio Help, Privacy Policy, Terms of Use and Report a Security Issue.
 - App Store build: Pistachio for Safari carries its own privacy manifest (no tracking, no data collected, no required-reason API), and packaging/app-store/listing.md drafts the store listing.
 ## 0.2.1
@@ -267,7 +474,7 @@ Latest: 0.5.0, 23 November 2026. Download.
 ---
 
 Page: Get the pistachio command-line tool · Pistachio
-URL: https://latchkey.snackstud.io/cli.html
+URL: https://secretsinashell.com/cli.html
 
 Command line
 # The command-line tool
@@ -294,7 +501,7 @@ Quickstart · CLI reference · Agents and MCP · Support
 ---
 
 Page: Coding agents and MCP: grants and exit codes · Pistachio
-URL: https://latchkey.snackstud.io/developers/agents.html
+URL: https://secretsinashell.com/developers/agents.html
 
 # Agents and MCP
 Coding agents need your keys to run tests and dev servers. With Pistachio they get them through pistachio run: the values reach the command, not the agent’s files, and you decide what an agent may use without asking.
@@ -447,7 +654,7 @@ A value you release to a command is in that command’s memory and environment. 
 ---
 
 Page: pistachio:// references and the broker API · Pistachio
-URL: https://latchkey.snackstud.io/developers/api.html
+URL: https://secretsinashell.com/developers/api.html
 
 # References and API
 The formats Pistachio reads and writes: references in your files, the protocol between the command-line tool and the app, and the files it keeps on disk.
@@ -572,7 +779,7 @@ The app’s local keychain grant serviceGrants in effect, on this Mac only, chan
 ---
 
 Page: CLI reference for pistachio and pst · Pistachio
-URL: https://latchkey.snackstud.io/developers/cli.html
+URL: https://secretsinashell.com/developers/cli.html
 
 # CLI reference
 Every pistachio command and option. pistachio help prints a summary. Nothing here prints a value except pistachio get.
@@ -826,7 +1033,7 @@ On 66 and 77, Pistachio prints the item IDs and what to do, including the pistac
 ---
 
 Page: Developer docs: how Pistachio fits together · Pistachio
-URL: https://latchkey.snackstud.io/developers/
+URL: https://secretsinashell.com/developers/
 
 # Pistachio for developers
 Everything you can script: the pistachio command-line tool, the references your files hold, the protocol the tool speaks to the app, and how to put agents and MCP servers behind it.
@@ -869,7 +1076,7 @@ A read is released without a prompt only when the item is agent-safe (No Approva
 ---
 
 Page: Quickstart: install, import and run · Pistachio
-URL: https://latchkey.snackstud.io/developers/quickstart.html
+URL: https://secretsinashell.com/developers/quickstart.html
 
 # Quickstart
 From an env file full of secrets to a command that gets them at start-up, in four steps.
@@ -922,7 +1129,7 @@ Then tell the agent how to run things; see instructions for agents.
 ---
 
 Page: Features: env references, Keychain and agent access · Pistachio
-URL: https://latchkey.snackstud.io/features.html
+URL: https://secretsinashell.com/features.html
 
 # Credentials kept by name in Keychain, and filled in when a command starts.
 Credentials that have IDs, history and a home outside any one project. Env files that hold references. Environments that rebuild on another Mac. Commands and agents that use values only when you've said so, and a record of every time they did.
@@ -1156,7 +1363,7 @@ Download freeSee what Pro adds
 ---
 
 Page: Audit which programs read your secrets · Pistachio
-URL: https://latchkey.snackstud.io/guides/audit-secret-access.html
+URL: https://secretsinashell.com/guides/audit-secret-access.html
 
 Guide · Audit
 # See which programs read your secrets
@@ -1212,7 +1419,7 @@ Rotate the keys an AI agent touchedList what an agent was given, then replace ea
 ---
 
 Page: Give coding agents API keys without handing them over · Pistachio
-URL: https://latchkey.snackstud.io/guides/coding-agents-and-api-keys.html
+URL: https://secretsinashell.com/guides/coding-agents-and-api-keys.html
 
 Guide · Coding agents
 # Give coding agents API keys without handing them over
@@ -1265,7 +1472,7 @@ Hide your OpenAI or Anthropic key from an AI agentLet a command call OpenAI or A
 ---
 
 Page: Find the same API key in many projects · Pistachio
-URL: https://latchkey.snackstud.io/guides/duplicate-api-keys.html
+URL: https://secretsinashell.com/guides/duplicate-api-keys.html
 
 Guide · Duplicates
 # Find the same API key in many projects
@@ -1312,7 +1519,7 @@ Keep API keys out of your .env filesMove values into iCloud Keychain and leave r
 ---
 
 Page: How to keep API keys out of .env files on a Mac · Pistachio
-URL: https://latchkey.snackstud.io/guides/env-files-without-secrets.html
+URL: https://secretsinashell.com/guides/env-files-without-secrets.html
 
 Guide · Env files
 # Keep API keys out of your .env files
@@ -1368,7 +1575,7 @@ Block commits that contain secretsRefuse commits that add plain secrets to env f
 ---
 
 Page: fastlane and an App Store Connect key · Pistachio
-URL: https://latchkey.snackstud.io/guides/fastlane-app-store-connect-key.html
+URL: https://secretsinashell.com/guides/fastlane-app-store-connect-key.html
 
 Guide · fastlane
 # Use an App Store Connect key with fastlane
@@ -1423,11 +1630,12 @@ Give coding agents API keys without handing them overApprovals, grants, and keys
 ---
 
 Page: Guides: development secrets on a Mac · Pistachio
-URL: https://latchkey.snackstud.io/guides/
+URL: https://secretsinashell.com/guides/
 
 Guides
 # Practical guides
 Task-sized walkthroughs, each with the exact commands and what it doesn't cover.
+Read the Pistachio articles
 ## Env files
 Keep values out of files, find duplicates, and set up new checkouts.
 Keep API keys out of your .env filesMove values into iCloud Keychain and leave references in the file.Block commits that contain secretsRefuse commits that add plain secrets to env files.Set up a clone or worktree without .envGet a new clone or worktree running without copying .env.Find the same API key in many projectsFind reused keys and give production its own.Merge into an existing .env fileAdd variables to a .env and keep your comments and order.Paste env vars into a dashboard, no filePaste an environment into a hosting dashboard, no file on disk.
@@ -1444,7 +1652,7 @@ Use your secrets on another Mac over SSHRun commands on another Mac and approve 
 ---
 
 Page: Push credentials to a Linux server over SSH · Pistachio
-URL: https://latchkey.snackstud.io/guides/linux-server-credentials.html
+URL: https://secretsinashell.com/guides/linux-server-credentials.html
 
 Guide · Deploy
 # Send credentials to your Linux server
@@ -1518,7 +1726,7 @@ Push env vars to your deploy platformsSend one environment's values to Vercel, G
 ---
 
 Page: How to keep API keys out of MCP server configs · Pistachio
-URL: https://latchkey.snackstud.io/guides/mcp-server-api-keys.html
+URL: https://secretsinashell.com/guides/mcp-server-api-keys.html
 
 Guide · MCP servers
 # Keep API keys out of MCP server configs
@@ -1564,7 +1772,7 @@ Give coding agents API keys without handing them overApprovals, grants, and keys
 ---
 
 Page: Update a .env file without overwriting it · Pistachio
-URL: https://latchkey.snackstud.io/guides/merge-into-an-existing-env-file.html
+URL: https://secretsinashell.com/guides/merge-into-an-existing-env-file.html
 
 Guide · Merge
 # Merge into an existing .env file
@@ -1635,7 +1843,7 @@ Set up a clone or worktree without .envGet a new clone or worktree running witho
 ---
 
 Page: Copy env vars to a dashboard without a file · Pistachio
-URL: https://latchkey.snackstud.io/guides/paste-env-into-a-dashboard.html
+URL: https://secretsinashell.com/guides/paste-env-into-a-dashboard.html
 
 Guide · Dashboards
 # Paste env vars into a dashboard, no file
@@ -1677,7 +1885,7 @@ Merge into an existing .env fileAdd variables to a .env and keep your comments a
 ---
 
 Page: Stop committing secrets in env files · Pistachio
-URL: https://latchkey.snackstud.io/guides/pre-commit-secret-check.html
+URL: https://secretsinashell.com/guides/pre-commit-secret-check.html
 
 Guide · Pre-commit
 # Block commits that contain secrets
@@ -1735,7 +1943,7 @@ Keep API keys out of your .env filesMove values into iCloud Keychain and leave r
 ---
 
 Page: Hide an OpenAI or Anthropic key from an agent · Pistachio
-URL: https://latchkey.snackstud.io/guides/proxy-api-keys-for-agents.html
+URL: https://secretsinashell.com/guides/proxy-api-keys-for-agents.html
 
 Guide · Key proxy
 # Hide your OpenAI or Anthropic key from an AI agent
@@ -1783,7 +1991,7 @@ Give coding agents API keys without handing them overApprovals, grants, and keys
 ---
 
 Page: Push env vars to Vercel, GitHub and more · Pistachio
-URL: https://latchkey.snackstud.io/guides/push-to-deployment-platforms.html
+URL: https://secretsinashell.com/guides/push-to-deployment-platforms.html
 
 Guide · Deploy
 # Push env vars to your deploy platforms
@@ -1849,7 +2057,7 @@ Paste env vars into a dashboard, no filePaste an environment into a hosting dash
 ---
 
 Page: Rotate the keys an AI agent touched · Pistachio
-URL: https://latchkey.snackstud.io/guides/rotate-after-an-agent-session.html
+URL: https://secretsinashell.com/guides/rotate-after-an-agent-session.html
 
 Guide · Rotation
 # Rotate the keys an AI agent touched
@@ -1898,7 +2106,7 @@ Give coding agents API keys without handing them overApprovals, grants, and keys
 ---
 
 Page: Save an API key from Safari to Pistachio · Pistachio
-URL: https://latchkey.snackstud.io/guides/save-keys-from-safari.html
+URL: https://secretsinashell.com/guides/save-keys-from-safari.html
 
 Guide · Safari
 # Save an API key straight from the provider's page
@@ -1938,7 +2146,7 @@ Keep API keys out of your .env filesMove values into iCloud Keychain and leave r
 ---
 
 Page: Use local secrets on a Mac over SSH · Pistachio
-URL: https://latchkey.snackstud.io/guides/secrets-over-ssh.html
+URL: https://secretsinashell.com/guides/secrets-over-ssh.html
 
 Guide · SSH
 # Use your secrets on another Mac over SSH
@@ -1988,7 +2196,7 @@ Give coding agents API keys without handing them overApprovals, grants, and keys
 ---
 
 Page: Temporary AWS credentials for local commands · Pistachio
-URL: https://latchkey.snackstud.io/guides/short-lived-aws-credentials.html
+URL: https://secretsinashell.com/guides/short-lived-aws-credentials.html
 
 Guide · AWS
 # Use short-lived AWS credentials locally
@@ -2040,7 +2248,7 @@ Rotate the keys an AI agent touchedList what an agent was given, then replace ea
 ---
 
 Page: Set up a git worktree without copying .env · Pistachio
-URL: https://latchkey.snackstud.io/guides/worktrees-and-fresh-clones.html
+URL: https://secretsinashell.com/guides/worktrees-and-fresh-clones.html
 
 Guide · Worktrees
 # Set up a clone or worktree without .env
@@ -2103,7 +2311,7 @@ Merge into an existing .env fileAdd variables to a .env and keep your comments a
 ---
 
 Page: Pistachio: Your secrets. In a shell.
-URL: https://latchkey.snackstud.io/
+URL: https://secretsinashell.com/
 
 # Your secrets.In a shell.
 Keep API keys in Apple’s Keychain. Choose which commands and coding agents can use them.
@@ -2219,7 +2427,7 @@ Download freeFree and ProGuides
 For teamsMove a small team's credentials out of scattered env files with a fixed-scope migration from Snack Studio, and help shape Pistachio Teams.
 Developer Credential MigrationPistachio Teams
 For technical evaluatorsInspect how values are stored and released, where protection ends, every command, and what's built and what isn't.
-Security modelDeveloper docsRoadmap
+Security modelDeveloper docsRoadmapArticles
 ## One developer, building in the open.
 Pistachio is designed and built by Zach Shallbetter, a systems engineer in Spokane, Washington, and published by his studio, Snack Studio. The source is on GitHub, every change is in the changelog, and questions reach the studio at Contact support.
 ## A safer home for your secrets.
@@ -2233,7 +2441,7 @@ Development previewLatest version 0.5.0 (what's new). Notarized by Apple and fre
 ---
 
 Page: Pricing: free today, with Pistachio Pro planned · Pistachio
-URL: https://latchkey.snackstud.io/pricing.html
+URL: https://secretsinashell.com/pricing.html
 
 # Free to use. Pro for the work it saves.
 Pistachio is free to download and use: everything it does today costs nothing, and the core is meant to stay free. When it's ready, Pistachio Pro will be a one-time purchase in the Mac App Store, for working across projects, Macs and coding agents. Pistachio Teams is a separate subscription for organizations. Neither is on sale yet.
@@ -2322,7 +2530,7 @@ Download freeSee what Pro adds
 ---
 
 Page: Privacy policy · Pistachio
-URL: https://latchkey.snackstud.io/privacy.html
+URL: https://secretsinashell.com/privacy.html
 
 # Privacy policy
 Pistachio itself collects nothing about you. There is no Pistachio server, account, telemetry, analytics or advertising. Snack Studio never receives your credentials or anything about how you use them.
@@ -2340,7 +2548,7 @@ Only when you, or a command you allowed, sends them:
 - The Safari extension fills or saves values on the pages you choose, after your approval.
 - The clipboard: copied values stay on this Mac, are hidden from clipboard history apps, and are cleared after a short time.
 ## Updates
-The copy of Pistachio downloaded from this site checks https://latchkey.snackstud.io/appcast.xml for new versions. That's a standard web request with Pistachio's version number; no system profile (hardware, operating system or usage details) is sent. Turn it off in Settings with Check for updates automatically, or check by hand with Check for Updates…. The Mac App Store version is updated by the App Store.
+The copy of Pistachio downloaded from this site checks https://secretsinashell.com/appcast.xml for new versions. That's a standard web request with Pistachio's version number; no system profile (hardware, operating system or usage details) is sent. Turn it off in Settings with Check for updates automatically, or check by hand with Check for Updates…. The Mac App Store version is updated by the App Store.
 ## Purchases
 Pistachio Pro will be sold by Apple through the Mac App Store; it isn't on sale yet. Apple processes the payment and tells the app, on your Mac, that Pro is unlocked; we receive Apple's standard sales reports, which don't identify you. Apple's privacy policy applies to the purchase.
 ## Crash reports
@@ -2357,7 +2565,7 @@ Changes to this policy are published on this page with a new effective date. Pis
 ---
 
 Page: Roadmap: what's built and what's next · Pistachio
-URL: https://latchkey.snackstud.io/roadmap.html
+URL: https://secretsinashell.com/roadmap.html
 
 Roadmap · November 2026
 # What’s built, what’s next and what Pistachio won’t do
@@ -2573,7 +2781,7 @@ Download freeSee what Pro adds
 ---
 
 Page: Security model: what's protected and where it stops · Pistachio
-URL: https://latchkey.snackstud.io/security.html
+URL: https://secretsinashell.com/security.html
 
 # What Pistachio protects, and where it stops
 Pistachio keeps secret values out of files and transcripts, and makes you the one who decides which command gets which value. Every mechanism has a boundary, and the boundaries matter as much as the mechanisms.
@@ -2665,7 +2873,7 @@ Download freeSee what Pro adds
 ---
 
 Page: Support and troubleshooting · Pistachio
-URL: https://latchkey.snackstud.io/support.html
+URL: https://secretsinashell.com/support.html
 
 # Support and troubleshooting
 Most answers are in the docs. For anything else, write to Contact support; we answer by email.
@@ -2690,7 +2898,7 @@ Privacy policy · Terms · Roadmap
 ---
 
 Page: Developer Credential Migration for small teams · Pistachio
-URL: https://latchkey.snackstud.io/teams.html
+URL: https://secretsinashell.com/teams.html
 
 For teams · Snack Studio
 # Developer Credential Migration
@@ -2745,7 +2953,7 @@ Request an assessmentDownload free
 ---
 
 Page: Terms of use · Pistachio
-URL: https://latchkey.snackstud.io/terms.html
+URL: https://secretsinashell.com/terms.html
 
 # Terms of use
 Pistachio is made by Snack Studio. These terms cover the app, its command-line tool, MCP server and Safari extension, and this website.

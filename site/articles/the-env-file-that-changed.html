@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>try{var savedTheme=localStorage.getItem("pistachio-theme");if(savedTheme==="light"||savedTheme==="dark")document.documentElement.dataset.theme=savedTheme}catch(e){}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The .env File That Changed While You Were Reading It · Pistachio</title>
+  <meta name="description" content="Why Pistachio can save approved values and leave a .env file alone when you edit it during an import.">
+  <link rel="canonical" href="https://secretsinashell.com/articles/the-env-file-that-changed.html">
+  <meta property="og:url" content="https://secretsinashell.com/articles/the-env-file-that-changed.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Pistachio">
+  <meta property="og:image" content="https://secretsinashell.com/social/articles-the-env-file-that-changed.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Two versions of a .env file show different pistachio kernels on the same SERVICE_KEY line. A barrier stops the rewrite between them.">
+  <meta property="og:title" content="The .env File That Changed While You Were Reading It · Pistachio">
+  <meta property="og:description" content="Why Pistachio can save approved values and leave a .env file alone when you edit it during an import.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fafaf6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151b17" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="author" href="https://zachshallbetter.com/">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="Pistachio for language models">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="author" content="Zach Shallbetter">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="application-name" content="Pistachio">
+  <meta name="apple-mobile-web-app-title" content="Pistachio">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta name="twitter:title" content="The .env File That Changed While You Were Reading It · Pistachio">
+  <meta name="twitter:description" content="Why Pistachio can save approved values and leave a .env file alone when you edit it during an import.">
+  <meta name="twitter:image" content="https://secretsinashell.com/social/articles-the-env-file-that-changed.jpg">
+  <meta name="twitter:image:alt" content="Two versions of a .env file show different pistachio kernels on the same SERVICE_KEY line. A barrier stops the rewrite between them.">
+  <meta property="article:author" content="https://zachshallbetter.com/">
+  <meta property="article:section" content="Articles">
+  <link rel="stylesheet" href="../site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://secretsinashell.com/articles/the-env-file-that-changed.html#webpage",
+      "url": "https://secretsinashell.com/articles/the-env-file-that-changed.html",
+      "name": "The .env File That Changed While You Were Reading It · Pistachio",
+      "description": "Why Pistachio can save approved values and leave a .env file alone when you edit it during an import.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://secretsinashell.com/#website"
+      },
+      "about": {
+        "@id": "https://secretsinashell.com/#latchkey"
+      },
+      "author": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "publisher": {
+        "@id": "https://www.snackstud.io/#organization"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://secretsinashell.com/social/articles-the-env-file-that-changed.jpg",
+        "width": 1200,
+        "height": 630,
+        "caption": "Two versions of a .env file show different pistachio kernels on the same SERVICE_KEY line. A barrier stops the rewrite between them."
+      },
+      "breadcrumb": {
+        "@id": "https://secretsinashell.com/articles/the-env-file-that-changed.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://secretsinashell.com/articles/the-env-file-that-changed.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Pistachio",
+          "item": "https://secretsinashell.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Articles",
+          "item": "https://secretsinashell.com/articles/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": ".env imports",
+          "item": "https://secretsinashell.com/articles/the-env-file-that-changed.html"
+        }
+      ]
+    },
+    {
+      "@type": "Article",
+      "@id": "https://secretsinashell.com/articles/the-env-file-that-changed.html#article",
+      "mainEntityOfPage": {
+        "@id": "https://secretsinashell.com/articles/the-env-file-that-changed.html#webpage"
+      },
+      "headline": "The .env File That Changed While You Were Reading It",
+      "description": "Why Pistachio can save approved values and leave a .env file alone when you edit it during an import.",
+      "url": "https://secretsinashell.com/articles/the-env-file-that-changed.html",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://secretsinashell.com/social/articles-the-env-file-that-changed.jpg",
+        "width": 1200,
+        "height": 630,
+        "caption": "Two versions of a .env file show different pistachio kernels on the same SERVICE_KEY line. A barrier stops the rewrite between them."
+      },
+      "author": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "publisher": {
+        "@id": "https://www.snackstud.io/#organization"
+      },
+      "about": {
+        "@id": "https://secretsinashell.com/#latchkey"
+      },
+      "articleSection": "Articles",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://zachshallbetter.com/#person",
+      "name": "Zach Shallbetter",
+      "url": "https://zachshallbetter.com/",
+      "sameAs": [
+        "https://github.com/zachshallbetter"
+      ],
+      "jobTitle": "Systems engineer",
+      "description": "Zach Shallbetter designs and builds Pistachio. He is a systems engineer in Spokane, Washington, and the founder of Snack Studio, which publishes it.",
+      "homeLocation": {
+        "@type": "Place",
+        "name": "Spokane, Washington"
+      },
+      "worksFor": {
+        "@id": "https://www.snackstud.io/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://www.snackstud.io/#organization",
+      "name": "Snack Studio",
+      "url": "https://www.snackstud.io",
+      "email": "latchkey@snackstud.io",
+      "founder": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://secretsinashell.com/icon-512.png",
+        "width": 512,
+        "height": 512
+      }
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="../pistachio.css?v=20261125-guide">
+  <link rel="stylesheet" href="articles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site">
+    <nav class="top wrap" aria-label="Main">
+      <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
+      <ul>
+        <li><a href="../index.html#how">How it works</a></li>
+        <li><a href="../pricing.html">Pricing</a></li>
+        <li><a href="../security.html">Security</a></li>
+        <li><a href="../developers/index.html">Developers</a></li>
+        <li><a href="index.html">Articles</a></li>
+        <li><a href="../developers/agents.html">Agents</a></li>
+      </ul>
+    <details class="mobile-menu"><summary><i class="ic ic-menu" aria-hidden="true"></i>Menu</summary><div class="mobile-menu-links">
+        <a href="../index.html#how">How it works</a>
+        <a href="../pricing.html">Pricing</a>
+        <a href="../security.html">Security</a>
+        <a href="../developers/index.html">Developers</a>
+        <a href="index.html">Articles</a>
+        <a href="../developers/agents.html">Agents</a>
+      </div></details></nav>
+  </header>
+
+  <main id="main" class="wrap editorial">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../index.html">Pistachio</a></li>
+        <li><a href="index.html">Articles</a></li>
+        <li><span aria-current="page">.env imports</span></li>
+      </ol>
+    </nav>
+    <article aria-labelledby="article-title">
+      <div class="editorial-copy editorial-intro">
+        <h1 id="article-title">The .env File That Changed While You Were Reading It</h1>
+      <p class="byline">By <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a></p>
+        <p class="lede">You ask Pistachio to import a .env file and replace its secrets with references. While the approval is on screen, you flip back to your editor and change the file. Maybe you remembered that the service uses a different sandbox. Maybe you just added a port. Now you click Allow. Which version of the file should get rewritten?</p>
+      </div>
+      <figure class="editorial-art">
+        <img class="editorial-cover" src="covers/the-env-file-that-changed.webp" srcset="covers/the-env-file-that-changed-small.webp 560w, covers/the-env-file-that-changed.webp 1672w" sizes="(max-width: 952px) calc(100vw - 32px), 920px" width="1672" height="941" alt="Two versions of a .env file show different pistachio kernels on the same SERVICE_KEY line. A barrier stops the rewrite between them." fetchpriority="high">
+        <figcaption>The import can save the reviewed value. The rewrite stops when the file on disk has changed.</figcaption>
+      </figure>
+      <div class="editorial-copy editorial-body">
+        <p>The original file was the basis of the import. The one on disk is the version you expect to see when you return to your editor. Both are real. Using the first to overwrite the second would lose your edit. Re-reading the second and silently acting on it would substitute a different file for the one you reviewed.</p>
+        <h2>Read it as a file</h2>
+        <p>A .env file looks trivial until the input is a private key that takes up several lines, a quoted value containing a hash, or a variable assigned twice. The importer treats values as literal data. It parses supported quoting and escapes without running shell commands. It refuses malformed input before saving any values. And rewriting a multiline secret replaces the whole quoted assignment, including the lines between the quotes. The parser and rewriter have tests for those cases. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/docs/import.md">Import behavior</a>, <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/Tests/LatchkeyCoreTests/EnvSafetyTests.swift">file safety tests</a></p>
+        <p>Every line deserves that attention. The next person to open the file may care about its comments, the groupings you left with blank lines, and which settings stayed on disk. Pistachio keeps the formatting on untouched lines and preserves file permissions. Replaced assignments lose their inline comments. If the only copy of an important note is beside a value that will be rewritten, that note needs its own line. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/docs/import.md">Rewrite behavior</a></p>
+        <h2>The import can succeed before the rewrite does</h2>
+        <p>The import and rewrite affect different places. The values reviewed for import can already have been saved when the rewriter discovers the file has changed. Pistachio refuses the rewrite and leaves your newer file intact. You can wind up with a stored value from the version you reviewed and a different plaintext value still in your editor. That’s a concrete outcome with its own next step. Calling it either “done” or “failed” would leave you guessing which half happened. <a href="https://github.com/zachshallbetter/latchkey/blob/v0.5.0/docs/import.md">Interrupted rewrite behavior</a></p>
+        <p>If I changed the credential itself, I’d review the current file and the proposed import again. Existing items are skipped by default. That matters here because a second pass may encounter items saved by the first pass. Replacing one is a separate decision, and the old value becomes a version. If all I added was a setting, I’d still review the new file before replacing anything there.</p>
+        <p>The result I’d put in front of someone is “Values saved. File changed before rewrite, so it was left as you edited it.” I’d show the affected names and give them a way back to the current file, with the values still masked. That leaves me able to do the one thing I opened the import for. Get the secrets out of the working file without losing the work that lives around them.</p>
+        <nav class="editorial-related" aria-label="Keep reading">
+          <a class="more" href="index.html">All articles</a>
+          <a class="more" href="../guides/env-files-without-secrets.html">Guide to keeping keys out of .env files</a>
+        </nav>
+      </div>
+    </article>
+  </main>
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
+          <p>Development credentials in your Mac's iCloud Keychain, filled in when a command starts.</p>
+          <a class="button primary small" href="https://github.com/zachshallbetter/latchkey/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
+        </div>
+        <nav class="foot-col" aria-label="Product">
+          <h2>Product</h2>
+          <ul>
+            <li><a href="../features.html">Features</a></li>
+            <li><a href="../index.html#how">How it works</a></li>
+            <li><a href="../pricing.html">Pricing</a></li>
+            <li><a href="../teams.html">For teams</a></li>
+            <li><a href="../roadmap.html">Roadmap</a></li>
+            <li><a href="../changelog.html">Changelog</a></li>
+          </ul>
+        </nav>
+        <nav class="foot-col" aria-label="Developers">
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="../developers/index.html">Developers</a></li>
+            <li><a href="../guides/index.html">Guides</a></li>
+            <li><a href="index.html">Articles</a></li>
+            <li><a href="../developers/quickstart.html">Quickstart</a></li>
+            <li><a href="../cli.html">Command-line tool</a></li>
+            <li><a href="../developers/cli.html">CLI reference</a></li>
+            <li><a href="../developers/agents.html">Agents and MCP</a></li>
+            <li><a href="../developers/api.html">References and API</a></li>
+            <li><a href="https://github.com/zachshallbetter/latchkey">Source on GitHub</a></li>
+            <li><a href="../llms.txt">For agents (llms.txt)</a></li>
+          </ul>
+        </nav>
+        <nav class="foot-col" aria-label="Trust and help">
+          <h2>Trust and help</h2>
+          <ul>
+            <li><a href="../security.html">Security</a></li>
+            <li><a href="../support.html">Support</a></li>
+            <li><a href="../support.html#mistake">Report a mistake</a></li>
+            <li><a href="../privacy.html">Privacy</a></li>
+            <li><a href="../terms.html">Terms</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <span>Designed and built by <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a> at <a href="https://www.snackstud.io">Snack Studio</a></span>
+        <span>Source-available under FSL-1.1-ALv2. This site makes no third-party requests.</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../site.js"></script>
+</body>
+</html>

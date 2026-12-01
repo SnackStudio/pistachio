@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Render Pistachio social cards and web icons with macOS AppKit, without a browser or external packages.
 
-Run from a Mac before publication, through reg build. Published URLs intentionally remain on the existing host
-until the owner registers and authorizes a domain migration. The site uses the owner-supplied Pistachio vector mark; native app assets are managed separately.
+Run from a Mac before publication, through reg build. Published URLs use the public site host. The site uses the owner-supplied Pistachio vector mark; native app assets are managed separately.
 """
 import html
 import json
@@ -15,7 +14,7 @@ import textwrap
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
-BASE = "https://latchkey.snackstud.io/"
+BASE = "https://secretsinashell.com/"
 
 
 def card_text(page, text):
@@ -77,6 +76,13 @@ def main():
     out.mkdir(exist_ok=True)
     jobs = []
     pages = sorted(p for p in SITE.rglob('*.html') if p.name != '404.html')
+    editorial = [page for page in pages if page.parent == SITE / 'articles']
+    for page in editorial:
+        # Editorial pages use their own artwork as the social card.
+        card = out / f'articles-{page.stem}.jpg'
+        if not card.is_file():
+            raise SystemExit(f'Missing editorial social card: {card}')
+    pages = [page for page in pages if page not in editorial]
     with tempfile.TemporaryDirectory(prefix='pistachio-artwork-') as temporary:
         temporary = pathlib.Path(temporary)
         for index, page in enumerate(pages):

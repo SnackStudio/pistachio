@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>try{var savedTheme=localStorage.getItem("pistachio-theme");if(savedTheme==="light"||savedTheme==="dark")document.documentElement.dataset.theme=savedTheme}catch(e){}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How Does a Browser Recognize a Key It Has Never Seen? · Pistachio</title>
+  <meta name="description" content="A look at the unreleased Safari detector and how nearby words help it recognize unfamiliar credential formats.">
+  <link rel="canonical" href="https://secretsinashell.com/articles/how-a-browser-recognizes-an-unfamiliar-key.html">
+  <meta property="og:url" content="https://secretsinashell.com/articles/how-a-browser-recognizes-an-unfamiliar-key.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Pistachio">
+  <meta property="og:image" content="https://secretsinashell.com/social/articles-how-a-browser-recognizes-an-unfamiliar-key.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A magnifier singles out one fruit from a pistachio bunch and connects it to a field labeled API key with a Copy button.">
+  <meta property="og:title" content="How Does a Browser Recognize a Key It Has Never Seen? · Pistachio">
+  <meta property="og:description" content="A look at the unreleased Safari detector and how nearby words help it recognize unfamiliar credential formats.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fafaf6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151b17" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="author" href="https://zachshallbetter.com/">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="Pistachio for language models">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="author" content="Zach Shallbetter">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="application-name" content="Pistachio">
+  <meta name="apple-mobile-web-app-title" content="Pistachio">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta name="twitter:title" content="How Does a Browser Recognize a Key It Has Never Seen? · Pistachio">
+  <meta name="twitter:description" content="A look at the unreleased Safari detector and how nearby words help it recognize unfamiliar credential formats.">
+  <meta name="twitter:image" content="https://secretsinashell.com/social/articles-how-a-browser-recognizes-an-unfamiliar-key.jpg">
+  <meta name="twitter:image:alt" content="A magnifier singles out one fruit from a pistachio bunch and connects it to a field labeled API key with a Copy button.">
+  <meta property="article:author" content="https://zachshallbetter.com/">
+  <meta property="article:section" content="Articles">
+  <link rel="stylesheet" href="../site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://secretsinashell.com/articles/how-a-browser-recognizes-an-unfamiliar-key.html#webpage",
+      "url": "https://secretsinashell.com/articles/how-a-browser-recognizes-an-unfamiliar-key.html",
+      "name": "How Does a Browser Recognize a Key It Has Never Seen? · Pistachio",
+      "description": "A look at the unreleased Safari detector and how nearby words help it recognize unfamiliar credential formats.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://secretsinashell.com/#website"
+      },
+      "about": {
+        "@id": "https://secretsinashell.com/#latchkey"
+      },
+      "author": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "publisher": {
+        "@id": "https://www.snackstud.io/#organization"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://secretsinashell.com/social/articles-how-a-browser-recognizes-an-unfamiliar-key.jpg",
+        "width": 1200,
+        "height": 630,
+        "caption": "A magnifier singles out one fruit from a pistachio bunch and connects it to a field labeled API key with a Copy button."
+      },
+      "breadcrumb": {
+        "@id": "https://secretsinashell.com/articles/how-a-browser-recognizes-an-unfamiliar-key.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://secretsinashell.com/articles/how-a-browser-recognizes-an-unfamiliar-key.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Pistachio",
+          "item": "https://secretsinashell.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Articles",
+          "item": "https://secretsinashell.com/articles/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Browser detection",
+          "item": "https://secretsinashell.com/articles/how-a-browser-recognizes-an-unfamiliar-key.html"
+        }
+      ]
+    },
+    {
+      "@type": "Article",
+      "@id": "https://secretsinashell.com/articles/how-a-browser-recognizes-an-unfamiliar-key.html#article",
+      "mainEntityOfPage": {
+        "@id": "https://secretsinashell.com/articles/how-a-browser-recognizes-an-unfamiliar-key.html#webpage"
+      },
+      "headline": "How Does a Browser Recognize a Key It Has Never Seen?",
+      "description": "A look at the unreleased Safari detector and how nearby words help it recognize unfamiliar credential formats.",
+      "url": "https://secretsinashell.com/articles/how-a-browser-recognizes-an-unfamiliar-key.html",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://secretsinashell.com/social/articles-how-a-browser-recognizes-an-unfamiliar-key.jpg",
+        "width": 1200,
+        "height": 630,
+        "caption": "A magnifier singles out one fruit from a pistachio bunch and connects it to a field labeled API key with a Copy button."
+      },
+      "author": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "publisher": {
+        "@id": "https://www.snackstud.io/#organization"
+      },
+      "about": {
+        "@id": "https://secretsinashell.com/#latchkey"
+      },
+      "articleSection": "Articles",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://zachshallbetter.com/#person",
+      "name": "Zach Shallbetter",
+      "url": "https://zachshallbetter.com/",
+      "sameAs": [
+        "https://github.com/zachshallbetter"
+      ],
+      "jobTitle": "Systems engineer",
+      "description": "Zach Shallbetter designs and builds Pistachio. He is a systems engineer in Spokane, Washington, and the founder of Snack Studio, which publishes it.",
+      "homeLocation": {
+        "@type": "Place",
+        "name": "Spokane, Washington"
+      },
+      "worksFor": {
+        "@id": "https://www.snackstud.io/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://www.snackstud.io/#organization",
+      "name": "Snack Studio",
+      "url": "https://www.snackstud.io",
+      "email": "latchkey@snackstud.io",
+      "founder": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://secretsinashell.com/icon-512.png",
+        "width": 512,
+        "height": 512
+      }
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="../pistachio.css?v=20261125-guide">
+  <link rel="stylesheet" href="articles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site">
+    <nav class="top wrap" aria-label="Main">
+      <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
+      <ul>
+        <li><a href="../index.html#how">How it works</a></li>
+        <li><a href="../pricing.html">Pricing</a></li>
+        <li><a href="../security.html">Security</a></li>
+        <li><a href="../developers/index.html">Developers</a></li>
+        <li><a href="index.html">Articles</a></li>
+        <li><a href="../developers/agents.html">Agents</a></li>
+      </ul>
+    <details class="mobile-menu"><summary><i class="ic ic-menu" aria-hidden="true"></i>Menu</summary><div class="mobile-menu-links">
+        <a href="../index.html#how">How it works</a>
+        <a href="../pricing.html">Pricing</a>
+        <a href="../security.html">Security</a>
+        <a href="../developers/index.html">Developers</a>
+        <a href="index.html">Articles</a>
+        <a href="../developers/agents.html">Agents</a>
+      </div></details></nav>
+  </header>
+
+  <main id="main" class="wrap editorial">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../index.html">Pistachio</a></li>
+        <li><a href="index.html">Articles</a></li>
+        <li><span aria-current="page">Browser detection</span></li>
+      </ol>
+    </nav>
+    <article aria-labelledby="article-title">
+      <div class="editorial-copy editorial-intro">
+        <h1 id="article-title">How Does a Browser Recognize a Key It Has Never Seen?</h1>
+      <p class="byline">By <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a> <span class="avail pending">In development</span></p>
+        <p class="lede">A provider shows you a new API key. You have one chance to copy it. The string doesn’t look like the keys you’ve seen from that company before. The text just above it says “API key,” and the button alongside it says “Copy.” You know which thing to save. How much of that decision can the browser help with?</p>
+      </div>
+      <figure class="editorial-art">
+        <img class="editorial-cover" src="covers/how-a-browser-recognizes-an-unfamiliar-key.webp" srcset="covers/how-a-browser-recognizes-an-unfamiliar-key-small.webp 560w, covers/how-a-browser-recognizes-an-unfamiliar-key.webp 1672w" sizes="(max-width: 952px) calc(100vw - 32px), 920px" width="1672" height="941" alt="A magnifier singles out one fruit from a pistachio bunch and connects it to a field labeled API key with a Copy button." fetchpriority="high">
+        <figcaption>The development detector considers the clues beside an unfamiliar value.</figcaption>
+      </figure>
+      <div class="editorial-copy editorial-body">
+        <p>The easiest starting point for a detector is a list of shapes. Some services put recognizable prefixes on their keys. A familiar shape is useful evidence, and it lets a tool make a suggestion quickly. The trouble with relying entirely on the shape is that a provider can change it. A site can also show plenty of long strings that are request IDs, fingerprints, or examples from its documentation.</p>
+        <h2>Pay attention to the neighboring words</h2>
+        <p>In Pistachio’s development Safari detector, the string is one piece of evidence. The immediate label, neighboring creation or copy controls, and a recognized provider page can help place it. The detector has fixtures for unfamiliar dotted tokens, where keeping the whole string matters. It can recognize a candidate and suggest a name even when the token itself doesn’t match a familiar provider prefix. The development tests also cover cases where page-level hints alone are too weak, and where a string looks more like a sample or an identifier. <a href="https://github.com/zachshallbetter/latchkey/blob/cfae24c/App/Safari/detector-context.test.js">Detector tests</a>, <a href="https://github.com/zachshallbetter/latchkey/blob/cfae24c/CHANGELOG.md">development changelog</a></p>
+        <p>That makes the suggestion a little closer to what I do when I read the page. I look at the field alongside the string, then at what I was doing when it appeared. If I’ve just asked the site to create a key, a nearby copy control has a different meaning than the Copy button on a block of documentation. The distinction is local enough that I still want to see why the tool thinks I should save this particular value.</p>
+        <h2>A suggestion has a small job</h2>
+        <p>A candidate can be the wrong string. A suggested name can be wrong even when the string is right. Neither tells you that the provider accepts it, that it belongs to the right account, or that it has the permissions you need. Useful suggestions reduce the work of naming and copying, and they leave the decision with the person already looking at the page.</p>
+        <p>In the Safari design, detection runs in the page, and the value goes to the app only when you choose Save. The app still asks for its own approval. The contextual behavior described here is marked unreleased in the changelog. The detector tests use fixtures, so I’d judge their results as evidence about the recognition rules. Live save and fill in other browser builds have their own verification. <a href="https://github.com/zachshallbetter/latchkey/blob/cfae24c/docs/security.md">Browser security model</a>, <a href="https://github.com/zachshallbetter/latchkey/blob/cfae24c/CHANGELOG.md">development build status</a></p>
+        <p>The save panel I’d want on that one-time key page shows me the proposed name, where it came from, and why the extension noticed it. Give me enough to confirm the exact thing I intended to save. Then let me do that before the page disappears.</p>
+        <nav class="editorial-related" aria-label="Keep reading">
+          <a class="more" href="index.html">All articles</a>
+          <a class="more" href="../guides/save-keys-from-safari.html">Guide to saving keys in Safari</a>
+        </nav>
+      </div>
+    </article>
+  </main>
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
+          <p>Development credentials in your Mac's iCloud Keychain, filled in when a command starts.</p>
+          <a class="button primary small" href="https://github.com/zachshallbetter/latchkey/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
+        </div>
+        <nav class="foot-col" aria-label="Product">
+          <h2>Product</h2>
+          <ul>
+            <li><a href="../features.html">Features</a></li>
+            <li><a href="../index.html#how">How it works</a></li>
+            <li><a href="../pricing.html">Pricing</a></li>
+            <li><a href="../teams.html">For teams</a></li>
+            <li><a href="../roadmap.html">Roadmap</a></li>
+            <li><a href="../changelog.html">Changelog</a></li>
+          </ul>
+        </nav>
+        <nav class="foot-col" aria-label="Developers">
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="../developers/index.html">Developers</a></li>
+            <li><a href="../guides/index.html">Guides</a></li>
+            <li><a href="index.html">Articles</a></li>
+            <li><a href="../developers/quickstart.html">Quickstart</a></li>
+            <li><a href="../cli.html">Command-line tool</a></li>
+            <li><a href="../developers/cli.html">CLI reference</a></li>
+            <li><a href="../developers/agents.html">Agents and MCP</a></li>
+            <li><a href="../developers/api.html">References and API</a></li>
+            <li><a href="https://github.com/zachshallbetter/latchkey">Source on GitHub</a></li>
+            <li><a href="../llms.txt">For agents (llms.txt)</a></li>
+          </ul>
+        </nav>
+        <nav class="foot-col" aria-label="Trust and help">
+          <h2>Trust and help</h2>
+          <ul>
+            <li><a href="../security.html">Security</a></li>
+            <li><a href="../support.html">Support</a></li>
+            <li><a href="../support.html#mistake">Report a mistake</a></li>
+            <li><a href="../privacy.html">Privacy</a></li>
+            <li><a href="../terms.html">Terms</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <span>Designed and built by <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a> at <a href="https://www.snackstud.io">Snack Studio</a></span>
+        <span>Source-available under FSL-1.1-ALv2. This site makes no third-party requests.</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../site.js"></script>
+</body>
+</html>
