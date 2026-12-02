@@ -55,7 +55,14 @@ def main():
     if not team:
         parser.error("the app needs an existing team signature")
     team = team.group(1)
-    requirement = 'anchor apple generic and identifier "io.snackstud.pistachio.browser" and certificate leaf[subject.OU] = "' + team + '"'
+    # The team's own certificate, or Apple's App Store or TestFlight re-signing bound to the team's application
+    # identifier: the same rule as CodeIdentity.requirement in the app.
+    helper_id = "io.snackstud.pistachio.browser"
+    requirement = (
+        'anchor apple generic and identifier "' + helper_id + '" and (certificate leaf[subject.OU] = "' + team + '" or '
+        '((certificate leaf[field.1.2.840.113635.100.6.1.9] exists or certificate leaf[field.1.2.840.113635.100.6.1.25.1] exists) '
+        'and entitlement["com.apple.application-identifier"] = "' + team + "." + helper_id + '"))'
+    )
     subprocess.run(["codesign", "--verify", "--strict", "-R", "=" + requirement, str(helper)], check=True, capture_output=True)
     entitlements = subprocess.run(["codesign", "-d", "--entitlements", ":-", str(app)], check=True, capture_output=True).stdout
     groups = plistlib.loads(entitlements).get("com.apple.security.application-groups", [])

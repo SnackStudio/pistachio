@@ -12,6 +12,13 @@ final class CodeIdentityTests: XCTestCase {
         }
     }
 
+    func testOnlyTheAppAndItsShippedHelpersMayBeReSignedByApple() {
+        for identifier in [CodeIdentity.safariExtensionIdentifier, CodeIdentity.browserHostIdentifier] {
+            XCTAssertTrue(CodeIdentity.requirement(identifier, team: "AAAAAAAAAA")
+                .contains("entitlement[\"com.apple.application-identifier\"] = \"AAAAAAAAAA.\(identifier)\""), identifier)
+        }
+    }
+
     func testOnlyTheAppMayBeReSignedByApple() {
         let tool = CodeIdentity.requirement(CodeIdentity.toolIdentifier, team: "AAAAAAAAAA")
         XCTAssertEqual(tool, "anchor apple generic and identifier \"io.snackstud.latchkey.cli\" and certificate leaf[subject.OU] = \"AAAAAAAAAA\"")

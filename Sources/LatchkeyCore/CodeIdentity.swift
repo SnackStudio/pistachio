@@ -33,15 +33,18 @@ public enum CodeIdentity {
         return SecCodeCheckValidity(code, [], requirement) == errSecSuccess
     }
 
+    /// The parts that ship inside an App Store or TestFlight copy and are re-signed by Apple there: the app, its Safari
+    /// extension and the browser helper. The command-line tool ships only with the team's own certificate.
+    static let reSignedByApple: Set<String> = [appIdentifier, safariExtensionIdentifier, browserHostIdentifier]
+
     /// What a signature must satisfy to be `identifier` from `team`: signed with the team's own Apple-issued
     /// certificate (Developer ID or development). The app may instead be re-signed by Apple for the App Store or
     /// TestFlight, whose certificate doesn't name the team; then the team is the one in its sealed
-    /// application-identifier entitlement. The command-line tool and other helpers ship only with the team's own
-    /// certificate, so only the app gets the second form.
+    /// application-identifier entitlement. Only the parts Apple re-signs (`reSignedByApple`) get the second form.
     static func requirement(_ identifier: String, team: String) -> String {
         let own = "certificate leaf[subject.OU] = \"\(team)\""
         let base = "anchor apple generic and identifier \"\(identifier)\""
-        guard identifier == appIdentifier else { return "\(base) and \(own)" }
+        guard reSignedByApple.contains(identifier) else { return "\(base) and \(own)" }
         let reSigned = "(certificate leaf[field.1.2.840.113635.100.6.1.9] exists or certificate leaf[field.1.2.840.113635.100.6.1.25.1] exists)"
             + " and entitlement[\"com.apple.application-identifier\"] = \"\(team).\(identifier)\""
         return "\(base) and (\(own) or (\(reSigned)))"
