@@ -183,8 +183,11 @@ public final class GrantStore: @unchecked Sendable {
     /// Reads the stored list again. Another copy of Pistachio running at the same time (a direct download beside an
     /// App Store or TestFlight copy) shares the keychain item, so a list kept only in memory would miss its grants,
     /// keep honouring one it revoked, and count a single use once per copy (#181). Called under `lock` before every
-    /// read and change. A list that can't be read counts as no grants, so a read asks for approval instead.
+    /// read and change. A list that can't be read counts as no grants, so a read asks for approval instead. After a
+    /// save failed, the list in memory is what's in effect for this session (a revoke still ends the grant here), so it
+    /// isn't replaced by the stored one until a save succeeds.
     private func reload() {
+        guard !saveFailed else { return }
         guard let data = backing.load() else { cache = []; return }
         cache = (try? Wire.decoder().decode([Grant].self, from: data)) ?? []
     }
