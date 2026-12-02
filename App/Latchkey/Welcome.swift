@@ -423,7 +423,7 @@ private struct BrowsersPage: View {
 
 /// The command-line tool, then each coding agent found on this Mac, connected with one click: Pistachio's MCP server
 /// and, where the agent reads skills, its skill (AgentSetup).
-private struct AgentsPage: View {
+struct AgentsPage: View {
     let model: AppModel
     @State private var toolInstalled = false
     @State private var statuses: [AgentSetup.Agent: AgentSetup.Status] = [:]
@@ -564,7 +564,7 @@ private struct AgentsPage: View {
     }
 
     /// Runs Claude Code's own command, which owns its state file. nil when it worked, else what to tell the person.
-    nonisolated private static func runClaude(_ arguments: [String], home: URL) -> String? {
+    nonisolated static func runClaude(_ arguments: [String], home: URL) -> String? {
         let places = [".local/bin/claude", ".claude/local/claude"].map { home.appendingPathComponent($0).path }
             + ["/opt/homebrew/bin/claude", "/usr/local/bin/claude"]
         let manual = "Run `claude " + arguments.joined(separator: " ") + "` in Terminal to finish."

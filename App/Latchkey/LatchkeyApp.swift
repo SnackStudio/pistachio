@@ -1464,6 +1464,21 @@ final class AppModel {
 
     // MARK: settings
 
+    /// What "Remove Pistachio's Files…" would undo (Removal), plus Open at login when it's on.
+    func removalPlan() -> [Removal.Step] { Removal.plan(home: URL(fileURLWithPath: NSHomeDirectory()), tool: bundledTool) }
+
+    /// Takes the confirmed steps: Open at login off, Claude Code through its own command, the rest through Removal.
+    /// Returns what to tell you, or nil when everything was done.
+    func removeFiles(_ steps: [Removal.Step], login: Bool) async -> String? {
+        if login, let error = setOpensAtLogin(false) { return "Couldn't turn off Open at login: \(error)" }
+        let home = URL(fileURLWithPath: NSHomeDirectory())
+        return await Task.detached {
+            do { try Removal.perform(steps) } catch { return AgentSetup.message(for: error) }
+            if steps.contains(.claudeCodeServer) { return AgentsPage.runClaude(AgentSetup.claudeCodeRemoveArguments, home: home) }
+            return nil
+        }.value
+    }
+
     var opensAtLogin: Bool { SMAppService.mainApp.status == .enabled }
 
     func setOpensAtLogin(_ on: Bool) -> String? {

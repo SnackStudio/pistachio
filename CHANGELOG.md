@@ -32,6 +32,8 @@
 - The direct download installs updates when it quits: a found update downloads in the background, and Settings ›
   General has a switch to turn that off (#170).
 - An idle background run no longer holds up logout or shutdown; a request or approval in progress still does (#172).
+- **Remove Pistachio's Files…** in Settings › General undoes setup before you move the app to the Trash: Open at
+  login, the `pst` links, and Pistachio's entries and skills in your agents. Items stay in your keychain (#171).
 - Open at login starts Pistachio with only the menu bar icon, and a found update waits in the menu bar panel instead
   of opening a window while Pistachio runs in the background.
 - Added Generate to New Item and New Value for tokens and passwords: a random 43-character token or 24-character

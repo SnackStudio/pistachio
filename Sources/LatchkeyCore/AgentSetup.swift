@@ -89,6 +89,9 @@ public enum AgentSetup {
         ["mcp", "add", "--scope", "user", serverName, "--", tool.path, "mcp"]
     }
 
+    /// `claude` arguments that remove the server registered by `claudeCodeArguments`.
+    public static let claudeCodeRemoveArguments = ["mcp", "remove", "--scope", "user", serverName]
+
     /// Registers the server in the agent's file (all but Claude Code) and copies the skill where it reads one.
     public static func connect(_ agent: Agent, home: URL, tool: URL, skill: String) throws {
         if agent != .claudeCode, !hasServer(agent, home: home) {

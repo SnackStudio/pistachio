@@ -71,6 +71,10 @@ struct SettingsView: View {
     #if !LATCHKEY_APP_STORE
     @State private var checksForUpdates = false
     @State private var installsUpdates = false
+    @State private var removal: [Removal.Step] = []
+    @State private var removalLogin = false
+    @State private var confirmingRemoval = false
+    @State private var removalResult: String?
     #endif
 
     var body: some View {
@@ -135,6 +139,30 @@ struct SettingsView: View {
             Toggle("Keep running in the menu bar when I quit", isOn: $keepRunningFromDock)
             SettingsNote("When enabled, quitting from the Dock or with ⌘Q closes the window and leaves Pistachio in the menu bar for your commands and agents. Quit in the menu bar panel always exits the app.")
         }
+        #if !LATCHKEY_APP_STORE
+        Section("Remove Pistachio") {
+            Button("Remove Pistachio's Files…") {
+                removal = model.removalPlan()
+                removalLogin = model.opensAtLogin
+                removalResult = removal.isEmpty && !removalLogin ? "Nothing to remove: Pistachio hasn't changed anything outside the app." : nil
+                confirmingRemoval = removalResult == nil
+            }
+            if let removalResult { SettingsNote(removalResult) }
+            SettingsNote("Undoes what setup changed outside the app before you move it to the Trash: Open at login, the pst links, and Pistachio's entries and skills in your agents. Your items, their history and the access log stay in your keychain.")
+        }
+        .confirmationDialog("Remove Pistachio's files?", isPresented: $confirmingRemoval) {
+            Button("Remove", role: .destructive) {
+                let steps = removal, login = removalLogin
+                Task {
+                    removalResult = await model.removeFiles(steps, login: login) ?? "Done. You can move Pistachio to the Trash; your items are still in your keychain."
+                    atLogin = model.opensAtLogin
+                }
+            }
+        } message: {
+            let home = URL(fileURLWithPath: NSHomeDirectory())
+            Text(((removalLogin ? ["Turn off Open at login"] : []) + removal.map { $0.describe(home: home) }).joined(separator: "\n"))
+        }
+        #endif
     }
 
     @ViewBuilder private var privacy: some View {
