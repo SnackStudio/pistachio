@@ -32,6 +32,10 @@
 	<string>$(AppIdentifierPrefix)io.latchkey.shared</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2026 Snack Studio</string>
+	<key>SUAutomaticallyUpdate</key>
+	<true/>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
 	<key>SUEnableSystemProfiling</key>
 	<false/>
 	<key>SUFeedURL</key>
