@@ -29,6 +29,8 @@
 
 ### App
 
+- Review gains **Health**: credentials not used in 90 days, unchanged for 12 months, in no environment, and
+  environments naming missing items, all checked on this Mac and each adjustable in Settings › Privacy (#167).
 - The direct download installs updates when it quits: a found update downloads in the background, and Settings ›
   General has a switch to turn that off (#170).
 - An idle background run no longer holds up logout or shutdown; a request or approval in progress still does (#172).

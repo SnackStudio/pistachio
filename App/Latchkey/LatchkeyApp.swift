@@ -366,6 +366,22 @@ final class AppModel {
     @ObservationIgnored private var syncTimer: Timer?
     var items: [SecretInfo] = []
     var log: [Broker.LogEntry] = []
+    /// From the whole access log, read in the background (refreshHealth): when each item was last released, and when
+    /// the log begins. Review's credential checks use them.
+    var lastReleases: [String: Date] = [:]
+    var logStart: Date?
+    @ObservationIgnored private var healthReadAt: Date?
+
+    /// Reads the whole access log off the main thread, at most every ten minutes.
+    func refreshHealth() {
+        if let at = healthReadAt, Date().timeIntervalSince(at) < 600 { return }
+        healthReadAt = Date()
+        Task.detached { [weak self] in
+            let entries = Broker.readLog(limit: .max)
+            let last = CredentialHealth.lastReleases(entries), start = entries.first?.time
+            await MainActor.run { self?.lastReleases = last; self?.logStart = start }
+        }
+    }
     var grants: [Grant] = []
     /// The latest deletion of each item deleted in the last 30 days.
     var deleted: [Version] = []
@@ -654,6 +670,7 @@ final class AppModel {
             problem = problem?.hasPrefix("keychain") == true ? nil : problem
         } catch { problem = "\(error)" }
         log = Broker.readLog(limit: 300).reversed()
+        refreshHealth()
         grants = broker.grants.all()
         deleted = (try? broker.versions.deleted(existing: Set(items.map(\.name)))) ?? []
         links = (try? broker.remotes.all()) ?? []

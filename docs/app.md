@@ -47,10 +47,15 @@ access, move, delete. An environment's **Remote Locations…** opens from the Re
 
 Each is a list with the selected entry's detail on the right.
 
-- **Review** lists findings, filtered by **Access**, **Duplicates**, **Changes**, **Environment** or **Grants**: items
+- **Review** lists findings, filtered by **Access**, **Duplicates**, **Changes**, **Environment**, **Grants** or **Health**: items
   any program can read without approval, values changed since a push or not pushed yet, environment variables
   `pst env migrate` found that nobody has confirmed, and grants ending within a day. A finding's detail lists what it's
   about and the recommended action (**Require Approval…**, **Push…**, **Confirm All…**).
+- **Health** (Review) checks credentials on this Mac, from your items, environments and access log; nothing is sent
+  anywhere. It flags secrets nothing has read, filled, exported or pushed in 90 days (only once the access log goes
+  back that far), secrets unchanged for 12 months, items no environment uses (where environments are set up), and
+  environments that name items that no longer exist. **Settings › Privacy › Review** changes the periods or turns each
+  check off.
 - **Find Duplicates…** (Review) compares every secret's value inside Pistachio, with one Touch ID, and adds a finding
   for each group holding the same key, with the same advice as `pst duplicates`. A production key used elsewhere is
   flagged to be replaced; several names for one value in one environment offer **Keep One Item…**; identifiers saved
