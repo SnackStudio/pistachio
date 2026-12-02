@@ -26,14 +26,21 @@ public protocol SecretStore: AnyObject, Sendable {
     func values(_ names: [String]) throws -> [String: String]
     /// Creates or updates. A nil `value` keeps the stored value (and fails if there is none).
     /// Nil metadata keeps what is stored, or the default for a new item. `usedIn` paths are added to the
-    /// item's list, never replace it. An empty `service` clears it; so does an empty `fillSites`.
+    /// item's list, never replace it. An empty `service` clears it; so do an empty `fillSites`, `username` or `url`.
     func save(name: String, value: String?, kind: ItemKind?, agentSafe: Bool?, note: String?, usedIn: [String]?,
-              service: String?, fillSites: [String]?) throws
+              service: String?, fillSites: [String]?, username: String?, url: String?) throws
     /// True if something was removed.
     func remove(_ name: String) throws -> Bool
 }
 
 extension SecretStore {
+    /// Keeps the item's user name and URL.
+    public func save(name: String, value: String?, kind: ItemKind?, agentSafe: Bool?, note: String?, usedIn: [String]?,
+                     service: String?, fillSites: [String]?) throws {
+        try save(name: name, value: value, kind: kind, agentSafe: agentSafe, note: note, usedIn: usedIn, service: service,
+                 fillSites: fillSites, username: nil, url: nil)
+    }
+
     /// Keeps the item's fill sites.
     public func save(name: String, value: String?, kind: ItemKind?, agentSafe: Bool?, note: String?, usedIn: [String]?,
                      service: String?) throws {
@@ -107,6 +114,8 @@ public final class KeychainStore: SecretStore, @unchecked Sendable {
         var usedIn: [String]?
         var service: String?
         var fillSites: [String]?
+        var username: String?
+        var url: String?
     }
 
     func query(_ name: String? = nil, service: String? = nil) -> [String: Any] {
@@ -142,7 +151,9 @@ public final class KeychainStore: SecretStore, @unchecked Sendable {
                               updatedAt: row[kSecAttrModificationDate as String] as? Date ?? .distantPast,
                               usedIn: meta?.usedIn,
                               service: meta?.service,
-                              fillSites: meta?.fillSites)
+                              fillSites: meta?.fillSites,
+                              username: meta?.username,
+                              url: meta?.url)
         }.sorted { $0.name < $1.name }
     }
 
@@ -162,7 +173,7 @@ public final class KeychainStore: SecretStore, @unchecked Sendable {
     }
 
     public func save(name: String, value: String?, kind: ItemKind?, agentSafe: Bool?, note: String?, usedIn: [String]?,
-                     service: String?, fillSites: [String]?) throws {
+                     service: String?, fillSites: [String]?, username: String?, url: String?) throws {
         guard Wire.isValidName(name) else { throw StoreError.badName(name) }
         let existing = try list().first { $0.name == name }
         if existing == nil && value == nil { throw StoreError.notFound(name) }
@@ -170,7 +181,9 @@ public final class KeychainStore: SecretStore, @unchecked Sendable {
         let meta = Meta(kind: kind ?? existing?.kind ?? .token, agentSafe: agentSafe ?? existing?.agentSafe ?? false,
                         usedIn: paths.isEmpty ? nil : paths,
                         service: StoreSupport.service(service, existing?.service),
-                        fillSites: StoreSupport.fillSites(fillSites, existing?.fillSites))
+                        fillSites: StoreSupport.fillSites(fillSites, existing?.fillSites),
+                        username: StoreSupport.service(username, existing?.username),
+                        url: StoreSupport.service(url, existing?.url))
         var attrs: [String: Any] = [
             kSecAttrGeneric as String: try JSONEncoder().encode(meta),
             kSecAttrComment as String: note ?? existing?.note ?? "",
@@ -223,7 +236,7 @@ public final class MemoryStore: SecretStore, @unchecked Sendable {
     }
 
     public func save(name: String, value: String?, kind: ItemKind?, agentSafe: Bool?, note: String?, usedIn: [String]?,
-                     service: String?, fillSites: [String]?) throws {
+                     service: String?, fillSites: [String]?, username: String?, url: String?) throws {
         guard Wire.isValidName(name) else { throw StoreError.badName(name) }
         try lock.withLock {
             let old = items[name]
@@ -234,7 +247,9 @@ public final class MemoryStore: SecretStore, @unchecked Sendable {
                                   note: note ?? old?.info.note ?? "", updatedAt: Date(),
                                   usedIn: paths.isEmpty ? nil : paths,
                                   service: StoreSupport.service(service, old?.info.service),
-                                  fillSites: StoreSupport.fillSites(fillSites, old?.info.fillSites))
+                                  fillSites: StoreSupport.fillSites(fillSites, old?.info.fillSites),
+                                  username: StoreSupport.service(username, old?.info.username),
+                                  url: StoreSupport.service(url, old?.info.url))
             items[name] = (info, v)
         }
     }
@@ -251,7 +266,7 @@ enum StoreSupport {
         return new.isEmpty ? nil : new
     }
 
-    /// Nil keeps the stored service; an empty string clears it.
+    /// Nil keeps the stored text (a service, a user name, a URL); an empty string clears it.
     static func service(_ new: String?, _ old: String?) -> String? {
         guard let new else { return old }
         let t = new.trimmingCharacters(in: .whitespaces)

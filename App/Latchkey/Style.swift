@@ -4,17 +4,42 @@ import SwiftUI
 // The pieces every window and sheet is built from: a tinted icon tile, a sheet's header and footer, a card of rows, and
 // a sidebar row. Plain system backgrounds throughout; colour comes from the tiles and the selection.
 
-/// A rounded square in a colour, with a symbol on it.
+/// A rounded square in a colour, with a symbol on it. The colour is the style guide's muted tone for the given system
+/// colour, the same in light and dark, under a dark glyph, so tiles sit quietly on the olive canvas.
 struct IconTile: View {
     let symbol: String
     var tint: Color = .blue
     var size: CGFloat = 32
 
     var body: some View {
+        let fill = Self.tone(tint)
         RoundedRectangle(cornerRadius: size * 0.24, style: .continuous)
-            .fill(tint.gradient)
+            .fill(LinearGradient(colors: [fill, fill.mix(with: .black, by: 0.12)], startPoint: .top, endPoint: .bottom))
             .frame(width: size, height: size)
-            .overlay(Image(systemName: symbol).font(.system(size: size * 0.45, weight: .semibold)).foregroundStyle(.white))
+            .overlay(Image(systemName: symbol).font(.system(size: size * 0.45, weight: .semibold)).foregroundStyle(Self.ink))
+    }
+
+    /// The style guide's On accent colour.
+    static let ink = hex(0x17200D)
+
+    static func tone(_ tint: Color) -> Color {
+        switch tint {
+        case .blue: return hex(0x7FB2FF)
+        case .indigo: return hex(0x9AA8FF)
+        case .yellow: return hex(0xF2BE5C)
+        case .orange: return hex(0xF0A35E)
+        case .purple, .pink: return hex(0xF29AAE)
+        case .red: return hex(0xF2958E)
+        case .green, .mint: return hex(0x7FD8C4)
+        case .teal, .cyan: return hex(0x8FD0E8)
+        case .brown: return hex(0xDCC79A)
+        case .gray, .secondary: return hex(0xC1C7BD)
+        default: return tint
+        }
+    }
+
+    private static func hex(_ h: UInt32) -> Color {
+        Color(red: Double((h >> 16) & 0xff) / 255, green: Double((h >> 8) & 0xff) / 255, blue: Double(h & 0xff) / 255)
     }
 }
 
@@ -96,6 +121,8 @@ struct ItemType {
         case .password: self.init("Password", "lock.fill", .yellow)
         case .token where name.hasSuffix("API_KEY") || name.hasSuffix("_KEY"): self.init("API Key", "chevron.left.forwardslash.chevron.right", .indigo)
         case .token: self.init("Token", "key.fill", .blue)
+        case .login: self.init("Login", "person.badge.key.fill", .green)
+        case .note: self.init("Note", "note.text", .brown)
         }
     }
 

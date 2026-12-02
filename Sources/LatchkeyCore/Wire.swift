@@ -6,8 +6,13 @@ public enum ItemKind: String, Codable, CaseIterable, Sendable {
     case password   // password or connection string: one line, masked
     case key        // key material: SSH, GPG, .p8, .pem. Multi-line, masked
     case value      // not secret: IP address, host name, account id. Not masked
+    case login      // a sign-in: the password is the value, masked; username and URL are kept with it, not secret
+    case note       // secret text: recovery codes, setup notes. Multi-line, masked
 
     public var isSecret: Bool { self != .value }
+
+    /// Key material and notes span lines; the rest are one line.
+    public var isMultiline: Bool { self == .key || self == .note }
 
     public var label: String {
         switch self {
@@ -15,6 +20,8 @@ public enum ItemKind: String, Codable, CaseIterable, Sendable {
         case .password: return "Password"
         case .key: return "Key file"
         case .value: return "Plain value"
+        case .login: return "Login"
+        case .note: return "Note"
         }
     }
 }
@@ -100,10 +107,14 @@ public struct SecretInfo: Codable, Identifiable, Hashable, Sendable {
     /// The only sites Latchkey for Safari may fill it on (host names). Nil: its service's own site and the deployment
     /// platforms (see `Services.mayFill`).
     public var fillSites: [String]?
+    /// A login's user name and sign-in page. Not secret: they're listed without approval, like the note.
+    public var username: String?
+    public var url: String?
     public var id: String { name }
 
     public init(name: String, kind: ItemKind = .token, agentSafe: Bool, note: String, updatedAt: Date,
-                usedIn: [String]? = nil, service: String? = nil, fillSites: [String]? = nil) {
+                usedIn: [String]? = nil, service: String? = nil, fillSites: [String]? = nil,
+                username: String? = nil, url: String? = nil) {
         self.name = name
         self.kind = kind
         self.agentSafe = agentSafe
@@ -112,6 +123,8 @@ public struct SecretInfo: Codable, Identifiable, Hashable, Sendable {
         self.usedIn = usedIn
         self.service = service
         self.fillSites = fillSites
+        self.username = username
+        self.url = url
     }
 
     public var ref: ItemID { ItemID(name) ?? ItemID(name: name) }
@@ -176,6 +189,8 @@ public struct Request: Codable, Sendable {
                                      // it to the extension. Shown in the approval; for fill, the site it may go to.
     public var logLimit: Int?  // log: bounded number of entries from the serving broker's own log
     public var fillSites: [String]?  // update: the only sites an item may be filled on; [] goes back to the default
+    public var username: String?     // set, update: a login's user name ("" clears it)
+    public var url: String?          // set, update: a login's sign-in page ("" clears it)
     public var environments: [EnvironmentRecord]? // import, environment-set: variables to set; environment-add:
                                      // variables to add where missing
     public var unset: [String]?      // environment-set: variables to remove
@@ -194,8 +209,11 @@ public struct Request: Codable, Sendable {
                 only: [String]? = nil, origin: String? = nil, session: Bool? = nil, commands: [[String]]? = nil,
                 uses: Int? = nil, intended: [String]? = nil, remote: RemoteClaim? = nil, page: String? = nil,
                 fillSites: [String]? = nil, environments: [EnvironmentRecord]? = nil, unset: [String]? = nil,
-                confirm: [String]? = nil, destination: String? = nil, clipboard: Bool? = nil, clearAfter: Int? = nil, origins: [String]? = nil, logLimit: Int? = nil, into: String? = nil) {
+                confirm: [String]? = nil, destination: String? = nil, clipboard: Bool? = nil, clearAfter: Int? = nil, origins: [String]? = nil, logLimit: Int? = nil, into: String? = nil,
+                username: String? = nil, url: String? = nil) {
         self.into = into
+        self.username = username
+        self.url = url
         self.logLimit = logLimit
         self.op = op
         self.names = names

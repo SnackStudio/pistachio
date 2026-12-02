@@ -90,9 +90,10 @@ value soon stops working. The long-lived key never reaches COMMAND. No AWS CLI i
 pst run --aws-role arn:aws:iam::123456789012:role/dev --aws-for 1h --env shop/development -- terraform plan
 ```
 
-### `pst get ID`
+### `pst get ID [--username | --url]`
 
-Prints one value. Asks unless the item is agent-safe or covered by a grant.
+Prints one value. Asks unless the item is agent-safe or covered by a grant. `--username` and `--url` print a login's
+user name or sign-in URL instead; they aren't secret, so they come from the item list without asking.
 
 ## Items
 
@@ -101,24 +102,36 @@ Prints one value. Asks unless the item is agent-safe or covered by a grant.
 IDs grouped by project and environment, with kind, service, whether agents may read them, and the note. `--json` prints
 the same as JSON. Never values.
 
-### `pst set ID [--kind KIND] [--generate [--length N]] [--agent-safe] [--note TEXT] [--service NAME]`
+### `pst set ID [--kind KIND] [--username NAME] [--url URL] [--generate [--length N]] [--agent-safe] [--note TEXT] [--service NAME]`
 
 Adds or changes an item. The value is read from standard input, or prompted for (hidden) in a terminal. Kinds:
-`token`, `password`, `key`, `value`. Asks for approval. Replacing a value keeps the old one as a version.
+`token`, `password`, `key`, `value`, `login`, `note`. Asks for approval. Replacing a value keeps the old one as a
+version.
+
+A `login` is a sign-in: its value is the password, and `--username` and `--url` keep the user name and sign-in page
+with it (either one makes a new item a login). They aren't secret: `pst list --json` shows them, and `pst get ID
+--username` prints one. Pistachio for Safari fills a login only on its sign-in URL's site, and fills the user name too.
+In an env file, reference the password as `pistachio://ID` and write the user name as a plain setting. A `note` is
+secret text over several lines, such as recovery codes; pipe it in on standard input.
+
+```bash
+pst set shop/production/ADMIN --username admin@example.com --url https://shop.example.com/login --generate
+```
 
 `--generate` makes a random value instead, for secrets you create yourself (a database password, a webhook or session
 signing secret), and doesn't print it; read it later with `pst get` or reference it with `pistachio://ID`. A password
-is 24 characters with at least one upper-case letter, lower-case letter, digit and symbol; a token (`--kind token`) is
-43 base64url characters. `--length` sets 8 to 128 characters. Symbols leave out anything a shell, an env file or a URL
-would need quoted, so a generated password can go into a connection string as is. Keys and plain values can't be
+is 24 characters (a login's too) with at least one upper-case letter, lower-case letter, digit and symbol; a token
+(`--kind token`) is 43 base64url characters. `--length` sets 8 to 128 characters. Symbols leave out anything a shell, an env file or a URL
+would need quoted, so a generated password can go into a connection string as is. Keys, notes and plain values can't be
 generated. A new item is a password unless `--kind` says otherwise; an existing one keeps its kind.
 
-### `pst update IDS|PATTERN... [--agent-safe yes|no] [--kind KIND] [--service NAME] [--note TEXT] [--fill-sites HOSTS]`
+### `pst update IDS|PATTERN... [--agent-safe yes|no] [--kind KIND] [--service NAME] [--note TEXT] [--username NAME] [--url URL] [--fill-sites HOSTS]`
 
-Changes settings on many items with one approval. Values are untouched. `--service ""` clears the service.
+Changes settings on many items with one approval. Values are untouched. `--service ""` clears the service; so do
+`--username ""` and `--url ""` for a login's user name and sign-in URL.
 `--fill-sites vercel.com,app.netlify.com` sets the only sites Pistachio for Safari may fill the items on (each covers
-its subdomains; up to 20); `--fill-sites ""` goes back to the default, the item's service's own key page host and
-the deployment platforms' dashboards.
+its subdomains; up to 20); `--fill-sites ""` goes back to the default: for a login, its sign-in URL's host; otherwise
+the item's service's own key page host and the deployment platforms' dashboards.
 
 ### `pst rm IDS|PATTERN...`
 

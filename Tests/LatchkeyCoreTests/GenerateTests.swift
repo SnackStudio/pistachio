@@ -23,6 +23,12 @@ final class GenerateTests: XCTestCase {
         }
     }
 
+    func testLoginGetsAPassword() throws {
+        let p = try Generate.value(.login)
+        XCTAssertEqual(p.count, 24)
+        XCTAssertTrue(p.contains(where: Generate.symbols.contains))
+    }
+
     func testTokenUsesBase64URLAlphabet() throws {
         let t = try Generate.value(.token)
         XCTAssertEqual(t.count, 43)
@@ -37,6 +43,7 @@ final class GenerateTests: XCTestCase {
     func testRefusesKeysPlainValuesAndBadLengths() {
         XCTAssertThrowsError(try Generate.value(.key)) { XCTAssertEqual($0 as? Generate.Failure, .kind(.key)) }
         XCTAssertThrowsError(try Generate.value(.value)) { XCTAssertEqual($0 as? Generate.Failure, .kind(.value)) }
+        XCTAssertThrowsError(try Generate.value(.note)) { XCTAssertEqual($0 as? Generate.Failure, .kind(.note)) }
         XCTAssertThrowsError(try Generate.value(.password, length: 7)) { XCTAssertEqual($0 as? Generate.Failure, .length(7)) }
         XCTAssertThrowsError(try Generate.value(.token, length: 129)) { XCTAssertEqual($0 as? Generate.Failure, .length(129)) }
     }

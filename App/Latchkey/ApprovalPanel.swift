@@ -497,14 +497,14 @@ struct ApprovalView: View {
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(.quaternary.opacity(0.5)))
     }
 
-    /// The type's symbol in its tint; a neutral one when the item can't be told.
+    /// The type's tile; a neutral symbol when the item can't be told.
     @ViewBuilder
     private func itemIcon(_ item: SecretInfo?) -> some View {
         if let item {
             let type = ItemType(item)
-            Image(systemName: type.symbol).foregroundStyle(type.tint).frame(width: 18)
+            IconTile(symbol: type.symbol, tint: type.tint, size: 20)
         } else {
-            Image(systemName: "square.dashed").foregroundStyle(.secondary).frame(width: 18)
+            Image(systemName: "square.dashed").foregroundStyle(.secondary).frame(width: 20)
         }
     }
 

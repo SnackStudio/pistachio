@@ -290,6 +290,7 @@ public final class Broker: @unchecked Sendable {
     func set(_ req: Request, peer: PeerInfo) throws -> Response {
         guard let name = req.names?.first, req.names?.count == 1 else { return Response(ok: false, error: "set takes one name") }
         guard Wire.isValidName(name) else { throw StoreError.badName(name) }
+        if let e = Services.loginURLProblem(req.url) { return Response(ok: false, error: e) }
         let current = try store.info(name)
         let isNew = current == nil
         var what = isNew ? "add \(name)" : req.value == nil ? "change the settings of \(name)" : "change \(name)"
@@ -300,7 +301,7 @@ public final class Broker: @unchecked Sendable {
         }
         if !isNew, let value = req.value { try keepCurrent(name, reason: .changed, by: Self.who(peer), unlessEqualTo: value) }
         try store.save(name: name, value: req.value, kind: req.kind, agentSafe: req.agentSafe, note: req.note, usedIn: nil,
-                       service: req.service)
+                       service: req.service, fillSites: nil, username: req.username, url: req.url)
         if isNew { try addToOwnEnvironment([name]) }
         pruneVersions()
         log("set", [name], "approved", peer, req)
@@ -376,9 +377,11 @@ public final class Broker: @unchecked Sendable {
     func update(_ req: Request, peer: PeerInfo) throws -> Response {
         let names = Array(Set(req.names ?? [])).sorted()
         guard !names.isEmpty else { return Response(ok: false, error: "no names given") }
-        guard req.agentSafe != nil || req.kind != nil || req.service != nil || req.note != nil || req.fillSites != nil else {
-            return Response(ok: false, error: "nothing to change: give agent-safe, kind, service, note or fill sites")
+        guard req.agentSafe != nil || req.kind != nil || req.service != nil || req.note != nil || req.fillSites != nil
+                || req.username != nil || req.url != nil else {
+            return Response(ok: false, error: "nothing to change: give agent-safe, kind, service, note, fill sites, user name or URL")
         }
+        if let e = Services.loginURLProblem(req.url) { return Response(ok: false, error: e) }
         var sites: [String]?
         if let given = req.fillSites {
             switch Services.fillSites(given) {
@@ -394,6 +397,8 @@ public final class Broker: @unchecked Sendable {
         if let k = req.kind { changes.append("set the kind to \(k.label.lowercased()) for") }
         if let s = req.service { changes.append(s.isEmpty ? "clear the service of" : "set the service to \(s) for") }
         if req.note != nil { changes.append("change the note of") }
+        if let u = req.username { changes.append(u.isEmpty ? "clear the user name of" : "set the user name to \(u) for") }
+        if let u = req.url { changes.append(u.isEmpty ? "clear the URL of" : "set the URL to \(u) for") }
         if let s = sites { changes.append(s.isEmpty ? "let Safari fill on the default sites" : "let Safari fill only on \(s.joined(separator: ", "))") }
         let reason = "\(changes.joined(separator: " and ")) \(names.count == 1 ? names[0] : Self.count(names)), asked by \(Self.who(peer))"
         guard try ask(.change, names, peer, req, reason).allowed else {
@@ -402,7 +407,7 @@ public final class Broker: @unchecked Sendable {
         }
         for name in names {
             try store.save(name: name, value: nil, kind: req.kind, agentSafe: req.agentSafe, note: req.note, usedIn: nil,
-                           service: req.service, fillSites: sites)
+                           service: req.service, fillSites: sites, username: req.username, url: req.url)
         }
         log("update", names, sites.map { "approved (fill sites: \($0.isEmpty ? "default" : $0.joined(separator: ", ")))" } ?? "approved", peer, req)
         return Response(ok: true)
@@ -562,7 +567,8 @@ public final class Broker: @unchecked Sendable {
             do {
                 guard let value = values[id] else { throw StoreError.notFound(id) }
                 try store.save(name: to, value: value, kind: info.kind, agentSafe: info.agentSafe, note: info.note,
-                               usedIn: info.usedIn, service: info.service ?? "", fillSites: info.fillSites ?? [])
+                               usedIn: info.usedIn, service: info.service ?? "", fillSites: info.fillSites ?? [],
+                               username: info.username ?? "", url: info.url ?? "")
                 _ = try store.remove(id)
                 try versions.rename(from: id, to: to)
                 done[id] = to
@@ -980,7 +986,7 @@ public final class Broker: @unchecked Sendable {
             try store.save(name: v.item, value: value, kind: nil, agentSafe: nil, note: nil, usedIn: nil, service: nil, fillSites: nil)
         } else {
             try store.save(name: v.item, value: value, kind: v.kind, agentSafe: v.agentSafe, note: v.note, usedIn: v.usedIn,
-                           service: v.service ?? "", fillSites: v.fillSites ?? [])
+                           service: v.service ?? "", fillSites: v.fillSites ?? [], username: v.username ?? "", url: v.url ?? "")
         }
         log("restore", [v.item], "approved (value from \(when))", peer, req)
         pruneVersions()
