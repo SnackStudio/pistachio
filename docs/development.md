@@ -165,6 +165,15 @@ Use `--settings general|privacy|storage|developer|membership|about --part settin
 Native sidebar materials may be absent from an off-screen full-window capture; `--part sidebar` renders that
 component independently. These previews do not exercise real App Store purchases or login-item registration.
 
+## Third-party code
+
+The app links one outside package: Sparkle, for the direct download's updates (the App Store build leaves it out). Its
+license, with the notices for the code Sparkle bundles, ships inside the app as `App/Latchkey/ThirdPartyNotices.txt` and
+shows under **Settings › About › Third-Party Notices…**. Adding or upgrading a package means adding or replacing its
+section there, copying the package's own license file unchanged; `scripts/tests/test_third_party_notices.py` fails
+until every package pinned in `App/project.yml` has a section for its version. The Swift package itself has no
+outside dependencies, and the extensions' JavaScript is Pistachio's own.
+
 ## Service icons
 
 The sidebar's service icons are in `App/Latchkey/Assets.xcassets/ServiceIcons`, one image set per service, named as
