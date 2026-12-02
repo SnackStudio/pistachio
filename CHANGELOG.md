@@ -54,6 +54,13 @@
 - Sized the Pistachio menu bar symbol to 14 points while retaining Key at 18 points. Both icon choices persist
   locally, and Key’s Dock tile uses native canvas margins.
 
+### CLI
+
+- The signed `pst` works with App Store and TestFlight copies of Pistachio, which Apple re-signs without the team
+  in the certificate; the team is checked from the app's sealed application identifier instead. With duplicate copies
+  installed, every copy is checked, unverified ones are ignored, and a TestFlight copy and a direct download are told
+  apart by which broker answers with the app's signature; both or neither stops with a message.
+
 ### Command names
 
 - Added `pst` as the preferred short command alongside `pistachio`. App/development installers, Homebrew,

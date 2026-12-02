@@ -18,6 +18,23 @@ final class BrokerEndpointTests: XCTestCase {
         XCTAssertThrowsError(try select(["LATCHKEY_BROKER": "typo"]))
     }
 
+    func testDuplicateCopiesAreResolvedByTheRunningVerifiedBrokerOrRefused() throws {
+        func kind(_ verified: Set<BrokerEndpoint.InstalledKind>, running: Set<BrokerEndpoint.InstalledKind>) throws -> BrokerEndpoint.InstalledKind {
+            try BrokerEndpoint.installedKind(verified: verified) { running.contains($0) }
+        }
+        XCTAssertEqual(try kind([], running: [.store]), .direct, "no verified copy: the direct socket, still authenticated")
+        XCTAssertEqual(try kind([.store], running: []), .store)
+        XCTAssertEqual(try kind([.direct], running: [.store]), .direct, "an unverified running copy never wins")
+        XCTAssertEqual(try kind([.store, .direct], running: [.store]), .store)
+        XCTAssertEqual(try kind([.store, .direct], running: [.direct]), .direct)
+        XCTAssertThrowsError(try kind([.store, .direct], running: [.store, .direct])) {
+            XCTAssertEqual($0 as? BrokerEndpoint.DiscoveryError, .bothRunning)
+        }
+        XCTAssertThrowsError(try kind([.store, .direct], running: [])) {
+            XCTAssertEqual($0 as? BrokerEndpoint.DiscoveryError, .neitherRunning)
+        }
+    }
+
     func testForwardingIsExplicitAndCannotDisableLocalAuthentication() throws {
         let ssh = ["LATCHKEY_SOCKET": "/ssh/forward.sock"]
         XCTAssertEqual(try select(ssh).authentication, .sshForward)

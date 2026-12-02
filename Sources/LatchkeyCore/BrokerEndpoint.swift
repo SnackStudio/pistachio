@@ -31,6 +31,32 @@ public struct BrokerEndpoint: Equatable, Sendable {
     /// through FileManager's App Group API, never by assuming its sandbox home is the user's home.
     public static func appStorePath(container: URL) -> String { container.appendingPathComponent("cli.sock").path }
 
+    /// The two kinds of the app a Mac can have installed, even both at once (a direct download and a TestFlight build).
+    public enum InstalledKind: Hashable, Sendable { case store, direct }
+
+    public enum DiscoveryError: Error, LocalizedError, Equatable {
+        case bothRunning, neitherRunning
+        public var errorDescription: String? {
+            switch self {
+            case .bothRunning:
+                return "Two copies of Pistachio are running, an App Store or TestFlight one and a direct download, so the tool won't guess which to use. Quit one, or set PISTACHIO_BROKER to app-store or direct."
+            case .neitherRunning:
+                return "Pistachio isn't running. Two copies are installed, an App Store or TestFlight one and a direct download; open the one you use, or set PISTACHIO_BROKER to app-store or direct."
+            }
+        }
+    }
+
+    /// Which kind to talk to when PISTACHIO_BROKER is auto. `verified` holds only the installed copies whose signature
+    /// passed `CodeIdentity.application`; any other copy is never consulted. With one kind installed that's the
+    /// answer; with both, the one whose broker answers on its socket with the app's signature (`running`), and
+    /// neither or both is an error rather than a guess.
+    public static func installedKind(verified: Set<InstalledKind>, running: (InstalledKind) -> Bool) throws -> InstalledKind {
+        guard verified.count > 1 else { return verified.first ?? .direct }
+        let live = verified.filter(running)
+        if live.count == 1, let only = live.first { return only }
+        throw live.isEmpty ? DiscoveryError.neitherRunning : DiscoveryError.bothRunning
+    }
+
     public static func select(environment: [String: String], team: String?, installedAppIsStore: Bool,
                               home: URL, directPath: String) throws -> Self {
         let channel = Setting.value("BROKER", in: environment) ?? "auto"
