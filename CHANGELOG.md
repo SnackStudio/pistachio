@@ -39,6 +39,8 @@
 - Connecting Claude Code or Codex no longer fails with a permission error when its `pistachio` skill folder was
   created without list permission; the folder is made `rwxr-xr-x` and repaired if needed, and a failure reads as a
   sentence naming the file.
+- Pistachio no longer needs to be left running. When `pst`, an agent or the browser helper starts it, it runs in
+  the background with no window or Dock icon and quits after five idle minutes; opening it yourself keeps it open.
 - Clicking the menu bar icon shows the panel, with **Open Pistachio** at the top, search ready to type in, copy
   reference and copy value on each item, active grants with **End**, and recent activity. Right-click shows a short
   menu. Opening the app again while its window is closed brings the window back.

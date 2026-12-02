@@ -229,6 +229,7 @@ func launchApp() -> Bool {
     config.activates = false
     config.hides = true
     config.addsToRecentItems = false
+    config.arguments = [BackgroundLaunch.argument]
     let done = DispatchSemaphore(value: 0)
     NSWorkspace.shared.openApplication(at: url, configuration: config) { _, _ in done.signal() }
     _ = done.wait(timeout: .now() + 10)

@@ -1581,9 +1581,17 @@ public final class Broker: @unchecked Sendable {
 
     /// `handle`, limited to what a gate allows.
     public func handle(_ req: Request, peer: PeerInfo, gate: Gate?) -> Response {
+        activity.withLock { lastRequest = Date() }
+        defer { activity.withLock { lastRequest = Date() } }
         if let gate, !gate.ops.contains(req.op) { return Response(ok: false, error: "\(req.op) isn't available here") }
         return handle(req, peer: peer)
     }
+
+    private let activity = NSLock()
+    private var lastRequest = Date()
+    /// When a request on one of the broker's sockets last started or finished (or when the broker was made). The app
+    /// uses it to quit when it was started only to answer requests and none have come for a while.
+    public var lastRequestAt: Date { activity.withLock { lastRequest } }
 
     public func serve(socketPath requestedPath: String? = nil, gate: Gate? = nil) throws -> Never {
         let socketPath = requestedPath ?? self.socketPath
