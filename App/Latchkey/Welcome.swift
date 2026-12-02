@@ -553,7 +553,7 @@ private struct AgentsPage: View {
                 try AgentSetup.connect(agent, home: home, tool: tool, skill: skill)
                 if agent == .claudeCode { failure = Self.runClaude(AgentSetup.claudeCodeArguments(tool: tool), home: home) }
             } catch {
-                failure = "\(error)"
+                failure = AgentSetup.message(for: error)
             }
             await MainActor.run {
                 working.remove(agent)
