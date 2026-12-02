@@ -1582,7 +1582,13 @@ public final class Broker: @unchecked Sendable {
     /// `handle`, limited to what a gate allows.
     public func handle(_ req: Request, peer: PeerInfo, gate: Gate?) -> Response {
         activity.withLock { lastRequest = Date() }
-        defer { activity.withLock { lastRequest = Date() } }
+        // While a request is answered (an approval may be showing, a value may be written) the process must not be
+        // ended without notice. The calls are counted, so concurrent requests nest.
+        ProcessInfo.processInfo.disableSuddenTermination()
+        defer {
+            ProcessInfo.processInfo.enableSuddenTermination()
+            activity.withLock { lastRequest = Date() }
+        }
         if let gate, !gate.ops.contains(req.op) { return Response(ok: false, error: "\(req.op) isn't available here") }
         return handle(req, peer: peer)
     }

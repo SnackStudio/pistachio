@@ -31,6 +31,7 @@
 
 - The direct download installs updates when it quits: a found update downloads in the background, and Settings ›
   General has a switch to turn that off (#170).
+- An idle background run no longer holds up logout or shutdown; a request or approval in progress still does (#172).
 - Open at login starts Pistachio with only the menu bar icon, and a found update waits in the menu bar panel instead
   of opening a window while Pistachio runs in the background.
 - Added Generate to New Item and New Value for tokens and passwords: a random 43-character token or 24-character

@@ -216,7 +216,7 @@ isn't running, it starts in the background: no window and no Dock icon, just the
 as usual. A run started that way quits after five minutes with no requests and nothing of it on screen. Opening the
 app yourself (the menu bar's **Open Pistachio**, the Dock, Finder, Spotlight or Launchpad) makes it an ordinary run
 that stays until you quit it. **Open at login** still helps scheduled jobs that run before anything else has started
-it; a run started at login also shows only the menu bar icon, and stays running.
+it; a run started at login also shows only the menu bar icon, and stays running. While a background run has nothing in progress, macOS may end it at once when you log out or shut down; it never does that while a request or approval is being handled.
 
 In the direct download, an update that a scheduled check finds while Pistachio is running in the background shows in
 the menu bar panel as **Pistachio VERSION is available**, with **Update…**, instead of a window taking focus.
