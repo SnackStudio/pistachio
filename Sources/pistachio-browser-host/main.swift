@@ -32,7 +32,9 @@ func answer() -> [String: Any] {
         if NSRunningApplication.runningApplications(withBundleIdentifier: CodeIdentity.appIdentifier).isEmpty {
             let configuration = NSWorkspace.OpenConfiguration()
             configuration.activates = false
+            configuration.hides = true
             configuration.addsToRecentItems = false
+            configuration.arguments = [BackgroundLaunch.argument]
             let done = DispatchSemaphore(value: 0)
             NSWorkspace.shared.openApplication(at: app, configuration: configuration) { _, _ in done.signal() }
             _ = done.wait(timeout: .now() + 10)

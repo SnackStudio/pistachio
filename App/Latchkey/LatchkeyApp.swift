@@ -75,7 +75,7 @@ struct LatchkeyApp: App {
                 .paletteTint()
                 .frame(minWidth: 860, minHeight: 520)
                 // In the Dock while the window is open; closing it (or quitting from the Dock) leaves the menu bar icon.
-                .onAppear { NSApp.setActivationPolicy(.regular) }
+                .onAppear { if !AppModel.startedForRequest { NSApp.setActivationPolicy(.regular) } }
                 // The window opens on every launch, so this puts the menu bar icon up once (MenuBarItem).
                 .modifier(InstallsMenuBarItem(model: model))
                 .onDisappear { NSApp.setActivationPolicy(.accessory) }
@@ -149,6 +149,7 @@ private struct InstallsMenuBarItem: ViewModifier {
     let model: AppModel
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.dismissWindow) private var dismissWindow
     func body(content: Content) -> some View {
         content.onAppear {
             model.openSettingsWindow = { openSettings(); NSApp.activate() }
@@ -159,6 +160,13 @@ private struct InstallsMenuBarItem: ViewModifier {
             #endif
             MenuBarItem.install(model, openWindow: openWindow)
             AppBranding.apply()
+            // Started only to answer a request: the window that every launch presents goes away again at once (the
+            // app was started hidden, so it isn't seen), leaving the menu bar icon, and the run quits once idle.
+            if AppModel.startedForRequest {
+                DispatchQueue.main.async { dismissWindow(id: "main") }
+                model.quitWhenIdle()
+                return
+            }
             // The welcome on a new Mac, else What's New once after each update. A Mac with items already in Pistachio
             // was using an earlier version, even one that didn't record which. needsWelcome reads the recorded version,
             // so it goes first.
@@ -372,6 +380,28 @@ final class AppModel {
     func openSettings(_ section: SettingsSection? = nil) {
         if let section { settingsSection = section }
         openSettingsWindow()
+    }
+
+    /// This run was started by the tool or the browser helper to answer a request (`BackgroundLaunch`), and you haven't
+    /// opened the window since. Opening it from the menu bar, the Dock, Finder or Spotlight clears it.
+    static var startedForRequest = CommandLine.arguments.contains(BackgroundLaunch.argument)
+    @ObservationIgnored private var idleTimer: Timer?
+
+    /// Quits a run started for a request once nothing of it is on screen and no request has come for a while.
+    func quitWhenIdle() {
+        guard idleTimer == nil else { return }
+        idleTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                // The status item's own window can't become key; a window, the approval panel or an open menu bar
+                // panel can.
+                let shown = NSApp.windows.contains { $0.isVisible && $0.canBecomeKey }
+                guard BackgroundLaunch.shouldQuit(forRequest: Self.startedForRequest, somethingShown: shown,
+                                                  lastRequest: self.broker.lastRequestAt) else { return }
+                AppDelegate.quitting = true
+                NSApp.terminate(nil)
+            }
+        }
     }
 
     /// The window and menu bar panel show a lock screen instead of items until Touch ID or the Mac password. Requests

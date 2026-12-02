@@ -29,6 +29,8 @@
 
 ### App
 
+- Pistachio no longer needs to be left running. When `pst`, an agent or the browser helper starts it, it runs in
+  the background with no window or Dock icon and quits after five idle minutes; opening it yourself keeps it open.
 - Clicking the menu bar icon shows the panel, with **Open Pistachio** at the top, search ready to type in, copy
   reference and copy value on each item, active grants with **End**, and recent activity. Right-click shows a short
   menu. Opening the app again while its window is closed brings the window back.

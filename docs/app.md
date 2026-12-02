@@ -211,6 +211,13 @@ working; so does quitting from the Dock or with **⌘Q** while **Keep running in
 default in the direct download). **Open Pistachio** in the panel or the menu, or opening the app again from Finder,
 Spotlight or Launchpad, brings the window and the Dock icon back. To quit for real, use **Quit** in the menu bar panel.
 
+Pistachio doesn't have to be left running. When the command-line tool, an agent or the browser helper needs it and it
+isn't running, it starts in the background: no window and no Dock icon, just the menu bar icon, and approvals appear
+as usual. A run started that way quits after five minutes with no requests and nothing of it on screen. Opening the
+app yourself (the menu bar's **Open Pistachio**, the Dock, Finder, Spotlight or Launchpad) makes it an ordinary run
+that stays until you quit it. **Open at login** still helps scheduled jobs that run before anything else has started
+it.
+
 ## The Help menu
 
 **Help** has **Pistachio Help** (the support page), **Privacy Policy**, **Terms of Use** and **Report a Security

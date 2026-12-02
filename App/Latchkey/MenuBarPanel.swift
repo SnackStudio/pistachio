@@ -14,7 +14,7 @@ final class MenuBarItem: NSObject {
 
     /// Called once the main window's scene is up, so the item can open that window later.
     static func install(_ model: AppModel, openWindow: OpenWindowAction) {
-        model.openMainWindow = { openWindow(id: "main"); NSApp.activate() }
+        model.openMainWindow = { AppModel.startedForRequest = false; NSApp.setActivationPolicy(.regular); NSApp.unhide(nil); openWindow(id: "main"); NSApp.activate() }
         guard shared == nil else { return }
         shared = MenuBarItem(model: model)
     }
