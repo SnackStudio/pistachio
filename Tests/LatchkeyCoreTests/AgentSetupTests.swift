@@ -90,4 +90,32 @@ final class AgentSetupTests: XCTestCase {
         XCTAssertEqual(AgentSetup.status(.claudeCode, home: home), .connected)
         XCTAssertEqual(AgentSetup.claudeCodeArguments(tool: tool), ["mcp", "add", "--scope", "user", "pistachio", "--", tool.path, "mcp"])
     }
+
+    func testSkillFolderLeftWithoutListPermissionIsRepaired() throws {
+        try make(.codex)
+        let skill = try XCTUnwrap(AgentSetup.Agent.codex.skillFile(home))
+        let folder = skill.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: folder.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o600])
+        try AgentSetup.connect(.codex, home: home, tool: tool, skill: "fixture skill")
+        XCTAssertEqual(try String(contentsOf: skill, encoding: .utf8), "fixture skill")
+        XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: folder.path)[.posixPermissions] as? Int, 0o755)
+    }
+
+    func testNewSkillFolderIsReadableWhateverTheMask() throws {
+        try make(.claudeCode)
+        let old = umask(0o177)
+        defer { umask(old) }
+        try AgentSetup.connect(.claudeCode, home: home, tool: tool, skill: "fixture skill")
+        let folder = try XCTUnwrap(AgentSetup.Agent.claudeCode.skillFile(home)).deletingLastPathComponent()
+        XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: folder.path)[.posixPermissions] as? Int, 0o755)
+    }
+
+    func testFailureMessageNamesTheFileInASentence() {
+        let underlying = NSError(domain: NSPOSIXErrorDomain, code: Int(EACCES))
+        let error = NSError(domain: NSCocoaErrorDomain, code: NSFileWriteNoPermissionError,
+                            userInfo: [NSFilePathErrorKey: NSHomeDirectory() + "/.codex/skills/pistachio/SKILL.md", NSUnderlyingErrorKey: underlying])
+        XCTAssertEqual(AgentSetup.message(for: error),
+                       "Couldn’t save ~/.codex/skills/pistachio/SKILL.md: permission denied. Check that you can write to that folder, then try again.")
+    }
 }

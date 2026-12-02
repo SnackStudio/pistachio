@@ -36,6 +36,9 @@
 - Added Login and Note items. A login keeps a user name and sign-in URL with its password, shows and copies them
   without asking, and Safari fills it only on that URL's site, filling the user name too. A note is secret text over
   several lines. Macs running an older Pistachio show these items as tokens; update every Mac before editing them.
+- Connecting Claude Code or Codex no longer fails with a permission error when its `pistachio` skill folder was
+  created without list permission; the folder is made `rwxr-xr-x` and repaired if needed, and a failure reads as a
+  sentence naming the file.
 - The approval panel lists the requested items as rows with their type icons; Details and Allow from this folder are
   unchanged.
 - Importing a .env file is one choice per variable, Save to Keychain or Keep in file, with a preview of the file after

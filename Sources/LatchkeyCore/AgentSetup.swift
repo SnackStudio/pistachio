@@ -95,9 +95,33 @@ public enum AgentSetup {
             agent == .codex ? try addTOML(agent.mcpFile(home), tool: tool) : try addJSON(agent.mcpFile(home), tool: tool)
         }
         if let file = agent.skillFile(home) {
-            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try skillFolder(file.deletingLastPathComponent())
             try Data(skill.utf8).write(to: file, options: .atomic)
         }
+    }
+
+    /// Pistachio's own skill folder, readable by the agent and writable by you (`rwxr-xr-x`), whatever the process's
+    /// file-mode mask is at the time. A folder of ours left without them, as an earlier build could, is repaired.
+    static func skillFolder(_ folder: URL) throws {
+        let fm = FileManager.default
+        var isFolder: ObjCBool = false
+        guard fm.fileExists(atPath: folder.path, isDirectory: &isFolder), isFolder.boolValue else {
+            try fm.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o755])
+            return
+        }
+        let mode = (try fm.attributesOfItem(atPath: folder.path)[.posixPermissions] as? Int) ?? 0
+        if mode & 0o700 != 0o700 { try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path) }
+    }
+
+    /// What to show when connecting fails: the file and the reason in a sentence, not the error's debug text.
+    public static func message(for error: Error) -> String {
+        if let e = error as? SetupError { return e.description }
+        let ns = error as NSError
+        guard let path = ns.userInfo[NSFilePathErrorKey] as? String else { return ns.localizedDescription }
+        let shown = path.replacingOccurrences(of: NSHomeDirectory(), with: "~")
+        let reason = (ns.userInfo[NSUnderlyingErrorKey] as? NSError).map { String(cString: strerror(Int32($0.code))) }
+            ?? ns.localizedFailureReason ?? ns.localizedDescription
+        return "Couldn’t save \(shown): \(reason.prefix(1).lowercased() + reason.dropFirst()). Check that you can write to that folder, then try again."
     }
 
     static func addJSON(_ file: URL, tool: URL) throws {
