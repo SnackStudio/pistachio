@@ -1,12 +1,12 @@
 {
   "format": "2",
-  "generatorVersion": "0.8.6",
+  "generatorVersion": "0.8.7",
   "root": ".",
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 434,
-    "includedBytes": 4039681,
+    "includedBytes": 4039821,
     "excludedCounts": {
       "extension": 178,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "30f4e488a571060ec934f1036e50eaef3dcf049c",
+        "commit": "0779654cdc7bb6de0492c0665a9ea683d2b8abb0",
         "branch": "chore/bootstrap-0.8.6",
         "dirty": true,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "3d6294465622fb980f54845fc058d20426e85a4b5b83a75ebfdc07d709f77195",
+  "aggregateSourceDigest": "b49ebc909b0179ca22b70a36b02255c2fb7643e433f3a09a281acfe0009e5a9e",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -81,7 +81,7 @@
     {
       "path": ".agents/bootstrap/RELEASE.json",
       "bytes": 17080,
-      "sha256": "d0a65e1d2881e0d99d666be42a766b5f7bfd936abbfefed22214277185a778e5"
+      "sha256": "1b19b96af0cc5bc8aa63800ff366d6781095774838e267a3fb7101b720f2d28b"
     },
     {
       "path": ".agents/bootstrap/docs/AGENT_CAPABILITIES.md",
@@ -270,8 +270,8 @@
     },
     {
       "path": ".agents/bootstrap/scripts/gen-context.py",
-      "bytes": 24212,
-      "sha256": "59b6c13cc55ab54fe441b8a2c9a789b8b58dbd25cc119de2898df7ad625ca58b"
+      "bytes": 24352,
+      "sha256": "773afa1fba03ab330a62c33ad037e5248b8d33762e99c4f65ab3e6c50ea77a1e"
     },
     {
       "path": ".agents/bootstrap/scripts/iepe-adopt.py",
@@ -436,7 +436,7 @@
     {
       "path": ".agents/project/installation.json",
       "bytes": 432,
-      "sha256": "1af780b152222bd78fb3e2da9c611efedf87cee67ef01abe9cd815a4effe39bb"
+      "sha256": "b9f61663448e79cf81c314c252cdd92377f527a744ec9dbd68e33cec91a414df"
     },
     {
       "path": ".agents/project/intent.md",
