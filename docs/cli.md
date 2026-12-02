@@ -392,7 +392,7 @@ The store integration currently requires a separately signed CLI; its final dist
 
 `PISTACHIO_BROKER=auto` (the default) checks every installed copy of the Pistachio app and ignores any whose
 signature isn't the app's from the CLI's developer team: signed with the team's own certificate, or re-signed by Apple
-for the App Store or TestFlight with the team's application identifier. Only a copy that passes is asked whether it's
+for the App Store or TestFlight with the team's application identifier. It also ignores any copy in a Trash or on a read-only, removable or ejectable volume (a mounted disk image, a USB drive). Only a copy that passes is asked whether it's
 an App Store build. With both an App Store or TestFlight copy and a direct download installed, the CLI uses the one
 whose broker answers with the app's signature; if both or neither answer, it stops and says so. `direct` explicitly selects
 the existing Application Support socket; `app-store` selects the dedicated `cli.sock` in Pistachio's App Group.

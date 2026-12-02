@@ -173,7 +173,7 @@ func clientEndpoint() throws -> BrokerEndpoint {
     var store = false
     if (Setting.value("BROKER", in: environment) ?? "auto") == "auto", let team = CodeIdentity.ownTeam {
         var verified = Set<BrokerEndpoint.InstalledKind>()
-        for url in NSWorkspace.shared.urlsForApplications(withBundleIdentifier: CodeIdentity.appIdentifier)
+        for url in BrokerEndpoint.usableCopies(NSWorkspace.shared.urlsForApplications(withBundleIdentifier: CodeIdentity.appIdentifier))
         where CodeIdentity.application(at: url, team: team) {
             let channel = Bundle(url: url)?.object(forInfoDictionaryKey: "LatchkeyDistributionChannel") as? String
             verified.insert(channel == "app-store" || channel == "app-store-sandbox-experiment" ? .store : .direct)
@@ -215,7 +215,8 @@ func launchApp() -> Bool {
     }
     let found: URL?
     if let team = CodeIdentity.ownTeam {
-        let verified = NSWorkspace.shared.urlsForApplications(withBundleIdentifier: bundleID).filter { CodeIdentity.application(at: $0, team: team) }
+        let verified = BrokerEndpoint.usableCopies(NSWorkspace.shared.urlsForApplications(withBundleIdentifier: bundleID))
+            .filter { CodeIdentity.application(at: $0, team: team) }
         do { found = try BrokerEndpoint.copyToStart(verified: verified) } catch {
             FileHandle.standardError.write(Data(("pistachio: " + error.localizedDescription + "\n").utf8))
             return false

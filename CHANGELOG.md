@@ -81,6 +81,8 @@
 
 ### CLI
 
+- A copy of Pistachio in the Trash, or on a disk image or removable drive, no longer counts as installed: a deleted
+  direct download beside a TestFlight copy made `pst` refuse with "several copies".
 - Added `--kind login` and `--kind note`, with `--username` and `--url` on `pst set` and `pst update`, and
   `pst get ID --username|--url`. Older `pst` builds can't read a list that contains these kinds; update the command
   along with the app.

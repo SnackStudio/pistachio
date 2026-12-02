@@ -59,6 +59,20 @@ public struct BrokerEndpoint: Equatable, Sendable {
         throw live.isEmpty ? DiscoveryError.neitherRunning : DiscoveryError.bothRunning
     }
 
+    /// The installed copies worth considering at all, from what Launch Services lists: not one in a Trash (a direct
+    /// download you deleted is still registered, and its signature still passes) and not one on a read-only, removable
+    /// or ejectable volume (a mounted disk image, a USB drive). Without this, a trashed copy beside a live TestFlight
+    /// copy counted as a second installed kind, and the tool refused or guessed. Applied before the signature check.
+    public static func usableCopies(_ urls: [URL]) -> [URL] {
+        urls.filter { url in
+            let parts = url.resolvingSymlinksInPath().standardizedFileURL.pathComponents
+            if parts.contains(".Trash") || parts.contains(".Trashes") { return false }
+            let keys: Set<URLResourceKey> = [.volumeIsReadOnlyKey, .volumeIsRemovableKey, .volumeIsEjectableKey]
+            guard let volume = try? url.resourceValues(forKeys: keys) else { return false }
+            return volume.volumeIsReadOnly != true && volume.volumeIsRemovable != true && volume.volumeIsEjectable != true
+        }
+    }
+
     /// The installed copy a helper may start when no broker answers. `verified` holds only the copies whose signature
     /// passed `CodeIdentity.application`, so a copy Launch Services happens to prefer is never started on its say-so.
     /// None is nil; more than one distinct copy (a direct download beside a TestFlight build, a mounted disk image, an

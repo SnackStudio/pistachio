@@ -18,6 +18,27 @@ final class BrokerEndpointTests: XCTestCase {
         XCTAssertThrowsError(try select(["LATCHKEY_BROKER": "typo"]))
     }
 
+    func testATrashedCopyBesideALiveOneIsIgnored() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("copies-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let live = root.appendingPathComponent("Applications/Test Flight/Pistachio 2.app")
+        let trashed = root.appendingPathComponent(".Trash/Pistachio.app")
+        let otherVolumeTrash = root.appendingPathComponent("Volumes/Work/.Trashes/501/Pistachio.app")
+        for url in [live, trashed, otherVolumeTrash] { try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true) }
+        XCTAssertEqual(BrokerEndpoint.usableCopies([trashed, live, otherVolumeTrash]), [live])
+        XCTAssertEqual(BrokerEndpoint.usableCopies([root.appendingPathComponent("Missing.app")]), [], "a copy that isn't there")
+        // With the trashed direct download gone from the list, only the live TestFlight kind is verified, so nothing
+        // is refused as ambiguous.
+        XCTAssertEqual(try BrokerEndpoint.installedKind(verified: [.store]) { _ in false }, .store)
+    }
+
+    /// The real install, when there is one: /Applications is on the writable data volume, not a disk image.
+    func testAnAppInApplicationsIsUsable() throws {
+        let app = URL(fileURLWithPath: "/Applications/Pistachio.app")
+        guard FileManager.default.fileExists(atPath: app.path) else { throw XCTSkip("Pistachio isn't in /Applications") }
+        XCTAssertEqual(BrokerEndpoint.usableCopies([app]), [app])
+    }
+
     func testDuplicateCopiesAreResolvedByTheRunningVerifiedBrokerOrRefused() throws {
         func kind(_ verified: Set<BrokerEndpoint.InstalledKind>, running: Set<BrokerEndpoint.InstalledKind>) throws -> BrokerEndpoint.InstalledKind {
             try BrokerEndpoint.installedKind(verified: verified) { running.contains($0) }

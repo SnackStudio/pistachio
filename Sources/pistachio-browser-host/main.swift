@@ -12,7 +12,7 @@ func answer() -> [String: Any] {
         }
         // Every installed copy is checked, not only the one Launch Services prefers; a copy that isn't the app's from
         // this team is never started. Whichever copy runs, the broker on the socket is authenticated before a request.
-        let verified = NSWorkspace.shared.urlsForApplications(withBundleIdentifier: CodeIdentity.appIdentifier)
+        let verified = BrokerEndpoint.usableCopies(NSWorkspace.shared.urlsForApplications(withBundleIdentifier: CodeIdentity.appIdentifier))
             .filter { CodeIdentity.application(at: $0, team: team) }
         guard !verified.isEmpty else {
             return ["ok": false, "error": "Install the signed Pistachio app and set up its browser connection."]
