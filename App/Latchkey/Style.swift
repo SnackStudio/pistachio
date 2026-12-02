@@ -96,6 +96,8 @@ struct ItemType {
         case .password: self.init("Password", "lock.fill", .yellow)
         case .token where name.hasSuffix("API_KEY") || name.hasSuffix("_KEY"): self.init("API Key", "chevron.left.forwardslash.chevron.right", .indigo)
         case .token: self.init("Token", "key.fill", .blue)
+        case .login: self.init("Login", "person.badge.key.fill", .green)
+        case .note: self.init("Note", "note.text", .brown)
         }
     }
 

@@ -28,14 +28,17 @@ Files refer to them as pistachio://ID.
       count grants limited to it.
   pst mcp                    Serve Pistachio's tools to an agent over MCP (standard input and output).
   pst list [--project P] [--json]   IDs, kinds and whether agents may read them. Never values.
-  pst get ID                 Print one value.
-  pst set ID [--kind token|password|key|value] [--generate [--length N]] [--agent-safe] [--note TEXT] [--service NAME]
+  pst get ID [--username|--url]  Print one value, or a login's user name or URL (not secret; no approval).
+  pst set ID [--kind token|password|key|value|login|note] [--username NAME] [--url URL] [--generate [--length N]]
+             [--agent-safe] [--note TEXT] [--service NAME]
       Value is read from standard input, or prompted for when run in a terminal. --generate makes a random one
       instead and doesn't print it: a 24-character password, or with --kind token a 43-character token.
+      A login keeps a user name and sign-in URL with its password (--username, --url; either one makes a new item a
+      login), and Safari fills it only on that URL's site. A note is secret text over several lines.
   pst rm ID[,ID...]|PATTERN...
       Delete items with one approval. PATTERN is PROJECT/* or PROJECT/ENV/*.
   pst update ID[,ID...]|PATTERN... [--agent-safe yes|no] [--kind KIND] [--service NAME] [--note TEXT]
-                                          [--fill-sites HOST,HOST... | --fill-sites ""]
+                                          [--username NAME] [--url URL] [--fill-sites HOST,HOST... | --fill-sites ""]
       Change settings on many items with one approval. Values are untouched.
   pst import FILE... [--batch LIST] [--scan DIR] [--project P] [--env E | --shared] [--share-identical]
                   [--rewrite] [--replace] [--dry-run] [--only KEY,...] [--kind KIND | --kind KEY=KIND]...
@@ -568,11 +571,11 @@ func importCommand(_ input: [String]) -> Never {
             let v = rest.removeFirst()
             if let eq = v.firstIndex(of: "=") {
                 guard let k = ItemKind(rawValue: String(v[v.index(after: eq)...])) else {
-                    fail("--kind takes token, password, key or value", code: 64)
+                    fail("--kind takes token, password, key, value, login or note", code: 64)
                 }
                 kinds[String(v[..<eq])] = k
             } else {
-                guard let k = ItemKind(rawValue: v) else { fail("--kind takes token, password, key or value", code: 64) }
+                guard let k = ItemKind(rawValue: v) else { fail("--kind takes token, password, key, value, login or note", code: 64) }
                 defaultKind = k
             }
         default:
@@ -1263,7 +1266,17 @@ case "list":
     }
 
 case "get":
-    guard let name = args.first, Wire.isValidName(name) else { fail("usage: pst get ID", code: 64) }
+    guard let name = args.first, Wire.isValidName(name) else { fail("usage: pst get ID [--username | --url]", code: 64) }
+    if let field = args.dropFirst().first {
+        // A login's user name and URL aren't secret: they come from the list, without asking.
+        guard args.count == 2, ["--username", "--url"].contains(field) else { fail("usage: pst get ID [--username | --url]", code: 64) }
+        guard let info = (send(Request(op: "list")).secrets ?? []).first(where: { $0.name == name }) else { failMissing([name]) }
+        guard info.kind == .login, let v = field == "--username" ? info.username : info.url else {
+            fail("\(name) has no \(field == "--username" ? "user name" : "URL")", code: 66)
+        }
+        print(v)
+        exit(0)
+    }
     let r = send(Request(op: "get", names: [name]))
     if let m = r.missing, !m.isEmpty { failMissing(m) }
     if let d = r.denied, !d.isEmpty { failRefused(d) }
@@ -1272,7 +1285,7 @@ case "get":
 
 case "set":
     guard let name = args.first, Wire.isValidName(name) else {
-        fail("usage: pst set NAME [--kind KIND] [--generate [--length N]] [--agent-safe] [--note TEXT]   (letters, digits, _ - . only)", code: 64)
+        fail("usage: pst set NAME [--kind KIND] [--username NAME] [--url URL] [--generate [--length N]] [--agent-safe] [--note TEXT]   (letters, digits, _ - . only)", code: 64)
     }
     var kind: ItemKind? = nil
     var agentSafe: Bool? = nil
@@ -1280,18 +1293,24 @@ case "set":
     var service: String? = nil
     var generate = false
     var length: Int? = nil
+    var username: String? = nil
+    var url: String? = nil
     var i = 1
     while i < args.count {
         switch args[i] {
         case "--agent-safe": agentSafe = true
         case "--generate": generate = true
+        case "--username", "--url":
+            i += 1
+            guard i < args.count else { fail("\(args[i - 1]) takes text (\"\" clears it)", code: 64) }
+            if args[i - 1] == "--username" { username = args[i] } else { url = args[i] }
         case "--length":
             i += 1
             guard i < args.count, let n = Int(args[i]) else { fail("--length takes a number of characters", code: 64) }
             length = n
         case "--kind":
             i += 1
-            guard i < args.count, let k = ItemKind(rawValue: args[i]) else { fail("--kind takes token, password, key or value", code: 64) }
+            guard i < args.count, let k = ItemKind(rawValue: args[i]) else { fail("--kind takes token, password, key, value, login or note", code: 64) }
             kind = k
         case "--note":
             i += 1
@@ -1310,15 +1329,22 @@ case "set":
     if generate {
         // An existing item keeps its kind unless --kind changes it; a new one is a password unless --kind says token.
         let current = (send(Request(op: "list")).secrets ?? []).first { $0.name == name }?.kind
-        let k = kind ?? current ?? .password
+        let k = kind ?? current ?? (username != nil || url != nil ? .login : .password)
         do { value = try Generate.value(k, length: length) } catch { fail("\(error)", code: 64) }
         if kind == nil && current == nil { kind = k }
     } else {
         value = readValue(prompt: "Value for \(name): ")
     }
     guard !value.isEmpty else { fail("empty value; nothing saved") }
+    if (username != nil || url != nil) && kind == nil {
+        // A user name or URL makes a new item a login; an existing one must already be one or be changed with --kind.
+        let current = (send(Request(op: "list")).secrets ?? []).first { $0.name == name }?.kind
+        if current == nil { kind = .login } else if current != .login { fail("--username and --url are for logins; add --kind login", code: 64) }
+    } else if (username != nil || url != nil) && kind != .login {
+        fail("--username and --url are for logins; use --kind login", code: 64)
+    }
     _ = send(Request(op: "set", names: [name], value: value, kind: kind, agentSafe: agentSafe, note: note,
-                     service: service))
+                     service: service, username: username, url: url))
     print(generate ? "saved \(name) with a generated value (not shown; pst get \(name) reads it)" : "saved \(name)")
     print("next: put \(ItemID(name)?.name ?? name)=pistachio://\(name) in your env file, then run your command through Pistachio:")
     print("  pst run --env-file .env -- <your command>")
@@ -1332,6 +1358,7 @@ case "rm":
 case "update":
     var targets: [String] = []
     var agentSafe: Bool?, kind: ItemKind?, service: String?, note: String?, fillSites: [String]?
+    var username: String?, url: String?
     var rest = args
     while !rest.isEmpty {
         let a = rest.removeFirst()
@@ -1340,7 +1367,7 @@ case "update":
             guard let v = rest.first, ["yes", "no"].contains(v) else { fail("--agent-safe takes yes or no", code: 64) }
             agentSafe = rest.removeFirst() == "yes"
         case "--kind":
-            guard let v = rest.first, let k = ItemKind(rawValue: v) else { fail("--kind takes token, password, key or value", code: 64) }
+            guard let v = rest.first, let k = ItemKind(rawValue: v) else { fail("--kind takes token, password, key, value, login or note", code: 64) }
             _ = rest.removeFirst(); kind = k
         case "--service":
             guard !rest.isEmpty else { fail("--service takes a name (\"\" clears it)", code: 64) }
@@ -1348,6 +1375,9 @@ case "update":
         case "--note":
             guard !rest.isEmpty else { fail("--note takes text", code: 64) }
             note = rest.removeFirst()
+        case "--username", "--url":
+            guard !rest.isEmpty else { fail("\(a) takes text (\"\" clears it)", code: 64) }
+            if a == "--username" { username = rest.removeFirst() } else { url = rest.removeFirst() }
         case "--fill-sites":
             guard !rest.isEmpty else { fail("--fill-sites takes host names separated by commas (\"\" goes back to the default)", code: 64) }
             fillSites = rest.removeFirst().split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
@@ -1358,7 +1388,7 @@ case "update":
     }
     let ids = expandIDs(targets)
     let r = send(Request(op: "update", names: ids, kind: kind, agentSafe: agentSafe, note: note,
-                         service: service, fillSites: fillSites))
+                         service: service, fillSites: fillSites, username: username, url: url))
     if let m = r.missing, !m.isEmpty { fail("no item named \(m.joined(separator: ", "))", code: 66) }
     print("updated \(ids.count) item\(ids.count == 1 ? "" : "s")")
 

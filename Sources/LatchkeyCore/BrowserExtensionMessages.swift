@@ -34,11 +34,13 @@ public enum BrowserExtensionMessages {
             return r.ok ? ["ok": true, "id": id] : ["ok": false, "error": r.error ?? "Not saved."]
 
         case "fillable":
-            // Items the app would let this page have: names, services and kinds, never values. The app checks again on fill.
+            // Items the app would let this page have: names, services, kinds and a login's user name (not secret), never
+            // values. The app checks again on fill.
             guard let page, let r = send(Request(op: "list")), r.ok else { return unreachable() }
             let items = (r.secrets ?? []).filter { Services.mayFill(origin: page, item: $0) }
             return ["ok": true, "host": Services.fillHost(page) ?? "",
-                    "items": items.map { ["id": $0.name, "service": $0.service ?? "", "kind": $0.kind.rawValue] }]
+                    "items": items.map { ["id": $0.name, "service": $0.service ?? "", "kind": $0.kind.rawValue,
+                                          "username": $0.kind == .login ? $0.username ?? "" : ""] }]
 
         case "fill":
             guard let id = message["id"] as? String, Wire.isValidName(id) else { return ["ok": false, "error": "Choose an item to fill."] }

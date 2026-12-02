@@ -9,6 +9,8 @@ struct AddItemSheet: View {
     @State private var kind = ItemKind.token
     @State private var agentSafe = false
     @State private var note = ""
+    @State private var username = ""
+    @State private var url = ""
     @State private var error: String?
     @State private var saving = false
 
@@ -38,9 +40,17 @@ struct AddItemSheet: View {
                     .labelsHidden().fixedSize()
                     Spacer()
                 }
-                FieldRow(label: "Value") {
-                    if kind == .key || kind == .value {
-                        TextField("Value", text: $value, prompt: Text("Paste the value"), axis: .vertical).lineLimit(3...10).font(.body.monospaced())
+                if kind == .login {
+                    FieldRow(label: "User name") {
+                        TextField("User name", text: $username, prompt: Text("you@example.com")).textContentType(.username)
+                    }
+                    FieldRow(label: "Sign-in URL") {
+                        TextField("Sign-in URL", text: $url, prompt: Text("https://example.com/login"))
+                    }
+                }
+                FieldRow(label: kind == .login ? "Password" : "Value") {
+                    if kind.isMultiline || kind == .value {
+                        TextField("Value", text: $value, prompt: Text(kind == .note ? "Type or paste the text" : "Paste the value"), axis: .vertical).lineLimit(3...10).font(.body.monospaced())
                     } else {
                         SecureField("Value", text: $value, prompt: Text("Paste the value"))
                         GenerateButton(kind: kind, value: $value, error: $error)
@@ -64,7 +74,9 @@ struct AddItemSheet: View {
                 Button("Save") {
                     saving = true
                     Task {
-                        error = await model.save(name: name, value: value, kind: kind, agentSafe: agentSafe, note: note)
+                        error = await model.save(name: name, value: value, kind: kind, agentSafe: agentSafe, note: note,
+                                                 username: kind == .login && !username.isEmpty ? username : nil,
+                                                 url: kind == .login && !url.isEmpty ? url : nil)
                         saving = false
                         if error == nil {
                             model.filter = .all
@@ -102,7 +114,7 @@ struct ChangeValueSheet: View {
             SheetHeader(symbol: ItemType(item).symbol, tint: ItemType(item).tint, title: "New Value", subtitle: "for \(item.name)")
             Card {
                 FieldRow(label: "Value", last: true) {
-                    if item.kind == .key || item.kind == .value {
+                    if item.kind.isMultiline || item.kind == .value {
                         TextField("Value", text: $value, prompt: Text("Paste the new value"), axis: .vertical).lineLimit(3...10).font(.body.monospaced())
                     } else {
                         SecureField("Value", text: $value, prompt: Text("Paste the new value"))
@@ -160,6 +172,8 @@ struct EditItemSheet: View {
     @State private var service = ""
     @State private var note = ""
     @State private var fillSites = ""
+    @State private var username = ""
+    @State private var url = ""
     @State private var error: String?
     @State private var saving = false
 
@@ -169,7 +183,7 @@ struct EditItemSheet: View {
 
     private var changed: Bool {
         kind != item.kind || agentSafe != item.agentSafe || service != (item.service ?? "") || note != item.note
-            || sites != (item.fillSites ?? [])
+            || sites != (item.fillSites ?? []) || username != (item.username ?? "") || url != (item.url ?? "")
     }
 
     var body: some View {
@@ -191,10 +205,14 @@ struct EditItemSheet: View {
                     .labelsHidden().fixedSize()
                     Spacer()
                 }
+                if kind == .login {
+                    FieldRow(label: "User name") { TextField("User name", text: $username, prompt: Text("you@example.com")) }
+                    FieldRow(label: "Sign-in URL") { TextField("Sign-in URL", text: $url, prompt: Text("https://example.com/login")) }
+                }
                 FieldRow(label: "Service") { TextField("Service", text: $service, prompt: Text("Stripe, Neon, GitHub…")) }
                 FieldRow(label: "Note") { TextField("Note", text: $note, prompt: Text("What it's for, where it came from")) }
                 FieldRow(label: "Fill in Safari on", last: true) {
-                    TextField("Sites", text: $fillSites, prompt: Text("Its service's site and deployment platforms"))
+                    TextField("Sites", text: $fillSites, prompt: Text(kind == .login ? "Its sign-in URL's site" : "Its service's site and deployment platforms"))
                 }
             }
             Text("Sites are separated by commas, such as vercel.com, and each covers its subdomains. Leave them empty for the item's service and the deployment platforms.")
@@ -210,7 +228,9 @@ struct EditItemSheet: View {
                                                           agentSafe: agentSafe == item.agentSafe ? nil : agentSafe,
                                                           service: service == (item.service ?? "") ? nil : service,
                                                           note: note == item.note ? nil : note,
-                                                          fillSites: sites == (item.fillSites ?? []) ? nil : sites)
+                                                          fillSites: sites == (item.fillSites ?? []) ? nil : sites,
+                                                          username: username == (item.username ?? "") ? nil : username,
+                                                          url: url == (item.url ?? "") ? nil : url)
                         saving = false
                         if error == nil { dismiss() }
                     }
@@ -223,6 +243,7 @@ struct EditItemSheet: View {
         .onAppear {
             kind = item.kind; agentSafe = item.agentSafe; service = item.service ?? ""; note = item.note
             fillSites = (item.fillSites ?? []).joined(separator: ", ")
+            username = item.username ?? ""; url = item.url ?? ""
         }
     }
 }

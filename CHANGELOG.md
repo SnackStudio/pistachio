@@ -31,6 +31,9 @@
 
 - Added Generate to New Item and New Value for tokens and passwords: a random 43-character token or 24-character
   password, kept masked, for secrets you create yourself.
+- Added Login and Note items. A login keeps a user name and sign-in URL with its password, shows and copies them
+  without asking, and Safari fills it only on that URL's site, filling the user name too. A note is secret text over
+  several lines. Macs running an older Pistachio show these items as tokens; update every Mac before editing them.
 - The approval panel lists the requested items as rows with their type icons; Details and Allow from this folder are
   unchanged.
 - Importing a .env file is one choice per variable, Save to Keychain or Keep in file, with a preview of the file after
@@ -58,6 +61,9 @@
 
 ### CLI
 
+- Added `--kind login` and `--kind note`, with `--username` and `--url` on `pst set` and `pst update`, and
+  `pst get ID --username|--url`. Older `pst` builds can't read a list that contains these kinds; update the command
+  along with the app.
 - Added `pst set --generate [--length N]` and `pst rotate --generate`, which make a random token or password and save
   it without printing it. Symbols that a shell, an env file or a URL would need quoted are left out.
 

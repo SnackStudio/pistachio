@@ -545,6 +545,19 @@
     el.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
+  // The user name box that goes with a password box: in the same form, before it, marked as a user name or else the
+  // nearest text or email box. Only an empty one, so nothing typed is replaced.
+  function usernameField(pw) {
+    if (!pw.matches("input[type=password]")) return null;
+    var boxes = Array.from((pw.form || document).querySelectorAll("input")).filter(function (el) {
+      return el !== pw && !el.disabled && !el.readOnly && /^(text|email|tel|)$/.test(el.type || "") &&
+        (pw.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING) && el.getClientRects().length > 0;
+    });
+    var marked = boxes.filter(function (el) { return /username|email/.test(el.autocomplete || ""); });
+    var el = (marked.length ? marked : boxes).pop();
+    return el && !el.value ? el : null;
+  }
+
   // Items most like the field first: the same kind, then words its label shares with the item's name.
   function rank(items, f) {
     var words = (f.label || "").toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length > 2; });
@@ -598,6 +611,8 @@
           filled.add(f.el);
           setValue(f.el, res.value);
           res.value = null;
+          var u = i.kind === "login" && i.username ? usernameField(f.el) : null;
+          if (u) { filled.add(u); setValue(u, i.username); }
           close(); hideFillBadge(); f.el.focus();
         } else {
           status.textContent = (res && res.error) || "Not filled.";

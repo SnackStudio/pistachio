@@ -1,8 +1,8 @@
 import Foundation
 import Security
 
-/// Random values for secrets you make yourself: a database password, a webhook or session signing secret. Only token
-/// and password items can be generated; key material and plain values can't.
+/// Random values for secrets you make yourself: a database password, a webhook or session signing secret, a login's
+/// password. Token, password and login items can be generated; key material, notes and plain values can't.
 ///
 /// Every character is drawn from the system's secure random source with rejection sampling, so no character is more
 /// likely than another. Symbols leave out anything that needs quoting in a shell, an env file or a URL
@@ -24,7 +24,7 @@ public enum Generate {
 
         public var description: String {
             switch self {
-            case .kind(let k): return "\(k.label.lowercased()) items can't be generated; only token and password items can"
+            case .kind(let k): return "\(k.label.lowercased()) items can't be generated; only tokens, passwords and logins can"
             case .length(let n): return "length \(n) is out of range; use \(lengths.lowerBound) to \(lengths.upperBound)"
             case .random: return "the system's random source failed; nothing was generated"
             }
@@ -32,13 +32,13 @@ public enum Generate {
     }
 
     /// Whether items of `kind` can be generated.
-    public static func supports(_ kind: ItemKind) -> Bool { kind == .token || kind == .password }
+    public static func supports(_ kind: ItemKind) -> Bool { kind == .token || kind == .password || kind == .login }
 
-    /// 43 characters for a token, 24 for a password.
+    /// 43 characters for a token, 24 for a password or a login's password.
     public static func defaultLength(_ kind: ItemKind) -> Int { kind == .token ? 43 : 24 }
 
-    /// A new value for an item of `kind`. A password has at least one upper-case letter, lower-case letter, digit and
-    /// symbol, since many services require each; a token is base64url characters.
+    /// A new value for an item of `kind`. A password, a login's included, has at least one upper-case letter,
+    /// lower-case letter, digit and symbol, since many services require each; a token is base64url characters.
     public static func value(_ kind: ItemKind, length: Int? = nil) throws -> String {
         guard supports(kind) else { throw Failure.kind(kind) }
         let n = length ?? defaultLength(kind)

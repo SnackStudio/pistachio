@@ -99,9 +99,13 @@ struct ItemDetail: View {
 
     private var valueCard: some View {
         Card {
-            CardRow(label: "Value") {
+            if item.kind == .login {
+                loginRow("User name", item.username)
+                loginRow("Sign-in URL", item.url)
+            }
+            CardRow(label: item.kind == .login ? "Password" : "Value") {
                 if let v = model.revealed[item.name] {
-                    Text(v).font(.body.monospaced()).textSelection(.enabled).lineLimit(item.kind == .key ? 12 : 3)
+                    Text(v).font(.body.monospaced()).textSelection(.enabled).lineLimit(item.kind.isMultiline ? 12 : 3)
                         .multilineTextAlignment(.trailing)
                 } else {
                     Text(String(repeating: "•", count: 14)).foregroundStyle(.secondary)
@@ -124,6 +128,18 @@ struct ItemDetail: View {
             }
         }
         .buttonStyle(.borderless)
+    }
+
+    /// A login's user name or URL: not secret, so shown and copied without asking.
+    private func loginRow(_ label: String, _ text: String?) -> some View {
+        CardRow(label: label) {
+            if let text {
+                Text(text).font(.body.monospaced()).textSelection(.enabled).lineLimit(1).truncationMode(.middle)
+                Button { model.copyText(text) } label: { Image(systemName: "doc.on.doc") }.help("Copy")
+            } else {
+                Text("None").foregroundStyle(.secondary)
+            }
+        }
     }
 
     // MARK: details

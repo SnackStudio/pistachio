@@ -12,6 +12,8 @@ extension ItemKind {
         case .password: return "lock.fill"
         case .key: return "key.horizontal.fill"
         case .value: return "tag.fill"
+        case .login: return "person.badge.key.fill"
+        case .note: return "note.text"
         }
     }
 
@@ -21,6 +23,8 @@ extension ItemKind {
         case .password: return .orange
         case .key: return .purple
         case .value: return .gray
+        case .login: return .green
+        case .note: return .brown
         }
     }
 }
@@ -650,7 +654,7 @@ struct ListHeader: View {
                 Spacer()
                 Button { model.showingAdd = true } label: { Label("New Item", systemImage: "plus") }
                     .buttonStyle(.borderedProminent).fixedSize()
-                    .help("Add a token, password, key or value")
+                    .help("Add a token, password, login, key, note or value")
             }
             HStack(spacing: 8) {
             HStack(spacing: 6) {

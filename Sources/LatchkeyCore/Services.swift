@@ -74,10 +74,26 @@ public enum Services {
 
     /// Whether Latchkey for Safari may fill this item into a page at `origin`. An item with its own fill sites goes
     /// only to those (each covering its subdomains); otherwise to a deployment platform or its service's own site.
+    /// A login without its own fill sites goes only to its URL's host and subdomains, never to a deployment platform.
     public static func mayFill(origin: String, item: SecretInfo) -> Bool {
-        guard let sites = item.fillSites, !sites.isEmpty else { return mayFill(origin: origin, service: item.service) }
+        guard let sites = item.fillSites, !sites.isEmpty else {
+            guard item.kind == .login else { return mayFill(origin: origin, service: item.service) }
+            guard let host = fillHost(origin), let site = item.url.flatMap({ URL(string: $0)?.host?.lowercased() }) else { return false }
+            return host == site || host.hasSuffix("." + site)
+        }
         guard let host = fillHost(origin) else { return false }
         return sites.contains { host == $0 || host.hasSuffix("." + $0) }
+    }
+
+    /// Why `url` can't be a login's sign-in page, or nil if it can (or is nil or empty, which keeps or clears it).
+    /// It must be an http or https address with a host and no user name or password in it.
+    public static func loginURLProblem(_ url: String?) -> String? {
+        guard let url, !url.isEmpty else { return nil }
+        guard url.count <= 2048, let u = URL(string: url), let scheme = u.scheme?.lowercased(), ["http", "https"].contains(scheme),
+              let host = u.host, !host.isEmpty, u.user == nil, u.password == nil else {
+            return "\(url.prefix(80)) isn't a sign-in page; give an address such as https://example.com/login"
+        }
+        return nil
     }
 
     /// The default: a deployment platform, or the service's own key page host and its subdomains (such as
