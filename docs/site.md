@@ -49,7 +49,9 @@ the tests with the value concealed, and a grant shows the next run going through
 again. The proxy scene lets the visitor call the API, print, encode or send the key, and see only the placeholder
 leave. With reduced motion they jump between steps; without scripts, static figures stand in.
 
-Links are relative and end in `.html`, so the folder works from any host or opened from disk. Fonts are the
+Links are relative and end in `.html`, so the folder works from any host or opened from disk. On Vercel a path without
+an extension also serves its page (`/privacy` serves `privacy.html`, by a rewrite in `vercel.json`, not a redirect), so a
+typed or shortened address works; canonical URLs stay the `.html` form. Fonts are the
 system's, so pages make no third-party requests.
 Every page ends with `<script defer src="/_vercel/insights/script.js"></script>`, Vercel Web Analytics: served from the
 site's own host, no cookies, and it only exists on Vercel (opened from disk it fails to load and nothing else changes).
