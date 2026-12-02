@@ -135,7 +135,14 @@ command gets which value. This page says what it protects against, how, and wher
 - **The log is tamper-evident.** Each entry carries a keyed hash (HMAC-SHA256) of itself and the one before it. The
   key, and the hash and count of the latest entry, are keychain items only Pistachio can read, so `pistachio log
   --verify` finds an entry that was changed, removed or added, or a log cut short. It can't stop a program running as
-  you from deleting the file, only show that it happened.
+  you from deleting the file, only show that it happened. A direct download and an App Store or TestFlight copy on
+  the same Mac keep separate logs, and each keeps its own latest-entry record, so running both doesn't make either log
+  look cut short.
+- **Two copies installed.** Only a copy signed as Pistachio from the same team counts: the command-line tool and the
+  browser helper use or start only a verified copy, and a launching copy hands over only to a verified copy already
+  running (the earlier launch stays when two start together). Inside an App Store or TestFlight copy, Apple re-signs the
+  app, its Safari extension and the browser helper; each is accepted when its sealed application identifier names the
+  team.
 - **Finding duplicates.** `pst duplicates` and **Find Duplicates…** compare values inside the app and return only which
   items match. Which items share a key is still worth knowing, so it asks every time and agents can't ask.
 

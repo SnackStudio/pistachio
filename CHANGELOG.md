@@ -29,6 +29,9 @@
 
 ### App
 
+- With a direct download and an App Store or TestFlight copy installed: the store copy's Safari extension and browser
+  helper are accepted, each copy keeps its own access-log record so neither log looks cut short, and a launch hands
+  over only to a verified copy already running (#173).
 - Open at login starts Pistachio with only the menu bar icon, and a found update waits in the menu bar panel instead
   of opening a window while Pistachio runs in the background.
 - Added Generate to New Item and New Value for tokens and passwords: a random 43-character token or 24-character

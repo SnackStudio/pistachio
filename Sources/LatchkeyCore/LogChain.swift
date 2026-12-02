@@ -73,8 +73,16 @@ public final class KeychainLogKeyStore: LogKeyStore, @unchecked Sendable {
     private let lock = NSLock()
     private var cached: SymmetricKey?
 
+    /// The account of this copy's head. A direct download and an App Store or TestFlight copy write different log files
+    /// (the sandboxed one inside its container) but share the access group, so each keeps its own head: with one shared
+    /// head, once both copies had run, each log looked cut short. The direct download keeps the original account.
+    let headAccount: String
+
     /// Matches only this Mac's non-synced items, so a synced item with the same name never stands in for the key or head.
-    public init(mode: KeychainStore.Mode) { items = KeychainStore(mode: mode, synchronizable: false) }
+    public init(mode: KeychainStore.Mode, sandboxed: Bool = ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] != nil) {
+        items = KeychainStore(mode: mode, synchronizable: false)
+        headAccount = sandboxed ? "log.app-store" : "log"
+    }
 
     public func key() -> SymmetricKey? {
         lock.withLock {
@@ -89,24 +97,24 @@ public final class KeychainLogKeyStore: LogKeyStore, @unchecked Sendable {
     }
 
     public func head() -> LogHead? {
-        read(Self.headService).flatMap { try? JSONDecoder().decode(LogHead.self, from: $0) }
+        read(Self.headService, account: headAccount).flatMap { try? JSONDecoder().decode(LogHead.self, from: $0) }
     }
 
     public func setHead(_ head: LogHead) {
         guard let data = try? JSONEncoder().encode(head) else { return }
-        _ = write(Self.headService, data, label: "Latchkey log head")
+        _ = write(Self.headService, data, label: "Latchkey log head", account: headAccount)
     }
 
-    private func read(_ service: String) -> Data? {
-        var q = items.query("log", service: service)
+    private func read(_ service: String, account: String = "log") -> Data? {
+        var q = items.query(account, service: service)
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
         var out: CFTypeRef?
         return SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess ? out as? Data : nil
     }
 
-    private func write(_ service: String, _ data: Data, label: String) -> Bool {
-        let q = items.query("log", service: service)
+    private func write(_ service: String, _ data: Data, label: String, account: String = "log") -> Bool {
+        let q = items.query(account, service: service)
         let status = SecItemUpdate(q as CFDictionary, [kSecValueData as String: data] as CFDictionary)
         if status == errSecSuccess { return true }
         guard status == errSecItemNotFound else { return false }

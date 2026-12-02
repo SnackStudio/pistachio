@@ -49,8 +49,7 @@ struct LatchkeyApp: App {
         #else
         let snapshot = false
         #endif
-        if !snapshot, let other = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
-            .first(where: { $0.processIdentifier != getpid() }) {
+        if !snapshot, let other = SingleInstance.running(bundleIdentifier: Bundle.main.bundleIdentifier ?? "") {
             other.activate()
             exit(0)
         }
@@ -1463,5 +1462,29 @@ final class AppModel {
         } catch {
             return error.localizedDescription
         }
+    }
+}
+
+/// Which already-running copy this launch hands over to. Only a copy whose signature is Pistachio's from this build's
+/// team counts (an unsigned process with the same bundle ID never stops Pistachio from starting), and when two copies
+/// start together the earlier launch, then the lower process ID, stays, so they never both quit. An unsigned
+/// development build can't check signatures and defers to any other copy, as before.
+enum SingleInstance {
+    static func running(bundleIdentifier: String) -> NSRunningApplication? {
+        let me = NSRunningApplication.current
+        let others = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier)
+            .filter { $0.processIdentifier != me.processIdentifier && !$0.isTerminated }
+        let trusted = others.filter { other in
+            guard let team = CodeIdentity.ownTeam else { return true }
+            guard let url = other.bundleURL else { return false }
+            return CodeIdentity.application(at: url, team: team)
+        }
+        return trusted.first { stays($0, over: me) }
+    }
+
+    /// Whether `other` keeps running when it and `me` are both up: the earlier launch, then the lower process ID.
+    static func stays(_ other: NSRunningApplication, over me: NSRunningApplication) -> Bool {
+        let a = other.launchDate ?? .distantPast, b = me.launchDate ?? .distantPast
+        return a != b ? a < b : other.processIdentifier < me.processIdentifier
     }
 }
