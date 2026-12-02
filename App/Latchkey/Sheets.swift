@@ -42,10 +42,10 @@ struct AddItemSheet: View {
                 }
                 if kind == .login {
                     FieldRow(label: "User name") {
-                        TextField("User name", text: $username, prompt: Text("you@example.com")).textContentType(.username)
+                        TextField("User name", text: $username, prompt: Text(verbatim: "you@example.com")).textContentType(.username)
                     }
                     FieldRow(label: "Sign-in URL") {
-                        TextField("Sign-in URL", text: $url, prompt: Text("https://example.com/login"))
+                        TextField("Sign-in URL", text: $url, prompt: Text(verbatim: "https://example.com/login"))
                     }
                 }
                 FieldRow(label: kind == .login ? "Password" : "Value") {
@@ -113,7 +113,7 @@ struct ChangeValueSheet: View {
         VStack(alignment: .leading, spacing: 18) {
             SheetHeader(symbol: ItemType(item).symbol, tint: ItemType(item).tint, title: "New Value", subtitle: "for \(item.name)")
             Card {
-                FieldRow(label: "Value", last: true) {
+                FieldRow(label: item.kind == .login ? "Password" : "Value", last: true) {
                     if item.kind.isMultiline || item.kind == .value {
                         TextField("Value", text: $value, prompt: Text("Paste the new value"), axis: .vertical).lineLimit(3...10).font(.body.monospaced())
                     } else {
@@ -206,8 +206,8 @@ struct EditItemSheet: View {
                     Spacer()
                 }
                 if kind == .login {
-                    FieldRow(label: "User name") { TextField("User name", text: $username, prompt: Text("you@example.com")) }
-                    FieldRow(label: "Sign-in URL") { TextField("Sign-in URL", text: $url, prompt: Text("https://example.com/login")) }
+                    FieldRow(label: "User name") { TextField("User name", text: $username, prompt: Text(verbatim: "you@example.com")) }
+                    FieldRow(label: "Sign-in URL") { TextField("Sign-in URL", text: $url, prompt: Text(verbatim: "https://example.com/login")) }
                 }
                 FieldRow(label: "Service") { TextField("Service", text: $service, prompt: Text("Stripe, Neon, GitHub…")) }
                 FieldRow(label: "Note") { TextField("Note", text: $note, prompt: Text("What it's for, where it came from")) }
@@ -215,7 +215,9 @@ struct EditItemSheet: View {
                     TextField("Sites", text: $fillSites, prompt: Text(kind == .login ? "Its sign-in URL's site" : "Its service's site and deployment platforms"))
                 }
             }
-            Text("Sites are separated by commas, such as vercel.com, and each covers its subdomains. Leave them empty for the item's service and the deployment platforms.")
+            Text(kind == .login
+                 ? "Sites are separated by commas, such as example.com, and each covers its subdomains. Leave them empty for the sign-in URL's site."
+                 : "Sites are separated by commas, such as vercel.com, and each covers its subdomains. Leave them empty for the item's service and the deployment platforms.")
                 .font(.caption).foregroundStyle(.secondary)
             if let error { Text(error).font(.callout).foregroundStyle(.red) }
             SheetFooter(note: "Saving asks for Touch ID once.", noteSymbol: "touchid") {
