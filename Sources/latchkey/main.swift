@@ -164,20 +164,28 @@ func fail(_ message: String, code: Int32 = 1) -> Never {
     exit(code)
 }
 
-/// Resolve once per connection, without probing or falling back to a different broker. A store app's
-/// distribution metadata is usable only after its signature matches this CLI's team and application ID.
+/// Resolve once per connection, never falling back to a less trusted broker. Every installed copy of the app is checked:
+/// a copy whose signature isn't the app's from this tool's team is ignored, and its settings are never read. When both
+/// an App Store or TestFlight copy and a direct download pass, the one whose broker answers with the app's signature
+/// is used; both or neither is an error. Whatever is chosen, the broker is authenticated again before anything is sent.
 func clientEndpoint() throws -> BrokerEndpoint {
     let environment = ProcessInfo.processInfo.environment
     var store = false
-    if (Setting.value("BROKER", in: environment) ?? "auto") == "auto",
-       let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: CodeIdentity.appIdentifier),
-       let bundle = Bundle(url: url),
-       let channel = bundle.object(forInfoDictionaryKey: "LatchkeyDistributionChannel") as? String,
-       channel == "app-store" || channel == "app-store-sandbox-experiment" {
-        guard let team = CodeIdentity.ownTeam, CodeIdentity.application(at: url, team: team) else {
-            throw BrokerEndpoint.ConfigurationError.signedToolRequired
+    if (Setting.value("BROKER", in: environment) ?? "auto") == "auto", let team = CodeIdentity.ownTeam {
+        var verified = Set<BrokerEndpoint.InstalledKind>()
+        for url in NSWorkspace.shared.urlsForApplications(withBundleIdentifier: CodeIdentity.appIdentifier)
+        where CodeIdentity.application(at: url, team: team) {
+            let channel = Bundle(url: url)?.object(forInfoDictionaryKey: "LatchkeyDistributionChannel") as? String
+            verified.insert(channel == "app-store" || channel == "app-store-sandbox-experiment" ? .store : .direct)
         }
-        store = true
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        store = try BrokerEndpoint.installedKind(verified: verified) { kind in
+            guard let endpoint = try? BrokerEndpoint.select(environment: [:], team: team, installedAppIsStore: kind == .store,
+                                                            home: home, directPath: Paths.socket),
+                  let fd = try? UnixSocket.connect(endpoint.path) else { return false }
+            defer { close(fd) }
+            return CodeIdentity.peer(fd, is: CodeIdentity.appIdentifier, team: team)
+        } == .store
     }
     return try BrokerEndpoint.select(environment: environment, team: CodeIdentity.ownTeam,
         installedAppIsStore: store, home: FileManager.default.homeDirectoryForCurrentUser, directPath: Paths.socket)

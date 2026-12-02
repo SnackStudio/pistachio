@@ -74,6 +74,10 @@
   along with the app.
 - Added `pst set --generate [--length N]` and `pst rotate --generate`, which make a random token or password and save
   it without printing it. Symbols that a shell, an env file or a URL would need quoted are left out.
+- The signed `pst` works with App Store and TestFlight copies of Pistachio, which Apple re-signs without the team
+  in the certificate; the team is checked from the app's sealed application identifier instead. With duplicate copies
+  installed, every copy is checked, unverified ones are ignored, and a TestFlight copy and a direct download are told
+  apart by which broker answers with the app's signature; both or neither stops with a message.
 
 ### Command names
 

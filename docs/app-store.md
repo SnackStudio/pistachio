@@ -232,8 +232,10 @@ full functionality until that boundary has been reviewed and the complete workfl
 The experiment listens on `cli.sock` in its App Group and requires the CLI's exact signing identifier and the same
 Apple-issued signing team. It does not open the old private-container socket as a fallback. The Safari listener
 retains its separate identity and operation restrictions. The CLI authenticates the app before writing any request
-bytes. `PISTACHIO_BROKER=auto|direct|app-store` selects a channel; automatic store selection verifies the installed
-app's signature before trusting its distribution metadata. `PISTACHIO_LOCAL_SOCKET` overrides only the local path,
+bytes. `PISTACHIO_BROKER=auto|direct|app-store` selects a channel; automatic selection verifies every installed
+copy's signature (the team's own certificate, or Apple's App Store or TestFlight re-signing bound to the team's
+application identifier) before trusting its distribution metadata, and with both kinds installed uses the one whose
+broker authenticates on its socket, refusing when both or neither do. `PISTACHIO_LOCAL_SOCKET` overrides only the local path,
 with authentication retained. It cannot be combined with the explicit SSH-forwarding `PISTACHIO_SOCKET` setting.
 Store forwarding is deliberately unavailable until an authenticated forwarding boundary is designed; the direct
 broker's existing SSH behavior is preserved.

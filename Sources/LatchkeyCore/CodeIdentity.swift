@@ -18,8 +18,7 @@ public enum CodeIdentity {
         return team(of: code)
     }()
 
-    /// True if the process on the other end of `fd` is signed by Apple-issued certificate for `team` with
-    /// `identifier`. The kernel's audit token names the process, so a reused process ID can't stand in for it.
+    /// True if the process on the other end of `fd` is `identifier` from `team` (see `requirement`). The kernel's audit token names the process, so a reused process ID can't stand in for it.
     public static func peer(_ fd: Int32, is identifier: String, team: String) -> Bool {
         guard let token = auditToken(fd) else { return false }
         var code: SecCode?
@@ -28,16 +27,30 @@ public enum CodeIdentity {
         // sandboxed broker cannot do for an external terminal CLI. Never fall back to a PID or claimed path.
         let attributes = [kSecGuestAttributeAudit: token, kSecGuestAttributeDynamicCode: true] as CFDictionary
         guard SecCodeCopyGuestWithAttributes(nil, attributes, [], &code) == errSecSuccess, let code else { return false }
-        let text = "anchor apple generic and identifier \"\(identifier)\" and certificate leaf[subject.OU] = \"\(team)\""
         var requirement: SecRequirement?
-        guard SecRequirementCreateWithString(text as CFString, [], &requirement) == errSecSuccess, let requirement else { return false }
+        guard SecRequirementCreateWithString(Self.requirement(identifier, team: team) as CFString, [], &requirement) == errSecSuccess,
+              let requirement else { return false }
         return SecCodeCheckValidity(code, [], requirement) == errSecSuccess
+    }
+
+    /// What a signature must satisfy to be `identifier` from `team`: signed with the team's own Apple-issued
+    /// certificate (Developer ID or development). The app may instead be re-signed by Apple for the App Store or
+    /// TestFlight, whose certificate doesn't name the team; then the team is the one in its sealed
+    /// application-identifier entitlement. The command-line tool and other helpers ship only with the team's own
+    /// certificate, so only the app gets the second form.
+    static func requirement(_ identifier: String, team: String) -> String {
+        let own = "certificate leaf[subject.OU] = \"\(team)\""
+        let base = "anchor apple generic and identifier \"\(identifier)\""
+        guard identifier == appIdentifier else { return "\(base) and \(own)" }
+        let reSigned = "(certificate leaf[field.1.2.840.113635.100.6.1.9] exists or certificate leaf[field.1.2.840.113635.100.6.1.25.1] exists)"
+            + " and entitlement[\"com.apple.application-identifier\"] = \"\(team).\(identifier)\""
+        return "\(base) and (\(own) or (\(reSigned)))"
     }
 
     /// Validate an installed app before using its distribution metadata for endpoint discovery.
     public static func application(at url: URL, team: String) -> Bool {
         var code: SecStaticCode?, requirement: SecRequirement?
-        let text = "anchor apple generic and identifier \"\(appIdentifier)\" and certificate leaf[subject.OU] = \"\(team)\""
+        let text = Self.requirement(appIdentifier, team: team)
         guard SecStaticCodeCreateWithPath(url as CFURL, [], &code) == errSecSuccess, let code,
               SecRequirementCreateWithString(text as CFString, [], &requirement) == errSecSuccess, let requirement else { return false }
         return SecStaticCodeCheckValidity(code, SecCSFlags(rawValue: kSecCSStrictValidate), requirement) == errSecSuccess

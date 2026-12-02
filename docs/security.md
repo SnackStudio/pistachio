@@ -26,7 +26,8 @@ command gets which value. This page says what it protects against, how, and wher
   (`~/Library/Application Support/Latchkey/broker.sock`, readable and writable only by you). The app accepts
   connections only from your user account.
 - **The tool checks the app.** Before sending anything, a signed `pistachio` checks that the program on the socket is
-  the Pistachio app signed by the same team, so a program that took the socket while the app wasn't running gets
+  the Pistachio app from the same team (signed with the team's certificate, or re-signed by Apple for the App Store or
+  TestFlight with the team's application identifier), so a program that took the socket while the app wasn't running gets
   nothing, not even a value you're saving. (An unsigned development build can't check and doesn't.)
 - **The app checks who asks, from the kernel.** For each connection the app gets the caller's identity from the
   kernel, not from the request: its working folder, its command line, its parent processes, and whether it is
