@@ -199,15 +199,17 @@ After an import or a new item, Pistachio shows what to do next: the reference to
 
 ## The menu bar
 
-Click the key to open the window. Right-click it (or Control-click) for a quick panel: search your items, copy a
-value, open an item in the window, open Settings, or quit.
+Click the icon for the panel: **Open Pistachio**, search your items (Return opens the first match in the window), copy
+an item's reference or value, end a grant, and see the last three things that happened, with **Lock**, **Settings…**
+and **Quit** at the bottom. Right-click it (or Control-click) for a short menu: **Open Pistachio**, **New Item…**,
+**Lock**, **Settings…** and **Quit Pistachio**.
 
 **Pistachio › Check for Updates…** (direct download only; the App Store updates it) looks for a newer version now.
 
 Closing the window leaves Pistachio in the menu bar without a Dock icon, so the command-line tool and agents keep
 working; so does quitting from the Dock or with **⌘Q** while **Keep running in the menu bar when I quit** is on (the
-default in the direct download). Clicking the key brings the window and the Dock icon back. To quit for real, use
-**Quit** in the menu bar panel.
+default in the direct download). **Open Pistachio** in the panel or the menu, or opening the app again from Finder,
+Spotlight or Launchpad, brings the window and the Dock icon back. To quit for real, use **Quit** in the menu bar panel.
 
 ## The Help menu
 

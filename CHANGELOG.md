@@ -39,6 +39,9 @@
 - Connecting Claude Code or Codex no longer fails with a permission error when its `pistachio` skill folder was
   created without list permission; the folder is made `rwxr-xr-x` and repaired if needed, and a failure reads as a
   sentence naming the file.
+- Clicking the menu bar icon shows the panel, with **Open Pistachio** at the top, search ready to type in, copy
+  reference and copy value on each item, active grants with **End**, and recent activity. Right-click shows a short
+  menu. Opening the app again while its window is closed brings the window back.
 - The approval panel lists the requested items as rows with their type icons; Details and Allow from this folder are
   unchanged.
 - Importing a .env file is one choice per variable, Save to Keychain or Keep in file, with a preview of the file after

@@ -187,6 +187,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
     }
 
+    /// Clicking the Dock icon, or opening the app again from Finder, Spotlight or Launchpad, brings the window back
+    /// when it's closed.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag { MenuBarItem.openMainWindow() }
+        return true
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard !Self.quitting, AppPreferences().keepRunningFromDock, Self.quitFromDockOrMenu else { return .terminateNow }
         for window in NSApp.windows where window.isVisible && window.canBecomeMain { window.close() }
