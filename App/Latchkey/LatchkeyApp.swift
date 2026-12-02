@@ -165,6 +165,7 @@ private struct InstallsMenuBarItem: ViewModifier {
             // since that's what Open at login is for.
             if AppModel.passive {
                 DispatchQueue.main.async { dismissWindow(id: "main") }
+                model.allowSuddenTermination(true)
                 if AppModel.startedForRequest { model.quitWhenIdle() }
                 return
             }
@@ -407,6 +408,15 @@ final class AppModel {
     static var startedAtLogin = false
     /// A run you didn't start yourself: no window or Dock icon until you open the app.
     static var passive: Bool { startedForRequest || startedAtLogin }
+    @ObservationIgnored private var suddenTermination = false
+
+    /// A background run with nothing in progress may be ended at once at logout or shutdown, without waiting on it.
+    /// The broker turns this off around each request; opening the window turns it off for the rest of the run.
+    func allowSuddenTermination(_ on: Bool) {
+        guard on != suddenTermination else { return }
+        suddenTermination = on
+        if on { ProcessInfo.processInfo.enableSuddenTermination() } else { ProcessInfo.processInfo.disableSuddenTermination() }
+    }
     @ObservationIgnored private var idleTimer: Timer?
 
     /// Quits a run started for a request once nothing of it is on screen and no request has come for a while.
