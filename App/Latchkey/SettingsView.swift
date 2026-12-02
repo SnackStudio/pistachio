@@ -70,6 +70,7 @@ struct SettingsView: View {
     @State private var loginError: String?
     #if !LATCHKEY_APP_STORE
     @State private var checksForUpdates = false
+    @State private var installsUpdates = false
     #endif
 
     var body: some View {
@@ -88,6 +89,7 @@ struct SettingsView: View {
             atLogin = model.opensAtLogin
             #if !LATCHKEY_APP_STORE
             checksForUpdates = AppUpdater.shared.controller?.updater.automaticallyChecksForUpdates ?? false
+            installsUpdates = AppUpdater.shared.controller?.updater.automaticallyDownloadsUpdates ?? false
             #endif
             model.checkLegacy()
         }
@@ -241,6 +243,13 @@ struct SettingsView: View {
                     updater.automaticallyChecksForUpdates = on
                     checksForUpdates = updater.automaticallyChecksForUpdates
                 }))
+                // On by default (SUAutomaticallyUpdate): an update downloads in the background and installs when
+                // Pistachio quits, which a background run does once idle, so the next start is already the new version.
+                Toggle("Download updates in the background and install them when Pistachio quits", isOn: Binding(get: { installsUpdates }, set: { on in
+                    updater.automaticallyDownloadsUpdates = on
+                    installsUpdates = updater.automaticallyDownloadsUpdates
+                }))
+                .disabled(!checksForUpdates)
                 CheckForUpdatesButton(updater: AppUpdater.shared)
             } else { SettingsNote("Automatic updates are unavailable in this build.") }
             #endif

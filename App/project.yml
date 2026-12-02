@@ -81,6 +81,10 @@ targets:
         SUPublicEDKey: $(SPARKLE_PUBLIC_KEY)
         # Sparkle's system profile (OS, model, RAM) is never sent: an update check is the plain request and app version.
         SUEnableSystemProfiling: false
+        # Check on a schedule, download a found update in the background and install it when Pistachio quits (a
+        # background run quits once idle). Both can be turned off in Settings › General.
+        SUEnableAutomaticChecks: true
+        SUAutomaticallyUpdate: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.snackstud.latchkey

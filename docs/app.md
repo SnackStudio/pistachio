@@ -204,7 +204,7 @@ an item's reference or value, end a grant, and see the last three things that ha
 and **Quit** at the bottom. Right-click it (or Control-click) for a short menu: **Open Pistachio**, **New Item…**,
 **Lock**, **Settings…** and **Quit Pistachio**.
 
-**Pistachio › Check for Updates…** (direct download only; the App Store updates it) looks for a newer version now.
+**Pistachio › Check for Updates…** (direct download only; the App Store updates it) looks for a newer version now. By default the direct download also checks on a schedule, downloads a found update in the background and installs it when Pistachio quits, so after a background run quits the next start is already the new version. Both are switches in **Settings › General**.
 
 Closing the window leaves Pistachio in the menu bar without a Dock icon, so the command-line tool and agents keep
 working; so does quitting from the Dock or with **⌘Q** while **Keep running in the menu bar when I quit** is on (the
