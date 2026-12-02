@@ -31,6 +31,8 @@
 
 - Added Generate to New Item and New Value for tokens and passwords: a random 43-character token or 24-character
   password, kept masked, for secrets you create yourself.
+- Item icons are filled tiles in the style guide's muted palette with dark glyphs, in the list, details, sheets and
+  approval panel, replacing the bright system gradients.
 - Added Login and Note items. A login keeps a user name and sign-in URL with its password, shows and copies them
   without asking, and Safari fills it only on that URL's site, filling the user name too. A note is secret text over
   several lines. Macs running an older Pistachio show these items as tokens; update every Mac before editing them.

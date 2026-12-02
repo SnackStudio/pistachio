@@ -33,12 +33,7 @@ struct KindIcon: View {
     let kind: ItemKind
     var size: CGFloat = 32
 
-    var body: some View {
-        RoundedRectangle(cornerRadius: size * 0.24, style: .continuous)
-            .fill(kind.tint.gradient)
-            .frame(width: size, height: size)
-            .overlay(Image(systemName: kind.symbol).font(.system(size: size * 0.45, weight: .semibold)).foregroundStyle(.white))
-    }
+    var body: some View { IconTile(symbol: kind.symbol, tint: kind.tint, size: size) }
 }
 
 /// Shown instead of the window while Latchkey is locked, as Passwords does: Touch ID is asked for right here in
@@ -807,7 +802,7 @@ struct ItemRow: View {
     var body: some View {
         let type = ItemType(item)
         HStack(spacing: 12) {
-            Image(systemName: type.symbol).font(.system(size: 17, weight: .medium)).foregroundStyle(type.tint).frame(width: 24)
+            IconTile(symbol: type.symbol, tint: type.tint, size: 28)
                 .help(type.label)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.ref.name).font(.body.weight(.semibold)).lineLimit(1).truncationMode(.middle)
