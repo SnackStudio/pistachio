@@ -29,6 +29,9 @@
 
 ### App
 
+- With two copies of Pistachio running at once, grants stay in step: a grant revoked in one copy is no longer
+  honoured by the other, a grant added in one isn't lost when the other writes, and a single-use grant is used once
+  (#181).
 - The direct download installs updates when it quits: a found update downloads in the background, and Settings ›
   General has a switch to turn that off (#170).
 - An idle background run no longer holds up logout or shutdown; a request or approval in progress still does (#172).

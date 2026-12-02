@@ -177,13 +177,21 @@ public final class GrantStore: @unchecked Sendable {
 
     public init(backing: GrantBacking = MemoryGrantBacking()) {
         self.backing = backing
-        if let data = backing.load() {
-            cache = (try? Wire.decoder().decode([Grant].self, from: data)) ?? []
-        }
+        reload()
+    }
+
+    /// Reads the stored list again. Another copy of Pistachio running at the same time (a direct download beside an
+    /// App Store or TestFlight copy) shares the keychain item, so a list kept only in memory would miss its grants,
+    /// keep honouring one it revoked, and count a single use once per copy (#181). Called under `lock` before every
+    /// read and change. A list that can't be read counts as no grants, so a read asks for approval instead.
+    private func reload() {
+        guard let data = backing.load() else { cache = []; return }
+        cache = (try? Wire.decoder().decode([Grant].self, from: data)) ?? []
     }
 
     public func all(now: Date = Date()) -> [Grant] {
         lock.withLock {
+            reload()
             let live = cache.filter { g in
                 g.expires > now && (g.usesLeft ?? 1) > 0 && (g.session.map { $0.process.isRunning } ?? true)
             }
@@ -201,6 +209,7 @@ public final class GrantStore: @unchecked Sendable {
     /// Counts one use against each of these grants; a grant with no uses left ends.
     public func used(_ ids: [String]) {
         lock.withLock {
+            reload()
             var changed = false
             for i in cache.indices where ids.contains(cache[i].id) {
                 if let n = cache[i].usesLeft { cache[i].usesLeft = n - 1; changed = true }
@@ -217,6 +226,7 @@ public final class GrantStore: @unchecked Sendable {
                       created: now, createdBy: createdBy, repo: Repo.commonDir(for: folder), session: session,
                       commands: commands, usesLeft: uses)
         lock.withLock {
+            reload()
             cache.append(g)
             persist()
         }
@@ -227,6 +237,7 @@ public final class GrantStore: @unchecked Sendable {
     @discardableResult
     public func revoke(_ id: String) -> Int {
         lock.withLock {
+            reload()
             let before = cache.count
             cache.removeAll { id == "all" || $0.id == id }
             persist()
