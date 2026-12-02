@@ -51,6 +51,8 @@ leave. With reduced motion they jump between steps; without scripts, static figu
 
 Links are relative and end in `.html`, so the folder works from any host or opened from disk. Fonts are the
 system's, so pages make no third-party requests.
+Every page ends with `<script defer src="/_vercel/insights/script.js"></script>`, Vercel Web Analytics: served from the
+site's own host, no cookies, and it only exists on Vercel (opened from disk it fails to load and nothing else changes).
 
 ## Page rules
 

@@ -2588,7 +2588,7 @@ Pistachio Pro will be sold by Apple through the Mac App Store; it isn't on sale 
 ## Crash reports
 If you share crash reports and analytics with app developers in macOS settings, Apple may pass us anonymous crash reports for Pistachio. They never contain your values.
 ## This website
-The site uses no cookies, analytics or third-party requests: fonts are your system's, and every script is served from this site. The host keeps standard request logs (address, page, time) for operating the site. Your appearance preference and the homepage’s human/agent view choice are stored only in this browser’s local storage; they are not sent to us.
+The site uses no cookies or third-party requests: fonts are your system's, and every script is served from this site. It counts page views with Vercel Web Analytics, which is served from this site, sets no cookies and stores nothing in your browser. The host keeps standard request logs (address, page, time) for operating the site. Your appearance preference and the homepage’s human/agent view choice are stored only in this browser’s local storage; they are not sent to us.
 ## Email
 If you write to Contact support, we keep the conversation to answer you and delete it when it's no longer needed. Never send a real secret.
 ## Children

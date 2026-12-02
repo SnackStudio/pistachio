@@ -108,7 +108,7 @@ automated outreach.
 
 ## Observation (OIP, MPF)
 
-The site makes no third-party requests and runs no analytics, so nothing about visitors is collected. Each metric
+The site makes no third-party requests and sets no cookies. It counts page views with Vercel Web Analytics, served from the site itself. Each metric
 below is defined; only availability has been observed. Every other value is `GRAY`, not zero.
 
 | Metric | Numerator / denominator | Source | Needs |
