@@ -211,6 +211,8 @@ working; so does quitting from the Dock or with **⌘Q** while **Keep running in
 default in the direct download). **Open Pistachio** in the panel or the menu, or opening the app again from Finder,
 Spotlight or Launchpad, brings the window and the Dock icon back. To quit for real, use **Quit** in the menu bar panel.
 
+Before moving Pistachio to the Trash, **Settings › General › Remove Pistachio's Files…** (direct download) undoes what setup changed outside the app, after listing it and asking: it turns off Open at login, removes the `pst` links that point at this app, and removes Pistachio's server entry and skill from each agent (other servers and settings stay, and the `.before-pistachio` copy of each original is kept). Your items, their history and the access log stay in your keychain.
+
 Pistachio doesn't have to be left running. When the command-line tool, an agent or the browser helper needs it and it
 isn't running, it starts in the background: no window and no Dock icon, just the menu bar icon, and approvals appear
 as usual. A run started that way quits after five minutes with no requests and nothing of it on screen. Opening the
