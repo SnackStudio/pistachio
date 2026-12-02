@@ -7,9 +7,14 @@ import LatchkeyCore
 func answer() -> [String: Any] {
     do {
         guard let team = CodeIdentity.ownTeam,
-              let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: team + "." + CodeIdentity.appIdentifier),
-              let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: CodeIdentity.appIdentifier),
-              CodeIdentity.application(at: app, team: team) else {
+              let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: team + "." + CodeIdentity.appIdentifier) else {
+            return ["ok": false, "error": "Install the signed Pistachio app and set up its browser connection."]
+        }
+        // Every installed copy is checked, not only the one Launch Services prefers; a copy that isn't the app's from
+        // this team is never started. Whichever copy runs, the broker on the socket is authenticated before a request.
+        let verified = NSWorkspace.shared.urlsForApplications(withBundleIdentifier: CodeIdentity.appIdentifier)
+            .filter { CodeIdentity.application(at: $0, team: team) }
+        guard !verified.isEmpty else {
             return ["ok": false, "error": "Install the signed Pistachio app and set up its browser connection."]
         }
         let config = container.appendingPathComponent("browser-host-allowlist.json")
@@ -30,6 +35,9 @@ func answer() -> [String: Any] {
         let message = try BrowserNativeFrame.message(from: BrowserNativeFrame.read(from: .standardInput))
         let path = container.appendingPathComponent("browser.sock").path
         if NSRunningApplication.runningApplications(withBundleIdentifier: CodeIdentity.appIdentifier).isEmpty {
+            guard let app = try? BrokerEndpoint.copyToStart(verified: verified) else {
+                return ["ok": false, "error": "Several copies of Pistachio are installed. Open the one you use and try again."]
+            }
             let configuration = NSWorkspace.OpenConfiguration()
             configuration.activates = false
             configuration.addsToRecentItems = false

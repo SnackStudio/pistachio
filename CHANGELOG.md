@@ -78,6 +78,8 @@
   in the certificate; the team is checked from the app's sealed application identifier instead. With duplicate copies
   installed, every copy is checked, unverified ones are ignored, and a TestFlight copy and a direct download are told
   apart by which broker answers with the app's signature; both or neither stops with a message.
+- `pst` and the browser helper start the app only when exactly one installed copy is the app's from the team. They
+  no longer start whichever copy Launch Services prefers, and with several verified copies they ask you to open one.
 
 ### Command names
 
