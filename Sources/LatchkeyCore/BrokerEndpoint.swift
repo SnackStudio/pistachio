@@ -35,9 +35,11 @@ public struct BrokerEndpoint: Equatable, Sendable {
     public enum InstalledKind: Hashable, Sendable { case store, direct }
 
     public enum DiscoveryError: Error, LocalizedError, Equatable {
-        case bothRunning, neitherRunning
+        case bothRunning, neitherRunning, severalToStart(Int)
         public var errorDescription: String? {
             switch self {
+            case .severalToStart(let count):
+                return "Pistachio isn't running and \(count) signed copies are installed, so it won't guess which to start. Open the one you use."
             case .bothRunning:
                 return "Two copies of Pistachio are running, an App Store or TestFlight one and a direct download, so the tool won't guess which to use. Quit one, or set PISTACHIO_BROKER to app-store or direct."
             case .neitherRunning:
@@ -55,6 +57,17 @@ public struct BrokerEndpoint: Equatable, Sendable {
         let live = verified.filter(running)
         if live.count == 1, let only = live.first { return only }
         throw live.isEmpty ? DiscoveryError.neitherRunning : DiscoveryError.bothRunning
+    }
+
+    /// The installed copy a helper may start when no broker answers. `verified` holds only the copies whose signature
+    /// passed `CodeIdentity.application`, so a copy Launch Services happens to prefer is never started on its say-so.
+    /// None is nil; more than one distinct copy (a direct download beside a TestFlight build, a mounted disk image, an
+    /// Xcode build) is an error rather than a guess.
+    public static func copyToStart(verified: [URL]) throws -> URL? {
+        var seen = Set<String>(), copies: [URL] = []
+        for url in verified where seen.insert(url.standardizedFileURL.resolvingSymlinksInPath().path).inserted { copies.append(url) }
+        guard copies.count <= 1 else { throw DiscoveryError.severalToStart(copies.count) }
+        return copies.first
     }
 
     public static func select(environment: [String: String], team: String?, installedAppIsStore: Bool,

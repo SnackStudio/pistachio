@@ -378,6 +378,10 @@ whose broker answers with the app's signature; if both or neither answer, it sto
 the existing Application Support socket; `app-store` selects the dedicated `cli.sock` in Pistachio's App Group.
 There is no fallback to another broker after a connection or authentication failure.
 
+When the app isn't running, a signed `pst` starts it only if exactly one installed copy passes that check; with
+several (a direct download beside a TestFlight build, a mounted disk image, an Xcode build) it starts none and asks
+you to open the one you use. The browser helper follows the same rule.
+
 `PISTACHIO_LOCAL_SOCKET=/absolute/path` overrides a **local** endpoint for development and diagnostics while retaining
 its signature checks. It cannot be combined with `PISTACHIO_SOCKET`, which explicitly selects SSH forwarding.
 Forwarding to the App Store endpoint is not yet supported: its listener admits only the same-team signed CLI,

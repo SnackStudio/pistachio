@@ -199,14 +199,26 @@ func appAnswers(within seconds: Double) -> Bool {
 /// Starts Pistachio hidden and waits for it to answer. False if it isn't installed or doesn't answer.
 /// Launching is the last resort: a launch request that lands while the app is already starting ends that
 /// launch, so first give a starting copy a moment, and never launch while one is listed as running.
+/// A signed tool starts only the one installed copy whose signature is the app's from its team; with several it
+/// says so and starts none. An unsigned development tool starts the copy Launch Services picks.
 func launchApp() -> Bool {
     if Setting.value("NO_LAUNCH") == "1" || Paths.forwardedSocket != nil { return false }
-    let bundleID = "io.snackstud.latchkey"
+    let bundleID = CodeIdentity.appIdentifier
     if appAnswers(within: 1.5) { return true }
     if !NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isEmpty {
         return appAnswers(within: 10)
     }
-    guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return false }
+    let found: URL?
+    if let team = CodeIdentity.ownTeam {
+        let verified = NSWorkspace.shared.urlsForApplications(withBundleIdentifier: bundleID).filter { CodeIdentity.application(at: $0, team: team) }
+        do { found = try BrokerEndpoint.copyToStart(verified: verified) } catch {
+            FileHandle.standardError.write(Data(("pistachio: " + error.localizedDescription + "\n").utf8))
+            return false
+        }
+    } else {
+        found = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
+    }
+    guard let url = found else { return false }
     FileHandle.standardError.write(Data("pistachio: starting the Pistachio app…\n".utf8))
     let config = NSWorkspace.OpenConfiguration()
     config.activates = false

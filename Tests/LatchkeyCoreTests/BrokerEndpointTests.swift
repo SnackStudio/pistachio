@@ -35,6 +35,18 @@ final class BrokerEndpointTests: XCTestCase {
         }
     }
 
+    func testOnlyASingleVerifiedCopyIsEverStarted() throws {
+        let direct = URL(fileURLWithPath: "/Applications/Latchkey.app")
+        let testFlight = URL(fileURLWithPath: "/Applications/Test Flight/Pistachio 2.app")
+        XCTAssertNil(try BrokerEndpoint.copyToStart(verified: []), "nothing verified: nothing is started")
+        XCTAssertEqual(try BrokerEndpoint.copyToStart(verified: [testFlight]), testFlight)
+        XCTAssertEqual(try BrokerEndpoint.copyToStart(verified: [direct, URL(fileURLWithPath: "/Applications/./Latchkey.app/")]), direct,
+                       "one copy listed twice is still one copy")
+        XCTAssertThrowsError(try BrokerEndpoint.copyToStart(verified: [direct, testFlight])) {
+            XCTAssertEqual($0 as? BrokerEndpoint.DiscoveryError, .severalToStart(2))
+        }
+    }
+
     func testForwardingIsExplicitAndCannotDisableLocalAuthentication() throws {
         let ssh = ["LATCHKEY_SOCKET": "/ssh/forward.sock"]
         XCTAssertEqual(try select(ssh).authentication, .sshForward)
