@@ -29,6 +29,8 @@
 
 ### App
 
+- Added Generate to New Item and New Value for tokens and passwords: a random 43-character token or 24-character
+  password, kept masked, for secrets you create yourself.
 - The approval panel lists the requested items as rows with their type icons; Details and Allow from this folder are
   unchanged.
 - Importing a .env file is one choice per variable, Save to Keychain or Keep in file, with a preview of the file after
@@ -53,6 +55,11 @@
   Settings and the welcome window match both.
 - Sized the Pistachio menu bar symbol to 14 points while retaining Key at 18 points. Both icon choices persist
   locally, and Key’s Dock tile uses native canvas margins.
+
+### CLI
+
+- Added `pst set --generate [--length N]` and `pst rotate --generate`, which make a random token or password and save
+  it without printing it. Symbols that a shell, an env file or a URL would need quoted are left out.
 
 ### Command names
 

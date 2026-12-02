@@ -80,7 +80,7 @@ func touchedCommand(_ input: [String]) -> Never {
 /// keeps reading the old value without asking.
 func rotateCommand(_ input: [String]) -> Never {
     var rest = input
-    var open = false, push = false, fromTouched = false
+    var open = false, push = false, fromTouched = false, generate = false
     let f = touchedFilter(&rest)
     var words: [String] = []
     for a in rest {
@@ -88,6 +88,7 @@ func rotateCommand(_ input: [String]) -> Never {
         case "--open": open = true
         case "--push": push = true
         case "--touched": fromTouched = true
+        case "--generate": generate = true
         default:
             if a.hasPrefix("-") { fail("unknown option \(a)", code: 64) }
             words.append(a)
@@ -97,8 +98,8 @@ func rotateCommand(_ input: [String]) -> Never {
     if fromTouched { ids += touchedItems(since: f.since, by: f.by, grant: f.grant).map(\.id) }
     let all = Dictionary(uniqueKeysWithValues: (send(Request(op: "list")).secrets ?? []).map { ($0.name, $0) })
     ids = Array(Set(ids)).filter { all[$0] != nil }.sorted()
-    guard !ids.isEmpty else { fail(fromTouched ? "nothing was released in that time" : "usage: pst rotate IDS|PATTERN... | --touched [--since 24h] [--by NAME] [--grant ID] [--open] [--push]", code: fromTouched ? 0 : 64) }
-    if isatty(STDIN_FILENO) != 1 && ids.count > 1 { fail("rotating several items needs a terminal, to ask for each new value", code: 64) }
+    guard !ids.isEmpty else { fail(fromTouched ? "nothing was released in that time" : "usage: pst rotate IDS|PATTERN... | --touched [--since 24h] [--by NAME] [--grant ID] [--generate] [--open] [--push]", code: fromTouched ? 0 : 64) }
+    if !generate && isatty(STDIN_FILENO) != 1 && ids.count > 1 { fail("rotating several items needs a terminal, to ask for each new value", code: 64) }
 
     // End grants that would keep handing out these items.
     let covering = (send(Request(op: "grants")).grants ?? []).filter { g in ids.contains { id in g.names.contains { Grant.entry($0, matches: id) } } }
@@ -109,6 +110,13 @@ func rotateCommand(_ input: [String]) -> Never {
         let info = all[id]!
         let service = info.service ?? "its service"
         print("\n[\(n + 1)/\(ids.count)] \(id)  (\(service))")
+        if generate {
+            guard let value = try? Generate.value(info.kind) else { print("  skipped: \(info.kind.label.lowercased()) items can't be generated"); continue }
+            _ = send(Request(op: "set", names: [id], value: value))
+            rotated.append(id)
+            print("  saved a generated value; the old value is in its history. Give the new one to whatever checks it.")
+            continue
+        }
         if let page = info.service.flatMap({ Services.keyPages[$0] }) {
             print("  Make a new key at \(page), then revoke the old one there.")
             if open, let url = URL(string: page) { NSWorkspace.shared.open(url) }
