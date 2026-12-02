@@ -11,8 +11,12 @@ final class AppUpdater: ObservableObject {
 
     let controller: SPUStandardUpdaterController?
     @Published private(set) var canCheck = false
+    /// A scheduled check found this version while Pistachio was running in the background; the menu bar panel offers
+    /// it instead of a window taking focus. Nil once you look at it or the update session ends.
+    @Published var waiting: String?
     private var observation: AnyCancellable?
     private let relaunch = RelaunchDelegate()
+    private let reminders = GentleReminders()
 
     private init() {
         #if DEBUG
@@ -26,12 +30,13 @@ final class AppUpdater: ObservableObject {
             controller = nil
             return
         }
-        let controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: relaunch, userDriverDelegate: nil)
+        let controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: relaunch, userDriverDelegate: reminders)
         self.controller = controller
         observation = controller.updater.publisher(for: \.canCheckForUpdates).sink { [weak self] in self?.canCheck = $0 }
     }
 
-    func checkForUpdates() { controller?.checkForUpdates(nil) }
+    /// Also shows an update a scheduled check found and left waiting.
+    func checkForUpdates() { waiting = nil; controller?.checkForUpdates(nil) }
 }
 
 /// "Check for Updates…" in the app menu; disabled while a check runs or when the updater isn't running.
@@ -40,6 +45,30 @@ struct CheckForUpdatesButton: View {
 
     var body: some View {
         Button("Check for Updates…") { updater.checkForUpdates() }.disabled(!updater.canCheck)
+    }
+}
+
+/// Sparkle's gentle reminders for a background app: a scheduled check that finds an update shows Sparkle's window only
+/// when you're using Pistachio's window anyway. Otherwise the menu bar panel offers it (`AppUpdater.waiting`).
+private final class GentleReminders: NSObject, SPUStandardUserDriverDelegate {
+    var supportsGentleScheduledUpdateReminders: Bool { true }
+
+    func standardUserDriverShouldHandleShowingScheduledUpdate(_ update: SUAppcastItem, andInImmediateFocus immediateFocus: Bool) -> Bool {
+        MainActor.assumeIsolated { immediateFocus && !AppModel.passive && NSApp.isActive }
+    }
+
+    func standardUserDriverWillHandleShowingUpdate(_ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState) {
+        guard !handleShowingUpdate else { return }
+        let version = update.displayVersionString
+        Task { @MainActor in AppUpdater.shared.waiting = version }
+    }
+
+    func standardUserDriverDidReceiveUserAttention(forUpdate update: SUAppcastItem) {
+        Task { @MainActor in AppUpdater.shared.waiting = nil }
+    }
+
+    func standardUserDriverWillFinishUpdateSession() {
+        Task { @MainActor in AppUpdater.shared.waiting = nil }
     }
 }
 

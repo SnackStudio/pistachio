@@ -29,6 +29,8 @@
 
 ### App
 
+- Open at login starts Pistachio with only the menu bar icon, and a found update waits in the menu bar panel instead
+  of opening a window while Pistachio runs in the background.
 - Added Generate to New Item and New Value for tokens and passwords: a random 43-character token or 24-character
   password, kept masked, for secrets you create yourself.
 - Item icons are filled tiles in the style guide's muted palette with dark glyphs, in the list, details, sheets and

@@ -14,7 +14,7 @@ final class MenuBarItem: NSObject {
 
     /// Called once the main window's scene is up, so the item can open that window later.
     static func install(_ model: AppModel, openWindow: OpenWindowAction) {
-        model.openMainWindow = { AppModel.startedForRequest = false; NSApp.setActivationPolicy(.regular); NSApp.unhide(nil); openWindow(id: "main"); NSApp.activate() }
+        model.openMainWindow = { AppModel.startedForRequest = false; AppModel.startedAtLogin = false; NSApp.setActivationPolicy(.regular); NSApp.unhide(nil); openWindow(id: "main"); NSApp.activate() }
         guard shared == nil else { return }
         shared = MenuBarItem(model: model)
     }
@@ -100,6 +100,9 @@ private final class MenuAction: NSObject {
 struct MenuBarPanel: View {
     let model: AppModel
     var close: () -> Void = {}
+    #if !LATCHKEY_APP_STORE
+    @ObservedObject private var updater = AppUpdater.shared
+    #endif
     @State private var query = ""
     @State private var listHeight: CGFloat = 0
 
@@ -177,6 +180,16 @@ struct MenuBarPanel: View {
                 Button("Open Pistachio") { open() }
                     .buttonStyle(.borderedProminent).controlSize(.small)
             }
+            #if !LATCHKEY_APP_STORE
+            if let version = updater.waiting {
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.down.circle.fill").foregroundStyle(.tint)
+                    Text("Pistachio \(version) is available").font(.callout)
+                    Spacer()
+                    Button("Update…") { close(); updater.checkForUpdates() }.controlSize(.small)
+                }
+            }
+            #endif
             TextField("Search items", text: $query)
                 .textFieldStyle(.roundedBorder)
                 .focused($searching)

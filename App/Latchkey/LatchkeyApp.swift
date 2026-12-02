@@ -75,7 +75,7 @@ struct LatchkeyApp: App {
                 .paletteTint()
                 .frame(minWidth: 860, minHeight: 520)
                 // In the Dock while the window is open; closing it (or quitting from the Dock) leaves the menu bar icon.
-                .onAppear { if !AppModel.startedForRequest { NSApp.setActivationPolicy(.regular) } }
+                .onAppear { if !AppModel.passive { NSApp.setActivationPolicy(.regular) } }
                 // The window opens on every launch, so this puts the menu bar icon up once (MenuBarItem).
                 .modifier(InstallsMenuBarItem(model: model))
                 .onDisappear { NSApp.setActivationPolicy(.accessory) }
@@ -160,11 +160,12 @@ private struct InstallsMenuBarItem: ViewModifier {
             #endif
             MenuBarItem.install(model, openWindow: openWindow)
             AppBranding.apply()
-            // Started only to answer a request: the window that every launch presents goes away again at once (the
-            // app was started hidden, so it isn't seen), leaving the menu bar icon, and the run quits once idle.
-            if AppModel.startedForRequest {
+            // A passive run (started for a request, or at login): the window that every launch presents goes away again
+            // at once, leaving the menu bar icon. A run started for a request also quits once idle; a login run stays,
+            // since that's what Open at login is for.
+            if AppModel.passive {
                 DispatchQueue.main.async { dismissWindow(id: "main") }
-                model.quitWhenIdle()
+                if AppModel.startedForRequest { model.quitWhenIdle() }
                 return
             }
             // The welcome on a new Mac, else What's New once after each update. A Mac with items already in Pistachio
@@ -189,10 +190,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     static var quitting = false
 
     func applicationWillFinishLaunching(_ notification: Notification) {
+        if Self.launchedAsLoginItem { AppModel.startedAtLogin = true }
         #if LATCHKEY_APP_STORE
         // Quitting means quitting unless the person chooses otherwise in Settings (guideline 2.4.5(iii)).
         UserDefaults.standard.register(defaults: [AppPreferences.Key.keepRunningFromDock: false])
         #endif
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        guard Self.launchedAsLoginItem, !AppModel.startedAtLogin else { return }
+        // The open-application event can arrive after the window appeared; put it away now.
+        AppModel.startedAtLogin = true
+        for window in NSApp.windows where window.isVisible && window.canBecomeMain { window.close() }
+        NSApp.setActivationPolicy(.accessory)
+    }
+
+    /// Whether macOS opened the app as a login item: the open-application Apple event says so in its keyAEPropData.
+    private static var launchedAsLoginItem: Bool {
+        guard let event = NSAppleEventManager.shared().currentAppleEvent,
+              event.eventClass == AEEventClass(kCoreEventClass), event.eventID == AEEventID(kAEOpenApplication) else { return false }
+        return event.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue == OSType(keyAELaunchedAsLogInItem)
     }
 
     /// Clicking the Dock icon, or opening the app again from Finder, Spotlight or Launchpad, brings the window back
@@ -385,6 +402,11 @@ final class AppModel {
     /// This run was started by the tool or the browser helper to answer a request (`BackgroundLaunch`), and you haven't
     /// opened the window since. Opening it from the menu bar, the Dock, Finder or Spotlight clears it.
     static var startedForRequest = CommandLine.arguments.contains(BackgroundLaunch.argument)
+    /// macOS opened the app at login (Open at login), and you haven't opened the window since. Like a request run it
+    /// shows only the menu bar icon, but it doesn't quit when idle.
+    static var startedAtLogin = false
+    /// A run you didn't start yourself: no window or Dock icon until you open the app.
+    static var passive: Bool { startedForRequest || startedAtLogin }
     @ObservationIgnored private var idleTimer: Timer?
 
     /// Quits a run started for a request once nothing of it is on screen and no request has come for a while.

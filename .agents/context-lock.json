@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 440,
-    "includedBytes": 4101100,
+    "includedBytes": 4106496,
     "excludedCounts": {
       "extension": 178,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "38f546601005421107dda032139d9909467a66cf",
-        "branch": "merge/pistachio-train",
-        "dirty": false,
+        "commit": "1e888389d7918309160876aedf83f8a5e693b195",
+        "branch": "feat/unobtrusive",
+        "dirty": true,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "5a02d1470ca12cbd87666be06adeb50ffc51e3708c3b2b8d4a43d37a7e419f51",
+  "aggregateSourceDigest": "25b11b0111e199d103d892412f141e20795284e875165589feb9be1afc11f6fe",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1015,8 +1015,8 @@
     },
     {
       "path": "App/Latchkey/LatchkeyApp.swift",
-      "bytes": 70889,
-      "sha256": "c5fafb5cb79245a391acf7e63799dae0c2c0168d41fb2e534320adbe59b63d74"
+      "bytes": 72370,
+      "sha256": "b782d3c35139c70fefc7240e59e359352944d6a869c369d32538b730ba364fce"
     },
     {
       "path": "App/Latchkey/MainWindow.swift",
@@ -1025,8 +1025,8 @@
     },
     {
       "path": "App/Latchkey/MenuBarPanel.swift",
-      "bytes": 11856,
-      "sha256": "681c1ab3c3a576601c826224699cbddccb02786ca37e51baded5c317aeaf9021"
+      "bytes": 12451,
+      "sha256": "32c7e984ca46d301301bd598f7651b20c9c4e27b2f16536b142d3be039385ae1"
     },
     {
       "path": "App/Latchkey/Pages.swift",
@@ -1075,8 +1075,8 @@
     },
     {
       "path": "App/Latchkey/Updater.swift",
-      "bytes": 2043,
-      "sha256": "5015dadaca3a5e3c0d17b844e8748d8d7c99a476c69058cd8be27eee0260f399"
+      "bytes": 3643,
+      "sha256": "fb9c8a1da097583e5b434c606d0473dfdd080715b29be4f7695db0a42862dafe"
     },
     {
       "path": "App/Latchkey/Welcome.swift",
@@ -1150,8 +1150,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 49047,
-      "sha256": "581421faf44b7b0846cf31ec567aaa610e3c7230ee6da91572f49e8c6e2266e5"
+      "bytes": 49226,
+      "sha256": "d493001c2e2a195fc6cd0a7b88328eb216973add7aaee03d54e025097e34f5ab"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -1625,8 +1625,8 @@
     },
     {
       "path": "docs/app.md",
-      "bytes": 24587,
-      "sha256": "13b10a0007de07eb6c4560165edbdb48a2ac29cda7d7618d598d495d9257ef37"
+      "bytes": 24894,
+      "sha256": "c357c119ee4977d129f9785ec221a4fdac340d5204867ae5252427281a75212c"
     },
     {
       "path": "docs/apple-passwords-and-passkeys.md",
@@ -1775,8 +1775,8 @@
     },
     {
       "path": "docs/releasing.md",
-      "bytes": 7620,
-      "sha256": "2096cacf088ed46c8ab873a1b8744ee2247ea32e492f3971e4b388d9ed2d33ab"
+      "bytes": 8854,
+      "sha256": "96599159fc3bcf6165b29526db3be53c5fe23b4a7d962761fbb2cb5f5978a2f8"
     },
     {
       "path": "docs/remote.md",

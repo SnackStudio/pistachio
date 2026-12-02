@@ -70,6 +70,24 @@ window shows them; the script refuses a version with no notes), and a link to th
 5. Check the disk image on a Mac that has never had Pistachio: open it, drag Pistachio to Applications, open it, choose
    **Install Command Line Tool…** in the app menu, and run `pst status`. Gatekeeper should open it without warnings.
 
+## Staying out of the way
+
+Before a release, check by hand that Pistachio still behaves like an
+[unobtrusive Mac app](https://github.com/zachshallbetter/formal-project-bootstrap/blob/main/docs/unobtrusive-mac-apps.md).
+Use the built app, with Pistachio quit first:
+
+- **A request starts it quietly.** Run `pst status` in Terminal. Pistachio starts with only the menu bar icon: no
+  window, no Dock icon, and Terminal stays in front.
+- **It quits when idle.** Leave it alone for five minutes with nothing of it on screen, and it quits. Then open it from
+  Finder: the window opens and stays.
+- **Login shows only the menu bar icon.** With **Open at login** on, log out and back in. Only the menu bar icon
+  appears, and it's still running later.
+- **Duplicate copies.** With a direct download and a TestFlight or App Store copy both installed, `pst` uses the
+  verified copy that's running, and refuses with a message when both or neither are.
+- **Icons.** Check each icon choice in the Dock, the menu bar, and in light and dark appearance.
+- **Updates don't take focus** (direct download). In a background run, an update a scheduled check finds appears in
+  the menu bar panel as **Pistachio VERSION is available**, not as a window.
+
 ## Homebrew
 
 The script writes `build/release/VERSION/latchkey.rb` from `packaging/homebrew/latchkey.rb.template`: the app,
