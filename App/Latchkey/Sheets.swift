@@ -43,6 +43,7 @@ struct AddItemSheet: View {
                         TextField("Value", text: $value, prompt: Text("Paste the value"), axis: .vertical).lineLimit(3...10).font(.body.monospaced())
                     } else {
                         SecureField("Value", text: $value, prompt: Text("Paste the value"))
+                        GenerateButton(kind: kind, value: $value, error: $error)
                     }
                 }
                 FieldRow(label: "Note") {
@@ -105,6 +106,7 @@ struct ChangeValueSheet: View {
                         TextField("Value", text: $value, prompt: Text("Paste the new value"), axis: .vertical).lineLimit(3...10).font(.body.monospaced())
                     } else {
                         SecureField("Value", text: $value, prompt: Text("Paste the new value"))
+                        GenerateButton(kind: item.kind, value: $value, error: $error)
                     }
                 }
             }
@@ -128,6 +130,23 @@ struct ChangeValueSheet: View {
         }
         .padding(24)
         .frame(width: 520)
+    }
+}
+
+/// Fills a token or password field with a random value, for secrets you make yourself. The value stays masked; it can
+/// be revealed or copied once saved.
+struct GenerateButton: View {
+    let kind: ItemKind
+    @Binding var value: String
+    @Binding var error: String?
+
+    var body: some View {
+        Button {
+            do { value = try Generate.value(kind); error = nil } catch { self.error = "\(error)" }
+        } label: {
+            Label("Generate", systemImage: "wand.and.stars")
+        }
+        .help(kind == .token ? "Fill in a random 43-character token" : "Fill in a random 24-character password")
     }
 }
 

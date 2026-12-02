@@ -82,6 +82,10 @@ wait. Don't ask them to paste the value to you:
 pst set ANTHROPIC_API_KEY --kind token --service Anthropic
 ```
 
+If the project needs a secret it makes itself, such as a session or webhook signing secret or a local database
+password, suggest `pst set shop/development/SESSION_SECRET --kind token --generate`: Pistachio makes a random value and
+saves it without printing it, so neither of you sees it.
+
 ## When the person is away
 
 Reads that aren't agent-safe or granted show an approval panel on their Mac and wait. If they want you to work

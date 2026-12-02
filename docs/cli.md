@@ -101,10 +101,17 @@ Prints one value. Asks unless the item is agent-safe or covered by a grant.
 IDs grouped by project and environment, with kind, service, whether agents may read them, and the note. `--json` prints
 the same as JSON. Never values.
 
-### `pst set ID [--kind KIND] [--agent-safe] [--note TEXT] [--service NAME]`
+### `pst set ID [--kind KIND] [--generate [--length N]] [--agent-safe] [--note TEXT] [--service NAME]`
 
 Adds or changes an item. The value is read from standard input, or prompted for (hidden) in a terminal. Kinds:
 `token`, `password`, `key`, `value`. Asks for approval. Replacing a value keeps the old one as a version.
+
+`--generate` makes a random value instead, for secrets you create yourself (a database password, a webhook or session
+signing secret), and doesn't print it; read it later with `pst get` or reference it with `pistachio://ID`. A password
+is 24 characters with at least one upper-case letter, lower-case letter, digit and symbol; a token (`--kind token`) is
+43 base64url characters. `--length` sets 8 to 128 characters. Symbols leave out anything a shell, an env file or a URL
+would need quoted, so a generated password can go into a connection string as is. Keys and plain values can't be
+generated. A new item is a password unless `--kind` says otherwise; an existing one keeps its kind.
 
 ### `pst update IDS|PATTERN... [--agent-safe yes|no] [--kind KIND] [--service NAME] [--note TEXT] [--fill-sites HOSTS]`
 
@@ -303,7 +310,7 @@ The approval panel offers the same: **until claude quits** in the list, and **On
 | Command | |
 |---|---|
 | `pst touched [--since 24h] [--by NAME] [--grant ID] [--json]` | Items Pistachio released in that time: to anything, to programs under NAME (such as `claude`), or under one grant. From the access log; never values. |
-| `pst rotate IDS\|PATTERN... \| --touched [...] [--open] [--push]` | Replace items one by one: ends grants that cover them, shows where to make each new key (`--open` opens the page), asks for the new value (the old one stays in history), then pushes to linked environments with `--push`. |
+| `pst rotate IDS\|PATTERN... \| --touched [...] [--generate] [--open] [--push]` | Replace items one by one: ends grants that cover them, shows where to make each new key (`--open` opens the page), asks for the new value (the old one stays in history), then pushes to linked environments with `--push`. `--generate` makes each new token or password at random instead of asking, for secrets you issue yourself. |
 
 After an agent session:
 

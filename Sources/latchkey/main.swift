@@ -29,8 +29,9 @@ Files refer to them as pistachio://ID.
   pst mcp                    Serve Pistachio's tools to an agent over MCP (standard input and output).
   pst list [--project P] [--json]   IDs, kinds and whether agents may read them. Never values.
   pst get ID                 Print one value.
-  pst set ID [--kind token|password|key|value] [--agent-safe] [--note TEXT] [--service NAME]
-      Value is read from standard input, or prompted for when run in a terminal.
+  pst set ID [--kind token|password|key|value] [--generate [--length N]] [--agent-safe] [--note TEXT] [--service NAME]
+      Value is read from standard input, or prompted for when run in a terminal. --generate makes a random one
+      instead and doesn't print it: a 24-character password, or with --kind token a 43-character token.
   pst rm ID[,ID...]|PATTERN...
       Delete items with one approval. PATTERN is PROJECT/* or PROJECT/ENV/*.
   pst update ID[,ID...]|PATTERN... [--agent-safe yes|no] [--kind KIND] [--service NAME] [--note TEXT]
@@ -139,9 +140,10 @@ Files refer to them as pistachio://ID.
   pst touched [--since 24h] [--by NAME] [--grant ID] [--json]
       Items Pistachio released in that time (to anything, to programs under NAME such as claude, or under a grant),
       with how often and to whom, from the access log.
-  pst rotate IDS|PATTERN... | --touched [--since 24h] [--by NAME] [--grant ID]  [--open] [--push]
+  pst rotate IDS|PATTERN... | --touched [--since 24h] [--by NAME] [--grant ID]  [--generate] [--open] [--push]
       Replace items: ends grants that cover them, shows where to make each new key (--open opens it), asks for the
-      new value (the old one stays in history), then pushes to linked environments with --push.
+      new value (the old one stays in history), then pushes to linked environments with --push. --generate makes
+      each new token or password at random instead of asking, for secrets you issue yourself.
   pst grants                 Grants that are in effect.
   pst revoke ID|all
   pst status
@@ -1270,16 +1272,23 @@ case "get":
 
 case "set":
     guard let name = args.first, Wire.isValidName(name) else {
-        fail("usage: pst set NAME [--kind KIND] [--agent-safe] [--note TEXT]   (letters, digits, _ - . only)", code: 64)
+        fail("usage: pst set NAME [--kind KIND] [--generate [--length N]] [--agent-safe] [--note TEXT]   (letters, digits, _ - . only)", code: 64)
     }
     var kind: ItemKind? = nil
     var agentSafe: Bool? = nil
     var note: String? = nil
     var service: String? = nil
+    var generate = false
+    var length: Int? = nil
     var i = 1
     while i < args.count {
         switch args[i] {
         case "--agent-safe": agentSafe = true
+        case "--generate": generate = true
+        case "--length":
+            i += 1
+            guard i < args.count, let n = Int(args[i]) else { fail("--length takes a number of characters", code: 64) }
+            length = n
         case "--kind":
             i += 1
             guard i < args.count, let k = ItemKind(rawValue: args[i]) else { fail("--kind takes token, password, key or value", code: 64) }
@@ -1296,11 +1305,21 @@ case "set":
         }
         i += 1
     }
-    let value = readValue(prompt: "Value for \(name): ")
+    if length != nil && !generate { fail("--length goes with --generate", code: 64) }
+    let value: String
+    if generate {
+        // An existing item keeps its kind unless --kind changes it; a new one is a password unless --kind says token.
+        let current = (send(Request(op: "list")).secrets ?? []).first { $0.name == name }?.kind
+        let k = kind ?? current ?? .password
+        do { value = try Generate.value(k, length: length) } catch { fail("\(error)", code: 64) }
+        if kind == nil && current == nil { kind = k }
+    } else {
+        value = readValue(prompt: "Value for \(name): ")
+    }
     guard !value.isEmpty else { fail("empty value; nothing saved") }
     _ = send(Request(op: "set", names: [name], value: value, kind: kind, agentSafe: agentSafe, note: note,
                      service: service))
-    print("saved \(name)")
+    print(generate ? "saved \(name) with a generated value (not shown; pst get \(name) reads it)" : "saved \(name)")
     print("next: put \(ItemID(name)?.name ?? name)=pistachio://\(name) in your env file, then run your command through Pistachio:")
     print("  pst run --env-file .env -- <your command>")
 
