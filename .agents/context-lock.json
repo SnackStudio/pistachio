@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 450,
-    "includedBytes": 4174597,
+    "includedBytes": 4178479,
     "excludedCounts": {
       "extension": 178,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "c8b7f356470fbbda26ae94f765d94f727ad53642",
-        "branch": "merge/pistachio-train-5",
+        "commit": "d7b7385c90ec2b10796f9fa663bedc5eb042da41",
+        "branch": "release/0.6.0",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "fe1eb842b5b64fc38cc89e45780e77edd8add0d0c459d57ad4442825f696e66a",
+  "aggregateSourceDigest": "01ead85731d02cc97d8b712c6f299906e26f052bb0d48d0357f60627fac66855",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1111,7 +1111,7 @@
     {
       "path": "App/Safari/Resources/manifest.json",
       "bytes": 789,
-      "sha256": "aef985307cf563e40a1bf9d2e76a46df4153946e9c59b0a8bb24ab84b76bcede"
+      "sha256": "08c54ad50389112aec67e0243183a3826b0905a82342a253d15380f19fd97225"
     },
     {
       "path": "App/Safari/Resources/popup.html",
@@ -1150,13 +1150,13 @@
     },
     {
       "path": "App/project.yml",
-      "bytes": 6491,
-      "sha256": "869033513c2dee76073906c38b606a24ed91b44270ad23c6a33506ee0d82a662"
+      "bytes": 6492,
+      "sha256": "b03ea0d0d7d9ee2523d292886db3a84d859b540fa53e748fdc43c9d51bf8940e"
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 51227,
-      "sha256": "b9b0a68844bf7c3ee4aada5b854994135fb02a1702cedaa59ea1b5c8b4140d6e"
+      "bytes": 48015,
+      "sha256": "81bd50c98d048d76822824dbdaa698ac52b80b54d66e249efd6e67948f467797"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -2075,8 +2075,8 @@
     },
     {
       "path": "site/changelog.html",
-      "bytes": 55806,
-      "sha256": "eefd8f392f923c296db5df45c7f86dad559845d5321a480ce90ab7fa617adf6c"
+      "bytes": 62899,
+      "sha256": "e83f7c2f1a4fdc4799d4ace8897ad0bb8ae1b8cc4430a5aee1547d45ba96df2f"
     },
     {
       "path": "site/cli.html",
@@ -2211,7 +2211,7 @@
     {
       "path": "site/index.html",
       "bytes": 80942,
-      "sha256": "25e7e8e65aa6e0411ba0688fbf6fa170b4df9f3bd72ed19ee0e0e4d8c197db24"
+      "sha256": "71987b3c79787956c1c0594a3e45d12cdab3daf2d62c0245dc624342a8a72c40"
     },
     {
       "path": "site/pistachio.css",

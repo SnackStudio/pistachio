@@ -1,121 +1,82 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (2026-12-03)
 
-### Website
-
-- Added ten illustrated articles about Pistachio’s credential and developer workflows.
-- Aligned installation instructions and examples with the public download, and improved site accessibility, mobile loading and article discovery.
-
-### Browser development builds
-
-- Restyled Safari's save panel: the Pistachio mark and the page's host, a pointer to the key, Project and Name rows,
-  and a Pistachio green Save button. Detection, messages and approvals are unchanged.
-- Added contextual detection for unfamiliar credentials using local labels, exact provider hints and creation/copy
-  cues. Preserves complete dotted tokens, suggests names such as `GEMINI_API_KEY`, and explains contextual evidence.
-- Tightened handling of request IDs, hashes, public keys, samples and documentation to reduce false positives.
-  Context remains local; native permissions and per-save/fill approvals are unchanged.
-- Simplified the save panel: secondary detection evidence is disclosed on demand, and successful saves replace
-  the form with a compact confirmation and copy-reference action.
-
-- Fixed context-menu saving after extension installation/reload: preserve the browser-captured selection, restore
-  missing main-frame scripts once, and show recovery guidance instead of silently ignoring failures.
-
-- Added reproducible Chrome and Firefox packages sharing Pistachio’s Safari artwork and save/fill controls.
-- Added the owner-approved signed native helper and restricted App Group connection, with per-action approval,
-  bounded/versioned messages and explicit extension allowlists. Added setup/removal tooling and documentation.
-- These are local development builds. Chrome/Firefox app connectivity is verified; live save/fill, signed sandbox
-  runtime checks and store publication remain pending. Firefox permanent installation requires Mozilla signing.
+### Before you update
+- Update Pistachio and `pst` on every Mac you use. This version adds Login and Note items, and iCloud Keychain brings
+  them to your other Macs straight away: an older Pistachio shows them as tokens, and an older `pst` can't read the
+  list while they exist. Don't edit them on a Mac that hasn't updated.
 
 ### App
-
-- Opt-in keychain concurrency tests (`LATCHKEY_KEYCHAIN_TESTS=1`) measure grant reload cost and what two stores lose
-  when they write at once, against fixture services (#181).
-- A request reads the grant list once per pass instead of once per item it checks, which saves a keychain read (2 to
-  4 ms) per item. The launch guard's rule is in LatchkeyCore with tests (#185).
-- Settings › About shows **Third-Party Notices…**: Sparkle's MIT license and the notices for the code it includes,
-  which the direct download now ships with the app.
-- Review gains **Health**: credentials not used in 90 days, unchanged for 12 months, in no environment, and
-  environments naming missing items, all checked on this Mac and each adjustable in Settings › Privacy (#167).
-- With two copies of Pistachio running at once, grants stay in step: a grant revoked in one copy is no longer
-  honoured by the other, a grant added in one isn't lost when the other writes, and a single-use grant is used once
-  (#181).
-- The direct download installs updates when it quits: a found update downloads in the background, and Settings ›
-  General has a switch to turn that off (#170).
-- An idle background run no longer holds up logout or shutdown; a request or approval in progress still does (#172).
-- **Remove Pistachio's Files…** in Settings › General undoes setup before you move the app to the Trash: Open at
-  login, the `pst` links, and Pistachio's entries and skills in your agents. Items stay in your keychain (#171).
-- With a direct download and an App Store or TestFlight copy installed: the store copy's Safari extension and browser
-  helper are accepted, each copy keeps its own access-log record so neither log looks cut short, and a launch hands
-  over only to a verified copy already running (#173).
-- Open at login starts Pistachio with only the menu bar icon, and a found update waits in the menu bar panel instead
-  of opening a window while Pistachio runs in the background.
-- Added Generate to New Item and New Value for tokens and passwords: a random 43-character token or 24-character
-  password, kept masked, for secrets you create yourself.
-- Item icons are filled tiles in the style guide's muted palette with dark glyphs, in the list, details, sheets and
-  approval panel, replacing the bright system gradients.
-- Added Login and Note items. A login keeps a user name and sign-in URL with its password, shows and copies them
-  without asking, and Safari fills it only on that URL's site, filling the user name too. A note is secret text over
-  several lines. Macs running an older Pistachio show these items as tokens; update every Mac before editing them.
-- Connecting Claude Code or Codex no longer fails with a permission error when its `pistachio` skill folder was
-  created without list permission; the folder is made `rwxr-xr-x` and repaired if needed, and a failure reads as a
-  sentence naming the file.
-- Pistachio no longer needs to be left running. When `pst`, an agent or the browser helper starts it, it runs in
-  the background with no window or Dock icon and quits after five idle minutes; opening it yourself keeps it open.
+- Pistachio no longer needs to be left running. When `pst`, an agent or the browser helper starts it, it runs in the
+  background with no window or Dock icon and quits after five idle minutes; opening it yourself keeps it open. Open at
+  login shows only the menu bar icon.
 - Clicking the menu bar icon shows the panel, with **Open Pistachio** at the top, search ready to type in, copy
   reference and copy value on each item, active grants with **End**, and recent activity. Right-click shows a short
   menu. Opening the app again while its window is closed brings the window back.
-- The approval panel lists the requested items as rows with their type icons; Details and Allow from this folder are
-  unchanged.
-- Importing a .env file is one choice per variable, Save to Keychain or Keep in file, with a preview of the file after
-  import (secret values masked).
-- Access on an item is a menu, Ask first or No approval. The item shows its type under its name and where it's stored
-  (iCloud Keychain or This Mac only). History shows the current and earlier values as cards above the reference
-  files keep, and an access record opens with a timeline of the request, the decision and what was released.
-- Added a palette (pistachio green, blue, plum or graphite) for the app's selections, highlights and buttons, in
-  Settings › General › Appearance. Until one is picked it follows the icon: green with the pistachio, blue with the key.
+- Added Login and Note items. A login keeps a user name and sign-in URL with its password, shows and copies them
+  without asking, and Safari fills it only on that URL's site, filling the user name too. A note is secret text over
+  several lines.
+- Added **Generate** to New Item and New Value for tokens, passwords and logins: a random 43-character token or
+  24-character password, kept masked, for secrets you create yourself.
+- Review gains **Health**: credentials not used in 90 days, unchanged for 12 months, in no environment, and
+  environments naming missing items, all checked on this Mac and each adjustable in Settings › Privacy.
+- The direct download installs updates when it quits: a found update downloads in the background and waits in the
+  menu bar panel instead of opening a window. Settings › General has a switch to turn that off.
+- **Remove Pistachio's Files…** in Settings › General undoes setup before you move the app to the Trash: Open at
+  login, the `pst` links, and Pistachio's entries and skills in your agents. Items stay in your keychain.
+- An idle background run no longer holds up logout or shutdown; a request or approval in progress still does.
 - Added a welcome window on a new Mac. Pick the icon and palette and watch the Dock, menu bar and window change;
   choose what quitting does and whether to open at login; turn on Pistachio for Safari, with the status of Chrome,
   Brave and Firefox; and connect Claude Code, Claude Desktop, Codex, Cursor and Gemini CLI to Pistachio's MCP server
   and skill in one click. Settings › About › **Show Welcome Again…** reopens it. Macs already using Pistachio don't
   see it.
-- Updated Safari’s extension name, popup, page controls, menu and native messages to Pistachio. Save/fill badges
-  now use the supplied pistachio mark. The localized host name also reads Pistachio in macOS; browser permissions,
-  credential handling and the compatibility installation path are unchanged.
-- Completed Pistachio naming in native windows, menus, Settings, membership and approval copy. Stored identities
-  and existing references remain compatible.
+- Added a palette (pistachio green, blue, plum or graphite) for the app's selections, highlights and buttons, in
+  Settings › General › Appearance. Until one is picked it follows the icon: green with the pistachio, blue with the key.
 - New app icon: the full-colour pistachio in glass on a white tile in light mode and a black one in dark, with
-  macOS's tinted and clear styles drawn from it. The Key icon uses the same design, and the icon previews in
-  Settings and the welcome window match both.
-- Sized the Pistachio menu bar symbol to 14 points while retaining Key at 18 points. Both icon choices persist
-  locally, and Key’s Dock tile uses native canvas margins.
+  macOS's tinted and clear styles drawn from it; the Key icon uses the same design. Item icons are filled tiles in a
+  muted palette with dark glyphs, and the menu bar symbol is sized to match the menu bar.
+- Access on an item is a menu, Ask first or No approval. The item shows its type under its name and where it's stored
+  (iCloud Keychain or This Mac only). History shows the current and earlier values as cards above the reference
+  files keep, and an access record opens with a timeline of the request, the decision and what was released.
+- The approval panel lists the requested items as rows with their type icons.
+- Importing a .env file is one choice per variable, Save to Keychain or Keep in file, with a preview of the file after
+  import (secret values masked).
+- A direct download and an App Store or TestFlight copy installed together no longer get in each other's way: the
+  store copy's Safari extension and browser helper are accepted, each copy keeps its own access-log record, a launch
+  hands over to a verified copy already running, and a grant made or revoked in one copy applies in the other.
+- Connecting Claude Code or Codex no longer fails with a permission error when its `pistachio` skill folder was
+  created without list permission; the folder is repaired, and a failure reads as a sentence naming the file.
+- Pistachio's name is used throughout: Safari's extension, popup, page controls and messages, and the app's windows,
+  menus, Settings and approvals. Stored identities and existing references keep working.
+- Settings › About shows **Third-Party Notices…**, with Sparkle's license and the notices for the code it includes.
 
 ### CLI
-
-- A copy of Pistachio in the Trash, or on a disk image or removable drive, no longer counts as installed: a deleted
-  direct download beside a TestFlight copy made `pst` refuse with "several copies".
 - Added `--kind login` and `--kind note`, with `--username` and `--url` on `pst set` and `pst update`, and
-  `pst get ID --username|--url`. Older `pst` builds can't read a list that contains these kinds; update the command
-  along with the app.
+  `pst get ID --username|--url`.
 - Added `pst set --generate [--length N]` and `pst rotate --generate`, which make a random token or password and save
   it without printing it. Symbols that a shell, an env file or a URL would need quoted are left out.
-- The signed `pst` works with App Store and TestFlight copies of Pistachio, which Apple re-signs without the team
-  in the certificate; the team is checked from the app's sealed application identifier instead. With duplicate copies
-  installed, every copy is checked, unverified ones are ignored, and a TestFlight copy and a direct download are told
-  apart by which broker answers with the app's signature; both or neither stops with a message.
-- `pst` and the browser helper start the app only when exactly one installed copy is the app's from the team. They
-  no longer start whichever copy Launch Services prefers, and with several verified copies they ask you to open one.
+- The signed `pst` works with App Store and TestFlight copies of Pistachio. With several copies installed, it checks
+  each one, ignores unverified copies and copies in the Trash or on a disk image, and starts the app only when exactly
+  one verified copy can serve; otherwise it says which to open. The browser helper does the same.
 
 ### Command names
-
-- Added `pst` as the preferred short command alongside `pistachio`. App/development installers, Homebrew,
-  standalone archives and SwiftPM expose the new names; existing command aliases remain compatible.
-- Updated current help, app suggestions, agent guidance and website examples. Generated pre-commit hooks prefer
-  current names and fall back to older aliases. Stored identifiers and historical release notes are unchanged.
-- `pist` works too, as another short name for the same tool: installers, Homebrew, the standalone archive and SwiftPM
-  add it beside `pst`, `pistachio`, `lk` and `latchkey`.
+- Added `pst` as the preferred short command, and `pist` as another, alongside `pistachio`, `lk` and `latchkey`.
+  Installers, Homebrew, the standalone archive and SwiftPM add them all.
+- Help, app suggestions, agent guidance and website examples use the current names. Generated pre-commit hooks prefer
+  them and fall back to older aliases.
 - Env files can use `pist://ID` and `pist-file://ID`, which mean the same as `latchkey://` and `pistachio://`.
 
+### Browser development builds
+- Safari's save panel is restyled and simpler, detects unfamiliar credentials from local context with fewer false
+  positives, and context-menu saving works again after the extension is installed or reloaded.
+- Added Chrome and Firefox development builds that connect to the app through a signed helper, with an approval for
+  each action. They aren't published to the browser stores yet.
+
+### Website
+- Added ten illustrated articles about Pistachio's credential and developer workflows.
+- Aligned installation instructions and examples with the public download, and improved site accessibility, mobile
+  loading and article discovery.
 
 ## 0.5.0 (2026-11-23)
 
