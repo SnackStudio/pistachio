@@ -92,7 +92,7 @@ def submission_errors(readiness, root):
 
 
 def source_errors(root):
-    errors = entitlement_errors(load_plist(root / "App/AppStore/Latchkey.entitlements"))
+    errors = entitlement_errors(load_plist(root / "App/AppStore/Pistachio.entitlements"))
     errors += listing_errors((root / "packaging/app-store/listing.md").read_text())
     errors += privacy_errors(load_plist(root / "App/Privacy/App/PrivacyInfo.xcprivacy"))
     # The extension reaches only the broker socket and reads no timestamps or preferences: no required-reason API.
@@ -102,10 +102,10 @@ def source_errors(root):
         errors.append("store version and build must come from Xcode settings")
     if not info.get("NSHumanReadableCopyright"):
         errors.append("copyright is missing")
-    # GitHub's sealed box (LatchkeySeal) is the only encryption beyond the operating system's, and the store build
+    # GitHub's sealed box (PistachioSeal) is the only encryption beyond the operating system's, and the store build
     # leaves it out, so it declares none; bundle_errors checks the binary.
     if info.get("ITSAppUsesNonExemptEncryption") is not False:
-        errors.append("ITSAppUsesNonExemptEncryption must be NO: the store build leaves out LatchkeySeal")
+        errors.append("ITSAppUsesNonExemptEncryption must be NO: the store build leaves out PistachioSeal")
     if info.get("LatchkeyDistributionChannel") != "app-store":
         errors.append("LatchkeyDistributionChannel must be app-store")
     manifest = json.loads((root / "App/Safari/Resources/manifest.json").read_text())
@@ -118,15 +118,15 @@ def source_errors(root):
                         "--file", str(resolved), "--quiet"], check=True)
         spec = json.loads(resolved.read_text())
     target = spec["targets"]["Pistachio"]
-    if target["entitlements"]["properties"] != load_plist(root / "App/AppStore/Latchkey.entitlements"):
+    if target["entitlements"]["properties"] != load_plist(root / "App/AppStore/Pistachio.entitlements"):
         errors.append("resolved Xcode entitlements differ from their checked-in source")
     if "Sparkle" in spec.get("packages", {}) or any("Sparkle" in str(d) for d in target.get("dependencies", [])) \
             or any(key.startswith("SU") for key in info):
         errors.append("the store build must not include Sparkle; it updates through the App Store")
-    if any("LatchkeySeal" in str(d) for d in target.get("dependencies", [])):
-        errors.append("the store build must not link LatchkeySeal; it declares no non-exempt encryption")
+    if any("PistachioSeal" in str(d) for d in target.get("dependencies", [])):
+        errors.append("the store build must not link PistachioSeal; it declares no non-exempt encryption")
     settings = target["settings"]["base"]
-    if settings.get("ENABLE_APP_SANDBOX") is not True or "LATCHKEY_APP_STORE" not in settings.get("SWIFT_ACTIVE_COMPILATION_CONDITIONS", ""):
+    if settings.get("ENABLE_APP_SANDBOX") is not True or "PISTACHIO_APP_STORE" not in settings.get("SWIFT_ACTIVE_COMPILATION_CONDITIONS", ""):
         errors.append("sandbox or experimental compilation condition is missing")
     return errors
 
@@ -144,9 +144,9 @@ def bundle_errors(app, dev, submission, inspector=None):
         if b"$(" in plistlib.dumps(load_plist(plist)):
             errors.append(f"unresolved build setting in {plist.relative_to(app)}")
     for bundle in bundles:
-        # Every binary, since Debug builds keep the code in Latchkey.debug.dylib beside the executable.
-        if any(b"LatchkeySeal" in f.read_bytes() for f in (bundle / "Contents/MacOS").glob("*") if f.is_file()):
-            errors.append(f"LatchkeySeal is linked into the store bundle: {bundle.name}")
+        # Every binary, since Debug builds keep the code in Pistachio.debug.dylib beside the executable.
+        if any(b"PistachioSeal" in f.read_bytes() for f in (bundle / "Contents/MacOS").glob("*") if f.is_file()):
+            errors.append(f"PistachioSeal is linked into the store bundle: {bundle.name}")
     main_team = None
     for bundle in bundles:
         info = load_plist(bundle / "Contents/Info.plist")

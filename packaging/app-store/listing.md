@@ -125,7 +125,7 @@ browsing, no social features, no chance-based activities). Expected rating: 4+.
 ## Export compliance
 
 `ITSAppUsesNonExemptEncryption` is NO in the store build: it uses only Apple's encryption (Keychain, HTTPS). The
-sealed box GitHub's API requires (X25519 and XSalsa20-Poly1305) is in the `LatchkeySeal` library, which the store
+sealed box GitHub's API requires (X25519 and XSalsa20-Poly1305) is in the `PistachioSeal` library, which the store
 build doesn't link, so this version has no GitHub pushes. App Store Connect asks no export questions and needs no
 documents. This is not legal advice.
 

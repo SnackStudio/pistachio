@@ -17,10 +17,10 @@ Decided for the first version (2026-11-13):
   standalone `pistachio-cli-VERSION.zip` and Homebrew formula (`packaging/homebrew/latchkey-cli.rb.template`);
   the store app's menu and Settings link to https://latchkey.snackstud.io/cli.html.
 - **No GitHub pushes, no non-exempt encryption:** GitHub's API needs secrets in a sealed box (standard
-  X25519/XSalsa20-Poly1305), the only encryption Pistachio does beyond the system's. It lives in the `LatchkeySeal`
+  X25519/XSalsa20-Poly1305), the only encryption Pistachio does beyond the system's. It lives in the `PistachioSeal`
   library, which the store build doesn't link, so `ITSAppUsesNonExemptEncryption` is NO and no export documents or
   annual report are needed. The store app pushes to Vercel, Railway and Fly; the direct download keeps GitHub.
-  Bringing GitHub to the store means linking `LatchkeySeal`, setting the key to YES and filing the export documents.
+  Bringing GitHub to the store means linking `PistachioSeal`, setting the key to YES and filing the export documents.
 - **Quitting means quitting:** the store build registers `keepRunningFromDock = false`, so quitting from the Dock
   or with ⌘Q quits unless the person turns it on in Settings (2.4.5(iii)). Launch at login is off until turned on.
 - **Entitlements are the minimum:** sandbox, the App Group, user-selected files, app-scoped bookmarks, outbound
@@ -73,7 +73,7 @@ export-compliance answer, or claims that its tests passed as evidence about Pist
 
 - `App/project.appstore.yml` overlays the current project with a sandboxed experimental configuration. It preserves
   the app's existing vault identity and Safari dependency. No shipping target or Safari source is changed.
-- `App/AppStore/Latchkey.entitlements` names the exact permissions: selected-file read/write, app-scoped bookmarks,
+- `App/AppStore/Pistachio.entitlements` names the exact permissions: selected-file read/write, app-scoped bookmarks,
   outbound network access, the App Group and Pistachio's keychain group.
   No temporary exception, unrestricted home-folder entitlement, Apple Events or sandbox escape is added.
 - `SecurityScopedAccess` retains the **original** scoped URL, refreshes stale bookmarks, keeps unavailable volumes
@@ -94,7 +94,7 @@ Not on sale in the first version (`ProEntitlement.onSale` is false; see Submitti
 non-consumable in-app purchase, `io.snackstud.latchkey.pro`, in this build only. The direct
 build compiles no purchase code (`PISTACHIO_APP_STORE`) and its Settings shows a link to the App Store version.
 
-- `ProEntitlement` (`App/Latchkey/ProEntitlement.swift`) is the one resolver: `Transaction.currentEntitlements`,
+- `ProEntitlement` (`App/Pistachio/ProEntitlement.swift`) is the one resolver: `Transaction.currentEntitlements`,
   accepting only `.verified` transactions for the product that aren't revoked. A `Transaction.updates` listener
   picks up refunds and purchases made elsewhere. A failed or unverified lookup means not Pro and never throws into a
   caller. Nothing about the purchase is stored by Pistachio.
@@ -104,7 +104,7 @@ build compiles no purchase code (`PISTACHIO_APP_STORE`) and its Settings shows a
   deleting, history and restore can never be gated (`ProGateTests`). A gated op without Pro returns `ok: false` with
   an error naming Pistachio Pro and the feature; the app shows the Upgrade sheet.
 - Settings › Pistachio Pro: status, Buy (price from `Product.displayPrice`), Restore Purchases, purchase date.
-- `App/AppStore/Latchkey.storekit` holds the product (USD 79.99) for local testing; the overlay's `Pistachio` scheme
+- `App/AppStore/Pistachio.storekit` holds the product (USD 79.99) for local testing; the overlay's `Pistachio` scheme
   runs with it. In Xcode, run the store scheme and use Debug > StoreKit > Manage Transactions.
 
 Not verified without App Store Connect: a real purchase, Restore Purchases against a real account, refunds and
@@ -275,7 +275,7 @@ vault, packaging and TestFlight.
 | Broker location and CLI discovery | Dedicated App Group endpoint and explicit channel selection implemented. Verify registered-app discovery, long home paths, stale endpoints, direct/store transitions and final CLI distribution on a clean Mac. |
 | Caller identity and grants | Measure what a signed sandbox process can inspect. If context is supplied by the signed CLI, bind it to its kernel-authenticated connection and process identity. Never trust caller-supplied folder/command fields from arbitrary clients. Unknown context must not qualify for a grant. Test forgery, replay, PID reuse and SSH forwarding. |
 | Command execution and MCP | Prove the real terminal/agent entry point can run Node/npm, shells and representative developer tools with only the intended keys and file permissions. Preserve signals, exit codes, masking, temporary files, proxy isolation and short-lived AWS credentials. An inherited helper is not evidence of unrestricted execution. |
-| Remote pushes | **Native, implemented; not yet verified against the real services.** The store build never runs a tool (`Broker(nativeOnly: true)` with an `UnavailableRunner`): each link names a shared item that holds the service's access token, and the broker pushes with `URLSession` to `api.vercel.com`, `backboard.railway.com` and `api.machines.dev` only. Vercel (env upsert), Railway (`variableUpsert`) and Fly (Machines API secrets) are native. GitHub Actions is native in the direct download only (secrets sealed in Swift by `LatchkeySeal`, checked against libsodium vectors); the store build doesn't link it, offers no GitHub links and refuses a synced GitHub link's push before any request. Not native: Vercel and Railway links that rely on a linked folder (`dir`) have no project to name, so they need `project` set; Railway project tokens aren't accepted. Production confirmation, per-push approval and the approval naming the token item are unchanged and unit-tested. To pass this gate: with a real throwaway project at each service, link with a token item, push to a non-production target, confirm the values arrive and nothing deploys, repeat the push (upsert), revoke the token and see the typed error, and push to a production-named target from the signed sandbox build; record the evidence. Details: [remote.md](remote.md#pushing-through-an-api). |
+| Remote pushes | **Native, implemented; not yet verified against the real services.** The store build never runs a tool (`Broker(nativeOnly: true)` with an `UnavailableRunner`): each link names a shared item that holds the service's access token, and the broker pushes with `URLSession` to `api.vercel.com`, `backboard.railway.com` and `api.machines.dev` only. Vercel (env upsert), Railway (`variableUpsert`) and Fly (Machines API secrets) are native. GitHub Actions is native in the direct download only (secrets sealed in Swift by `PistachioSeal`, checked against libsodium vectors); the store build doesn't link it, offers no GitHub links and refuses a synced GitHub link's push before any request. Not native: Vercel and Railway links that rely on a linked folder (`dir`) have no project to name, so they need `project` set; Railway project tokens aren't accepted. Production confirmation, per-push approval and the approval naming the token item are unchanged and unit-tested. To pass this gate: with a real throwaway project at each service, link with a token item, push to a non-production target, confirm the values arrive and nothing deploys, repeat the push (upsert), revoke the token and see the typed error, and push to a production-named target from the signed sandbox build; record the evidence. Details: [remote.md](remote.md#pushing-through-an-api). |
 | File access | In a signed sandbox build, read an explicitly selected env file, grant its parent, rewrite it, restart, restore permissions, move references, disconnect/reconnect a volume, and remove permission. Verify an unselected folder remains inaccessible. |
 | Migration and sync | Preserve item identity and access groups; handle the old Application Support log and preferences, old login-keychain items and history without silently falling back to a second empty vault. Test both directions on a separate Mac. |
 | Safari | Source side done: the extension has its own privacy manifest (`App/Privacy/Safari/PrivacyInfo.xcprivacy`: no tracking, no collected data, no required-reason API) in its resources, and its overlay entitlements are the sandbox plus the App Group only. Still to prove on a signed build: App Group transport to the sandboxed app, enabling it in Safari, and an end-to-end save and fill. Do not copy the direct app's entitlements into the extension. |
@@ -300,7 +300,7 @@ The privacy inventory is specific to Pistachio:
 - No telemetry, ads or developer-operated data backend is present. Explain iCloud Keychain and user-requested
   provider traffic in the public privacy policy. Confirm the final data-flow inventory before publishing privacy
   labels. The Safari bundle's inventory is empty: it only relays messages to the app over the App Group socket.
-- Export compliance: the store build sets `ITSAppUsesNonExemptEncryption` to NO and doesn't link `LatchkeySeal`;
+- Export compliance: the store build sets `ITSAppUsesNonExemptEncryption` to NO and doesn't link `PistachioSeal`;
   the preflight checks both the setting and the built binaries.
 
 ## Official references

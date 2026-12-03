@@ -6,7 +6,7 @@ options:
   deploymentTarget:
     macOS: "15.0"
 packages:
-  LatchkeyCore:
+  PistachioCore:
     path: ..
   # Automatic updates for the direct download only; project.appstore.yml removes it.
   Sparkle:
@@ -26,7 +26,7 @@ targets:
     type: application
     platform: macOS
     sources:
-      - path: Latchkey
+      - path: Pistachio
       # Release notes for the What's New window (WhatsNew.swift).
       - path: ../CHANGELOG.md
         buildPhase: resources
@@ -34,13 +34,13 @@ targets:
       - path: ../plugins/latchkey/skills/latchkey/SKILL.md
         buildPhase: resources
     dependencies:
-      - package: LatchkeyCore
-        product: LatchkeyCore
+      - package: PistachioCore
+        product: PistachioCore
       # GitHub's sealed box; project.appstore.yml leaves it out.
-      - package: LatchkeyCore
-        product: LatchkeySeal
+      - package: PistachioCore
+        product: PistachioSeal
       - package: Sparkle
-      - target: LatchkeySafari
+      - target: PistachioSafari
       - target: PistachioBrowserHost
         embed: true
         link: false
@@ -50,7 +50,7 @@ targets:
           destination: wrapper
           subpath: Contents/Helpers
     entitlements:
-      path: Latchkey/Latchkey.entitlements
+      path: Pistachio/Pistachio.entitlements
       properties:
         # Shared with the Safari extension, which holds its socket there (it can't reach the app's own socket).
         com.apple.security.application-groups:
@@ -63,7 +63,7 @@ targets:
           - $(AppIdentifierPrefix)io.snackstud.latchkey
           - $(AppIdentifierPrefix)io.latchkey.shared
     info:
-      path: Latchkey/Info.plist
+      path: Pistachio/Info.plist
       properties:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -96,7 +96,7 @@ targets:
 
   # Pistachio for Safari: offers to save a new API key from the page where you made it. Sandboxed, as Safari
   # extensions must be; it reaches the app through a socket in the shared App Group container.
-  LatchkeySafari:
+  PistachioSafari:
     type: app-extension
     platform: macOS
     sources:
@@ -106,8 +106,8 @@ targets:
       - path: Privacy/Safari/PrivacyInfo.xcprivacy
         buildPhase: resources
     dependencies:
-      - package: LatchkeyCore
-        product: LatchkeyCore
+      - package: PistachioCore
+        product: PistachioCore
     entitlements:
       path: Safari/Safari.entitlements
       properties:
@@ -129,7 +129,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.snackstud.latchkey.safari
-        PRODUCT_NAME: LatchkeySafari
+        PRODUCT_NAME: PistachioSafari
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_STYLE: Automatic
 
@@ -139,8 +139,8 @@ targets:
     sources:
       - path: ../Sources/pistachio-browser-host/main.swift
     dependencies:
-      - package: LatchkeyCore
-        product: LatchkeyCore
+      - package: PistachioCore
+        product: PistachioCore
     entitlements:
       path: Browser/BrowserHost.entitlements
       properties:

@@ -5,7 +5,7 @@ import Foundation
 
 enum IconError: Error { case missingSource(String), bitmap, context, encoding }
 let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-let assets = root.appendingPathComponent("App/Latchkey/Assets.xcassets")
+let assets = root.appendingPathComponent("App/Pistachio/Assets.xcassets")
 
 func render(source: String, pixels: Int, dark: Bool) throws -> Data {
     let url = root.appendingPathComponent("App/Branding/" + source)
@@ -72,7 +72,7 @@ func exportIcon(_ document: String, rendition: String, to output: URL) throws {
     try png.write(to: output)
 }
 
-for (name, document) in [("PistachioDockIcon", "App/Latchkey/AppIcon.icon"), ("KeyDockIcon", "App/Branding/KeyIcon.icon")] {
+for (name, document) in [("PistachioDockIcon", "App/Pistachio/AppIcon.icon"), ("KeyDockIcon", "App/Branding/KeyIcon.icon")] {
     let directory = assets.appendingPathComponent(name + ".imageset")
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     for dark in [false, true] {

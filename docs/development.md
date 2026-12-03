@@ -3,13 +3,13 @@
 ## Layout
 
 ```
-Package.swift              LatchkeyCore (library), pistachio (CLI), latchkey-broker (broker without a window), tests
-Sources/LatchkeyCore/      everything both the CLI and the app use
-Sources/latchkey/          the command-line tool
-Sources/latchkey-broker/   the broker without a window, for development
-Tests/LatchkeyCoreTests/   unit tests
+Package.swift              PistachioCore (library), pistachio (CLI), pistachio-broker (broker without a window), tests
+Sources/PistachioCore/      everything both the CLI and the app use
+Sources/pistachio/          the command-line tool
+Sources/pistachio-broker/   the broker without a window, for development
+Tests/PistachioCoreTests/   unit tests
 App/project.yml            the app's XcodeGen project (the .xcodeproj is generated, not committed)
-App/Latchkey/              the SwiftUI app
+App/Pistachio/              the SwiftUI app
 App/Safari/                Pistachio for Safari: the native handler and the extension's manifest and scripts
 App/Browser/               Chrome/Firefox API facade and native helper entitlements
 Sources/pistachio-browser-host/  signed native messaging helper
@@ -38,7 +38,7 @@ The CLI needs macOS 14 or later; the app needs macOS 15 or later. `scripts/insta
 `DEVELOPMENT_TEAM` from `App/project.yml`, or ad hoc (without the keychain entitlement) when it's empty. If a shared
 build register exists at `~/Projects/_worktrees/.register/reg`, the script runs its builds through it.
 
-`swift run latchkey-broker` answers the CLI without the app (login keychain, this Mac only). Run it or the app, not
+`swift run pistachio-broker` answers the CLI without the app (login keychain, this Mac only). Run it or the app, not
 both: they use the same socket. It refuses pushes.
 
 ## How it fits together
@@ -107,7 +107,7 @@ contracts. Display-name changes must not change them: doing so can orphan existi
 logs or purchases. The broker verifies callers against the same signed identities.
 
 The exact values are defined in the [project configuration](../App/project.yml),
-[stored-identifier checks](../Tests/LatchkeyCoreTests/StoredIdentifierTests.swift), and
+[stored-identifier checks](../Tests/PistachioCoreTests/StoredIdentifierTests.swift), and
 [packaging checks](../scripts/tests/test_stored_identifiers.py). Those checks fail on accidental changes.
 Use these source definitions for diagnostics and release configuration; do not derive identifiers from display names.
 
@@ -125,7 +125,7 @@ node --test App/Safari/*.test.js
 python3 -B -m unittest discover -s scripts/tests -p 'test_*.py'
 ```
 
-The `LatchkeyRunTests` target tests command preparation without contacting the real app: proxy refusal,
+The `PistachioRunTests` target tests command preparation without contacting the real app: proxy refusal,
 key-file isolation, permissions and cleanup, and malformed env-file handling. Core tests cover one-request
 approvals, command/session/use-limited grants and immediate revocation, multiline import/rewrite, changed-file
 protection, and URL redaction. Safari tests use detector fixtures and a small DOM fixture, not real pages or keys.
@@ -168,7 +168,7 @@ component independently. These previews do not exercise real App Store purchases
 ## Third-party code
 
 The app links one outside package: Sparkle, for the direct download's updates (the App Store build leaves it out). Its
-license, with the notices for the code Sparkle bundles, ships inside the app as `App/Latchkey/ThirdPartyNotices.txt` and
+license, with the notices for the code Sparkle bundles, ships inside the app as `App/Pistachio/ThirdPartyNotices.txt` and
 shows under **Settings › About › Third-Party Notices…**. Adding or upgrading a package means adding or replacing its
 section there, copying the package's own license file unchanged; `scripts/tests/test_third_party_notices.py` fails
 until every package pinned in `App/project.yml` has a section for its version. The Swift package itself has no
@@ -176,7 +176,7 @@ outside dependencies, and the extensions' JavaScript is Pistachio's own.
 
 ## Service icons
 
-The sidebar's service icons are in `App/Latchkey/Assets.xcassets/ServiceIcons`, one image set per service, named as
+The sidebar's service icons are in `App/Pistachio/Assets.xcassets/ServiceIcons`, one image set per service, named as
 `Services.swift` spells it. `scripts/fetch-service-icons.py` fetches any that are missing from each service's own site
 (its `apple-touch-icon` or `icon` link, else `/favicon.ico`) and converts them to 64×64 PNG; add a new service to its
 `SITES` list, run it, and look at the images before committing. The app never fetches icons.
@@ -199,7 +199,7 @@ The choice is reapplied on launch; it changes no broker policy, credentials, bun
 Finder and Safari retain the bundled Pistachio icon. macOS does not provide this running-app preference as a Finder
 icon choice; do not write Finder custom-icon metadata or modify the signed application bundle to simulate it.
 
-`App/Latchkey/AppIcon.icon` is the default Icon Composer document, as designed in Icon Composer (the pistachio group of
+`App/Pistachio/AppIcon.icon` is the default Icon Composer document, as designed in Icon Composer (the pistachio group of
 the owner's `Icons-macOS.icon`): the full-colour pistachio as one glass layer (scale 2.4) with 30% translucency on the automatic
 fill, which macOS draws white in light mode, black with the system's banding in dark, and in its tinted and clear styles.
 `App/Branding/KeyIcon.icon` is the same design's key group. Edit them in Icon Composer rather than by hand. Xcode's

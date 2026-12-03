@@ -1,4 +1,4 @@
-"""The app ships every third-party package it links with that package's license (App/Latchkey/ThirdPartyNotices.txt).
+"""The app ships every third-party package it links with that package's license (App/Pistachio/ThirdPartyNotices.txt).
 Adding or upgrading a package without updating the notices fails here."""
 import pathlib
 import re
@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 class ThirdPartyNoticesTests(unittest.TestCase):
     def test_every_package_has_a_notice_for_its_pinned_version(self):
         project = (ROOT / "App/project.yml").read_text()
-        notices = (ROOT / "App/Latchkey/ThirdPartyNotices.txt").read_text()
+        notices = (ROOT / "App/Pistachio/ThirdPartyNotices.txt").read_text()
         packages = re.search(r"^packages:\n(.*?)^\S", project, re.S | re.M).group(1)
         remote = re.findall(r"^  (\w+):\n    url: (\S+)\n    exactVersion: \"?([\d.]+)\"?", packages, re.M)
         self.assertTrue(remote, "no remote packages found; update this test if that's intended")

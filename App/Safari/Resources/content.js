@@ -6,7 +6,7 @@
 // into the field you chose. The toolbar panel sees previews, never values.
 (function () {
   "use strict";
-  var D = window.LatchkeyDetector;
+  var D = window.PistachioDetector;
   if (!D || window.top !== window) return;
 
   var found = [];            // { id, result, element, elements }

@@ -1,5 +1,5 @@
 import Foundation
-import LatchkeyCore
+import PistachioCore
 import SafariServices
 
 /// Pistachio for Safari's native side. Safari hands it messages from the extension's background script; it passes

@@ -36,7 +36,7 @@ function fixture(values, options = {}) {
     addEventListener(name, fn) { events[name] = fn; }
   };
   const window = {
-    LatchkeyDetector: {
+    PistachioDetector: {
       findAll(text, context) { contexts.push(context); return [{ value: text, type: 'Fixture', confidence: 'medium', service: '', name: 'KEY', kind: 'token' }]; },
       preview(text) { return text.slice(0, 6) + '…' + text.slice(-4); }
     },

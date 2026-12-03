@@ -6,7 +6,7 @@ The command-line tool starts the app when it isn't running. If that fails:
 
 - Check the app is installed: `ls /Applications/Pistachio.app`.
 - Open it once by hand, then try again.
-- If `latchkey-broker` (the development broker) is running, stop it: it uses the same socket.
+- If `pistachio-broker` (the development broker) is running, stop it: it uses the same socket.
 - `PISTACHIO_NO_LAUNCH=1` is set? Unset it, or start the app yourself.
 - `connection refused` or `connection closed` right after installing or updating Pistachio: the app was restarting.
   Run the command again.

@@ -2,27 +2,27 @@
 import PackageDescription
 
 let package = Package(
-    name: "Latchkey",
+    name: "Pistachio",
     platforms: [.macOS(.v14)],
     products: [
-        .library(name: "LatchkeyCore", targets: ["LatchkeyCore"]),
-        // GitHub's sealed box, kept out of LatchkeyCore so the App Store build carries no encryption of its own.
-        .library(name: "LatchkeySeal", targets: ["LatchkeySeal"]),
-        .executable(name: "pistachio", targets: ["latchkey"]),
-        .executable(name: "pst", targets: ["latchkey"]),
-        .executable(name: "pist", targets: ["latchkey"]),
-        .executable(name: "latchkey", targets: ["latchkey"]),
+        .library(name: "PistachioCore", targets: ["PistachioCore"]),
+        // GitHub's sealed box, kept out of PistachioCore so the App Store build carries no encryption of its own.
+        .library(name: "PistachioSeal", targets: ["PistachioSeal"]),
+        .executable(name: "pistachio", targets: ["pistachio"]),
+        .executable(name: "pst", targets: ["pistachio"]),
+        .executable(name: "pist", targets: ["pistachio"]),
+        .executable(name: "latchkey", targets: ["pistachio"]),
         .executable(name: "pistachio-browser-host", targets: ["pistachio-browser-host"]),
-        .executable(name: "latchkey-broker", targets: ["latchkey-broker"]),
+        .executable(name: "pistachio-broker", targets: ["pistachio-broker"]),
     ],
     targets: [
-        .target(name: "LatchkeyCore"),
-        .target(name: "LatchkeySeal"),
-        .executableTarget(name: "latchkey", dependencies: ["LatchkeyCore"]),
-        .executableTarget(name: "pistachio-browser-host", dependencies: ["LatchkeyCore"]),
-        .executableTarget(name: "latchkey-broker", dependencies: ["LatchkeyCore"]),
-        .testTarget(name: "LatchkeyCoreTests", dependencies: ["LatchkeyCore", "LatchkeySeal"]),
-        .testTarget(name: "LatchkeySealTests", dependencies: ["LatchkeySeal"]),
-        .testTarget(name: "LatchkeyRunTests", dependencies: ["latchkey"]),
+        .target(name: "PistachioCore"),
+        .target(name: "PistachioSeal"),
+        .executableTarget(name: "pistachio", dependencies: ["PistachioCore"]),
+        .executableTarget(name: "pistachio-browser-host", dependencies: ["PistachioCore"]),
+        .executableTarget(name: "pistachio-broker", dependencies: ["PistachioCore"]),
+        .testTarget(name: "PistachioCoreTests", dependencies: ["PistachioCore", "PistachioSeal"]),
+        .testTarget(name: "PistachioSealTests", dependencies: ["PistachioSeal"]),
+        .testTarget(name: "PistachioRunTests", dependencies: ["pistachio"]),
     ]
 )

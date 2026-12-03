@@ -34,8 +34,8 @@ build xcodebuild -quiet -project App/Pistachio.xcodeproj -scheme Pistachio -conf
   -derivedDataPath "$DERIVED" "${SIGN[@]}" build
 
 echo "==> Installing"
-if pgrep -f '/latchkey-broker$' >/dev/null; then
-  echo "latchkey-broker is running and answers on the same socket; stop it, then run this again." >&2
+if pgrep -f '/pistachio-broker$' >/dev/null; then
+  echo "pistachio-broker is running and answers on the same socket; stop it, then run this again." >&2
   exit 1
 fi
 osascript -e 'tell application id "io.snackstud.latchkey" to quit' >/dev/null 2>&1 || true
@@ -54,7 +54,7 @@ OLD_APP=/Applications/Latchkey.app
 if [[ -d "$OLD_APP" ]]; then
   old_id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$OLD_APP/Contents/Info.plist" 2>/dev/null || true)
   if [[ "$old_id" == io.snackstud.latchkey ]]; then
-    pluginkit -r "$OLD_APP/Contents/PlugIns/LatchkeySafari.appex" 2>/dev/null || true
+    pluginkit -r "$OLD_APP/Contents/PlugIns/PistachioSafari.appex" 2>/dev/null || true
     rm -rf "$OLD_APP"
     OLD_APP_REMOVED=1
     echo "    removed the old /Applications/Latchkey.app (now Pistachio.app)"
@@ -89,7 +89,7 @@ LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchSe
     if [[ -d "$built" ]]; then
       id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$built/Contents/Info.plist" 2>/dev/null || true)
       [[ "$id" == io.snackstud.latchkey ]] || continue
-      pluginkit -r "$built/Contents/PlugIns/LatchkeySafari.appex" 2>/dev/null || true
+      pluginkit -r "$built/Contents/PlugIns/PistachioSafari.appex" 2>/dev/null || true
     fi
     "$LSREGISTER" -u "$built" 2>/dev/null || true
   done

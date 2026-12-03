@@ -77,8 +77,8 @@ Codex CLI, Gemini CLI, Cursor and other tools that read Agent Skills can use the
 ## Repository map
 
 ```
-Sources/         LatchkeyCore (the library), pistachio (the command-line tool), latchkey-broker (a broker without a window)
-Tests/           unit tests for LatchkeyCore
+Sources/         PistachioCore (the library), pistachio (the command-line tool), pistachio-broker (a broker without a window)
+Tests/           unit tests for PistachioCore
 App/             the SwiftUI app, its XcodeGen project and Pistachio for Safari
 plugins/         the agent skill and Claude Code plugin
 docs/            user and developer documentation

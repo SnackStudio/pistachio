@@ -1,5 +1,5 @@
 """CHANGELOG.md read into releases, and one release as HTML, for the update feed (update-appcast.py) and the site's
-changelog page (changelog-page.py). The app reads the same file with LatchkeyCore's ReleaseNotes; both take the shape
+changelog page (changelog-page.py). The app reads the same file with PistachioCore's ReleaseNotes; both take the shape
 `## VERSION (DATE)` / `### Section` / `- item` with indented continuation lines, and skip everything else."""
 import html
 import re

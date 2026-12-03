@@ -32,7 +32,7 @@ Synced items use `kSecAttrAccessibleAfterFirstUnlock`. Synced items can't be dev
 The data-protection keychain and iCloud sync are only available to a process signed with a team ID and a `keychain-access-groups` entitlement. So:
 
 - **The app**, signed with your team, stores in iCloud Keychain.
-- **`latchkey-broker`** (a SwiftPM build, unsigned) and an unsigned app build fall back to the login keychain on that Mac only. `pst status` says which store is in use.
+- **`pistachio-broker`** (a SwiftPM build, unsigned) and an unsigned app build fall back to the login keychain on that Mac only. `pst status` says which store is in use.
 - **The `pistachio` CLI** never touches the keychain, so it doesn't need signing.
 
 Every Mac must run a build signed by the **same team**. The access group includes the team ID, and a different team can't see the items.

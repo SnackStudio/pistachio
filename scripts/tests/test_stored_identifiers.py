@@ -3,7 +3,7 @@
 Bundle IDs, access groups, the App Group and the Pro product ID decide which Keychain items, containers and
 purchases a build can reach. A build that changes any of them can't read what an earlier build stored, and App
 Store Connect can't rename a bundle or product ID. Only display names change. See "Stored identifiers" in
-docs/development.md; the Swift-side names are pinned in Tests/LatchkeyCoreTests/StoredIdentifierTests.swift.
+docs/development.md; the Swift-side names are pinned in Tests/PistachioCoreTests/StoredIdentifierTests.swift.
 """
 
 import pathlib
@@ -45,26 +45,26 @@ class StoredIdentifierTests(unittest.TestCase):
         self.assertIn(f"LatchkeyAppGroup: {APP_GROUP}\n", project)
 
     def test_entitlements_keep_groups(self):
-        app = plist("App/Latchkey/Latchkey.entitlements")
+        app = plist("App/Pistachio/Pistachio.entitlements")
         self.assertEqual(app["com.apple.security.application-groups"], [APP_GROUP])
         self.assertEqual(app["keychain-access-groups"], [ACCESS_GROUP, PREVIOUS_ACCESS_GROUP])
-        store = plist("App/AppStore/Latchkey.entitlements")
+        store = plist("App/AppStore/Pistachio.entitlements")
         self.assertEqual(store["com.apple.security.application-groups"], [APP_GROUP])
         self.assertEqual(store["keychain-access-groups"], [ACCESS_GROUP])
         safari = plist("App/Safari/Safari.entitlements")
         self.assertEqual(safari["com.apple.security.application-groups"], [APP_GROUP])
 
     def test_info_plists_keep_groups(self):
-        for path in ("App/Latchkey/Info.plist", "App/AppStore/Info.plist"):
+        for path in ("App/Pistachio/Info.plist", "App/AppStore/Info.plist"):
             info = plist(path)
             self.assertEqual(info["LatchkeyAccessGroup"], ACCESS_GROUP, path)
             self.assertEqual(info["LatchkeyAppGroup"], APP_GROUP, path)
-        self.assertEqual(plist("App/Latchkey/Info.plist")["LatchkeyPreviousAccessGroup"], PREVIOUS_ACCESS_GROUP)
+        self.assertEqual(plist("App/Pistachio/Info.plist")["LatchkeyPreviousAccessGroup"], PREVIOUS_ACCESS_GROUP)
         self.assertEqual(plist("App/AppStore/Safari.Info.plist")["LatchkeyAppGroup"], APP_GROUP)
 
     def test_pro_product_id_is_unchanged(self):
-        self.assertIn('static let productID = "io.snackstud.latchkey.pro"', text("App/Latchkey/ProEntitlement.swift"))
-        self.assertIn('"productID" : "io.snackstud.latchkey.pro"', text("App/AppStore/Latchkey.storekit"))
+        self.assertIn('static let productID = "io.snackstud.latchkey.pro"', text("App/Pistachio/ProEntitlement.swift"))
+        self.assertIn('"productID" : "io.snackstud.latchkey.pro"', text("App/AppStore/Pistachio.storekit"))
 
     def test_cli_signing_identifier_is_unchanged(self):
         for path in ("scripts/release.sh", "scripts/install.sh"):

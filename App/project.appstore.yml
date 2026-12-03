@@ -6,15 +6,15 @@ name: PistachioAppStore
 
 # The App Store updates through the App Store: no Sparkle package, dependency or Info.plist keys.
 packages:REPLACE:
-  LatchkeyCore:
+  PistachioCore:
     path: ..
 
 targets:
   Pistachio:
     dependencies:REPLACE:
-      - package: LatchkeyCore
-        product: LatchkeyCore
-      - target: LatchkeySafari
+      - package: PistachioCore
+        product: PistachioCore
+      - target: PistachioSafari
       - target: PistachioBrowserHost
         embed: true
         link: false
@@ -26,14 +26,14 @@ targets:
     # The direct build's Info.plist is its target's plist; here it would be copied as a resource, with unresolved
     # $(PRODUCT_NAME)-style values that App Store Connect rejects.
     sources:REPLACE:
-      - path: Latchkey
+      - path: Pistachio
         excludes: [Info.plist]
       - path: Privacy/App/PrivacyInfo.xcprivacy
         buildPhase: resources
       - path: ../CHANGELOG.md
         buildPhase: resources
     entitlements:
-      path: AppStore/Latchkey.entitlements
+      path: AppStore/Pistachio.entitlements
       properties:REPLACE:
         com.apple.security.app-sandbox: true
         com.apple.security.files.user-selected.read-write: true
@@ -61,10 +61,10 @@ targets:
     settings:
       base:
         ENABLE_APP_SANDBOX: YES
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) LATCHKEY_APP_STORE
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) PISTACHIO_APP_STORE
 
   # Only build metadata is overridden here. Safari source/resources remain owned by the extension work.
-  LatchkeySafari:
+  PistachioSafari:
     info:
       path: AppStore/Safari.Info.plist
       properties:
@@ -88,7 +88,7 @@ schemes:
         Pistachio: all
     run:
       config: Debug
-      storeKitConfiguration: AppStore/Latchkey.storekit
+      storeKitConfiguration: AppStore/Pistachio.storekit
     test:
       config: Debug
     profile:

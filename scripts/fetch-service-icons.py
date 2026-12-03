@@ -2,7 +2,7 @@
 """Fetch each known service's site icon into the app's asset catalog, as ServiceIcons/<Service>.imageset.
 
 The app shows these beside services in the sidebar and makes no network request for them. Run this when a service is
-added to Sources/LatchkeyCore/Services.swift (add it to SITES too), then review the images before committing.
+added to Sources/PistachioCore/Services.swift (add it to SITES too), then review the images before committing.
 
   python3 scripts/fetch-service-icons.py            fetch every service that has no icon yet
   python3 scripts/fetch-service-icons.py --refresh  fetch them all again
@@ -22,7 +22,7 @@ import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CATALOG = os.path.join(ROOT, 'App/Latchkey/Assets.xcassets/ServiceIcons')
+CATALOG = os.path.join(ROOT, 'App/Pistachio/Assets.xcassets/ServiceIcons')
 MAX_BYTES = 2_000_000
 UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 15_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15'
 

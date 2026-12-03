@@ -271,6 +271,6 @@
   }
 
   var api = { classify: classify, findAll: findAll, fieldKind: fieldKind, preview: preview, entropy: entropy, rules: RULES };
-  root.LatchkeyDetector = api;
+  root.PistachioDetector = api;
   if (typeof module !== "undefined") module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

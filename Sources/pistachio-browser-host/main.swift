@@ -1,7 +1,7 @@
 import AppKit
 import Darwin
 import Foundation
-import LatchkeyCore
+import PistachioCore
 
 // stdout is exclusively bounded native-messaging frames. Never emit request bodies, values or raw errors.
 func answer() -> [String: Any] {

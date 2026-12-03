@@ -1,6 +1,6 @@
-# Latchkey instructions
+# Pistachio instructions
 
-Latchkey is a macOS secrets manager: a SwiftUI app that holds values in the keychain, a command-line tool and MCP
+Pistachio is a macOS secrets manager: a SwiftUI app that holds values in the keychain, a command-line tool and MCP
 server that ask it over a Unix socket, and a Safari extension. Project intent is in
 [`.agents/project/intent.md`](.agents/project/intent.md). [docs/development.md](docs/development.md) is canonical for
 layout, the wire protocol, building, testing and conventions; [docs/security.md](docs/security.md) for the trust

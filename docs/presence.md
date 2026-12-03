@@ -42,14 +42,14 @@ presented as independently verified. Repeating a claim on another surface doesn'
 |---|---|---|---|---|
 | `c-free` | Latchkey is free to download and use, and the core is meant to stay free | Home, Pricing, Features, llms.txt | Owner decision (softened from a promise on 2026-11-14); Terms keep that storing, reading and exporting never depend on Pro | Stated intent |
 | `c-notarized` | The download is notarized by Apple | Home, Pricing, Roadmap | `scripts/release.sh`; anyone can check a copy with `spctl -a -vv` | Verifiable |
-| `c-storage` | Values are kept in iCloud Keychain, in Latchkey's own access group | Home, Security, API | `docs/security.md`, `Sources/LatchkeyCore` | Verifiable in source |
+| `c-storage` | Values are kept in iCloud Keychain, in Latchkey's own access group | Home, Security, API | `docs/security.md`, `Sources/PistachioCore` | Verifiable in source |
 | `c-no-server` | No Latchkey server or account | Home, Privacy | Source; Privacy | Verifiable in source |
 | `c-macos` | The app needs macOS 15 or later | Home, Teams, llms.txt, README | `App/project.yml` deployment target | Verifiable |
 | `c-intel` | Intel Macs are supported | Home, Features | Built universal; not tried on an Intel Mac | `GRAY`, labelled Pending |
 | `c-second-mac` | An environment restores on a second Mac | Home, Features, Security, Roadmap | Design; not tried end to end | `GRAY`, labelled pending |
 | `c-license` | Source-available under FSL-1.1-ALv2 | Home (JSON-LD), Pricing, Terms | `LICENSE` | Verifiable |
-| `c-proxy` | With `--proxy`, OpenAI and Anthropic keys never reach the command | Home, Features, Security | `Sources/LatchkeyCore/KeyProxy.swift`, `docs/cli.md` | Verifiable in source |
-| `c-output` | Scenes show what Latchkey prints and shows, with example data | Every scene caption | `print` calls in `Sources/latchkey`, panel text in `App/Latchkey` | Verifiable in source |
+| `c-proxy` | With `--proxy`, OpenAI and Anthropic keys never reach the command | Home, Features, Security | `Sources/PistachioCore/KeyProxy.swift`, `docs/cli.md` | Verifiable in source |
+| `c-output` | Scenes show what Latchkey prints and shows, with example data | Every scene caption | `print` calls in `Sources/pistachio`, panel text in `App/Latchkey` | Verifiable in source |
 | `c-pro` | Pro is planned as a $79 one-time Mac App Store purchase | Home, Pricing | Owner decision; purchase built, not on sale | Proposed price |
 | `c-teams` | Teams is planned at $15 per user a month | Pricing | Owner decision | Proposed price |
 | `c-migration` | Migration from $2,500 | Teams, Pricing | Owner decision | Offered |
