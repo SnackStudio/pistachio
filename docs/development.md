@@ -4,12 +4,12 @@
 
 ```
 Package.swift              PistachioCore (library), pistachio (CLI), pistachio-broker (broker without a window), tests
-Sources/PistachioCore/      everything both the CLI and the app use
-Sources/pistachio/          the command-line tool
-Sources/pistachio-broker/   the broker without a window, for development
-Tests/PistachioCoreTests/   unit tests
+Sources/PistachioCore/     everything both the CLI and the app use
+Sources/pistachio/         the command-line tool
+Sources/pistachio-broker/  the broker without a window, for development
+Tests/PistachioCoreTests/  unit tests
 App/project.yml            the app's XcodeGen project (the .xcodeproj is generated, not committed)
-App/Pistachio/              the SwiftUI app
+App/Pistachio/             the SwiftUI app
 App/Safari/                Pistachio for Safari: the native handler and the extension's manifest and scripts
 App/Browser/               Chrome/Firefox API facade and native helper entitlements
 Sources/pistachio-browser-host/  signed native messaging helper
