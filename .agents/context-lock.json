@@ -5,8 +5,8 @@
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 447,
-    "includedBytes": 4161793,
+    "includedCount": 450,
+    "includedBytes": 4174796,
     "excludedCounts": {
       "extension": 178,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "a95603c0930b54aab6a1a306167c8d411386e6e5",
-        "branch": "merge/pistachio-train-3",
+        "commit": "fa575c7712169b47a66006977cb8d359f0a4be37",
+        "branch": "merge/pistachio-train-4",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "4f5f3d1b0441058579c2446ab7b2faa19c898ca0c0ad7ce289d7cb30bac2804a",
+  "aggregateSourceDigest": "a6e05fe1915172f4c5b6b9e9d28b2e2978dd5550c8d3cbc08f80934d4eceaed5",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1015,8 +1015,8 @@
     },
     {
       "path": "App/Latchkey/LatchkeyApp.swift",
-      "bytes": 76155,
-      "sha256": "e75cc399adc71c4302ca7854417bd60a0d8f935251706572769b5f64afead67b"
+      "bytes": 75758,
+      "sha256": "498fb00b81b2e668b15f004382204b05ae0e89e963c328c969f6f4491227ecdf"
     },
     {
       "path": "App/Latchkey/MainWindow.swift",
@@ -1155,8 +1155,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 50853,
-      "sha256": "f048af79c08d03f7d1a0d26fe25f773d6c3b368911e507e3d5381a84597408a2"
+      "bytes": 51227,
+      "sha256": "b9b0a68844bf7c3ee4aada5b854994135fb02a1702cedaa59ea1b5c8b4140d6e"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -1220,8 +1220,8 @@
     },
     {
       "path": "Sources/LatchkeyCore/Broker.swift",
-      "bytes": 102781,
-      "sha256": "e46e544eb265e4f3c20fe328db643b273c23c3132d73bfc997551ad8de571e2b"
+      "bytes": 103009,
+      "sha256": "8c1daaf6028af87362d8d4a105af2e3cb2ad0f7f9e8f1207d8ca7bba7dc349d9"
     },
     {
       "path": "Sources/LatchkeyCore/BrokerEndpoint.swift",
@@ -1280,8 +1280,8 @@
     },
     {
       "path": "Sources/LatchkeyCore/Grants.swift",
-      "bytes": 12979,
-      "sha256": "c52cc528cb6c04415b82b50f1476ce3175a1b1787092fcd441e574001f49356c"
+      "bytes": 14191,
+      "sha256": "3a79359c74b72a4e44f3d3b65943ef89ef9dd4d0d57d3b0ab8b6ae42df56d41a"
     },
     {
       "path": "Sources/LatchkeyCore/KeyProxy.swift",
@@ -1292,6 +1292,11 @@
       "path": "Sources/LatchkeyCore/KeychainStore.swift",
       "bytes": 13706,
       "sha256": "6ab5df1a829e8e843cd10407c7f5bc0d6c81b0276b62ae2765619182b34be325"
+    },
+    {
+      "path": "Sources/LatchkeyCore/LaunchGuard.swift",
+      "bytes": 1714,
+      "sha256": "781594c423eb57c1aaf8dd4009b9d30fe3923d17dfcb5f6625d334e284523462"
     },
     {
       "path": "Sources/LatchkeyCore/LogChain.swift",
@@ -1544,6 +1549,16 @@
       "sha256": "e31e43c29144716cce3012169589edbba6dbb053bea404909f83eb7485a18ca8"
     },
     {
+      "path": "Tests/LatchkeyCoreTests/KeychainConcurrencyTests.swift",
+      "bytes": 6545,
+      "sha256": "9def5ddd0681a5579fa0354dcd0c93ab928029799c7e65d42f7e61c7af9a0250"
+    },
+    {
+      "path": "Tests/LatchkeyCoreTests/LaunchGuardTests.swift",
+      "bytes": 1793,
+      "sha256": "da9f7e0abbbed3dfb76ed7118844951fc883499feec3901deffba80c0e7f15de"
+    },
+    {
       "path": "Tests/LatchkeyCoreTests/LoginItemTests.swift",
       "bytes": 4798,
       "sha256": "6d5a92844cca7a6d18eeb0f0a4fbbc96aa90d4a661292494889e83ae205e3f33"
@@ -1610,8 +1625,8 @@
     },
     {
       "path": "Tests/LatchkeyCoreTests/TwoBrokerTests.swift",
-      "bytes": 3907,
-      "sha256": "6afe06ef796fbb17ed14782d61f4c9068b1dfe0beb6dec166e8db48e38c5b566"
+      "bytes": 5441,
+      "sha256": "04b3b9cc0ecb2ecc78a68940e2a7464fcf1c30da4d0b7e9e69651c6cb4d452ad"
     },
     {
       "path": "Tests/LatchkeyCoreTests/VersionTests.swift",

@@ -144,7 +144,12 @@ public final class Broker: @unchecked Sendable {
         return Response(ok: false, error: "what this asked about kept changing while it waited for approval; nothing was done")
     }
 
+    /// One pass of a request, with the grant list read once for the whole pass (GrantStore.batch).
     private func run(_ req: Request, peer: PeerInfo) -> Response {
+        grants.batch { runPass(req, peer: peer) }
+    }
+
+    private func runPass(_ req: Request, peer: PeerInfo) -> Response {
         if let feature = proFeatures[req.op], !hasPro() { return Response(ok: false, error: ProGate.refusal(feature: feature)) }
         do {
             switch req.op {

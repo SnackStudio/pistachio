@@ -193,8 +193,27 @@ public final class GrantStore: @unchecked Sendable {
     /// isn't replaced by the stored one until a save succeeds.
     private func reload() {
         guard !saveFailed else { return }
+        if batchDepth > 0 {
+            if batchLoaded { return }
+            batchLoaded = true
+        }
         guard let data = backing.load() else { cache = []; return }
         cache = (try? Wire.decoder().decode([Grant].self, from: data)) ?? []
+    }
+
+    private var batchDepth = 0
+    private var batchLoaded = false
+
+    /// Reads the stored list once, on first use inside `body`, instead of before every read and change. Each check is
+    /// a keychain read (2 to 4 ms, #181), and a request can check grants once per item. The broker wraps each pass of
+    /// a request in this, so a pass sees one consistent list, and the pass after an approval wait reads it again.
+    public func batch<T>(_ body: () -> T) -> T {
+        lock.withLock {
+            batchDepth += 1
+            if batchDepth == 1 { batchLoaded = false }
+        }
+        defer { lock.withLock { batchDepth -= 1 } }
+        return body()
     }
 
     public func all(now: Date = Date()) -> [Grant] {
