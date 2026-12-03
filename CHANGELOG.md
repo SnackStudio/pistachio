@@ -29,6 +29,8 @@
 
 ### App
 
+- Opt-in keychain concurrency tests (`LATCHKEY_KEYCHAIN_TESTS=1`) measure grant reload cost and what two stores lose
+  when they write at once, against fixture services (#181).
 - Settings › About shows **Third-Party Notices…**: Sparkle's MIT license and the notices for the code it includes,
   which the direct download now ships with the app.
 - Review gains **Health**: credentials not used in 90 days, unchanged for 12 months, in no environment, and
