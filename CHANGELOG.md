@@ -29,6 +29,8 @@
 
 ### App
 
+- A request reads the grant list once per pass instead of once per item it checks, which saves a keychain read (2 to
+  4 ms) per item. The launch guard's rule is in LatchkeyCore with tests (#185).
 - Settings › About shows **Third-Party Notices…**: Sparkle's MIT license and the notices for the code it includes,
   which the direct download now ships with the app.
 - Review gains **Health**: credentials not used in 90 days, unchanged for 12 months, in no environment, and

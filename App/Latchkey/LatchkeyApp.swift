@@ -1507,26 +1507,18 @@ final class AppModel {
     }
 }
 
-/// Which already-running copy this launch hands over to. Only a copy whose signature is Pistachio's from this build's
-/// team counts (an unsigned process with the same bundle ID never stops Pistachio from starting), and when two copies
-/// start together the earlier launch, then the lower process ID, stays, so they never both quit. An unsigned
-/// development build can't check signatures and defers to any other copy, as before.
+/// Which already-running copy this launch hands over to (LaunchGuard decides; this reads the running copies).
 enum SingleInstance {
     static func running(bundleIdentifier: String) -> NSRunningApplication? {
         let me = NSRunningApplication.current
-        let others = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier)
-            .filter { $0.processIdentifier != me.processIdentifier && !$0.isTerminated }
-        let trusted = others.filter { other in
-            guard let team = CodeIdentity.ownTeam else { return true }
-            guard let url = other.bundleURL else { return false }
-            return CodeIdentity.application(at: url, team: team)
+        let others = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier).filter { !$0.isTerminated }
+        let team = CodeIdentity.ownTeam
+        func copy(_ app: NSRunningApplication) -> LaunchGuard.Copy {
+            let verified = team.map { team in app.bundleURL.map { CodeIdentity.application(at: $0, team: team) } ?? false } ?? false
+            return LaunchGuard.Copy(pid: app.processIdentifier, launched: app.launchDate, verified: verified)
         }
-        return trusted.first { stays($0, over: me) }
-    }
-
-    /// Whether `other` keeps running when it and `me` are both up: the earlier launch, then the lower process ID.
-    static func stays(_ other: NSRunningApplication, over me: NSRunningApplication) -> Bool {
-        let a = other.launchDate ?? .distantPast, b = me.launchDate ?? .distantPast
-        return a != b ? a < b : other.processIdentifier < me.processIdentifier
+        guard let chosen = LaunchGuard.handOver(to: others.map(copy), me: LaunchGuard.Copy(pid: me.processIdentifier, launched: me.launchDate, verified: true),
+                                                signed: team != nil) else { return nil }
+        return others.first { $0.processIdentifier == chosen.pid }
     }
 }

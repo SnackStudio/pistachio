@@ -62,4 +62,32 @@ final class TwoBrokerTests: XCTestCase {
         XCTAssertTrue(direct.handle(Request(op: "set", names: ["shop/dev/API"], value: "fixture-new"), peer: peer).ok)
         XCTAssertEqual(store.handle(Request(op: "get", names: ["shop/dev/API"]), peer: peer).values?["shop/dev/API"], "fixture-new")
     }
+
+    // MARK: one read of the grant list per pass of a request
+
+    final class CountingBacking: GrantBacking, @unchecked Sendable {
+        let inner = MemoryGrantBacking()
+        private let lock = NSLock()
+        private var count = 0
+        var loads: Int { lock.withLock { count } }
+        func load() -> Data? { lock.withLock { count += 1 }; return inner.load() }
+        func save(_ data: Data) -> Bool { inner.save(data) }
+    }
+
+    func testARequestReadsTheGrantListOncePerPass() throws {
+        let store = MemoryStore()
+        let names = (0..<20).map { "shop/dev/K\($0)" }
+        for n in names { try store.save(name: n, value: "fixture-\(n)", kind: .token, agentSafe: false, note: "") }
+        let backing = CountingBacking()
+        let grants = GrantStore(backing: backing)
+        grants.add(names: names, folder: "/tmp/shop", duration: 3600, createdBy: "t")
+        let broker = Broker(store: store, approver: FixedApprover(false), logURL: nil, grants: grants)
+        let before = backing.loads
+        let r = broker.handle(Request(op: "get", names: names), peer: peer)
+        XCTAssertEqual(r.values?.count, 20, "all 20 released under the grant, with no approval")
+        XCTAssertEqual(backing.loads - before, 1, "one read for the request's one pass, not one per item")
+        // Outside a request, each call still reads the list, so a second copy's change is seen (TwoBrokerTests above).
+        _ = grants.covering(names[0], cwd: "/tmp/shop")
+        XCTAssertEqual(backing.loads - before, 2)
+    }
 }
