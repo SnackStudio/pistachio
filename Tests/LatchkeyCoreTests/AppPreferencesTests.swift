@@ -3,10 +3,23 @@ import XCTest
 @testable import LatchkeyCore
 
 final class AppPreferencesTests: XCTestCase {
-    func testDefaultsAndPersistedDurations() throws {
-        let suite = "latchkey-preferences-test-" + UUID().uuidString
+    /// A preferences suite of its own for one test. A suite named by a bare name lives in ~/Library/Preferences, and
+    /// cfprefsd writes it back as an empty plist even after the domain is removed, so this one is named by a path in
+    /// a temporary folder, which teardown deletes (#128).
+    func makeSuite() throws -> (String, UserDefaults) {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("latchkey-preferences-test-" + UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let suite = folder.appendingPathComponent("preferences").path
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+        addTeardownBlock {
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: folder)
+        }
+        return (suite, defaults)
+    }
+
+    func testDefaultsAndPersistedDurations() throws {
+        let (suite, defaults) = try makeSuite()
         let preferences = AppPreferences(defaults: defaults)
         XCTAssertEqual(preferences.clipboardSeconds, 60)
         XCTAssertEqual(preferences.revealSeconds, 30)
@@ -30,9 +43,7 @@ final class AppPreferencesTests: XCTestCase {
     }
 
     func testPaletteFollowsTheIconUntilChosenAndIgnoresUnknownChoices() throws {
-        let suite = "latchkey-preferences-test-" + UUID().uuidString
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+        let (_, defaults) = try makeSuite()
         XCTAssertEqual(AppPreferences(defaults: defaults).palette, .pistachio)
         defaults.set("key", forKey: AppPreferences.Key.icon)
         XCTAssertEqual(AppPreferences(defaults: defaults).palette, .blue)
@@ -47,9 +58,7 @@ final class AppPreferencesTests: XCTestCase {
     }
 
     func testWelcomeOpensOnAFreshMacUntilFinished() throws {
-        let suite = "latchkey-preferences-test-" + UUID().uuidString
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+        let (_, defaults) = try makeSuite()
         let preferences = AppPreferences(defaults: defaults)
         XCTAssertTrue(preferences.needsWelcome(existingUser: false))
         XCTAssertTrue(preferences.needsWelcome(existingUser: false), "only finishing it, or closing it, counts")
@@ -59,9 +68,7 @@ final class AppPreferencesTests: XCTestCase {
 
     func testWelcomeNeverOpensWherePistachioWasAlreadyInUse() throws {
         for setUp in [{ (_: UserDefaults) in }, { $0.set("0.5.0", forKey: AppPreferences.Key.lastSeenVersion) }] {
-            let suite = "latchkey-preferences-test-" + UUID().uuidString
-            let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-            defer { defaults.removePersistentDomain(forName: suite) }
+            let (_, defaults) = try makeSuite()
             setUp(defaults)
             let hasItems = defaults.string(forKey: AppPreferences.Key.lastSeenVersion) == nil
             XCTAssertFalse(AppPreferences(defaults: defaults).needsWelcome(existingUser: hasItems))
@@ -70,9 +77,7 @@ final class AppPreferencesTests: XCTestCase {
     }
 
     func testUnsupportedDurationsCannotDisableAutomaticClearing() throws {
-        let suite = "latchkey-preferences-test-" + UUID().uuidString
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+        let (_, defaults) = try makeSuite()
         for value: Any in [0, -1, Int.max, "never"] {
             defaults.set(value, forKey: AppPreferences.Key.clipboardSeconds)
             defaults.set(value, forKey: AppPreferences.Key.revealSeconds)
@@ -84,9 +89,7 @@ final class AppPreferencesTests: XCTestCase {
     }
 
     func testIconChoicePersistsAndInvalidValuesUsePistachio() throws {
-        let suite = "pistachio-icon-test-" + UUID().uuidString
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+        let (suite, defaults) = try makeSuite()
         XCTAssertEqual(AppPreferences(defaults: defaults).icon, .pistachio)
         defaults.set("key", forKey: AppPreferences.Key.icon)
         let reloaded = try XCTUnwrap(UserDefaults(suiteName: suite))
@@ -100,9 +103,7 @@ final class AppPreferencesTests: XCTestCase {
     }
 
     func testWhatsNewShowsOnceAfterEachUpdate() throws {
-        let suite = "latchkey-preferences-test-" + UUID().uuidString
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+        let (_, defaults) = try makeSuite()
         let p = AppPreferences(defaults: defaults)
         XCTAssertFalse(p.takeWhatsNew(for: "0.4.0", existingUser: false), "a first install opens to the app")
         XCTAssertFalse(p.takeWhatsNew(for: "0.4.0", existingUser: true), "already seen")
