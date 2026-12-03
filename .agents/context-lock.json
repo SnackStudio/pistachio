@@ -5,8 +5,8 @@
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 442,
-    "includedBytes": 4127407,
+    "includedCount": 447,
+    "includedBytes": 4161793,
     "excludedCounts": {
       "extension": 178,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "9d7461d706959536cc99dd8b79b6a336df36a32c",
-        "branch": "merge/pistachio-train-2",
+        "commit": "a95603c0930b54aab6a1a306167c8d411386e6e5",
+        "branch": "merge/pistachio-train-3",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "9a319831e54cf3e218978823ae9147682cf954b1b6cc6fdc33e358970323d514",
+  "aggregateSourceDigest": "4f5f3d1b0441058579c2446ab7b2faa19c898ca0c0ad7ce289d7cb30bac2804a",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1015,8 +1015,8 @@
     },
     {
       "path": "App/Latchkey/LatchkeyApp.swift",
-      "bytes": 75322,
-      "sha256": "902108763859ae7edd1b823b491414e822aef9b6dcd6dc21f9e9912978891ee3"
+      "bytes": 76155,
+      "sha256": "e75cc399adc71c4302ca7854417bd60a0d8f935251706572769b5f64afead67b"
     },
     {
       "path": "App/Latchkey/MainWindow.swift",
@@ -1030,8 +1030,8 @@
     },
     {
       "path": "App/Latchkey/Pages.swift",
-      "bytes": 50580,
-      "sha256": "c00e4ed37d1c3afb8627dfe901ce2d227e602865e57e43968c6540c938107cd7"
+      "bytes": 54515,
+      "sha256": "4815796c528eccc02f6af3b47b93612d4d7346e2ce17a6912bb7ac1721ddc81c"
     },
     {
       "path": "App/Latchkey/ProEntitlement.swift",
@@ -1055,8 +1055,8 @@
     },
     {
       "path": "App/Latchkey/SettingsView.swift",
-      "bytes": 23088,
-      "sha256": "fcf7ca0ac246fd54ebbb4b698f341afc8112ae4d99a62c10f578f236c662c977"
+      "bytes": 25412,
+      "sha256": "16858b78ece1cc0e57e10c418e77e7f6bb12173c5023a936ef704f78362b096d"
     },
     {
       "path": "App/Latchkey/Sheets.swift",
@@ -1072,6 +1072,11 @@
       "path": "App/Latchkey/Style.swift",
       "bytes": 13641,
       "sha256": "6451ffdb8ab71cafa85e24a79cefdf4b5565ad2f8bbec65dfffcc6241373cf5f"
+    },
+    {
+      "path": "App/Latchkey/ThirdPartyNotices.txt",
+      "bytes": 6616,
+      "sha256": "fbac0553ebf693e69c85d54993df9e07fb32725ab566e106a63c217f8412d86d"
     },
     {
       "path": "App/Latchkey/Updater.swift",
@@ -1150,8 +1155,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 50025,
-      "sha256": "e6f965cc53bf618a2be7fdb457f736beb3c353b51b89a37b92e529cc78972f1b"
+      "bytes": 50853,
+      "sha256": "f048af79c08d03f7d1a0d26fe25f773d6c3b368911e507e3d5381a84597408a2"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -1200,8 +1205,8 @@
     },
     {
       "path": "Sources/LatchkeyCore/AppPreferences.swift",
-      "bytes": 5174,
-      "sha256": "501f17212ce12a0d07fecfb711be1c7621fd1458ed23194faecb980ccf5bb14d"
+      "bytes": 5855,
+      "sha256": "ff239e4eeb8afc9fa9b86b4730cd8689d3e01648d1ce4af05286dc2ff7479def"
     },
     {
       "path": "Sources/LatchkeyCore/Approval.swift",
@@ -1220,8 +1225,8 @@
     },
     {
       "path": "Sources/LatchkeyCore/BrokerEndpoint.swift",
-      "bytes": 6083,
-      "sha256": "ee98bbec1bd72ec3cfd8c86969d2ded8e1b5c1dfabfa01dec8b3660a47e89734"
+      "bytes": 7169,
+      "sha256": "43c4d5fdfa4b78a7b1c6a1e046773aa20354305000e1543d99a1066732f68782"
     },
     {
       "path": "Sources/LatchkeyCore/BrowserExtensionMessages.swift",
@@ -1242,6 +1247,11 @@
       "path": "Sources/LatchkeyCore/CodeIdentity.swift",
       "bytes": 6553,
       "sha256": "4170eaed7fff96fdf961b7ae7fca1bcade1d9e7a00fca4329220d61723cd0194"
+    },
+    {
+      "path": "Sources/LatchkeyCore/CredentialHealth.swift",
+      "bytes": 4271,
+      "sha256": "eef12630b5f345d7a3d9b5f33b155a262efe7945795585e84b7371c876107082"
     },
     {
       "path": "Sources/LatchkeyCore/Duplicates.swift",
@@ -1270,8 +1280,8 @@
     },
     {
       "path": "Sources/LatchkeyCore/Grants.swift",
-      "bytes": 12368,
-      "sha256": "2fe6e29c382ef405aa087d0772c1443d0235cc6bd7047d6c46b8748cd59b364c"
+      "bytes": 12979,
+      "sha256": "c52cc528cb6c04415b82b50f1476ce3175a1b1787092fcd441e574001f49356c"
     },
     {
       "path": "Sources/LatchkeyCore/KeyProxy.swift",
@@ -1405,13 +1415,13 @@
     },
     {
       "path": "Sources/latchkey/main.swift",
-      "bytes": 85641,
-      "sha256": "f0c8ed0f0a2264fb79f479f7bcb5f0dc3ab518112fb1d9806c3a87a865cd3ddc"
+      "bytes": 85712,
+      "sha256": "0e0f927cab4b8fec9a971e0ce66d9a9702f1b56685e6e6129231522696cfc285"
     },
     {
       "path": "Sources/pistachio-browser-host/main.swift",
-      "bytes": 4196,
-      "sha256": "91a1c655292cf9e59ef1fa577e9816b4a0524873d5a1bc0df5c25a7f5054b068"
+      "bytes": 4225,
+      "sha256": "e556fb63ad792281d6e75763986ccdd7eceabed27ef473a5530700e82ea0165a"
     },
     {
       "path": "Tests/LatchkeyCoreTests/AWSTests.swift",
@@ -1460,8 +1470,8 @@
     },
     {
       "path": "Tests/LatchkeyCoreTests/BrokerEndpointTests.swift",
-      "bytes": 6385,
-      "sha256": "23914ee918c5f72b7281b4616de433f03f58c115b461c3245305f665b90cce18"
+      "bytes": 7940,
+      "sha256": "5807b38ce9b585c027a52fb68e6784b10f9ddd84f9883bd468040e012fce83be"
     },
     {
       "path": "Tests/LatchkeyCoreTests/BrokerLogTransportTests.swift",
@@ -1487,6 +1497,11 @@
       "path": "Tests/LatchkeyCoreTests/CoreTests.swift",
       "bytes": 5774,
       "sha256": "74281b88850cbdd5e6e080c7e0508b3a37c146417b0d1dc1c3f45217bc2cc20f"
+    },
+    {
+      "path": "Tests/LatchkeyCoreTests/CredentialHealthTests.swift",
+      "bytes": 3746,
+      "sha256": "3569787497ac365a90fae7838459c10e3c8ce58bba5cb3742680c46c382c5767"
     },
     {
       "path": "Tests/LatchkeyCoreTests/DuplicatesTests.swift",
@@ -1594,6 +1609,11 @@
       "sha256": "713a681a139b7286a895ed894ff983b5a6736e2c7423d4b21750192ee4390c8c"
     },
     {
+      "path": "Tests/LatchkeyCoreTests/TwoBrokerTests.swift",
+      "bytes": 3907,
+      "sha256": "6afe06ef796fbb17ed14782d61f4c9068b1dfe0beb6dec166e8db48e38c5b566"
+    },
+    {
       "path": "Tests/LatchkeyCoreTests/VersionTests.swift",
       "bytes": 6122,
       "sha256": "d9216819e924d888523e9057e857b4b93a750e40eb12b98791ac55f707aaf0e7"
@@ -1635,8 +1655,8 @@
     },
     {
       "path": "docs/app.md",
-      "bytes": 25811,
-      "sha256": "8911b766b112d1225f5bfacfbb476be7bbef7adb7d7d91848b431b313be64b78"
+      "bytes": 26305,
+      "sha256": "e597c0efee379c061d679f7bfc5924e7f3644e382628b446787a479144d5ad2a"
     },
     {
       "path": "docs/apple-passwords-and-passkeys.md",
@@ -1710,8 +1730,8 @@
     },
     {
       "path": "docs/cli.md",
-      "bytes": 26383,
-      "sha256": "de1a4c8b5f809eb24e5f7f08a0647b8dbeae1ab54a184da470ee324846d89c51"
+      "bytes": 26505,
+      "sha256": "54f946a3d4a10da3f92cc71f762841a940ef88b8920317fd53fa4a986a9f672e"
     },
     {
       "path": "docs/concepts.md",
@@ -1720,8 +1740,8 @@
     },
     {
       "path": "docs/development.md",
-      "bytes": 16385,
-      "sha256": "d5a6a0d68862ab26b6d741e51a2be94b79239fa0300b33694a700b0c6235ee54"
+      "bytes": 17069,
+      "sha256": "bb17a2f1fb806421ef5350dd8f7054be9a30593e4e9539b9bfd639d26bd29984"
     },
     {
       "path": "docs/evidence/app-store/2026-11-11-cli-transport.json",
@@ -1800,8 +1820,8 @@
     },
     {
       "path": "docs/site.md",
-      "bytes": 23437,
-      "sha256": "e5dd4a5a3bb54a894328e3e0590d762d986ce1060bb52fe272374d4df4d08afc"
+      "bytes": 24790,
+      "sha256": "fd2832cb2a28266dc6a8714d3d407aad55156a8aa8713bf12b6898f103a702b4"
     },
     {
       "path": "docs/troubleshooting.md",
@@ -1952,6 +1972,11 @@
       "path": "scripts/tests/test_stored_identifiers.py",
       "bytes": 3832,
       "sha256": "6a1a772b5e5a206f4f288699a40ed7ccf787994d622605b72d3467f8cc5f0225"
+    },
+    {
+      "path": "scripts/tests/test_third_party_notices.py",
+      "bytes": 1142,
+      "sha256": "ed5f7b82c2452f8c96b55c7c3f4c4b1e975cc636bd5a45d652af4432b5f49681"
     },
     {
       "path": "scripts/update-appcast.py",
@@ -2235,8 +2260,8 @@
     },
     {
       "path": "vercel.json",
-      "bytes": 585,
-      "sha256": "200c80bbf0966efb15e3704dc31b4cc4c07e73f920a45f6f0579991dc02b82a2"
+      "bytes": 683,
+      "sha256": "1e926192198302191cb6e9b55a5c9b06beeaa03d3e70a3e8fd27ac8bb5c61e93"
     }
   ]
 }
