@@ -14,6 +14,9 @@ public struct AppPreferences {
         public static let lockAfterMinutes = "lockAfterMinutes"
         public static let lastSeenVersion = "lastSeenVersion"
         public static let welcomeDone = "welcomeDone"
+        public static let healthUnusedDays = "healthUnusedDays"
+        public static let healthOldMonths = "healthOldMonths"
+        public static let healthOrphans = "healthOrphans"
     }
     public static let clipboardChoices = [15, 30, 60, 120]
     public static let revealChoices = [10, 30, 60]
@@ -64,6 +67,13 @@ public struct AppPreferences {
         let value = defaults.integer(forKey: Key.revealSeconds)
         return Self.revealChoices.contains(value) ? value : Self.defaultRevealSeconds
     }
+    /// Review's credential checks (CredentialHealth). 0 turns the unused or old check off.
+    public static let unusedChoices = [0, 30, 90, 180]
+    public static let oldChoices = [0, 6, 12, 24]
+    public var healthUnusedDays: Int { defaults.object(forKey: Key.healthUnusedDays) as? Int ?? 90 }
+    public var healthOldMonths: Int { defaults.object(forKey: Key.healthOldMonths) as? Int ?? 12 }
+    public var healthOrphans: Bool { defaults.object(forKey: Key.healthOrphans) as? Bool ?? true }
+
     public var hideOnDeactivate: Bool { defaults.object(forKey: Key.hideOnDeactivate) as? Bool ?? true }
     public var keepRunningFromDock: Bool { defaults.object(forKey: Key.keepRunningFromDock) as? Bool ?? true }
     /// Lock the window and menu bar panel at launch, after `lockAfterMinutes` away, and when the Mac sleeps.

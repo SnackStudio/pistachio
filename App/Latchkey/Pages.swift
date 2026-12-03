@@ -176,6 +176,7 @@ struct DetailHeader<Chips: View, Trailing: View>: View {
 struct Finding: Identifiable {
     enum Area: String, CaseIterable {
         case access = "Access", duplicates = "Duplicates", changes = "Changes", environment = "Environment", grants = "Grants"
+        case health = "Health"
     }
     let id: String
     let area: Area
@@ -246,6 +247,42 @@ extension AppModel {
                                summary: "\(count(unconfirmed.count, "variable")) · \(scopes.prefix(2).joined(separator: ", "))",
                                why: "pst env migrate found these through the files items were imported from. They're used, but nobody has confirmed they belong in the environment.",
                                variables: unconfirmed))
+        }
+        // Credential health (CredentialHealth), each check switchable in Settings › Privacy.
+        let prefs = AppPreferences()
+        if let unused = CredentialHealth.unused(items, lastReleases: lastReleases, logStart: logStart, days: prefs.healthUnusedDays),
+           !unused.isEmpty {
+            out.append(Finding(id: "unused", area: .health, symbol: "moon.zzz", tint: .gray,
+                               title: "Not used in \(prefs.healthUnusedDays) days",
+                               summary: "\(count(unused.count, "item")) · \(places(unused))",
+                               why: "Nothing has read, filled, exported or pushed these in \(prefs.healthUnusedDays) days, going by the access log. A credential nobody uses is still one that can leak.",
+                               items: unused))
+        }
+        let old = CredentialHealth.old(items, months: prefs.healthOldMonths)
+        if !old.isEmpty {
+            out.append(Finding(id: "old", area: .health, symbol: "hourglass", tint: .orange,
+                               title: "Unchanged for \(prefs.healthOldMonths) months",
+                               summary: "\(count(old.count, "item")) · \(places(old))",
+                               why: "These haven't changed in Pistachio for \(prefs.healthOldMonths) months. Rotating a long-lived credential limits what a copy that leaked long ago can still do.",
+                               items: old))
+        }
+        if prefs.healthOrphans {
+            let orphans = CredentialHealth.orphans(items, records: records)
+            if !orphans.unreferenced.isEmpty {
+                out.append(Finding(id: "orphans", area: .health, symbol: "questionmark.folder", tint: .gray,
+                                   title: "Not in any environment",
+                                   summary: "\(count(orphans.unreferenced.count, "item")) · \(places(orphans.unreferenced))",
+                                   why: "No environment record uses these, so no command or export picks them up. They may be leftovers, or belong in an environment that doesn't list them yet.",
+                                   items: orphans.unreferenced))
+            }
+            if !orphans.missing.isEmpty {
+                let scopes = Array(Set(orphans.missing.map(\.scope))).sorted()
+                out.append(Finding(id: "missing", area: .health, symbol: "exclamationmark.questionmark", tint: .red,
+                                   title: "Environments name missing items",
+                                   summary: "\(count(orphans.missing.count, "variable")) · \(scopes.prefix(2).joined(separator: ", "))",
+                                   why: "These variables point at items that no longer exist, so commands run with that environment fail to start.",
+                                   variables: orphans.missing.map { (scope: $0.scope, name: $0.name) }))
+            }
         }
         let soon = grants.filter { $0.expires.timeIntervalSinceNow < 86400 }
         if !soon.isEmpty {
@@ -442,6 +479,22 @@ struct FindingDetail: View {
             recommended("Confirm them if they belong; remove any that don't with pst env unset.") {
                 Button { act { await model.confirmVariables(finding.variables) } } label: { Label("Confirm All…", systemImage: "checkmark") }
                     .buttonStyle(.borderedProminent)
+            }
+        case "unused":
+            recommended("Revoke the ones you no longer need at the service that issued them, then delete them here.") {
+                Button("View Items") { model.filter = .all }.buttonStyle(.borderedProminent)
+            }
+        case "old":
+            recommended("Make a new value at each service and save it with Change Value; pst rotate walks through several at once.") {
+                Button("View Items") { model.filter = .all }.buttonStyle(.borderedProminent)
+            }
+        case "orphans":
+            recommended("Add the ones you use to an environment (pst env set), or delete the leftovers.") {
+                Button("View Items") { model.filter = .all }.buttonStyle(.borderedProminent)
+            }
+        case "missing":
+            recommended("Save the missing items again, or remove those variables with pst env unset.") {
+                Button("View Items") { model.filter = .all }.buttonStyle(.borderedProminent)
             }
         case "grants":
             recommended("Let them end, or make a new grant before you step away from an agent.") {

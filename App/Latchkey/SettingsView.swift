@@ -61,6 +61,9 @@ struct SettingsView: View {
     @AppStorage(AppPreferences.Key.icon) private var icon = AppPreferences.Icon.pistachio.rawValue
     @AppStorage(AppPreferences.Key.palette) private var palette = ""
     @AppStorage(AppPreferences.Key.clipboardSeconds) private var clipboardSeconds = AppPreferences.defaultClipboardSeconds
+    @AppStorage(AppPreferences.Key.healthUnusedDays) private var healthUnusedDays = 90
+    @AppStorage(AppPreferences.Key.healthOldMonths) private var healthOldMonths = 12
+    @AppStorage(AppPreferences.Key.healthOrphans) private var healthOrphans = true
     @AppStorage(AppPreferences.Key.revealSeconds) private var revealSeconds = AppPreferences.defaultRevealSeconds
     @AppStorage(AppPreferences.Key.hideOnDeactivate) private var hideOnDeactivate = true
     @AppStorage(AppPreferences.Key.lockApp) private var lockApp = true
@@ -167,6 +170,16 @@ struct SettingsView: View {
     }
 
     @ViewBuilder private var privacy: some View {
+        Section("Review") {
+            Picker("Flag credentials not used in", selection: $healthUnusedDays) {
+                ForEach(AppPreferences.unusedChoices, id: \.self) { Text($0 == 0 ? "Don't check" : "\($0) days").tag($0) }
+            }
+            Picker("Flag credentials unchanged for", selection: $healthOldMonths) {
+                ForEach(AppPreferences.oldChoices, id: \.self) { Text($0 == 0 ? "Don't check" : "\($0) months").tag($0) }
+            }
+            Toggle("Flag items in no environment, and environments naming missing items", isOn: $healthOrphans)
+            SettingsNote("Review checks these on this Mac from your items, environments and access log. Nothing is sent anywhere.")
+        }
         Section("Lock") {
             Toggle("Lock Pistachio automatically", isOn: $lockApp)
             Picker("Lock after", selection: $lockAfterMinutes) {
