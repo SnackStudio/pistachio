@@ -130,12 +130,17 @@ public final class KeychainGrantBacking: GrantBacking, @unchecked Sendable {
     public static let service = "latchkey.grants"
     static let account = "grants"
     let items: KeychainStore
+    let service: String
 
     /// Matches only this Mac's non-synced item: a synced item with the same name, from another device, is never read.
-    public init(mode: KeychainStore.Mode) { items = KeychainStore(mode: mode, synchronizable: false) }
+    /// `service` is for tests, which use a fixture service so they never touch the real grants.
+    public init(mode: KeychainStore.Mode, service: String = KeychainGrantBacking.service) {
+        items = KeychainStore(mode: mode, synchronizable: false)
+        self.service = service
+    }
 
     public func load() -> Data? {
-        var q = items.query(Self.account, service: Self.service)
+        var q = items.query(Self.account, service: service)
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
         var out: CFTypeRef?
@@ -143,7 +148,7 @@ public final class KeychainGrantBacking: GrantBacking, @unchecked Sendable {
     }
 
     public func save(_ data: Data) -> Bool {
-        let q = items.query(Self.account, service: Self.service)
+        let q = items.query(Self.account, service: service)
         let status = SecItemUpdate(q as CFDictionary, [kSecValueData as String: data] as CFDictionary)
         if status == errSecSuccess { return true }
         guard status == errSecItemNotFound else { return false }
