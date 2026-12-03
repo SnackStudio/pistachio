@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 450,
-    "includedBytes": 4174796,
+    "includedBytes": 4174597,
     "excludedCounts": {
       "extension": 178,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "fa575c7712169b47a66006977cb8d359f0a4be37",
-        "branch": "merge/pistachio-train-4",
+        "commit": "c8b7f356470fbbda26ae94f765d94f727ad53642",
+        "branch": "merge/pistachio-train-5",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "a6e05fe1915172f4c5b6b9e9d28b2e2978dd5550c8d3cbc08f80934d4eceaed5",
+  "aggregateSourceDigest": "fe1eb842b5b64fc38cc89e45780e77edd8add0d0c459d57ad4442825f696e66a",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1440,8 +1440,8 @@
     },
     {
       "path": "Tests/LatchkeyCoreTests/AppPreferencesTests.swift",
-      "bytes": 6704,
-      "sha256": "758bb967870f8431b327b766dcbaf41e71aa0954f1d21a725916c1a35b760fec"
+      "bytes": 6505,
+      "sha256": "8cfa4fdfce14b673747c09e0750140293e8cf8f4267907651804e6c503eb46b3"
     },
     {
       "path": "Tests/LatchkeyCoreTests/ApprovalDisclosureTests.swift",
