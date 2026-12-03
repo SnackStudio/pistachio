@@ -29,6 +29,8 @@
 
 ### App
 
+- Settings › About shows **Third-Party Notices…**: Sparkle's MIT license and the notices for the code it includes,
+  which the direct download now ships with the app.
 - The direct download installs updates when it quits: a found update downloads in the background, and Settings ›
   General has a switch to turn that off (#170).
 - An idle background run no longer holds up logout or shutdown; a request or approval in progress still does (#172).

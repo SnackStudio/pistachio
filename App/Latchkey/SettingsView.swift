@@ -70,6 +70,7 @@ struct SettingsView: View {
     @State private var loginError: String?
     #if !LATCHKEY_APP_STORE
     @State private var checksForUpdates = false
+    @State private var showingNotices = false
     @State private var installsUpdates = false
     @State private var removal: [Removal.Step] = []
     @State private var removalLogin = false
@@ -282,6 +283,13 @@ struct SettingsView: View {
             } else { SettingsNote("Automatic updates are unavailable in this build.") }
             #endif
         }
+        #if !LATCHKEY_APP_STORE
+        Section("Acknowledgements") {
+            Button("Third-Party Notices…") { showingNotices = true }
+            SettingsNote("Automatic updates use Sparkle, under its MIT license. The notices list the copyright holders of Sparkle and the code it includes.")
+        }
+        .sheet(isPresented: $showingNotices) { ThirdPartyNotices() }
+        #endif
         Section("Snack Studio") {
             if let copyright = Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as? String, !copyright.isEmpty {
                 LabeledContent("Copyright", value: copyright.replacingOccurrences(of: "Copyright ", with: ""))
@@ -402,5 +410,24 @@ private struct MembershipSettings: View {
             Link("Terms of Use", destination: SettingsLinks.terms)
             Link("Privacy Policy", destination: SettingsLinks.privacy)
         }
+    }
+}
+
+/// The licenses of third-party code in this build (ThirdPartyNotices.txt, bundled with the app), shown in full.
+private struct ThirdPartyNotices: View {
+    @Environment(\.dismiss) private var dismiss
+    private let text = Bundle.main.url(forResource: "ThirdPartyNotices", withExtension: "txt")
+        .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "The notices file is missing from this build."
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Third-Party Notices").font(.title2.weight(.semibold))
+            ScrollView {
+                Text(text).font(.callout.monospaced()).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(width: 620, height: 420)
+            HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
+        }
+        .padding(20)
     }
 }
