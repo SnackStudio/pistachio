@@ -49,7 +49,9 @@ the tests with the value concealed, and a grant shows the next run going through
 again. The proxy scene lets the visitor call the API, print, encode or send the key, and see only the placeholder
 leave. With reduced motion they jump between steps; without scripts, static figures stand in.
 
-Links are relative and end in `.html`, so the folder works from any host or opened from disk. Fonts are the
+Links are relative and end in `.html`, so the folder works from any host or opened from disk. On Vercel a path without
+an extension also serves its page (`/privacy` serves `privacy.html`, by a rewrite in `vercel.json`, not a redirect), so a
+typed or shortened address works; canonical URLs stay the `.html` form. Fonts are the
 system's, so pages make no third-party requests.
 Every page ends with `<script defer src="/_vercel/insights/script.js"></script>`, Vercel Web Analytics: served from the
 site's own host, no cookies, and it only exists on Vercel (opened from disk it fails to load and nothing else changes).
@@ -141,11 +143,22 @@ command actually present in the release. The importer writes `latchkey://` refer
 ## Publishing
 
 The site is a Vercel project with its root directory set to the repository root; `vercel.json` serves `site/` as is,
-with no build, and turns off Git deployments, so pushes and merges never deploy. Publish from a clean checkout of
-`main`, on request:
+with no build, and turns off Git deployments, so pushes and merges never deploy. The owner publishes, on request: the
+ACP gate refuses a deploy from an agent session when `main`'s head only touched the site, because CI's path filters
+never start a run for it. An agent prepares the checkout and hands over the command.
+
+Publish from a clean worktree of `main`, linked to the Vercel project `pistachio`:
 
 ```bash
-vercel deploy --prod
+vercel link --yes --project pistachio --scope zachshallbetter
+```
+
+`vercel link` creates a new, empty project when no project has that name, so check that `.vercel/project.json` names
+`pistachio`. Linking also writes `.env.local` and adds it to `.gitignore`: delete the file and restore `.gitignore`
+(`git checkout -- .gitignore`) so the checkout is clean. `.vercelignore` uploads only `site/` and `vercel.json`. Then:
+
+```bash
+vercel deploy --prod --scope zachshallbetter
 ```
 
 Before publishing, regenerate the changelog page if `CHANGELOG.md` changed (`python3 scripts/changelog-page.py`), the
@@ -180,7 +193,15 @@ Run from the website worktree through the register, using the active session ID:
 REG_SESSION_ID=<session-id> ~/Projects/_worktrees/.register/reg serve pistachio-site --port 58296 -- python3 -m http.server '{port}' --bind 127.0.0.1 --directory site
 ```
 
-Open `http://127.0.0.1:58296/`. Register ownership must be joined before serving. Run asset generation and local
+Open `http://127.0.0.1:58296/`. This is for a quick look at static pages: it ignores `vercel.json`, so
+extensionless paths such as `/privacy` return 404 and the headers are missing. To check routing, serve the same
+worktree with `vercel dev` once it is linked as in Publishing:
+
+```bash
+REG_SESSION_ID=<session-id> ~/Projects/_worktrees/.register/reg serve pistachio-vercel-dev -- vercel dev --yes --listen '{port}' --scope zachshallbetter
+```
+
+Register ownership must be joined before serving. Run asset generation and local
 checks through `reg build --label <check-name> -- <command>` as well.
 
 ## Pistachio presentation
