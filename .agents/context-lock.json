@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 465,
-    "includedBytes": 4506573,
+    "includedBytes": 4507273,
     "excludedCounts": {
       "extension": 189,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "c6608c417bd6562cffcc4493480f8f7efa06d5bc",
+        "commit": "672aa1b7a27936e15b4e600ac8a27cb3090e1d82",
         "branch": "chore/bootstrap-0.8.10",
         "dirty": true,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "bd6dd480b62ea00cd52119ac9f340b97992185579a63b93e101a2e1ed0dbbc22",
+  "aggregateSourceDigest": "3439e38b3a6bfe976c081a93f6df2f6a822cbc4e9576ee2a51e4beccfe9d5f8b",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -765,8 +765,8 @@
     },
     {
       "path": "AGENTS.md",
-      "bytes": 17783,
-      "sha256": "8e099189c900e4580340c2c0a91382fc0f09667294374d680d0da7aae7fdac6a"
+      "bytes": 18483,
+      "sha256": "71a4d466233410bc8d0eb7299331755ad86d7c4a81ea8773882e0310c2b85c78"
     },
     {
       "path": "App/Branding/KeyIcon.icon/icon.json",
