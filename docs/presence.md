@@ -11,9 +11,9 @@ measured. It's the source for the site's claims; `docs/site.md` has the page rul
 | Protocol | DPP 0.3.0 (CORE, PRP, DAP, DIS, AEP, OIP, OEP, MPF) |
 | Entity scope | Latchkey and its planned editions; the Developer Credential Migration service; Snack Studio as publisher |
 | Surface scope | The surfaces listed below |
-| Observation window | One dated observation: availability on 2026-11-18, after the publish of `405a51c` (see Observation) |
+| Observation window | Availability observed on 2026-11-18 and 2026-11-30 (see Observation) |
 | Level | **Documented** for every module. The DAP checks below are **Tested** on a local preview only |
-| Exclusions | Measurement (OIP, MPF) has one availability observation and nothing else; experiments (OEP) have no data. Every unobserved state is `GRAY` |
+| Exclusions | Measurement (OIP, MPF) covers availability only; experiments (OEP) have no data. Every unobserved state is `GRAY` |
 | Evaluator, evidence | The owner; this file and the receipts it names |
 
 Nothing here claims indexing, citation, reach or any effect of a change. A check that passes locally says nothing
@@ -124,6 +124,7 @@ below is defined; only availability has been observed. Every other value is `GRA
 | Date | Metric | Value | Source |
 |---|---|---|---|
 | 2026-11-18 | Availability (MPF-AV) | 32 / 32: every URL in `sitemap.xml` answered 200 and named itself as canonical | A fetch of https://latchkey.snackstud.io after the production deploy of `405a51c` (Vercel `dpl_wjFmjByJT2JhUZCDbgrahSxTk9dj`) |
+| 2026-11-30 | Availability (MPF-AV) | 45 / 45: every sitemap URL answered 200 and named itself as canonical. All 10 article covers and social images matched the release. | Fetch of https://secretsinashell.com after the production deploy of `30fa8b0` (Vercel `dpl_859ZiQikSeHgWpq1tsmJmo66z3ry`) |
 
 This says the published pages are reachable and self-consistent. It says nothing about indexing, ranking or answers.
 

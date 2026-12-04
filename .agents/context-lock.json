@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 456,
-    "includedBytes": 4465551,
+    "includedBytes": 4465792,
     "excludedCounts": {
       "extension": 189,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "d4de1442a835228d48de21be2e3c8aa76cc8a854",
-        "branch": "fix/sealedbox-warning",
+        "commit": "06eba6df79cf6b5f1a3468306291dfda3b99e72e",
+        "branch": "docs/availability-2026-11-30",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "5c48a7f30a568e4931d147fb92c324315cababde207984dd119483a16ca4cac2",
+  "aggregateSourceDigest": "01e2d1e2eac905622a59767d1dbb80c10444ae441186b7eb0f945484dd7c61c7",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1835,8 +1835,8 @@
     },
     {
       "path": "docs/presence.md",
-      "bytes": 11655,
-      "sha256": "2dc565ed9e6828f4c7755351b12db65af2abe99084df66685eb8e95c9b6d43e4"
+      "bytes": 11896,
+      "sha256": "abf00a2513a077a397fd2524ad5aa2902c47c7619597d91adc2831873247cd00"
     },
     {
       "path": "docs/releasing.md",
