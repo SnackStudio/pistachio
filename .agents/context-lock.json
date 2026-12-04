@@ -1,12 +1,12 @@
 {
   "format": "2",
-  "generatorVersion": "0.8.7",
+  "generatorVersion": "0.8.10",
   "root": ".",
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 456,
-    "includedBytes": 4466331,
+    "includedCount": 465,
+    "includedBytes": 4506573,
     "excludedCounts": {
       "extension": 189,
       "generated-or-transient-file": 2,
@@ -19,19 +19,19 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "6673d9a1ec51302946a0a97a77ddb827a3a3a05b",
-        "branch": "rename/pistachio-plugin",
-        "dirty": false,
+        "commit": "c6608c417bd6562cffcc4493480f8f7efa06d5bc",
+        "branch": "chore/bootstrap-0.8.10",
+        "dirty": true,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "5f27bba9ff438cda130178c2f8eccbb0f26c1f50bb7d91bcb714b28c2a03a563",
+  "aggregateSourceDigest": "bd6dd480b62ea00cd52119ac9f340b97992185579a63b93e101a2e1ed0dbbc22",
   "sources": [
     {
       "path": ".agents/acp/README.md",
-      "bytes": 44682,
-      "sha256": "c58e1abcf5736d155489295fb2cf13e31372d8b2ae11a22b66f16f54e5d4c97d"
+      "bytes": 47667,
+      "sha256": "8359af057d7288cc70b2e909f97f4fe630997e68722a4f2b77e84ceea13c691d"
     },
     {
       "path": ".agents/acp/lib/acp-check.py",
@@ -40,13 +40,13 @@
     },
     {
       "path": ".agents/acp/lib/acp.py",
-      "bytes": 74647,
-      "sha256": "8a3bf799464d97ba9b0f9cc2e3a2b38f8139c7ac1b92f2613635b7c6fd0988f7"
+      "bytes": 76490,
+      "sha256": "fa5e1a7d07bfdd291a277f5d5bde8e35c2c08237e5155282cd4dbc07c761dbb7"
     },
     {
       "path": ".agents/acp/lib/acp_commands.py",
-      "bytes": 88901,
-      "sha256": "4ef10860014bd0c5124fe34ede61b44adfe727def4b38b4aba29542817f91ace"
+      "bytes": 115013,
+      "sha256": "118c562d18e5c213fcdaace75b675c6cf85f57cf4deab41e9b3f4da394c90cbf"
     },
     {
       "path": ".agents/acp/lib/acp_endpoint_registry.py",
@@ -80,8 +80,8 @@
     },
     {
       "path": ".agents/bootstrap/RELEASE.json",
-      "bytes": 17080,
-      "sha256": "1b19b96af0cc5bc8aa63800ff366d6781095774838e267a3fb7101b720f2d28b"
+      "bytes": 18153,
+      "sha256": "61363001ce36cde037c821b3b1de6ce36b8c9294aaa9dbce35c47a3837a58b2c"
     },
     {
       "path": ".agents/bootstrap/docs/AGENT_CAPABILITIES.md",
@@ -192,6 +192,11 @@
       "path": ".agents/bootstrap/schemas/agent-message.schema.json",
       "bytes": 2269,
       "sha256": "88c346d6ce2cf34d3bba9f35e2ef54e77776707b125b22bbc4ecc910ac33bedc"
+    },
+    {
+      "path": ".agents/bootstrap/schemas/ci.schema.json",
+      "bytes": 2729,
+      "sha256": "adfb8a588cdbb882d65d2d4f4e5016c684493803dac62df84163c00d37bbd0f7"
     },
     {
       "path": ".agents/bootstrap/schemas/context-lock.schema.json",
@@ -339,6 +344,46 @@
       "sha256": "4da3654331e69833f5fe072a83113e7d27dd42b9a5fdcb42fa7ce1b6697353f6"
     },
     {
+      "path": ".agents/bootstrap/templates/ci/docs.json",
+      "bytes": 289,
+      "sha256": "9e946913dabd8bf27775300958481df7bb9bc551a680dd6ba5c9466c086b43a9"
+    },
+    {
+      "path": ".agents/bootstrap/templates/ci/gpu.json",
+      "bytes": 572,
+      "sha256": "cec767be46a34dc96705df8bd3c35fa4506b53479c93bbd782d7fb42d941760e"
+    },
+    {
+      "path": ".agents/bootstrap/templates/ci/node-vercel.json",
+      "bytes": 676,
+      "sha256": "a59f7bcad0b3a54f228e0fe08c96d114315bf2c18ba29563e60b030149146c35"
+    },
+    {
+      "path": ".agents/bootstrap/templates/ci/python.json",
+      "bytes": 583,
+      "sha256": "b82c6c93988bd12a4688b859193a6c7e95addbc6686cf63c80d6c0b509ce9b56"
+    },
+    {
+      "path": ".agents/bootstrap/templates/ci/rust.json",
+      "bytes": 558,
+      "sha256": "f08610aa421a547e7b8fbf24019217f10295f801fbb8e384e7118ddbf548293d"
+    },
+    {
+      "path": ".agents/bootstrap/templates/ci/swift-app.json",
+      "bytes": 795,
+      "sha256": "ca4fc07e4bb6dd0582379f3e7e2cbf331243507377e63374c640aa19b80b3e8f"
+    },
+    {
+      "path": ".agents/bootstrap/templates/ci/swift-package.json",
+      "bytes": 557,
+      "sha256": "16564582d1a0c2c0a3b60220d59aa593912e5d232ae244fa16acce085ee1f949"
+    },
+    {
+      "path": ".agents/bootstrap/templates/ci/tool-bound.json",
+      "bytes": 483,
+      "sha256": "f089e089bc0b7db61be07ae9019b02c904d808fc3e109206f8e5c9e08f5fe33d"
+    },
+    {
       "path": ".agents/bootstrap/templates/context-sources.json",
       "bytes": 1619,
       "sha256": "0bb9aa2ff8bfcba454fa5216156064720a8311dcd1c216151401880285ce2694"
@@ -435,8 +480,8 @@
     },
     {
       "path": ".agents/project/installation.json",
-      "bytes": 432,
-      "sha256": "b9f61663448e79cf81c314c252cdd92377f527a744ec9dbd68e33cec91a414df"
+      "bytes": 434,
+      "sha256": "0bff59604ba7a10e395601abecded1f83516e6d54b0800c893255ce445ea5ab0"
     },
     {
       "path": ".agents/project/intent.md",
@@ -530,13 +575,13 @@
     },
     {
       "path": ".agents/skills/coordinate-workers/references/lanes.md",
-      "bytes": 3967,
-      "sha256": "27da0d58e94a148105a460547b7164217d4d0e955a15b03ef504d5434f567b6f"
+      "bytes": 4288,
+      "sha256": "6fd9534e3808bd1772b919332668290cdf29cb75240b778e2a3fdccd58cfdbc2"
     },
     {
       "path": ".agents/skills/coordinate-workers/scripts/lane-watch.py",
-      "bytes": 4905,
-      "sha256": "c8313c6a4557c56151bb2794631b769b51594dc7218f3629d3a2769313fc6594"
+      "bytes": 5569,
+      "sha256": "081998e52dc98fbc2bd02cd4391ff4203713757064e564df842b4246b127e3d1"
     },
     {
       "path": ".agents/skills/github-projects/SKILL.md",
