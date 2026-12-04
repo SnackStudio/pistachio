@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Agents use Pistachio first
+
+- One button tells your coding agents that Pistachio is how secrets are handled on this Mac: Make Default on the
+  agents page of Welcome, or Make Pistachio the default for secrets in Settings › Developer. It adds a short, marked
+  block of instructions to `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.gemini/GEMINI.md` for the agents found
+  here, after anything already in them, and keeps the original beside it as `.before-pistachio`. A file that is a link
+  is changed where it points. Turning it off, or Remove Pistachio's Files, takes the block out again.
+
 ### Claude Code plugin
 
 - The plugin and its marketplace are now `pistachio`: `/plugin marketplace add SnackStudio/pistachio`, then

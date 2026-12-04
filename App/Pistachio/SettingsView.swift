@@ -76,6 +76,8 @@ struct SettingsView: View {
     @State private var showingNotices = false
     @State private var installsUpdates = false
     @State private var removal: [Removal.Step] = []
+    @State private var agentDefault = AgentDefault.isOn(home: URL(fileURLWithPath: NSHomeDirectory()))
+    @State private var agentDefaultError: String?
     @State private var removalLogin = false
     @State private var confirmingRemoval = false
     @State private var removalResult: String?
@@ -152,7 +154,7 @@ struct SettingsView: View {
                 confirmingRemoval = removalResult == nil
             }
             if let removalResult { SettingsNote(removalResult) }
-            SettingsNote("Undoes what setup changed outside the app before you move it to the Trash: Open at login, the pst links, and Pistachio's entries and skills in your agents. Your items, their history and the access log stay in your keychain.")
+            SettingsNote("Undoes what setup changed outside the app before you move it to the Trash: Open at login, the pst links, and Pistachio's entries, skills and instructions in your agents. Your items, their history and the access log stay in your keychain.")
         }
         .confirmationDialog("Remove Pistachio's files?", isPresented: $confirmingRemoval) {
             Button("Remove", role: .destructive) {
@@ -262,6 +264,20 @@ struct SettingsView: View {
             #endif
             SettingsNote("Commands run in your terminal. The command-line tool starts Pistachio when needed.")
         }
+        #if !PISTACHIO_APP_STORE
+        Section("Coding Agents") {
+            let home = URL(fileURLWithPath: NSHomeDirectory())
+            Toggle("Make Pistachio the default for secrets", isOn: Binding(get: { agentDefault }, set: { on in
+                agentDefaultError = AgentDefault.set(on, home: home)
+                agentDefault = AgentDefault.isOn(home: home)
+            }))
+            .disabled(AgentDefault.agents(home: home).isEmpty)
+            if let agentDefaultError { Text(agentDefaultError).font(.callout).foregroundStyle(.red) }
+            SettingsNote(AgentDefault.agents(home: home).isEmpty
+                ? "No coding agent that keeps instructions in a file was found: Claude Code, Codex or Gemini CLI."
+                : AgentDefault.detail(home: home, on: agentDefault))
+        }
+        #endif
         SafariExtensionSettings()
         Section("Activity") {
             Button("View Activity") { model.filter = .activity }

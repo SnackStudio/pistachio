@@ -65,7 +65,13 @@ The marketplace install works once the repository is public; until then, add the
 
 ## Instructions to give an agent
 
-Without the skill, put something like this in your agent instructions (`CLAUDE.md`, `AGENTS.md` or similar):
+Pistachio can write these for you: **Make Default** on the agents page of Welcome, or **Make Pistachio the default for
+secrets** in Settings › Developer, adds a marked block to `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and
+`~/.gemini/GEMINI.md` for the agents found on your Mac. It goes after anything already there, the original is kept as
+`<file>.before-pistachio`, and turning the setting off (or Remove Pistachio's Files) takes the block out again. Claude
+Desktop and Cursor keep their instructions in the app, so paste the text there yourself.
+
+Without the skill or the setting, put something like this in your agent instructions (`CLAUDE.md`, `AGENTS.md` or similar):
 
 > Secrets are in Pistachio. Env files hold `pistachio://` references, not values. Run anything that needs secrets as
 > `pst run --env-file .env.local -- <command>` or `pst run --env <project>/<environment> -- <command>`.

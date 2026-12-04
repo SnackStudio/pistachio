@@ -573,7 +573,8 @@ Claude Code
 ```
 The repository is public, so the marketplace install should work, though it hasn’t been tried end to end yet. You can also add the plugin from a local checkout with /plugin marketplace add /path/to/pistachio.
 ## Instructions for agents
-Without the skill, put this in CLAUDE.md, AGENTS.md or your agent’s equivalent:
+Pistachio can write them for you. Make Default on the agents page of Welcome, or Make Pistachio the default for secrets in Settings › Developer, adds a marked block to ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md and ~/.gemini/GEMINI.md for the agents on your Mac, after what is already there. Turning it off takes the block out again.
+Without the skill or the setting, put this in CLAUDE.md, AGENTS.md or your agent’s equivalent:
 CLAUDE.md / AGENTS.md
 ```
 Secrets are in Pistachio. Env files hold latchkey:// references, not values.

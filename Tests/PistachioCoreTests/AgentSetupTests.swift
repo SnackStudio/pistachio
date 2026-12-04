@@ -118,4 +118,85 @@ final class AgentSetupTests: XCTestCase {
         XCTAssertEqual(AgentSetup.message(for: error),
                        "Couldn’t save ~/.codex/skills/pistachio/SKILL.md: permission denied. Check that you can write to that folder, then try again.")
     }
+
+    // MARK: Pistachio as the default
+
+    func testDefaultIsAddedOnceAfterTheExistingInstructionsAndRemovedCleanly() throws {
+        let agent = AgentSetup.Agent.claudeCode
+        try make(agent)
+        let file = try XCTUnwrap(agent.instructionsFile(home))
+        let before = "# Mine\n\nKeep answers short.\n"
+        try Data(before.utf8).write(to: file)
+        XCTAssertFalse(AgentSetup.isDefault(agent, home: home))
+
+        try AgentSetup.makeDefault(agent, home: home)
+        try AgentSetup.makeDefault(agent, home: home)
+        let text = try String(contentsOf: file, encoding: .utf8)
+        XCTAssertTrue(text.hasPrefix(before + "\n<!-- pistachio:default -->\n"))
+        XCTAssertEqual(text.components(separatedBy: "<!-- pistachio:default -->").count, 2)
+        XCTAssertTrue(text.contains("pst run"))
+        XCTAssertTrue(AgentSetup.isDefault(agent, home: home))
+        XCTAssertEqual(try String(contentsOf: file.appendingPathExtension("before-pistachio"), encoding: .utf8), before)
+
+        try AgentSetup.removeDefault(agent, home: home)
+        XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), before)
+        XCTAssertFalse(AgentSetup.isDefault(agent, home: home))
+    }
+
+    func testDefaultRefreshesItsBlockInPlace() throws {
+        let agent = AgentSetup.Agent.codex
+        try make(agent)
+        let file = try XCTUnwrap(agent.instructionsFile(home))
+        try Data("A\n\n<!-- pistachio:default -->\nold words\n<!-- /pistachio:default -->\n\nB\n".utf8).write(to: file)
+        try AgentSetup.makeDefault(agent, home: home)
+        let text = try String(contentsOf: file, encoding: .utf8)
+        XCTAssertFalse(text.contains("old words"))
+        XCTAssertTrue(text.hasPrefix("A\n\n<!-- pistachio:default -->\n## Secrets"))
+        XCTAssertTrue(text.hasSuffix("<!-- /pistachio:default -->\n\nB\n"))
+    }
+
+    func testADefaultFileItCreatedIsRemovedWithIt() throws {
+        let agent = AgentSetup.Agent.gemini
+        try make(agent)
+        let file = try XCTUnwrap(agent.instructionsFile(home))
+        try AgentSetup.makeDefault(agent, home: home)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
+        try AgentSetup.removeDefault(agent, home: home)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+    }
+
+    func testDefaultWritesWhereALinkPointsAndKeepsTheLink() throws {
+        let agent = AgentSetup.Agent.claudeCode
+        try make(agent)
+        let target = home.appendingPathComponent("dotfiles/CLAUDE.md")
+        try FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("Mine\n".utf8).write(to: target)
+        let file = try XCTUnwrap(agent.instructionsFile(home))
+        try FileManager.default.createSymbolicLink(at: file, withDestinationURL: target)
+
+        try AgentSetup.makeDefault(agent, home: home)
+        XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: file.path), target.path)
+        XCTAssertTrue(try String(contentsOf: target, encoding: .utf8).contains("<!-- pistachio:default -->"))
+        XCTAssertTrue(AgentSetup.isDefault(agent, home: home))
+    }
+
+    func testAgentsWithoutAnInstructionsFileAreLeftAlone() throws {
+        for agent in [AgentSetup.Agent.claudeDesktop, .cursor] {
+            try make(agent)
+            XCTAssertNil(agent.instructionsFile(home))
+            try AgentSetup.makeDefault(agent, home: home)
+            XCTAssertFalse(AgentSetup.isDefault(agent, home: home))
+        }
+    }
+
+    func testRemovalListsAndTakesOutTheDefault() throws {
+        let agent = AgentSetup.Agent.codex
+        try make(agent)
+        try AgentSetup.makeDefault(agent, home: home)
+        let file = try XCTUnwrap(agent.instructionsFile(home))
+        let steps = Removal.plan(home: home, tool: nil)
+        XCTAssertTrue(steps.contains(.defaultInstructions(agent, file)))
+        try Removal.perform(steps)
+        XCTAssertFalse(AgentSetup.isDefault(agent, home: home))
+    }
 }
