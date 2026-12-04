@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Claude Code plugin
+
+- The plugin and its marketplace are now `pistachio`: `/plugin marketplace add SnackStudio/pistachio`, then
+  `/plugin install pistachio@pistachio`. A copy installed as `latchkey` keeps working but won't update; remove it and
+  install `pistachio`. Its MCP server starts as `pst`, and the skill folder is `plugins/pistachio/skills/pistachio`.
+
 ### App name
 
 - The app is now `Pistachio.app` (executable `Pistachio`) instead of `Latchkey.app`. Your items, settings, grants,

@@ -31,7 +31,7 @@ targets:
       - path: ../CHANGELOG.md
         buildPhase: resources
       # The agent skill the welcome window copies into Claude Code and Codex (Welcome.swift).
-      - path: ../plugins/latchkey/skills/latchkey/SKILL.md
+      - path: ../plugins/pistachio/skills/pistachio/SKILL.md
         buildPhase: resources
     dependencies:
       - package: PistachioCore

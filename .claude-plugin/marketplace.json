@@ -1,15 +1,15 @@
 {
-  "name": "latchkey",
+  "name": "pistachio",
   "owner": {
     "name": "Zach Shallbetter"
   },
   "description": "Pistachio for Claude Code: a skill for running commands with keys from Pistachio, and its MCP server.",
   "plugins": [
     {
-      "name": "latchkey",
-      "source": "./plugins/latchkey",
+      "name": "pistachio",
+      "source": "./plugins/pistachio",
       "description": "Run commands that need API keys through Pistachio instead of .env values.",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   ]
 }

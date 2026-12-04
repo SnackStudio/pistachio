@@ -26,19 +26,20 @@ repository's folder covers its worktrees.
 
 ## Skills and plugins
 
-The Pistachio skill (`plugins/latchkey/skills/latchkey/SKILL.md`) tells an agent everything below: run commands
+The Pistachio skill (`plugins/pistachio/skills/pistachio/SKILL.md`) tells an agent everything below: run commands
 through `pst run`, check before a slow run, never print or write a value, put references in env files, give the
 person the `pst set` command for a missing key, suggest a session grant when they step away, and stop on 77 or 66.
 
 - **Claude Code:** the plugin installs the skill and registers `pst mcp` as an MCP server.
 
   ```
-  /plugin install latchkey --marketplace SnackStudio/pistachio
+  /plugin marketplace add SnackStudio/pistachio
+  /plugin install pistachio@pistachio
   ```
 
   The MCP server is started as `pst`, so `~/.local/bin` must be on the `PATH` Claude Code starts with.
 - **Codex CLI, Gemini CLI, Cursor and other tools that read the Agent Skills format:** copy the
-  `plugins/latchkey/skills/latchkey` folder into the skills folder your tool reads (for example, `.agents/skills/`
+  `plugins/pistachio/skills/pistachio` folder into the skills folder your tool reads (for example, `.agents/skills/`
   in a project for Codex).
 - **Claude Desktop and other MCP clients without a shell:** add `pst mcp` as a local MCP server (see
   [Pistachio's MCP server](#pistachios-mcp-server)). Chat apps that only reach MCP servers on the internet can't use

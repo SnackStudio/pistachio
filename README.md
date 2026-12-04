@@ -47,11 +47,12 @@ Pistachio ships a skill that teaches an agent to run commands through `pst` and 
 server (`pst mcp`). In Claude Code, the plugin installs both:
 
 ```
-/plugin install latchkey --marketplace SnackStudio/pistachio
+/plugin marketplace add SnackStudio/pistachio
+/plugin install pistachio@pistachio
 ```
 
 Codex CLI, Gemini CLI, Cursor and other tools that read Agent Skills can use the skill folder directly:
-`plugins/latchkey/skills/latchkey`. See [Using with agents](docs/agents.md#skills-and-plugins).
+`plugins/pistachio/skills/pistachio`. See [Using with agents](docs/agents.md#skills-and-plugins).
 
 ## Documentation
 

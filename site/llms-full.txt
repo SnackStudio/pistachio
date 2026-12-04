@@ -216,7 +216,44 @@ URL: https://secretsinashell.com/changelog.html
 
 # Changelog
 What changed in each version of Pistachio, newest first. The app shows the same notes once after it updates, and again from What's New… in the app menu.
-Latest: 0.5.0, 23 November 2026. Download.
+Latest: 0.6.0, 3 December 2026. Download.
+## 0.6.0
+3 December 2026
+### Before you update
+- Update Pistachio and pst on every Mac you use. This version adds Login and Note items, and iCloud Keychain brings them to your other Macs straight away: an older Pistachio shows them as tokens, and an older pst can't read the list while they exist. Don't edit them on a Mac that hasn't updated.
+### App
+- Pistachio no longer needs to be left running. When pst, an agent or the browser helper starts it, it runs in the background with no window or Dock icon and quits after five idle minutes; opening it yourself keeps it open. Open at login shows only the menu bar icon.
+- Clicking the menu bar icon shows the panel, with Open Pistachio at the top, search ready to type in, copy reference and copy value on each item, active grants with End, and recent activity. Right-click shows a short menu. Opening the app again while its window is closed brings the window back.
+- Added Login and Note items. A login keeps a user name and sign-in URL with its password, shows and copies them without asking, and Safari fills it only on that URL's site, filling the user name too. A note is secret text over several lines.
+- Added Generate to New Item and New Value for tokens, passwords and logins: a random 43-character token or 24-character password, kept masked, for secrets you create yourself.
+- Review gains Health: credentials not used in 90 days, unchanged for 12 months, in no environment, and environments naming missing items, all checked on this Mac and each adjustable in Settings › Privacy.
+- The direct download installs updates when it quits: a found update downloads in the background and waits in the menu bar panel instead of opening a window. Settings › General has a switch to turn that off.
+- Remove Pistachio's Files… in Settings › General undoes setup before you move the app to the Trash: Open at login, the pst links, and Pistachio's entries and skills in your agents. Items stay in your keychain.
+- An idle background run no longer holds up logout or shutdown; a request or approval in progress still does.
+- Added a welcome window on a new Mac. Pick the icon and palette and watch the Dock, menu bar and window change; choose what quitting does and whether to open at login; turn on Pistachio for Safari, with the status of Chrome, Brave and Firefox; and connect Claude Code, Claude Desktop, Codex, Cursor and Gemini CLI to Pistachio's MCP server and skill in one click. Settings › About › Show Welcome Again… reopens it. Macs already using Pistachio don't see it.
+- Added a palette (pistachio green, blue, plum or graphite) for the app's selections, highlights and buttons, in Settings › General › Appearance. Until one is picked it follows the icon: green with the pistachio, blue with the key.
+- New app icon: the full-colour pistachio in glass on a white tile in light mode and a black one in dark, with macOS's tinted and clear styles drawn from it; the Key icon uses the same design. Item icons are filled tiles in a muted palette with dark glyphs, and the menu bar symbol is sized to match the menu bar.
+- Access on an item is a menu, Ask first or No approval. The item shows its type under its name and where it's stored (iCloud Keychain or This Mac only). History shows the current and earlier values as cards above the reference files keep, and an access record opens with a timeline of the request, the decision and what was released.
+- The approval panel lists the requested items as rows with their type icons.
+- Importing a .env file is one choice per variable, Save to Keychain or Keep in file, with a preview of the file after import (secret values masked).
+- A direct download and an App Store or TestFlight copy installed together no longer get in each other's way: the store copy's Safari extension and browser helper are accepted, each copy keeps its own access-log record, a launch hands over to a verified copy already running, and a grant made or revoked in one copy applies in the other.
+- Connecting Claude Code or Codex no longer fails with a permission error when its pistachio skill folder was created without list permission; the folder is repaired, and a failure reads as a sentence naming the file.
+- Pistachio's name is used throughout: Safari's extension, popup, page controls and messages, and the app's windows, menus, Settings and approvals. Stored identities and existing references keep working.
+- Settings › About shows Third-Party Notices…, with Sparkle's license and the notices for the code it includes.
+### CLI
+- Added --kind login and --kind note, with --username and --url on pst set and pst update, and pst get ID --username|--url.
+- Added pst set --generate [--length N] and pst rotate --generate, which make a random token or password and save it without printing it. Symbols that a shell, an env file or a URL would need quoted are left out.
+- The signed pst works with App Store and TestFlight copies of Pistachio. With several copies installed, it checks each one, ignores unverified copies and copies in the Trash or on a disk image, and starts the app only when exactly one verified copy can serve; otherwise it says which to open. The browser helper does the same.
+### Command names
+- Added pst as the preferred short command, and pist as another, alongside pistachio, lk and latchkey. Installers, Homebrew, the standalone archive and SwiftPM add them all.
+- Help, app suggestions, agent guidance and website examples use the current names. Generated pre-commit hooks prefer them and fall back to older aliases.
+- Env files can use pist://ID and pist-file://ID, which mean the same as latchkey:// and pistachio://.
+### Browser development builds
+- Safari's save panel is restyled and simpler, detects unfamiliar credentials from local context with fewer false positives, and context-menu saving works again after the extension is installed or reloaded.
+- Added Chrome and Firefox development builds that connect to the app through a signed helper, with an approval for each action. They aren't published to the browser stores yet.
+### Website
+- Added ten illustrated articles about Pistachio's credential and developer workflows.
+- Aligned installation instructions and examples with the public download, and improved site accessibility, mobile loading and article discovery.
 ## 0.5.0
 23 November 2026
 ### App
@@ -527,11 +564,12 @@ An agent runs its tests through pistachio run, and you allow the folder until th
 ## Skills and plugins
 The Pistachio skill tells an agent to run commands through pistachio run, check before a slow run, never print or write a value, put references in env files, give you the pistachio set command for a missing key, suggest a session grant when you step away, and stop on 77 or 66.
 - Claude Code: the plugin installs the skill and registers pistachio mcp as an MCP server. ~/.local/bin must be on the PATH Claude Code starts with.
-- Codex CLI, Gemini CLI, Cursor and other tools that read the Agent Skills format: copy the plugins/latchkey/skills/latchkey folder into the skills folder your tool reads, such as .agents/skills/ for Codex.
+- Codex CLI, Gemini CLI, Cursor and other tools that read the Agent Skills format: copy the plugins/pistachio/skills/pistachio folder into the skills folder your tool reads, such as .agents/skills/ for Codex.
 - Claude Desktop and other MCP clients without a shell: add pistachio mcp as a local MCP server. Chat apps that only reach MCP servers on the internet can’t use Pistachio, since its MCP server runs on your Mac.
 Claude Code
 ```
-/plugin install latchkey --marketplace zachshallbetter/latchkey
+/plugin marketplace add SnackStudio/pistachio
+/plugin install pistachio@pistachio
 ```
 The repository is public, so the marketplace install should work, though it hasn’t been tried end to end yet. You can also add the plugin from a local checkout with /plugin marketplace add /path/to/pistachio.
 ## Instructions for agents
@@ -2470,7 +2508,7 @@ Download freeSee what Pro adds
 - 1Download and installOpen the v0.5.0 disk image and drag Latchkey.app to Applications, or run brew tap zachshallbetter/latchkey, brew trust zachshallbetter/latchkey and brew install --cask latchkey.
 - 2Add the command-line toolThe Homebrew cask adds the commands for you. With the disk image, open Latchkey.app and choose Latchkey › Install Command Line Tool…. It links pistachio, latchkey and lk in ~/.local/bin.
 - 3Check itRun pistachio status to confirm the tool can reach the open app. See the Quickstart if you need to add it to your PATH.
-Development previewLatest version 0.5.0 (what's new). Notarized by Apple and free. macOS 15 or later; Intel verification is pending; iCloud Keychain on for sync between Macs. Installation steps · Source · Command reference
+Development previewLatest version 0.6.0 (what's new). Notarized by Apple and free. macOS 15 or later; Intel verification is pending; iCloud Keychain on for sync between Macs. Installation steps · Source · Command reference
 
 ---
 

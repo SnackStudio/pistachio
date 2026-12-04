@@ -198,10 +198,11 @@
 <p>The Pistachio skill tells an agent to run commands through <code>pistachio run</code>, check before a slow run, never print or write a value, put references in env files, give you the <code>pistachio set</code> command for a missing key, suggest a session grant when you step away, and stop on 77 or 66.</p>
 <ul>
 <li>Claude Code: the plugin installs the skill and registers <code>pistachio mcp</code> as an MCP server. <code>~/.local/bin</code> must be on the <code>PATH</code> Claude Code starts with.</li>
-<li>Codex CLI, Gemini CLI, Cursor and other tools that read the Agent Skills format: copy the <code>plugins/latchkey/skills/latchkey</code> folder into the skills folder your tool reads, such as <code>.agents/skills/</code> for Codex.</li>
+<li>Codex CLI, Gemini CLI, Cursor and other tools that read the Agent Skills format: copy the <code>plugins/pistachio/skills/pistachio</code> folder into the skills folder your tool reads, such as <code>.agents/skills/</code> for Codex.</li>
 <li>Claude Desktop and other MCP clients without a shell: add <code>pistachio mcp</code> as a local MCP server. Chat apps that only reach MCP servers on the internet can&rsquo;t use Pistachio, since its MCP server runs on your Mac.</li>
 </ul>
-<figure class="code"><figcaption><span>Claude Code</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="text">/plugin install latchkey --marketplace SnackStudio/pistachio</code></pre></figure>
+<figure class="code"><figcaption><span>Claude Code</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="text">/plugin marketplace add SnackStudio/pistachio
+/plugin install pistachio@pistachio</code></pre></figure>
 <p>The repository is public, so the marketplace install should work, though it hasn&rsquo;t been tried end to end yet. You can also add the plugin from a local checkout with <code>/plugin marketplace add /path/to/pistachio</code>.</p>
 
 <h2 id="instructions">Instructions for agents</h2>

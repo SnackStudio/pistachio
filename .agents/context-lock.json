@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 456,
-    "includedBytes": 4465792,
+    "includedBytes": 4466331,
     "excludedCounts": {
       "extension": 189,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "06eba6df79cf6b5f1a3468306291dfda3b99e72e",
-        "branch": "docs/availability-2026-11-30",
+        "commit": "6673d9a1ec51302946a0a97a77ddb827a3a3a05b",
+        "branch": "rename/pistachio-plugin",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "01e2d1e2eac905622a59767d1dbb80c10444ae441186b7eb0f945484dd7c61c7",
+  "aggregateSourceDigest": "5f27bba9ff438cda130178c2f8eccbb0f26c1f50bb7d91bcb714b28c2a03a563",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -690,8 +690,8 @@
     },
     {
       "path": ".claude-plugin/marketplace.json",
-      "bytes": 415,
-      "sha256": "0830a47146f5b09e8d2735acd98ac65f539861278b30e13f8d33ad431a84cd0d"
+      "bytes": 418,
+      "sha256": "f7ee4a9674598ac60e60e125d92dabc634ddd86c20d1c40377bb6e3edfd98c5a"
     },
     {
       "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
@@ -1150,13 +1150,13 @@
     },
     {
       "path": "App/project.yml",
-      "bytes": 6730,
-      "sha256": "25dcfea9942d7f7fe63521e5099afbf93f97a34a45d0f94def3a2e6e899ab830"
+      "bytes": 6732,
+      "sha256": "fe7377caca0f7ae24a6b76c4ec36371cef4dfa97a785bef8cd160dd9c9394360"
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 48649,
-      "sha256": "59505406e612e7998e2a3639df8ead8a6e93501ff57a9b081263086628ad183a"
+      "bytes": 49017,
+      "sha256": "86d2d4ccfc5cf8d9b35e9113be617b16d2dcadf93999f668cd1291430ab7c0b6"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -1180,8 +1180,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 6057,
-      "sha256": "e76e26e8bf83da0c5205bdc8be659d44cffa03f17d1936218395331b63623817"
+      "bytes": 6080,
+      "sha256": "751881a9affd6eb11e4e5af3a8f71d432c4b71b3c8786efa5bdfca4a9707b76e"
     },
     {
       "path": "SECURITY.md",
@@ -1660,8 +1660,8 @@
     },
     {
       "path": "docs/agents.md",
-      "bytes": 11488,
-      "sha256": "59e2b9d92df8deea99f32260238b90241a17377e2f5bf1d5a3e0fe8947a5f02f"
+      "bytes": 11515,
+      "sha256": "6b915b3660346664bd4089eb240401ae9e89e6a4e993b8261f9d7d97b6949f8a"
     },
     {
       "path": "docs/app-store.md",
@@ -1889,17 +1889,17 @@
       "sha256": "3479e5107337a1dfc699a00a15ecec2db380bb813f4f5382fe3ece83bb2e55d7"
     },
     {
-      "path": "plugins/latchkey/.claude-plugin/plugin.json",
-      "bytes": 501,
-      "sha256": "ef553b6e23ff94b7b0b86c471720d5865e7a3dd2cb441ade5019b8710e3a53ef"
+      "path": "plugins/pistachio/.claude-plugin/plugin.json",
+      "bytes": 502,
+      "sha256": "4eb87702da2ec0bd7769682b91183650a5012a700810c429928bc7aaf9e181bb"
     },
     {
-      "path": "plugins/latchkey/.mcp.json",
-      "bytes": 112,
-      "sha256": "4e85155eb44ee10bc8dc05e6c9fa0661a2d750fd511bb8eca928906c618fe16c"
+      "path": "plugins/pistachio/.mcp.json",
+      "bytes": 113,
+      "sha256": "659dedccb83de8fcbcb93820f05cf0ee4018e18906e945921c2694bffd6ca6f3"
     },
     {
-      "path": "plugins/latchkey/skills/latchkey/SKILL.md",
+      "path": "plugins/pistachio/skills/pistachio/SKILL.md",
       "bytes": 5563,
       "sha256": "3692c1b965ebb0a05ddb55f33701a8e775c2037a4de4e8072c43587bc5c426cd"
     },
@@ -2115,8 +2115,8 @@
     },
     {
       "path": "site/developers/agents.html",
-      "bytes": 31921,
-      "sha256": "a5eb42416a26c6f7f47c42ae05ad0a582fe741c7bb62cc10031f519d0446ce4a"
+      "bytes": 31944,
+      "sha256": "27b02559a53a0c72e2c409e469b18409e2dbe0fbacbfa0bfe5c9b0343a58a851"
     },
     {
       "path": "site/developers/api.html",
@@ -2285,8 +2285,8 @@
     },
     {
       "path": "site/site.js",
-      "bytes": 30837,
-      "sha256": "cdc7e123fbed3b507ade64dca3e3c8c709f7bb01867165864dc64077d9f9864a"
+      "bytes": 30928,
+      "sha256": "3ff9b4f6bd7d610cdea7f93e190c64869c5ce29a2de0bbd496928a46d7badf51"
     },
     {
       "path": "site/support.html",

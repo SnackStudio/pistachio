@@ -115,7 +115,7 @@
     claude: ["Claude Code's command-line tool", { mcp: "Manages Claude Code's MCP servers", add: "Adds a server: its name, then the command that starts it" }, {}, { latchkey: "The server's name" }],
     "/plugin": ["A Claude Code command for plugins",
       { marketplace: "Plugin marketplaces", add: "Adds a marketplace from a folder or repository", install: "Installs a plugin" },
-      { "--marketplace": "The marketplace it comes from" }, { latchkey: "The Pistachio plugin" }],
+      {}, { "SnackStudio/pistachio": "Pistachio's repository, which is also its plugin marketplace", "pistachio@pistachio": "The Pistachio plugin, from the marketplace of the same name" }],
     printf: ["Prints its arguments exactly, without adding a newline", {}, {}, { "%s": "Print the next argument as it is", '"$TOKEN"': "A value already in a shell variable, so it never appears in your shell history" }]
   };
   var ENVVARS = {
