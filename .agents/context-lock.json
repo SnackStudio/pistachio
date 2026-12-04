@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "0f04c85977cc00dae04ab7fc35974409c140f903",
-        "branch": "records/repo-transfer-denials",
+        "commit": "d4de1442a835228d48de21be2e3c8aa76cc8a854",
+        "branch": "fix/sealedbox-warning",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "78b53347b7e7c003ae37e5698606f67dcc5ff5156b037b1dbac9423927e4657a",
+  "aggregateSourceDigest": "5c48a7f30a568e4931d147fb92c324315cababde207984dd119483a16ca4cac2",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1391,7 +1391,7 @@
     {
       "path": "Sources/PistachioSeal/SealedBox.swift",
       "bytes": 11919,
-      "sha256": "5d56a3e1c2c8df0e86c0330200c8ebf162da11c1e935d8a99eef42280e6e2a49"
+      "sha256": "0721d3fb489df9a6de9276c33455799be8637f29bc660d5ccd25ab31f74ef353"
     },
     {
       "path": "Sources/pistachio-broker/main.swift",

@@ -119,7 +119,7 @@ public enum SealedBox {
             h2 += (word(block, 6) >> 4) & mask
             h3 += (word(block, 9) >> 6) & mask
             h4 += (word(block, 12) >> 8) | hibit
-            var d0 = h0 * r0 + h1 * s4 + h2 * s3 + h3 * s2 + h4 * s1
+            let d0 = h0 * r0 + h1 * s4 + h2 * s3 + h3 * s2 + h4 * s1
             var d1 = h0 * r1 + h1 * r0 + h2 * s4 + h3 * s3 + h4 * s2
             var d2 = h0 * r2 + h1 * r1 + h2 * r0 + h3 * s4 + h4 * s3
             var d3 = h0 * r3 + h1 * r2 + h2 * r1 + h3 * r0 + h4 * s4
