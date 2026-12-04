@@ -1,6 +1,6 @@
-# Homebrew cask for Latchkey. scripts/release.sh fills in the version, checksum, download repository and homepage
-# and writes the result to build/release/<version>/latchkey.rb, for a tap repository.
-cask "latchkey" do
+# Homebrew cask for Pistachio. scripts/release.sh fills in the version, checksum, download repository and homepage
+# and writes the result to build/release/<version>/pistachio.rb, for snackstudio/tap (SnackStudio/homebrew-tap).
+cask "pistachio" do
   version "@VERSION@"
   sha256 "@SHA256@"
 

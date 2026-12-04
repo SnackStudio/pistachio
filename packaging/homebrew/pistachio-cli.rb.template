@@ -1,7 +1,7 @@
 # Homebrew formula for the standalone Pistachio command-line tool, for people who use the Mac App Store version.
 # scripts/release.sh fills in the version, checksum, download repository and homepage and writes
-# build/release/<version>/latchkey-cli.rb, for the tap repository's Formula/ folder.
-class LatchkeyCli < Formula
+# build/release/<version>/pistachio-cli.rb, for the tap repository's Formula/ folder.
+class PistachioCli < Formula
   desc "Run commands with secrets from the Pistachio app and your keychain"
   homepage "@HOMEPAGE@"
   url "https://github.com/@RELEASES_REPO@/releases/download/v@VERSION@/pistachio-cli-@VERSION@.zip"
@@ -9,7 +9,7 @@ class LatchkeyCli < Formula
 
   depends_on :macos
 
-  conflicts_with cask: "latchkey", because: "the Pistachio cask already installs this tool"
+  conflicts_with cask: "pistachio", because: "the Pistachio cask already installs this tool"
 
   def install
     bin.install "latchkey"

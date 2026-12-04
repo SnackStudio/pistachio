@@ -111,21 +111,27 @@ Homebrew formulas keep their names.
 
 ## Homebrew
 
-The script writes `build/release/VERSION/latchkey.rb` from `packaging/homebrew/latchkey.rb.template`: the app,
-`pistachio`, `pst` and `pistachio` on the PATH, and a `zap` that removes Pistachio's folder and settings (not keychain items). The
-download repository and homepage default to `SnackStudio/pistachio` and https://secretsinashell.com/
-(override with `LATCHKEY_RELEASES_REPO` and `LATCHKEY_HOMEPAGE`).
+Pistachio is in Snack Studio's tap, `snackstudio/tap` ([SnackStudio/homebrew-tap](https://github.com/SnackStudio/homebrew-tap)),
+beside Peel. The script writes `build/release/VERSION/pistachio.rb` from `packaging/homebrew/pistachio.rb.template`:
+the app, `pistachio`, `pst`, `pist`, `latchkey` and `lk` on the PATH, and a `zap` that removes Pistachio's folder and
+settings (not keychain items). The download repository and homepage default to `SnackStudio/pistachio` and
+https://secretsinashell.com/ (override with `PISTACHIO_RELEASES_REPO` and `PISTACHIO_HOMEPAGE`).
 
-After the GitHub release is published, copy it to the tap,
-[zachshallbetter/homebrew-pistachio](https://github.com/zachshallbetter/homebrew-latchkey), as `Casks/latchkey.rb`,
-commit and push. People install with `brew tap zachshallbetter/latchkey`, `brew trust zachshallbetter/latchkey` and
-`brew install --cask latchkey`.
+After the GitHub release is published, copy it to the tap as `Casks/pistachio.rb`, add a row to the tap's README,
+commit and push. People install with `brew install --cask snackstudio/tap/pistachio`.
 
+**Moving from the old tap (once, with the first release in `snackstudio/tap`).** Installs before 0.7.0 came from
+`zachshallbetter/latchkey` as the cask `latchkey` and the formula `latchkey-cli`. After `pistachio` and
+`pistachio-cli` are in `snackstudio/tap`, copy `packaging/homebrew/tap_migrations.json` to the root of
+[zachshallbetter/homebrew-latchkey](https://github.com/zachshallbetter/homebrew-latchkey) and push it: `brew update`
+then moves existing installs to the new tap and names. Push it only after the new tap has both, or `brew upgrade`
+finds nothing to move to. Keep the old tap repository; don't archive or delete it, since the migration file is read
+from it.
 
 The script also packages the command-line tool on its own for people who use the Mac App Store version, which can't
 install it: `pistachio-cli-VERSION.zip` (the same signed binary, notarized, with its `.sha256`) and
-`build/release/VERSION/latchkey-cli.rb` from `packaging/homebrew/latchkey-cli.rb.template`. Attach the zip and its
-checksum to the GitHub release, and copy the formula to the tap as `Formula/latchkey-cli.rb`. The tool is signed with
+`build/release/VERSION/pistachio-cli.rb` from `packaging/homebrew/pistachio-cli.rb.template`. Attach the zip and its
+checksum to the GitHub release, and copy the formula to the tap as `Formula/pistachio-cli.rb`. The tool is signed with
 the app's Team-ID-prefixed App Group (`TEAM.io.snackstud.latchkey`) so it can reach the store app's socket in that
 group's container; that group needs no provisioning profile.
 

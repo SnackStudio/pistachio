@@ -14,7 +14,7 @@ Decided for the first version (2026-11-13):
   on in the update that adds the first Pro feature, and submit the purchase with that version.
 - **The command-line tool is a separate download.** An App Store app may not install code outside its container
   (2.4.5, 2.5.2). `scripts/release.sh` signs the tool with the app's Team-ID-prefixed App Group and notarizes a
-  standalone `pistachio-cli-VERSION.zip` and Homebrew formula (`packaging/homebrew/latchkey-cli.rb.template`);
+  standalone `pistachio-cli-VERSION.zip` and Homebrew formula (`packaging/homebrew/pistachio-cli.rb.template`);
   the store app's menu and Settings link to https://secretsinashell.com/cli.html.
 - **No GitHub pushes, no non-exempt encryption:** GitHub's API needs secrets in a sealed box (standard
   X25519/XSalsa20-Poly1305), the only encryption Pistachio does beyond the system's. It lives in the `PistachioSeal`

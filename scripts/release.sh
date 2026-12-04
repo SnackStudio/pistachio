@@ -168,12 +168,12 @@ if [[ -n "${LATCHKEY_RELEASES_REPO:-}" && -n "${LATCHKEY_HOMEPAGE:-}" ]]; then
   step "Writing the Homebrew cask and formula"
   sed -e "s|@VERSION@|$VERSION|" -e "s|@SHA256@|$(cut -d' ' -f1 "$DMG.sha256")|" \
       -e "s|@RELEASES_REPO@|$LATCHKEY_RELEASES_REPO|" -e "s|@HOMEPAGE@|$LATCHKEY_HOMEPAGE|" \
-      packaging/homebrew/latchkey.rb.template | grep -v '^#' > "$OUT/latchkey.rb"
-  print "    $OUT/latchkey.rb"
+      packaging/homebrew/pistachio.rb.template | grep -v '^#' > "$OUT/pistachio.rb"
+  print "    $OUT/pistachio.rb"
   sed -e "s|@VERSION@|$VERSION|g" -e "s|@SHA256@|$(cut -d' ' -f1 "$CLI_ZIP.sha256")|" \
       -e "s|@RELEASES_REPO@|$LATCHKEY_RELEASES_REPO|" -e "s|@HOMEPAGE@|$LATCHKEY_HOMEPAGE|" \
-      packaging/homebrew/latchkey-cli.rb.template | grep -v '^#' > "$OUT/latchkey-cli.rb"
-  print "    $OUT/latchkey-cli.rb"
+      packaging/homebrew/pistachio-cli.rb.template | grep -v '^#' > "$OUT/pistachio-cli.rb"
+  print "    $OUT/pistachio-cli.rb"
 else
   print "    (no Homebrew cask: set LATCHKEY_RELEASES_REPO and LATCHKEY_HOMEPAGE to write one)"
 fi

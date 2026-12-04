@@ -5,8 +5,8 @@
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 465,
-    "includedBytes": 4528190,
+    "includedCount": 466,
+    "includedBytes": 4528959,
     "excludedCounts": {
       "extension": 189,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "a4e9ca09e47ef7de0733f34add4cdc9939e4199c",
+        "commit": "3c5204ebc88ed08d01ffaeca175accd4c279b7aa",
         "branch": null,
         "dirty": true,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "58d12419c015039a6b503b4e54e6555efef3b37d95efa496783e579dd865d2a8",
+  "aggregateSourceDigest": "8694bd3a415a4e410eb287ba622ccebb3091d293d99da9a22ad1cd444df4e1a4",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1710,8 +1710,8 @@
     },
     {
       "path": "docs/app-store.md",
-      "bytes": 28353,
-      "sha256": "4dc25a4130b53cd51b09e02eb7091df8778ac9e3e3b32d5fcdd55716ca824186"
+      "bytes": 28354,
+      "sha256": "313a9a7afcbe09199c4d50777ee3f602982b04f54fab6cd821b10af0f88ab869"
     },
     {
       "path": "docs/app.md",
@@ -1870,8 +1870,8 @@
     },
     {
       "path": "docs/getting-started.md",
-      "bytes": 5777,
-      "sha256": "ce3561f1f771fac899e1ecb128e0e038bf70cb39b765b8e5b12a8b9a499307ac"
+      "bytes": 5724,
+      "sha256": "3cbf4d9fb7d4a3b6787350aafd3a93dbfe6808a3c0f93ab5f415103b074ccbea"
     },
     {
       "path": "docs/import.md",
@@ -1880,13 +1880,13 @@
     },
     {
       "path": "docs/presence.md",
-      "bytes": 11897,
-      "sha256": "76e2969e2302cd5cbb72b5704207c922c5b74c0bd1bac5cbdaa5dd75f8da7891"
+      "bytes": 11937,
+      "sha256": "9b52cd5cdac79baa82ddc37025c849705a157366e495d30abd2457e32570e0f5"
     },
     {
       "path": "docs/releasing.md",
-      "bytes": 10668,
-      "sha256": "a4163f2fd1133d4ea67d5a358c680438ab4352d2003cd1e5dfbb1dd140d0dc76"
+      "bytes": 11383,
+      "sha256": "b1ac5e4c2effdcf981d00d173aa3fb25b888765ef0fef5fef57cf35390eb0ab6"
     },
     {
       "path": "docs/remote.md",
@@ -1932,6 +1932,11 @@
       "path": "packaging/app-store/readiness.json",
       "bytes": 2864,
       "sha256": "3479e5107337a1dfc699a00a15ecec2db380bb813f4f5382fe3ece83bb2e55d7"
+    },
+    {
+      "path": "packaging/homebrew/tap_migrations.json",
+      "bytes": 97,
+      "sha256": "89c56984475e8c8d91008be2a68d7eed84e20e69fc1e773a3cd720e95483c321"
     },
     {
       "path": "plugins/pistachio/.claude-plugin/plugin.json",
@@ -2005,8 +2010,8 @@
     },
     {
       "path": "scripts/release.sh",
-      "bytes": 10972,
-      "sha256": "ece9eaa9efbb22b0ff4c6bff394beeeb12377c576157068453deb46eceb6adbe"
+      "bytes": 10978,
+      "sha256": "f8532c044098cf70f71be316bb4dc53965cfcc5ec6c68b89fe4b569e10d61e4e"
     },
     {
       "path": "scripts/release_notes.py",
@@ -2155,8 +2160,8 @@
     },
     {
       "path": "site/cli.html",
-      "bytes": 12914,
-      "sha256": "dffa2b385d84ececdb8befcd708d5fef39157a530feb3a228fd6f0bff9a8416f"
+      "bytes": 12878,
+      "sha256": "8b1d04f16b973767303a4b3c8a7411534d9f9c4b30d74ad72b8e07ad53514fad"
     },
     {
       "path": "site/developers/agents.html",
@@ -2185,8 +2190,8 @@
     },
     {
       "path": "site/features.html",
-      "bytes": 47929,
-      "sha256": "4e0a0f8e2f0bd0e4718697e8183e7653050ea8ac05a9ac27ace49f8afc4bb46f"
+      "bytes": 47946,
+      "sha256": "9be8b989d1795a609c9c0bb29e77f0d1b2c75cdfb4dae5daf267b9c079c16be1"
     },
     {
       "path": "site/guides/audit-secret-access.html",
@@ -2285,8 +2290,8 @@
     },
     {
       "path": "site/index.html",
-      "bytes": 81063,
-      "sha256": "07b14b0b470ccbb443b723b97c66bfecb3ed9c9c6ac0927b9d4d0958a5c442a0"
+      "bytes": 80979,
+      "sha256": "9ad5bc1c93953bd94565ac0d81be727d854b1ca679795f8ba228982f0a1bec72"
     },
     {
       "path": "site/pistachio.css",
@@ -2330,8 +2335,8 @@
     },
     {
       "path": "site/site.js",
-      "bytes": 30928,
-      "sha256": "3ff9b4f6bd7d610cdea7f93e190c64869c5ce29a2de0bbd496928a46d7badf51"
+      "bytes": 30994,
+      "sha256": "1518b43a016e21fd9643790dd5f0a856b518ac20fca7deb593e6a25a91852930"
     },
     {
       "path": "site/support.html",
