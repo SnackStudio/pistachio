@@ -19,8 +19,8 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "95381f73201725824ae4ba906697392cfadab021",
-        "branch": "rename/pistachio-0.7",
+        "commit": "0f04c85977cc00dae04ab7fc35974409c140f903",
+        "branch": "records/repo-transfer-denials",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
