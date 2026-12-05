@@ -39,7 +39,7 @@ pst import .env.local --rewrite     # import, then replace each value in the fil
 pst run --env-file .env.local -- npm run dev
 ```
 
-Requires macOS 15 or later. See [Getting started](docs/getting-started.md) to install.
+The app requires macOS 15 or later; the command-line tool alone needs macOS 14. See [Getting started](docs/getting-started.md) to install.
 
 ## For coding agents
 
@@ -85,10 +85,9 @@ plugins/         the agent skill and Claude Code plugin
 docs/            user and developer documentation
 site/            the product website, static HTML
 scripts/         install and release scripts
-AGENTS.md        the operating contract for coding agents; project intent and records are in .agents/
 ```
 
-[Development](docs/development.md) describes the layout in full.
+[Development](docs/development.md) describes the layout in full. Contributor rules: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Verification
 
@@ -103,7 +102,7 @@ check covers and what stays opt-in.
 
 ## Status and limitations
 
-Pistachio is pre-1.0; releases are listed in the [changelog](CHANGELOG.md). The command-line tool needs macOS 14
+Pistachio is pre-1.0; releases are listed in the [changelog](CHANGELOG.md). The latest published release is 0.5.0, whose app and downloads are still named Latchkey; the Pistachio naming described under Unreleased in the changelog ships with the next release. The command-line tool needs macOS 14
 or later and the app needs macOS 15 or later. The Mac App Store build is sandboxed and leaves out GitHub Actions
 pushes. [Security](docs/security.md#where-protection-ends) lists what Pistachio does not protect against.
 

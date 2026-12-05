@@ -39,10 +39,6 @@ Run `swift test` and `node --test App/Safari/*.test.js`. CI runs `swift test` on
 `Sources/`, `Tests/` or `Package.swift`. For app changes, also build the app; those builds are not covered by CI.
 The pull request template asks what you ran.
 
-## Coding agents
-
-If you use a coding agent, point it at [AGENTS.md](AGENTS.md), the operating contract for this repository.
-
 ## Security
 
 Report vulnerabilities privately, as [SECURITY.md](SECURITY.md) describes, not in a public issue.
