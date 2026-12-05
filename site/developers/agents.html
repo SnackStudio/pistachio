@@ -206,7 +206,8 @@
 <p>The repository is public, so the marketplace install should work, though it hasn&rsquo;t been tried end to end yet. You can also add the plugin from a local checkout with <code>/plugin marketplace add /path/to/pistachio</code>.</p>
 
 <h2 id="instructions">Instructions for agents</h2>
-<p>Without the skill, put this in <code>CLAUDE.md</code>, <code>AGENTS.md</code> or your agent&rsquo;s equivalent:</p>
+<p>Pistachio can write them for you. <strong>Make Default</strong> on the agents page of Welcome, or <strong>Make Pistachio the default for secrets</strong> in Settings &rsaquo; Developer, adds a marked block to <code>~/.claude/CLAUDE.md</code>, <code>~/.codex/AGENTS.md</code> and <code>~/.gemini/GEMINI.md</code> for the agents on your Mac, after what is already there. Turning it off takes the block out again.</p>
+<p>Without the skill or the setting, put this in <code>CLAUDE.md</code>, <code>AGENTS.md</code> or your agent&rsquo;s equivalent:</p>
 <figure class="code"><figcaption><span>CLAUDE.md / AGENTS.md</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="markdown">Secrets are in Pistachio. Env files hold latchkey:// references, not values.
 Run anything that needs secrets as
 `pistachio run --env-file .env.local -- &lt;command&gt;` or

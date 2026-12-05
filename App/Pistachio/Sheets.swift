@@ -451,7 +451,7 @@ struct NextStepsSheet: View {
                     }
                     Text(prompt).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("Paste it into CLAUDE.md or AGENTS.md, or install the Pistachio skill. Agents ask you here before reading a key.")
+                    Text("Paste it into CLAUDE.md or AGENTS.md, or turn on Make Pistachio the default in Settings › Developer. Agents ask you here before reading a key.")
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(8)

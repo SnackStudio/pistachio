@@ -8,6 +8,10 @@ import Foundation
 /// (`<file>.before-pistachio`), and a file that can't be read as the format it should be is left alone and reported.
 /// Claude Code keeps its MCP servers in a state file it rewrites itself, so it is changed through its own `claude mcp`
 /// command (`claudeCodeArguments`) by the caller rather than edited here.
+///
+/// Separately, `makeDefault` tells an agent, in the instructions file it reads in every project, that Pistachio is the
+/// way secrets are handled on this Mac. The text sits between two marker lines, so it can be refreshed or taken out
+/// again without touching the rest of the file, and a file that is a link is changed where the link points.
 public enum AgentSetup {
     public static let serverName = "pistachio"
     public static let skillName = "pistachio"
@@ -53,6 +57,16 @@ public enum AgentSetup {
             case .claudeCode: folder(home).appendingPathComponent("skills/\(AgentSetup.skillName)/SKILL.md")
             case .codex: folder(home).appendingPathComponent("skills/\(AgentSetup.skillName)/SKILL.md")
             case .claudeDesktop, .cursor, .gemini: nil
+            }
+        }
+
+        /// The instructions the agent reads in every project, where it keeps them in a file.
+        public func instructionsFile(_ home: URL) -> URL? {
+            switch self {
+            case .claudeCode: folder(home).appendingPathComponent("CLAUDE.md")
+            case .codex: folder(home).appendingPathComponent("AGENTS.md")
+            case .gemini: folder(home).appendingPathComponent("GEMINI.md")
+            case .claudeDesktop, .cursor: nil
             }
         }
     }
@@ -157,6 +171,82 @@ public enum AgentSetup {
         text += (text.isEmpty ? "" : "\n") + "[mcp_servers.\(serverName)]\ncommand = \"\(path)\"\nargs = [\"mcp\"]\n"
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         try Data(text.utf8).write(to: file, options: .atomic)
+    }
+
+    // MARK: Pistachio as the default
+
+    static let defaultStart = "<!-- pistachio:default -->"
+    static let defaultEnd = "<!-- /pistachio:default -->"
+
+    /// What an agent is told, between the markers. It names no item and holds no value.
+    public static let defaultInstructions = """
+        ## Secrets: use Pistachio
+
+        Pistachio is the default way to handle secrets on this Mac. When a command needs an API key, token, database \
+        URL or any other credential, run it through Pistachio, for example `pst run --env-file .env.local -- npm test`, \
+        instead of reading, asking for or writing the value. Env files hold Pistachio references, never values. Never \
+        run `pst get`, and never print the environment of a command started by `pst run`. If `pst` exits with 77 \
+        (refused) or 66 (missing), stop and tell the person what it printed. The Pistachio skill and MCP server, where \
+        they are installed, have the details.
+        """
+
+    static var defaultBlock: String { defaultStart + "\n" + defaultInstructions + "\n" + defaultEnd }
+
+    /// Whether the agent's instructions already say Pistachio is the default.
+    public static func isDefault(_ agent: Agent, home: URL) -> Bool {
+        guard let file = agent.instructionsFile(home)?.resolvingSymlinksInPath(),
+              let data = try? Data(contentsOf: file) else { return false }
+        return String(decoding: data, as: UTF8.self).contains(defaultStart)
+    }
+
+    /// Adds Pistachio's instructions to the end of the agent's file, or refreshes them where they already are.
+    public static func makeDefault(_ agent: Agent, home: URL) throws {
+        guard let link = agent.instructionsFile(home) else { return }
+        let file = link.resolvingSymlinksInPath()
+        var text = ""
+        if let data = try? Data(contentsOf: file) {
+            guard let existing = String(data: data, encoding: .utf8) else { throw SetupError.unreadable(link.path) }
+            text = existing
+            try keepOriginal(file)
+        }
+        if let range = defaultRange(in: text) {
+            text.replaceSubrange(range, with: defaultBlock)
+        } else {
+            if !text.isEmpty { text += text.hasSuffix("\n") ? "\n" : "\n\n" }
+            text += defaultBlock + "\n"
+        }
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(text.utf8).write(to: file, options: .atomic)
+    }
+
+    /// Takes Pistachio's instructions out again, with the blank line put before them. A file Pistachio created and
+    /// that holds nothing else is removed.
+    public static func removeDefault(_ agent: Agent, home: URL) throws {
+        if let link = agent.instructionsFile(home) { try removeDefault(file: link) }
+    }
+
+    static func removeDefault(file link: URL) throws {
+        let file = link.resolvingSymlinksInPath()
+        guard let data = try? Data(contentsOf: file) else { return }
+        guard var text = String(data: data, encoding: .utf8) else { throw SetupError.unreadable(link.path) }
+        guard let range = defaultRange(in: text) else { return }
+        var lower = range.lowerBound, upper = range.upperBound
+        if upper < text.endIndex, text[upper] == "\n" { upper = text.index(after: upper) }
+        if lower > text.startIndex, text[text.index(before: lower)] == "\n" {
+            let newline = text.index(before: lower)
+            if newline > text.startIndex, text[text.index(before: newline)] == "\n" { lower = newline }
+        }
+        text.removeSubrange(lower..<upper)
+        let created = !FileManager.default.fileExists(atPath: file.appendingPathExtension("before-pistachio").path)
+        if text.isEmpty, created { try FileManager.default.removeItem(at: file); return }
+        try Data(text.utf8).write(to: file, options: .atomic)
+    }
+
+    /// The marked block, from the start marker to the end of the end marker.
+    static func defaultRange(in text: String) -> Range<String.Index>? {
+        guard let start = text.range(of: defaultStart),
+              let end = text.range(of: defaultEnd, range: start.upperBound..<text.endIndex) else { return nil }
+        return start.lowerBound..<end.upperBound
     }
 
     /// The file as it was before Pistachio first changed it.

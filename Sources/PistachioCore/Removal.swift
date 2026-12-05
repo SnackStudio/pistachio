@@ -1,7 +1,8 @@
 import Foundation
 
 /// Undoes what setting Pistachio up changed outside the app, before you move it to the Trash: the command-line tool's
-/// links, Pistachio's MCP server entry in each agent's configuration, and its skill folders. It never touches stored
+/// links, Pistachio's MCP server entry in each agent's configuration, its skill folders, and the instructions that make
+/// it the agents' default. It never touches stored
 /// items, their history or the access log, which live in the keychain and need their own confirmation to delete.
 ///
 /// Every step is listed first (`plan`) and only taken after you confirm (`perform`). Each removes only what Pistachio
@@ -17,6 +18,8 @@ public enum Removal {
         case serverEntry(AgentSetup.Agent, URL)
         /// A skill folder that holds only Pistachio's SKILL.md.
         case skillFolder(URL)
+        /// Pistachio's marked instructions in an agent's instructions file (`AgentSetup.makeDefault`).
+        case defaultInstructions(AgentSetup.Agent, URL)
         /// Pistachio's server in Claude Code, removed with `claude mcp remove --scope user pistachio`.
         case claudeCodeServer
 
@@ -27,6 +30,7 @@ public enum Removal {
             case .toolLink(let url): return "Remove the link \(shown(url))"
             case .serverEntry(let agent, let url): return "Remove Pistachio from \(agent.title)'s \(shown(url))"
             case .skillFolder(let url): return "Remove the skill folder \(shown(url))"
+            case .defaultInstructions(let agent, let url): return "Remove Pistachio's instructions from \(agent.title)'s \(shown(url))"
             case .claudeCodeServer: return "Remove Pistachio from Claude Code (claude mcp remove)"
             }
         }
@@ -57,6 +61,9 @@ public enum Removal {
                 steps.append(.skillFolder(folder))
             }
         }
+        for agent in AgentSetup.Agent.allCases where AgentSetup.isDefault(agent, home: home) {
+            if let file = agent.instructionsFile(home) { steps.append(.defaultInstructions(agent, file)) }
+        }
         return steps
     }
 
@@ -69,6 +76,7 @@ public enum Removal {
             case .toolLink(let link): try fm.removeItem(at: link)
             case .serverEntry(let agent, let file): try agent == .codex ? removeTOML(file) : removeJSON(file)
             case .skillFolder(let folder): try fm.removeItem(at: folder)
+            case .defaultInstructions(_, let file): try AgentSetup.removeDefault(file: file)
             case .claudeCodeServer: continue
             }
         }

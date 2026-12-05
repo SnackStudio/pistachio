@@ -429,6 +429,8 @@ struct AgentsPage: View {
     @State private var statuses: [AgentSetup.Agent: AgentSetup.Status] = [:]
     @State private var errors: [AgentSetup.Agent: String] = [:]
     @State private var working: Set<AgentSetup.Agent> = []
+    @State private var defaultOn = false
+    @State private var defaultError: String?
 
     private static let guide = URL(string: "https://latchkey.snackstud.io/developers/agents.html")!
     private var home: URL { URL(fileURLWithPath: NSHomeDirectory()) }
@@ -463,6 +465,19 @@ struct AgentsPage: View {
                     }
                     ForEach(found, id: \.self) { agent in
                         OptionRow(symbol: symbol(agent), title: agent.title, detail: errors[agent] ?? detail(agent)) { control(agent) }
+                    }
+                    if !AgentDefault.agents(home: home).isEmpty {
+                        OptionRow(symbol: "star", title: "Pistachio first",
+                                  detail: defaultError ?? AgentDefault.detail(home: home, on: defaultOn)) {
+                            if defaultOn {
+                                Done(text: "Default")
+                            } else {
+                                Button("Make Default") {
+                                    defaultError = AgentDefault.set(true, home: home)
+                                    defaultOn = AgentDefault.isOn(home: home)
+                                }
+                            }
+                        }
                     }
                     #endif
                 }
@@ -590,7 +605,43 @@ struct AgentsPage: View {
         #if !PISTACHIO_APP_STORE
         let home = home
         statuses = Dictionary(uniqueKeysWithValues: AgentSetup.Agent.allCases.map { ($0, AgentSetup.status($0, home: home)) })
+        defaultOn = AgentDefault.isOn(home: home)
         #endif
+    }
+}
+
+/// Telling every agent found here, in the instructions it reads in every project, that Pistachio is how secrets are
+/// handled on this Mac (AgentSetup.makeDefault). Shared by the agents page and Settings.
+enum AgentDefault {
+    /// Agents on this Mac that keep their instructions in a file.
+    static func agents(home: URL) -> [AgentSetup.Agent] {
+        AgentSetup.Agent.allCases.filter {
+            $0.instructionsFile(home) != nil && AgentSetup.status($0, home: home) != .notFound
+        }
+    }
+
+    static func isOn(home: URL) -> Bool {
+        let agents = agents(home: home)
+        return !agents.isEmpty && agents.allSatisfy { AgentSetup.isDefault($0, home: home) }
+    }
+
+    /// Turns it on or off for every such agent. nil when it worked, else what to tell the person.
+    static func set(_ on: Bool, home: URL) -> String? {
+        do {
+            for agent in agents(home: home) {
+                try on ? AgentSetup.makeDefault(agent, home: home) : AgentSetup.removeDefault(agent, home: home)
+            }
+            return nil
+        } catch {
+            return AgentSetup.message(for: error)
+        }
+    }
+
+    static func detail(home: URL, on: Bool) -> String {
+        let names = ListFormatter.localizedString(byJoining: agents(home: home).map(\.title))
+        return on
+            ? "\(names) use Pistachio for secrets in every project. Turning it off in Settings › Developer takes the instructions out."
+            : "Tells \(names), in the instructions they read in every project, to run commands that need secrets through Pistachio."
     }
 }
 
