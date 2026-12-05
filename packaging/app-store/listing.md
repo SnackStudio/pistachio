@@ -82,7 +82,7 @@ the app's own views.
 ## App Review information
 
 - **Sign-in required:** No.
-- **Contact:** Owner fills in name, phone (+ international format) and email (latchkey@snackstud.io) in App Store
+- **Contact:** Owner fills in name, phone (+ international format) and email (info@snackstud.io) in App Store
   Connect.
 - **Notes:**
 

@@ -4,7 +4,7 @@ import SwiftUI
 /// What changed in this version, from the CHANGELOG.md bundled with the app: shown once after each update, and from
 /// **Latchkey › What's New in Latchkey…** and Settings › About. Earlier versions fold below it.
 struct WhatsNewView: View {
-    static let changelogPage = URL(string: "https://latchkey.snackstud.io/changelog.html")!
+    static let changelogPage = URL(string: "https://secretsinashell.com/changelog.html")!
 
     /// The bundled changelog, read once.
     static let notes: ReleaseNotes? = Bundle.main.url(forResource: "CHANGELOG", withExtension: "md")

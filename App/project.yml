@@ -76,7 +76,7 @@ targets:
         LatchkeyAccessGroup: $(AppIdentifierPrefix)io.snackstud.latchkey
         LatchkeyPreviousAccessGroup: $(AppIdentifierPrefix)io.latchkey.shared
         LatchkeyAppGroup: $(TeamIdentifierPrefix)io.snackstud.latchkey
-        SUFeedURL: https://latchkey.snackstud.io/appcast.xml
+        SUFeedURL: https://secretsinashell.com/appcast.xml
         SUPublicEDKey: $(SPARKLE_PUBLIC_KEY)
         # Sparkle's system profile (OS, model, RAM) is never sent: an update check is the plain request and app version.
         SUEnableSystemProfiling: false

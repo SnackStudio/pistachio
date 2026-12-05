@@ -65,7 +65,7 @@ window shows them; the script refuses a version with no notes), and a link to th
 
 4. Upload the disk image to the GitHub release `vVERSION`, then publish `site/appcast.xml` with the site (which now
    names the new version as the latest)
-   (`https://latchkey.snackstud.io/appcast.xml`). Publish it last: running copies see the new version as soon as the
+   (`https://secretsinashell.com/appcast.xml`). Publish it last: running copies see the new version as soon as the
    file is live. Check that the enclosure URL downloads.
 5. Check the disk image on a Mac that has never had Pistachio: open it, drag Pistachio to Applications, open it, choose
    **Install Command Line Tool…** in the app menu, and run `pst status`. Gatekeeper should open it without warnings.
@@ -113,7 +113,7 @@ Homebrew formulas keep their names.
 
 The script writes `build/release/VERSION/latchkey.rb` from `packaging/homebrew/latchkey.rb.template`: the app,
 `pistachio`, `pst` and `pistachio` on the PATH, and a `zap` that removes Pistachio's folder and settings (not keychain items). The
-download repository and homepage default to `SnackStudio/pistachio` and https://latchkey.snackstud.io/
+download repository and homepage default to `SnackStudio/pistachio` and https://secretsinashell.com/
 (override with `LATCHKEY_RELEASES_REPO` and `LATCHKEY_HOMEPAGE`).
 
 After the GitHub release is published, copy it to the tap,

@@ -467,7 +467,7 @@ struct NextStepsSheet: View {
 }
 
 enum ProLinks {
-    static let pricing = URL(string: "https://latchkey.snackstud.io/pricing.html#pro")!
+    static let pricing = URL(string: "https://secretsinashell.com/pricing.html#pro")!
 }
 
 /// Shown when the broker refuses an op that needs Latchkey Pro. Buying happens in Settings (App Store build only).

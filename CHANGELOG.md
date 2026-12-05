@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Repository and links
+
+- The repository moved to [SnackStudio/pistachio](https://github.com/SnackStudio/pistachio). Docs, site, release
+  scripts and the update feed's download links point there; the old path redirects.
+- App, docs and site links use https://secretsinashell.com, and support and security reports go to
+  info@snackstud.io. Stored identifiers (bundle IDs, Keychain service and access groups) are unchanged.
+
 ### Agents use Pistachio first
 
 - One button tells your coding agents that Pistachio is how secrets are handled on this Mac: Make Default on the

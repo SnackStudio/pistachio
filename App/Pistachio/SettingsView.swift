@@ -330,7 +330,7 @@ struct SettingsView: View {
             Link("Pistachio Help", destination: SettingsLinks.support)
             Link("Privacy Policy", destination: SettingsLinks.privacy)
             Link("Terms of Use", destination: SettingsLinks.terms)
-            Link("Report a Security Issue", destination: URL(string: "mailto:latchkey@snackstud.io?subject=Security")!)
+            Link("Report a Security Issue", destination: URL(string: "mailto:info@snackstud.io?subject=Security")!)
         }
     }
 }
@@ -387,10 +387,10 @@ private struct SettingsNote: View {
 }
 
 private enum SettingsLinks {
-    static let website = URL(string: "https://latchkey.snackstud.io/")!
-    static let support = URL(string: "https://latchkey.snackstud.io/support.html")!
-    static let privacy = URL(string: "https://latchkey.snackstud.io/privacy.html")!
-    static let terms = URL(string: "https://latchkey.snackstud.io/terms.html")!
+    static let website = URL(string: "https://secretsinashell.com/")!
+    static let support = URL(string: "https://secretsinashell.com/support.html")!
+    static let privacy = URL(string: "https://secretsinashell.com/privacy.html")!
+    static let terms = URL(string: "https://secretsinashell.com/terms.html")!
 }
 
 private struct MembershipSettings: View {

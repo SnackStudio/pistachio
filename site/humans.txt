@@ -7,7 +7,7 @@ GitHub: https://github.com/zachshallbetter
 
 /* STUDIO */
 Published by: Snack Studio, https://www.snackstud.io
-Questions, corrections and security reports: latchkey@snackstud.io
+Questions, corrections and security reports: info@snackstud.io
 
 /* LATCHKEY */
 What it is: a free Mac app and command-line tool that keeps development credentials in iCloud Keychain

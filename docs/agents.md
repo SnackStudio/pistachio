@@ -60,8 +60,8 @@ Other servers and settings in those files stay as they are, the first change kee
 `<file>.before-pistachio`, and a file that isn't plain JSON (comments, for example) is left alone and reported. Only
 agents whose folder exists on the Mac are listed. If `claude` isn't found, the welcome shows the command to run.
 
-The marketplace install works once the repository is public; until then, add the plugin from a local checkout
-(`/plugin marketplace add /path/to/pistachio`).
+The repository is public, so use the marketplace install above. To try unreleased changes, add the plugin from a
+local checkout (`/plugin marketplace add /path/to/pistachio`).
 
 ## Instructions to give an agent
 
