@@ -73,7 +73,7 @@ in `CHANGELOG.md`.
 | Update feed | secretsinashell.com/appcast.xml | Read by the app (Sparkle); not in the sitemap | Same |
 | Repository and README | github.com/SnackStudio/pistachio | Links from every footer and the docs | GitHub issues |
 | Releases | github.com/SnackStudio/pistachio/releases | Download buttons | GitHub issues |
-| Homebrew tap | `zachshallbetter/latchkey` (its own repository) | Install steps | That repository's issues |
+| Homebrew tap | `snackstudio/tap` (SnackStudio/homebrew-tap; `zachshallbetter/latchkey` migrates to it) | Install steps | That repository's issues |
 | Mac App Store listing | `packaging/app-store/listing.md` (draft, not published) | Not live | Owner |
 | App Help menu | Links to Help, Privacy, Terms and security reporting | In the app | Support |
 

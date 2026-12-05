@@ -107,7 +107,7 @@
     brew: ["Homebrew, the Mac package manager",
       { tap: "Adds a tap: a repository of formulas and casks", trust: "Trusts the tap, so Homebrew installs from it", install: "Installs a package" },
       { "--cask": "A Mac app rather than a command-line formula" },
-      { "zachshallbetter/latchkey": "Pistachio's Homebrew tap", latchkey: "The Pistachio app" }],
+      { "snackstudio/tap/pistachio": "The Pistachio app, from Snack Studio's Homebrew tap", "snackstudio/tap/pistachio-cli": "The command-line tool on its own" }],
     export: ["Sets a variable for this shell and the programs it starts", {}, {}, {}],
     cd: ["Changes folder", {}, {}, { "~/Projects/shop": "The project's checkout" }],
     ssh: ["Connects to the other Mac over SSH", {},

@@ -35,9 +35,9 @@ Put this in CLAUDE.md, AGENTS.md or your instructions, and follow it:
 - `pistachio status` prints where values are kept, how the person approves, item and grant counts and the socket. It
   should say `storage: iCloud Keychain`.
 - If `pistachio` isn't found: the person installs the app (https://github.com/SnackStudio/pistachio/releases/latest,
-  or `brew tap zachshallbetter/latchkey`, `brew trust zachshallbetter/latchkey`, `brew install --cask latchkey`, which
-  adds `pistachio` and `pistachio` to `~/.local/bin`). With the disk image, they choose Pistachio › Install Command Line Tool….
-  With the Mac App Store version, the tool is a separate download: after tapping as above, `brew install latchkey-cli`
+  or `brew install --cask snackstudio/tap/pistachio`, which
+  adds `pistachio` and `pst` to `~/.local/bin`). With the disk image, they choose Pistachio › Install Command Line Tool….
+  With the Mac App Store version, the tool is a separate download: `brew install snackstudio/tap/pistachio-cli`
   (https://secretsinashell.com/cli.html). `~/.local/bin` must be on the PATH.
 - Exit 69 means the app can't be reached: ask the person to open Pistachio.
 

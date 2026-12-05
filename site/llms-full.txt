@@ -519,12 +519,10 @@ Install the pistachio command and check that it can reach the running app. The v
 ## With the disk image
 Download Latchkey-0.5.0.dmg, drag Latchkey.app to Applications, and open it. Choose Latchkey › Install Command Line Tool…. It links pistachio, latchkey and lk in ~/.local/bin.
 ## With Homebrew
-Use the cask for the app and CLI together. Use brew install latchkey-cli if you already have a compatible app and need just the CLI.
+Use the cask for the app and CLI together. Use brew install snackstudio/tap/pistachio-cli if you already have a compatible app and need just the CLI.
 Terminal
 ```
-brew tap zachshallbetter/latchkey
-brew trust zachshallbetter/latchkey
-brew install --cask latchkey
+brew install --cask snackstudio/tap/pistachio
 ```
 ## With the standalone ZIP
 Download latchkey-cli-0.5.0.zip. The ZIP contains a binary named latchkey. In a terminal, go to the folder where you extracted it, then install it under its shipped name and use a symlink for pistachio:
@@ -1301,7 +1299,7 @@ Install
 ### Updates itself In this build
 The direct download checks for updates with Sparkle, or install and upgrade with Homebrew. It sends no system profile; the Mac App Store version updates through the store.
 ```
-brew install --cask latchkey
+brew install --cask snackstudio/tap/pistachio
 ```
 Installing
 Agents and tools
@@ -2506,7 +2504,7 @@ Pistachio is designed and built by Zach Shallbetter, a systems engineer in Spoka
 ## A safer home for your secrets.
 Keep the project moving. Keep access in your hands. Pistachio is free to download and use, and the core is meant to stay free. Pro will add more for a one-time price in the Mac App Store.
 Download freeSee what Pro adds
-- 1Download and installOpen the v0.5.0 disk image and drag Latchkey.app to Applications, or run brew tap zachshallbetter/latchkey, brew trust zachshallbetter/latchkey and brew install --cask latchkey.
+- 1Download and installOpen the v0.5.0 disk image and drag Latchkey.app to Applications, or run brew install --cask snackstudio/tap/pistachio.
 - 2Add the command-line toolThe Homebrew cask adds the commands for you. With the disk image, open Latchkey.app and choose Latchkey › Install Command Line Tool…. It links pistachio, latchkey and lk in ~/.local/bin.
 - 3Check itRun pistachio status to confirm the tool can reach the open app. See the Quickstart if you need to add it to your PATH.
 Development previewLatest version 0.6.0 (what's new). Notarized by Apple and free. macOS 15 or later; Intel verification is pending; iCloud Keychain on for sync between Macs. Installation steps · Source · Command reference

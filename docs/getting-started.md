@@ -13,9 +13,7 @@
 Download the latest disk image from [Releases](https://github.com/SnackStudio/pistachio/releases/latest), or install with Homebrew:
 
 ```bash
-brew tap zachshallbetter/latchkey
-brew trust zachshallbetter/latchkey
-brew install --cask latchkey
+brew install --cask snackstudio/tap/pistachio
 ```
 
 Homebrew asks you to trust a tap before installing from it. With the disk image:
