@@ -1,12 +1,12 @@
 {
   "format": "2",
-  "generatorVersion": "0.8.10",
+  "generatorVersion": "0.8.11",
   "root": ".",
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 466,
-    "includedBytes": 4528959,
+    "includedBytes": 4530327,
     "excludedCounts": {
       "extension": 189,
       "generated-or-transient-file": 2,
@@ -19,19 +19,19 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "3c5204ebc88ed08d01ffaeca175accd4c279b7aa",
-        "branch": null,
+        "commit": "31e5403864b049095957e4f36bad9a43d235b213",
+        "branch": "bootstrap-0.8.11",
         "dirty": true,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "8694bd3a415a4e410eb287ba622ccebb3091d293d99da9a22ad1cd444df4e1a4",
+  "aggregateSourceDigest": "428a4437a7ea99e17641df822d9785ea379b1d9471b2c7271f1d321bc5b53430",
   "sources": [
     {
       "path": ".agents/acp/README.md",
-      "bytes": 47667,
-      "sha256": "8359af057d7288cc70b2e909f97f4fe630997e68722a4f2b77e84ceea13c691d"
+      "bytes": 47855,
+      "sha256": "320543460b24b92b99c32a3e8ab2dc162721623c2a9a6062309f31f8dfa0f308"
     },
     {
       "path": ".agents/acp/lib/acp-check.py",
@@ -45,8 +45,8 @@
     },
     {
       "path": ".agents/acp/lib/acp_commands.py",
-      "bytes": 115013,
-      "sha256": "118c562d18e5c213fcdaace75b675c6cf85f57cf4deab41e9b3f4da394c90cbf"
+      "bytes": 116165,
+      "sha256": "e777dec43bc52ca489b0c53693ac714e67824fc773f26fc6636a51e132691627"
     },
     {
       "path": ".agents/acp/lib/acp_endpoint_registry.py",
@@ -81,7 +81,7 @@
     {
       "path": ".agents/bootstrap/RELEASE.json",
       "bytes": 18153,
-      "sha256": "61363001ce36cde037c821b3b1de6ce36b8c9294aaa9dbce35c47a3837a58b2c"
+      "sha256": "16bd74858979e292dd467c1a8678e7cd61b4120301e13554715b58152548a1a3"
     },
     {
       "path": ".agents/bootstrap/docs/AGENT_CAPABILITIES.md",
@@ -480,8 +480,8 @@
     },
     {
       "path": ".agents/project/installation.json",
-      "bytes": 434,
-      "sha256": "0bff59604ba7a10e395601abecded1f83516e6d54b0800c893255ce445ea5ab0"
+      "bytes": 435,
+      "sha256": "1f9b02d26985807f7f8ab4ac1eb8e27a1f5a9ba02f9348f51b713a82b976bc9d"
     },
     {
       "path": ".agents/project/intent.md",
@@ -1210,8 +1210,8 @@
     },
     {
       "path": "CONTRIBUTING.md",
-      "bytes": 2528,
-      "sha256": "0070de73364c1d09350ed8a80d7ff8217cbc21f5e9b9713bc783e6498d3e6143"
+      "bytes": 2402,
+      "sha256": "468f55452c6d58f45c73b1bf035bd39f23d2bc9cfd05712a33f28a825f44d492"
     },
     {
       "path": "LICENSE.md",
@@ -1225,8 +1225,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 6080,
-      "sha256": "751881a9affd6eb11e4e5af3a8f71d432c4b71b3c8786efa5bdfca4a9707b76e"
+      "bytes": 6268,
+      "sha256": "83b4d503e25da53e0806bcb611bd6f3cd03b372130b1dd2b11a89e9f40a46ff8"
     },
     {
       "path": "SECURITY.md",
@@ -1800,8 +1800,8 @@
     },
     {
       "path": "docs/development.md",
-      "bytes": 17343,
-      "sha256": "f6dadff7d31c3428fa3845fed4003cb175bca74f87c82a19c00e7352a8a4d6a7"
+      "bytes": 17308,
+      "sha256": "503d90361e08d3fd5fa111ce768586b6f4065bd22258d608cc51adddd9d50881"
     },
     {
       "path": "docs/evidence/app-store/2026-11-11-cli-transport.json",
