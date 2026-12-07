@@ -83,8 +83,9 @@ func listen(path: String) -> Never {
             continue
         }
         let pending = (r.signIn?.pending ?? []).map { ["id": $0.id, "host": $0.host, "url": $0.url, "submit": $0.submit] as [String: Any] }
-        if !pending.isEmpty {
-            do { try BrowserNativeFrame.write(["ok": true, "pending": pending], to: .standardOutput) } catch { exit(0) }
+        let focus = r.signIn?.focus ?? []
+        if !pending.isEmpty || !focus.isEmpty {
+            do { try BrowserNativeFrame.write(["ok": true, "pending": pending, "focus": focus], to: .standardOutput) } catch { exit(0) }
         }
     }
 }

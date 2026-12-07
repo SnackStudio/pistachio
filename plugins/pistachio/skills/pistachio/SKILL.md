@@ -105,8 +105,10 @@ When a page asks you to sign in, never ask the person for a password and never t
 call `pistachio_sign_in`): Pistachio asks the person, then its browser extension fills the form in their browser.
 
 - `choose_account` (exit 66): run `pst accounts SITE` and sign in again with `--account ID`, or ask which.
-- `in_progress` or `needs_you` (exit 75): on `needs_you`, tell the person exactly what the page wants (a code, a
-  passkey, a check that they're human, or to submit the form); then follow with `pst sign-in --id ID`.
+- `in_progress` or `needs_you` (exit 75): on `needs_you`, Pistachio has already notified the person and pointed at the
+  step in the page. Tell them what it wants (a code, a passkey, a check that they're human, or to submit the form),
+  then follow with `pst sign-in --id ID --wait 60`: it says `signed_in` once they finish, or `needs_you` with reason
+  `timed_out` after five minutes. Never ask for the code yourself.
 - `refused`, `blocked`, `site_rejected` or `no_browser`: stop and tell the person. Don't retry, and don't look for the
   password another way.
 

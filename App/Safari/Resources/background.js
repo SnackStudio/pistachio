@@ -75,8 +75,9 @@ if (menus) {
 // An agent asks Pistachio to sign in to a site; the person approves in the app. This script hears of it (the app
 // wakes it in Safari, a waiting native helper in Chrome and Firefox), says which of its tabs is on the site, and if it
 // is the browser chosen, tells that tab's page script to fill and submit the form. The page script fetches each value
-// from the app for this one sign-in; nothing here holds a value. Only the tab given the sign-in can fill for it.
-var signIns = new Map();   // tab id → { id, submit, steps }
+// from the app for this one sign-in; nothing here holds a value. Only the tab given the sign-in can fill for it. When a
+// step needs the person, the app notifies them; clicking the notification brings this tab forward (`focus`).
+var signIns = new Map();   // tab id → { id, submit, steps, waiting }
 var MAX_STEPS = 5;
 var polling = false;
 
@@ -129,12 +130,24 @@ function take(offer) {
 
 function takeAll(pending) { (pending || []).forEach(function (offer) { if (offer && offer.id && offer.host) take(offer); }); }
 
+// The person clicked Pistachio's notification for a sign-in waiting on them: bring its tab and window forward.
+function show(ids) {
+  (ids || []).forEach(function (id) {
+    signIns.forEach(function (entry, tabId) {
+      if (entry.id !== id) return;
+      Promise.resolve().then(function () { return browser.tabs.update(tabId, { active: true }); }).then(function (tab) {
+        if (tab && tab.windowId != null && browser.windows && browser.windows.update) return browser.windows.update(tab.windowId, { focused: true });
+      }).catch(function () {});
+    });
+  });
+}
+
 function poll() {
   if (polling) return;
   polling = true;
   native({ op: "sign-in-next", wait: 0 }).then(function (answer) {
     polling = false;
-    if (answer && answer.ok) takeAll(answer.pending);
+    if (answer && answer.ok) { takeAll(answer.pending); show(answer.focus); }
   });
 }
 
@@ -145,7 +158,8 @@ function signInMessage(message, sender) {
   if (message.op === "sign-in-here") {
     // A page in a tab with a sign-in under way, after a step loaded it: carry on, up to MAX_STEPS pages.
     if (!mine) return Promise.resolve(null);
-    mine.steps += 1;
+    // Pages the person goes through at a step of their own (a code page, a check) don't count against the limit.
+    if (!mine.waiting) mine.steps += 1;
     if (mine.steps > MAX_STEPS) {
       signIns.delete(tabId);
       return native({ op: "sign-in-report", id: mine.id, status: "needs_you", reason: "unknown_step" }).then(function () { return null; });
@@ -161,7 +175,8 @@ function signInMessage(message, sender) {
   if (message.op === "sign-in-report") {
     return native({ op: "sign-in-report", id: mine.id, status: message.status, stage: message.stage, reason: message.reason, detail: message.detail })
       .then(function (answer) {
-        if (!answer || !answer.ok || answer.status !== "in_progress") signIns.delete(tabId);
+        if (!answer || !answer.ok || (answer.status !== "in_progress" && !answer.waiting)) signIns.delete(tabId);
+        else mine.waiting = !!answer.waiting;
         return answer;
       });
   }
@@ -177,7 +192,7 @@ function listen() {
   try {
     var port = browser.runtime.connectNative(APP);
     port.onMessage.addListener(function (message) {
-      if (message && message.pending) takeAll(message.pending); else poll();
+      if (message && (message.pending || message.focus)) { takeAll(message.pending); show(message.focus); } else poll();
     });
     port.postMessage({ op: "sign-in-listen" });
   } catch (e) {}

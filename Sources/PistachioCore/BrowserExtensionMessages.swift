@@ -63,7 +63,7 @@ public enum BrowserExtensionMessages {
             request.signIn = SignInMessage(wait: min(max(message["wait"] as? Double ?? 0, 0), SignIn.maxWait))
             guard let r = send(request), r.ok else { return unreachable() }
             let pending = (r.signIn?.pending ?? []).map { ["id": $0.id, "host": $0.host, "url": $0.url, "submit": $0.submit] as [String: Any] }
-            return ["ok": true, "pending": pending]
+            return ["ok": true, "pending": pending, "focus": r.signIn?.focus ?? []]
 
         case "sign-in-claim":
             guard let id = message["id"] as? String else { return ["ok": false, "error": "Unknown sign-in."] }
@@ -89,7 +89,7 @@ public enum BrowserExtensionMessages {
                                            reason: message["reason"] as? String, detail: message["detail"] as? String)
             guard let r = send(request) else { return unreachable() }
             guard r.ok, let state = r.signIn else { return ["ok": false, "error": r.error ?? "Unknown sign-in."] }
-            return ["ok": true, "status": state.status.rawValue]
+            return ["ok": true, "status": state.status.rawValue, "waiting": state.isWaiting]
 
         case "fill":
             guard let id = message["id"] as? String, Wire.isValidName(id) else { return ["ok": false, "error": "Choose an item to fill."] }

@@ -91,17 +91,26 @@ it in your browser. The agent gets a status; the value goes only from the app to
 - **Which browser and tab:** the browser you name, else the one with a tab on the site (the active tab first, then
   the one used most recently). With no tab anywhere, Pistachio opens the login's sign-in page in the browser that
   answered. Two browsers with the site open is `ambiguous`; the agent asks again with `browser`.
-- **Steps:** a user name and password on one page, or a user name page then a password page. A one-time code, a check
-  that you're human or a step Pistachio doesn't know returns `needs_you` with what the page wants; you finish it in the
-  browser, and the agent follows with `pistachio_sign_in_status`. `submit: false` (`--no-submit`) fills without
-  submitting, for you to submit.
+- **Steps:** a user name and password on one page, or a user name page then a password page. `submit: false`
+  (`--no-submit`) fills without submitting, for you to submit.
+- **Steps only you can do:** a one-time code, a passkey, a check that you're human, or a step Pistachio doesn't know.
+  The sign-in returns `needs_you` with what the page wants (`reason`) and waits for you:
+  - Pistachio sends a notification naming the site, the step and the agent. Clicking it brings the browser and the
+    sign-in's tab forward.
+  - The extension shows a banner of its own over the page saying what to do, and never fills the step. Safari's
+    AutoFill offers the code from Apple Passwords (or Messages or Mail), and the system's passkey sheet asks for Touch
+    ID.
+  - When the page moves on, the extension reports `signed_in`. An agent following with `pistachio_sign_in_status` (or
+    `pst sign-in --id ID`) gets it without asking you again.
+  - After five minutes the wait ends as `needs_you` with reason `timed_out`, and nothing retries.
 - **Results:** `signed_in` or `already_signed_in`; `site_rejected` with the site's own error text, trimmed to 200
   characters with the value masked; `refused`, `blocked` (the page left the site, or sign-ins are paused after three
   refusals in a row) or `no_browser`. Agents stop on these, as on 77.
 - **Sign-in grants** let an agent in a folder sign in to one site with one login without asking, for the time you
   choose. They release no value to any command; `pst grants` and the Grants page show them as "sign in to … as …".
 - **Limits:** https sites with a host name only, so not `localhost` or plain-http development servers. Only the page
-  itself is filled, never a frame inside it. Passkeys and one-time codes are left to you.
+  itself is filled, never a frame inside it. Passkeys, one-time codes and their seeds stay in Apple Passwords; Pistachio
+  never stores or fills them.
 
 ## Exit codes
 

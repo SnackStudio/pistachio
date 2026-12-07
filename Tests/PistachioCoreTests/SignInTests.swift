@@ -132,6 +132,60 @@ final class SignInTests: XCTestCase {
         XCTAssertTrue(r.signIn?.next?.contains("without submitting") == true)
     }
 
+    /// A code, passkey or check: the sign-in waits for the person, tells the app once, brings the tab forward when
+    /// asked, and ends signed_in when the page moves on.
+    func testAStepOnlyThePersonCanDoWaitsForThemAndEndsSignedIn() throws {
+        let b = Broker(store: store, approver: RecordingApprover(), logURL: nil)
+        final class Told: @unchecked Sendable { let lock = NSLock(); var reasons: [String] = [] }
+        let told = Told()
+        b.signIns.onNeedsYou = { p in told.lock.lock(); told.reasons.append(p.state.reason ?? ""); told.lock.unlock() }
+        let id = try XCTUnwrap(ask(b, SignInMessage(site: "github.com"))?.id)
+        _ = b.handle(Request(op: "sign-in-next", signIn: SignInMessage(wait: 0)), peer: chrome, gate: .browserExtension)
+        _ = b.handle(Request(op: "sign-in-claim", signIn: SignInMessage(id: id, tab: SignInTab(active: true, form: true, signedIn: false))),
+                     peer: chrome, gate: .browserExtension)
+        func report(_ status: SignIn.Status, _ reason: String? = nil) -> Response {
+            b.handle(Request(op: "sign-in-report", signIn: SignInMessage(id: id, status: status, reason: reason)), peer: chrome, gate: .browserExtension)
+        }
+        let code = report(.needsYou, "code")
+        XCTAssertEqual(code.signIn?.status, .needsYou)
+        XCTAssertEqual(code.signIn?.isWaiting, true)
+        XCTAssertEqual(code.signIn?.isFinal, false)
+        XCTAssertTrue(code.signIn?.next?.contains("signed_in once they do") == true)
+        _ = report(.needsYou, "code")
+        XCTAssertEqual(told.reasons, ["code"], "the person is told once")
+        XCTAssertEqual(report(.needsYou, "timed_out").signIn?.isWaiting, true, "only Pistachio's clock ends a wait")
+
+        XCTAssertEqual(b.signIns.requestFocus(id), "Chrome")
+        XCTAssertEqual(b.signIns.next(for: "Safari", seconds: 0).focus, [], "only the browser doing it")
+        let next = b.handle(Request(op: "sign-in-next", signIn: SignInMessage(wait: 0)), peer: chrome, gate: .browserExtension)
+        XCTAssertEqual(next.signIn?.focus, [id])
+        XCTAssertEqual(b.signIns.next(for: "Chrome", seconds: 0).focus, [], "told once")
+
+        XCTAssertEqual(report(.signedIn).signIn?.status, .signedIn)
+        let status = b.handle(Request(op: "sign-in-status", signIn: SignInMessage(id: id, wait: 0)), peer: agent, gate: .commandLineTool)
+        XCTAssertEqual(status.signIn?.status, .signedIn)
+        XCTAssertNil(b.signIns.requestFocus(id), "nothing to bring forward once it's over")
+    }
+
+    func testAWaitForThePersonEndsAfterFiveMinutes() throws {
+        let b = Broker(store: store, approver: RecordingApprover(), logURL: nil)
+        let id = try XCTUnwrap(ask(b, SignInMessage(site: "github.com"))?.id)
+        _ = b.handle(Request(op: "sign-in-next", signIn: SignInMessage(wait: 0)), peer: chrome, gate: .browserExtension)
+        _ = b.handle(Request(op: "sign-in-claim", signIn: SignInMessage(id: id, tab: SignInTab(active: true, form: true, signedIn: false))),
+                     peer: chrome, gate: .browserExtension)
+        _ = b.handle(Request(op: "sign-in-report", signIn: SignInMessage(id: id, status: .needsYou, reason: "captcha")), peer: chrome, gate: .browserExtension)
+        XCTAssertEqual(b.signIns.get(id, now: Date().addingTimeInterval(SignIn.needsYouTimeout - 30))?.state.isWaiting, true)
+        let later = try XCTUnwrap(b.signIns.get(id, now: Date().addingTimeInterval(SignIn.needsYouTimeout + 1)))
+        XCTAssertEqual(later.state.status, .needsYou)
+        XCTAssertEqual(later.state.reason, "timed_out")
+        XCTAssertTrue(later.state.isFinal)
+        let message = BrowserExtensionMessages.answer(["op": "sign-in-report", "id": id, "status": "signed_in"], browserName: "Chrome") {
+            b.handle($0, peer: chrome, gate: .browserExtension)
+        }
+        XCTAssertEqual(message["status"] as? String, "needs_you", "a report after the wait ended changes nothing")
+        XCTAssertEqual(message["waiting"] as? Bool, false)
+    }
+
     func testAPageOffTheSiteEndsTheSignIn() throws {
         let b = Broker(store: store, approver: RecordingApprover(), logURL: nil)
         let id = try XCTUnwrap(ask(b, SignInMessage(site: "github.com"))?.id)

@@ -452,7 +452,7 @@ public final class Broker: @unchecked Sendable {
     /// fill for a sign-in: the one value a step needs, under the sign-in's approval, to the browser doing it.
     func fillForSignIn(_ req: Request, peer: PeerInfo, id: String) throws -> Response {
         // The sign-in names the item; an extension may leave the name out, and one it gives must be that item.
-        guard let p = signIns.get(id), !p.state.status.isFinal, p.decided, req.names == nil || req.names! == [p.item],
+        guard let p = signIns.get(id), !p.state.isFinal, p.decided, req.names == nil || req.names! == [p.item],
               p.state.browser?.lowercased() == peer.webExtensionName?.lowercased() else {
             log("fill", req.names ?? [], "refused (no such sign-in for this browser)", peer, req)
             return Response(ok: false, error: "This sign-in has ended or belongs to another browser.")
@@ -495,20 +495,28 @@ public final class Broker: @unchecked Sendable {
         guard let p = signIns.get(id), p.state.browser?.lowercased() == peer.webExtensionName?.lowercased() else {
             return Response(ok: false, error: "This sign-in has ended or belongs to another browser.")
         }
-        guard !p.state.status.isFinal else { var r = Response(ok: true); r.signIn = p.state; return r }
+        guard !p.state.isFinal else { var r = Response(ok: true); r.signIn = p.state; return r }
         let browser = p.state.browser ?? "the browser"
+        let wasWaiting = p.state.isWaiting
+        // An extension reports what the page shows; only Pistachio's own clock ends a wait (timed_out).
+        let reason = status == .needsYou ? (m.reason == "timed_out" ? "unknown_step" : (m.reason ?? "unknown_step")) : nil
         let updated = signIns.update(id) { q in
             q.state.status = status
             q.state.stage = status == .inProgress ? (m.stage ?? "checking") : nil
-            q.state.reason = status == .needsYou ? (m.reason ?? "unknown_step") : nil
+            q.state.reason = reason
             q.state.detail = status == .siteRejected || status == .blocked ? SignIn.trimmed(m.detail, masking: q.released) : nil
-            q.deadline = min(Date().addingTimeInterval(SignIn.stepTimeout), q.created.addingTimeInterval(SignIn.totalTimeout))
+            if status == .needsYou {
+                // The person has a while to finish the step, once; a later report doesn't move the end.
+                if !wasWaiting { q.deadline = Date().addingTimeInterval(SignIn.needsYouTimeout) }
+            } else {
+                q.deadline = min(Date().addingTimeInterval(SignIn.stepTimeout), q.created.addingTimeInterval(SignIn.totalTimeout))
+            }
             switch status {
             case .signedIn: q.state.next = "Signed in to \(q.host) in \(browser). Carry on there."
             case .alreadySignedIn: q.state.next = "\(q.host) was already signed in in \(browser). Carry on there."
             case .siteRejected: q.state.next = "\(q.host) didn't accept the saved sign-in for \(q.item). Tell the person, who may need to update it in Pistachio. Don't retry."
             case .needsYou where q.state.reason == "submit":
-                q.state.next = "Pistachio filled the sign-in form for \(q.host) in \(browser) without submitting it. Ask the person to submit it, then call pistachio_sign_in_status with this id."
+                q.state.next = "Pistachio filled the sign-in form for \(q.host) in \(browser) without submitting it, and asked the person to submit it. Call pistachio_sign_in_status with this id and a wait; it says signed_in once they do."
             case .needsYou:
                 let what: String
                 switch q.state.reason {
@@ -518,15 +526,18 @@ public final class Broker: @unchecked Sendable {
                 case "consent": what = "a consent screen"
                 default: what = "a step Pistachio doesn't know"
                 }
-                q.state.next = "\(q.host) is asking for \(what) in \(browser). Ask the person to finish it there, then call pistachio_sign_in_status with this id."
+                q.state.next = "\(q.host) is asking for \(what) in \(browser), and Pistachio asked the person to finish it there. Call pistachio_sign_in_status with this id and a wait; it says signed_in once they do, or timed_out after five minutes."
             case .blocked: q.state.next = "Pistachio stopped the sign-in to \(q.host). Don't retry; tell the person."
             case .inProgress: q.state.next = "Still signing in to \(q.host). Call pistachio_sign_in_status with this id."
             default: q.state.next = nil
             }
         }
-        if status.isFinal, let u = updated {
+        if let u = updated, u.state.isFinal {
             if status == .signedIn { signIns.noteSuccess(caller: u.caller, host: u.host) }
             log("sign-in", [u.item], "\(status.rawValue) (\(u.host), sign-in \(id.prefix(8)))", peer, req)
+        } else if let u = updated, u.state.isWaiting, !wasWaiting {
+            log("sign-in", [u.item], "needs you: \(u.state.reason ?? "unknown_step") (\(u.host), sign-in \(id.prefix(8)))", peer, req)
+            signIns.onNeedsYou?(u)
         }
         var r = Response(ok: true)
         r.signIn = updated?.state
@@ -546,12 +557,14 @@ public final class Broker: @unchecked Sendable {
         switch req.op {
         case "sign-in-status":
             guard !peer.isWebExtension, let id = m.id, let p = signIns.get(id) else { return with(nil) }
-            if p.state.status.isFinal { return with(p.state) }
+            if p.state.isFinal { return with(p.state) }
             return with(signIns.wait(id, after: p.revision, seconds: m.wait ?? 0)?.state)
         case "sign-in-next":
             guard peer.isWebExtension, let browser = peer.webExtensionName else { return Response(ok: false, error: "for extensions") }
             var state = SignInState(status: .inProgress)
-            state.pending = signIns.next(for: browser, seconds: m.wait ?? 0)
+            let next = signIns.next(for: browser, seconds: m.wait ?? 0)
+            state.pending = next.offers
+            state.focus = next.focus.isEmpty ? nil : next.focus
             return with(state)
         case "sign-in-claim":
             guard peer.isWebExtension, let browser = peer.webExtensionName, let id = m.id else { return Response(ok: false, error: "for extensions") }

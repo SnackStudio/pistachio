@@ -43,7 +43,7 @@ func printSignIn(_ state: SignInState, json: Bool) {
     if let host = state.host { line += "  \(host)" }
     if let account = state.account { line += "  as \(account)" }
     if let browser = state.browser { line += "  in \(browser)" }
-    if let id = state.id, !state.status.isFinal || state.status == .needsYou { line += "  [sign-in \(id)]" }
+    if let id = state.id, !state.isFinal || state.status == .needsYou { line += "  [sign-in \(id)]" }
     print(line)
     for a in state.accounts ?? [] { print("  \(a.account)  \(a.username)\(a.url.map { "  \($0)" } ?? "")") }
     if let browsers = state.browsers, !browsers.isEmpty { print("  browsers: \(browsers.joined(separator: ", "))") }
@@ -96,9 +96,10 @@ func signInCommand(_ input: [String]) -> Never {
             guard r.ok, let s = r.signIn else { fail(r.error ?? "the app refused the request") }
             state = s
         }
-        // Follow it until it ends or the time is up. Each status request waits in the app for a change.
+        // Follow it until it ends or the time is up, including while it waits for the person to finish a step.
+        // Each status request waits in the app for a change.
         var first = id != nil
-        while state.status == .inProgress, let sid = state.id {
+        while !state.isFinal, let sid = state.id {
             let left = deadline.timeIntervalSinceNow
             if left <= 0 && !first { break }
             first = false

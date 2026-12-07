@@ -13,13 +13,13 @@ public enum SignIn {
         case signedIn = "signed_in", alreadySignedIn = "already_signed_in", inProgress = "in_progress"
         case needsYou = "needs_you", chooseAccount = "choose_account", noAccount = "no_account"
         case siteRejected = "site_rejected", refused, noBrowser = "no_browser", ambiguous, blocked
-
-        public var isFinal: Bool { self != .inProgress }
     }
 
     /// How long the person has to approve, a step has to happen, and the whole sign-in has.
     public static let stepTimeout: TimeInterval = 60
     public static let totalTimeout: TimeInterval = 300
+    /// How long a sign-in waits at a step only the person can do (a code, a passkey, a check) before it ends.
+    public static let needsYouTimeout: TimeInterval = 300
     /// How long the broker waits for every running browser to say which of its tabs match.
     public static let claimWindow: TimeInterval = 1.5
     /// With no browser answering by then, none with the extension is running.
@@ -136,7 +136,8 @@ public struct SignInState: Codable, Sendable, Equatable {
     public var status: SignIn.Status
     /// in_progress: approval, opening, filling, next_step or checking.
     public var stage: String?
-    /// needs_you: code, passkey, captcha, consent or unknown_step.
+    /// needs_you: code, passkey, captcha, consent, submit or unknown_step while it waits for the person; timed_out
+    /// once it stops waiting.
     public var reason: String?
     public var host: String?
     public var account: String?
@@ -157,6 +158,14 @@ public struct SignInState: Codable, Sendable, Equatable {
     public var assigned: Bool?
     /// sign-in-claim: open this address in a new tab first (an allowed host only).
     public var open: String?
+    /// sign-in-next: sign-ins this browser does whose tab the person asked to see (from Pistachio's notification).
+    public var focus: [String]?
+
+    /// Whether the sign-in has ended. At needs_you it hasn't: Pistachio waits for the person to finish the step in the
+    /// browser, and the extension reports signed_in when they do, until needs_you ends with reason timed_out.
+    public var isFinal: Bool { status != .inProgress && !isWaiting }
+    /// needs_you, waiting for the person.
+    public var isWaiting: Bool { status == .needsYou && reason != "timed_out" }
 
     public init(id: String? = nil, status: SignIn.Status, stage: String? = nil, reason: String? = nil, host: String? = nil,
                 account: String? = nil, browser: String? = nil, next: String? = nil) {
@@ -206,6 +215,15 @@ public final class SignInRegistry: @unchecked Sendable {
         public var releases = 0
         /// Changes each time the state changes, so a waiter knows something happened.
         public var revision = 0
+        /// The person asked to see the tab; the browsers already told.
+        public var focus = false
+        public var focusTold: Set<String> = []
+    }
+
+    /// What a browser waiting for sign-ins hears: new sign-ins, and tabs to bring forward.
+    public struct Next: Sendable, Equatable {
+        public var offers: [SignInOffer]
+        public var focus: [String]
     }
 
     private let condition = NSCondition()
@@ -214,6 +232,8 @@ public final class SignInRegistry: @unchecked Sendable {
     private var refusals: [String: (count: Int, last: Date)] = [:]
     /// Called with each new pending sign-in, so the app can wake its Safari extension.
     public var onPending: (@Sendable (SignInOffer) -> Void)?
+    /// Called when a sign-in starts waiting for the person, so the app can tell them (outside the lock).
+    public var onNeedsYou: (@Sendable (Pending) -> Void)?
 
     public init() {}
 
@@ -291,7 +311,7 @@ public final class SignInRegistry: @unchecked Sendable {
     /// Ends sign-ins past their deadline, as refused (no approval or step in time). Called under the lock.
     private func expire(now: Date) {
         // No browser said anything about its tabs in time: none with the extension is running.
-        for (id, p) in pending where !p.decided && p.claims.isEmpty && !p.state.status.isFinal
+        for (id, p) in pending where !p.decided && p.claims.isEmpty && !p.state.isFinal
             && now.timeIntervalSince(p.created) >= SignIn.noAnswer {
             var q = p
             Self.decide(&q)
@@ -300,15 +320,17 @@ public final class SignInRegistry: @unchecked Sendable {
             pending[id] = q
         }
         for (id, p) in pending where p.deadline <= now {
-            if p.state.status.isFinal {
+            if p.state.isFinal {
                 if now.timeIntervalSince(p.deadline) > SignIn.totalTimeout { pending[id] = nil }
                 continue
             }
             var q = p
+            q.state.next = p.state.isWaiting
+                ? "The person didn't finish signing in to \(p.host) within five minutes. Ask them whether they're signed in, and call pistachio_sign_in again if not."
+                : "Nothing happened on \(p.host) for a minute. Check the browser, tell the person what it shows, and call pistachio_sign_in again when it's ready."
             q.state.status = .needsYou
             q.state.stage = nil
-            q.state.reason = "unknown_step"
-            q.state.next = "Nothing happened on \(p.host) for a minute. Check the browser, tell the person what it shows, and call pistachio_sign_in again when it's ready."
+            q.state.reason = "timed_out"
             q.revision += 1
             q.deadline = now
             pending[id] = q
@@ -322,7 +344,7 @@ public final class SignInRegistry: @unchecked Sendable {
         while true {
             expire(now: Date())
             guard let p = pending[id] else { return nil }
-            if p.revision != revision || p.state.status.isFinal || Date() >= until { return p }
+            if p.revision != revision || p.state.isFinal || Date() >= until { return p }
             var next = min(until, p.deadline > Date() ? p.deadline : until)
             let quiet = p.created.addingTimeInterval(SignIn.noAnswer)
             if !p.decided, quiet > Date() { next = min(next, quiet) }
@@ -330,29 +352,49 @@ public final class SignInRegistry: @unchecked Sendable {
         }
     }
 
-    /// The pending sign-ins `browser` hasn't been told of, waiting up to `seconds` for one; marks them told.
-    public func next(for browser: String, seconds: Double) -> [SignInOffer] {
+    /// The pending sign-ins `browser` hasn't been told of, and the tabs it should bring forward, waiting up to
+    /// `seconds` for either; marks them told.
+    public func next(for browser: String, seconds: Double) -> Next {
         let until = Date().addingTimeInterval(min(max(seconds, 0), SignIn.maxWait))
         condition.lock(); defer { condition.unlock() }
         while true {
             expire(now: Date())
             let fresh = pending.values.filter {
-                !$0.state.status.isFinal && !$0.decided && !$0.offered.contains(browser)
+                !$0.state.isFinal && !$0.decided && !$0.offered.contains(browser)
                     && ($0.browser == nil || $0.browser?.lowercased() == browser.lowercased())
             }
-            if !fresh.isEmpty || Date() >= until {
+            let shown = pending.values.filter {
+                $0.focus && $0.state.isWaiting && !$0.focusTold.contains(browser) && $0.state.browser?.lowercased() == browser.lowercased()
+            }
+            if !fresh.isEmpty || !shown.isEmpty || Date() >= until {
                 for p in fresh { pending[p.id]?.offered.insert(browser) }
-                return fresh.sorted { $0.created < $1.created }.map { SignInOffer(id: $0.id, host: $0.host, url: $0.url, submit: $0.submit) }
+                for p in shown { pending[p.id]?.focusTold.insert(browser) }
+                return Next(offers: fresh.sorted { $0.created < $1.created }.map { SignInOffer(id: $0.id, host: $0.host, url: $0.url, submit: $0.submit) },
+                            focus: shown.map(\.id).sorted())
             }
             _ = condition.wait(until: until)
         }
+    }
+
+    /// The person asked to see the tab of a sign-in waiting for them: the browser doing it brings that tab forward
+    /// when it next asks (`next`). Returns the browser, or nil when the sign-in isn't waiting.
+    @discardableResult
+    public func requestFocus(_ id: String, now: Date = Date()) -> String? {
+        condition.lock(); defer { condition.unlock() }
+        expire(now: now)
+        guard var p = pending[id], p.state.isWaiting else { return nil }
+        p.focus = true
+        p.focusTold = []
+        pending[id] = p
+        condition.broadcast()
+        return p.state.browser
     }
 
     /// Records `browser`'s answer and waits for the claim window to close, then says whether it does the sign-in and
     /// whether it opens a tab first. Every browser told of the sign-in gets the same decision.
     public func claim(_ id: String, browser: String, tab: SignInTab?) -> SignInState? {
         condition.lock(); defer { condition.unlock() }
-        guard var p = pending[id], !p.state.status.isFinal else { return pending[id]?.state }
+        guard var p = pending[id], !p.state.isFinal else { return pending[id]?.state }
         p.claims[browser] = .some(tab)
         if p.firstClaim == nil { p.firstClaim = Date() }
         pending[id] = p
@@ -370,7 +412,7 @@ public final class SignInRegistry: @unchecked Sendable {
             condition.broadcast()
         }
         var answer = q.state
-        answer.assigned = q.state.browser == browser && !q.state.status.isFinal
+        answer.assigned = q.state.browser == browser && !q.state.isFinal
         answer.open = answer.assigned == true && q.claims[browser].flatMap({ $0 }) == nil ? q.url : nil
         return answer
     }
