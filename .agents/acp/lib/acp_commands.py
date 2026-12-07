@@ -474,18 +474,28 @@ def workflow_triggers(text: str) -> set[str]:
 def hosted_ci_check(report: "Report", cfg: dict, offline: bool) -> None:
     """S015: workflows that start automatically on GitHub-hosted runners. In a private repository those minutes are
     billed; internal CI and the local gate replace them (acp-gateway#161). Public repositories run standard hosted
-    runners free."""
+    runners free. A release workflow (a push of tags only, or a `release` event) runs once per deliberate release,
+    not on every push, so it is named but not flagged; the push guard governs tag pushes."""
     flows = sorted((root() / ".github" / "workflows").glob("*.y*ml"))
-    automatic = []
+    automatic, releases = [], []
     for path in flows:
         text = path.read_text(encoding="utf-8", errors="replace")
         triggers = workflow_triggers(text) & (AUTOMATIC_TRIGGERS | {"unreadable"})
         runners = re.findall(r"(?m)^\s+runs-on:\s*(.+)$", text)
         hosted = not runners or any("self-hosted" not in r for r in runners)
-        if triggers and hosted:
+        if not (triggers and hosted):
+            continue
+        pushes = [f for event, f in workflow_info(path.name, text)["triggers"] if event == "push"]
+        released = {"release"} | ({"push"} if pushes and all("tags:" in f and "branches" not in f for f in pushes)
+                                  else set())
+        if triggers - released:
             automatic.append(f"{path.name} ({', '.join(sorted(triggers))})")
+        else:
+            releases.append(path.name)
     if not automatic:
-        report.add("S015", "hosted-ci", "OK", "no workflow starts automatically on GitHub-hosted runners")
+        report.add("S015", "hosted-ci", "INFO" if releases else "OK",
+                   f"only release workflows start on GitHub-hosted runners, once per release: {', '.join(releases)}"
+                   if releases else "no workflow starts automatically on GitHub-hosted runners")
         return
     visibility = "" if offline or not cfg.get("owner") else \
         (gh_text("api", f"repos/{cfg.get('owner')}/{cfg.get('name')}", "--jq", ".private") or "").strip()
@@ -684,13 +694,15 @@ def railway_command(checkout: Path, args) -> list[str]:
     return command + (["--environment", args.environment] if args.environment else [])
 
 
-def deploy_vercel(cfg, sha: str, target: str, ref: str, summary: str, wait_minutes: int) -> int:
+def deploy_vercel(cfg, sha: str, target: str, ref: str, summary: str, wait_minutes: int, rebuild: bool = False) -> int:
     """Ask ACP to create the Vercel deployment (POST /internal/deploy). ACP decides it as a metered build and
     creates it from GitHub with its own token; no Vercel CLI or token is used here. Waits while CI runs."""
     body = {"repository": {"owner": cfg["owner"], "name": cfg["name"]}, "sha": sha, "target": target,
             "reason": summary, "agent_id": cfg["agent_id"]}
     if target == "preview":
         body["ref"] = ref
+    if rebuild:
+        body["rebuild"] = True     # build it again although it is deployed (an environment variable changed)
     deadline = time.monotonic() + wait_minutes * 60
     while True:
         try:
@@ -723,8 +735,8 @@ def cmd_deploy(args, cfg) -> int:
     git("fetch", "-q", "origin")
     default = (git("symbolic-ref", "--quiet", "refs/remotes/origin/HEAD").stdout.strip().rsplit("/", 1)[-1]
                or "main")
-    if args.preview and args.provider != "vercel":
-        print("--preview is for vercel only", file=sys.stderr)
+    if (args.preview or args.rebuild) and args.provider != "vercel":
+        print("--preview and --rebuild are for vercel only", file=sys.stderr)
         return 2
     branch = git("branch", "--show-current").stdout.strip() if args.preview else default
     if args.preview and not branch:
@@ -747,7 +759,7 @@ def cmd_deploy(args, cfg) -> int:
             print(f"would: ask ACP to deploy {sha[:12]} of {branch} to Vercel {target} (POST /internal/deploy), "
                   f"waiting up to {args.wait_minutes} minutes for its CI")
             return 0
-        return deploy_vercel(cfg, sha, target, ref, summary, args.wait_minutes)
+        return deploy_vercel(cfg, sha, target, ref, summary, args.wait_minutes, args.rebuild)
     trigger = "railway_up"
     if args.dry_run:
         print(f"would: ask ACP for hosted_build ({trigger}) of {sha[:12]} on {default}, waiting up to "
@@ -2079,6 +2091,9 @@ def register(sub) -> None:
     p.add_argument("rev", nargs="?", help="commit to deploy (default: origin's default branch; HEAD with --preview)")
     p.add_argument("--preview", action="store_true",
                    help="vercel only: a preview of the checked-out branch's pushed HEAD instead of production")
+    p.add_argument("--rebuild", action="store_true",
+                   help="vercel only: build the commit again although it is deployed, after an environment variable "
+                        "changed")
     p.add_argument("--service", help="Railway service (default: the linked one)")
     p.add_argument("--environment", help="Railway environment (default: the linked one)")
     p.add_argument("--summary", help="why, 8 to 512 characters, recorded with the decision")
