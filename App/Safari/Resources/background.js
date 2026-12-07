@@ -26,6 +26,7 @@ browser.runtime.onMessage.addListener(function (message, sender) {
     } catch (e) {}
     return undefined;
   }
+  if (message.op && message.op.indexOf("sign-in") === 0) return signInMessage(message, sender);
   if (["places", "save", "fillable", "fill"].indexOf(message.op) < 0) return undefined;
   // Filling only ever goes to the page itself, never a frame inside it.
   if ((message.op === "fillable" || message.op === "fill") && sender.frameId > 0) return undefined;
@@ -69,3 +70,117 @@ if (menus) {
     }
   });
 }
+
+// ---- Agent sign-in (SnackStudio/pistachio#202)
+// An agent asks Pistachio to sign in to a site; the person approves in the app. This script hears of it (the app
+// wakes it in Safari, a waiting native helper in Chrome and Firefox), says which of its tabs is on the site, and if it
+// is the browser chosen, tells that tab's page script to fill and submit the form. The page script fetches each value
+// from the app for this one sign-in; nothing here holds a value. Only the tab given the sign-in can fill for it.
+var signIns = new Map();   // tab id → { id, submit, steps }
+var MAX_STEPS = 5;
+var polling = false;
+
+function native(message) {
+  return Promise.resolve().then(function () { return browser.runtime.sendNativeMessage(APP, message); })
+    .catch(function () { return { ok: false }; });
+}
+
+function onSite(url, host) {
+  try {
+    var u = new URL(url);
+    return u.protocol === "https:" && (u.hostname === host || u.hostname.slice(-host.length - 1) === "." + host);
+  } catch (e) { return false; }
+}
+
+// The tab to sign in in: the active one in the front window first, then the one used most recently.
+function bestTab(tabs, host) {
+  return tabs.filter(function (t) { return t.id != null && t.url && onSite(t.url, host); }).sort(function (a, b) {
+    return (!!b.active - !!a.active) || ((b.lastAccessed || 0) - (a.lastAccessed || 0));
+  })[0] || null;
+}
+
+function probe(tab) {
+  return Promise.resolve().then(function () {
+    return browser.tabs.sendMessage(tab.id, { op: "sign-in-probe" }, { frameId: 0 });
+  }).catch(function () { return null; }).then(function (seen) {
+    return { active: !!tab.active, form: !!(seen && seen.form), signedIn: !!(seen && seen.signedIn), lastUsed: (tab.lastAccessed || 0) / 1000 };
+  });
+}
+
+function take(offer) {
+  return Promise.resolve(browser.tabs.query({})).catch(function () { return []; }).then(function (tabs) {
+    var tab = bestTab(tabs || [], offer.host);
+    return (tab ? probe(tab) : Promise.resolve(null)).then(function (seen) {
+      return native({ op: "sign-in-claim", id: offer.id, tab: seen }).then(function (answer) {
+        if (!answer || !answer.ok || !answer.assigned) return;
+        if (answer.open) {
+          // No tab on the site: open the sign-in page, which picks the sign-in up when it loads.
+          return Promise.resolve(browser.tabs.create({ url: answer.open, active: true })).then(function (made) {
+            if (made && made.id != null) signIns.set(made.id, { id: offer.id, submit: offer.submit, steps: 0 });
+          });
+        }
+        if (!tab) return;
+        signIns.set(tab.id, { id: offer.id, submit: offer.submit, steps: 1 });
+        return browser.tabs.sendMessage(tab.id, { op: "sign-in-run", id: offer.id, submit: offer.submit }, { frameId: 0 });
+      });
+    });
+  }).catch(function () {});
+}
+
+function takeAll(pending) { (pending || []).forEach(function (offer) { if (offer && offer.id && offer.host) take(offer); }); }
+
+function poll() {
+  if (polling) return;
+  polling = true;
+  native({ op: "sign-in-next", wait: 0 }).then(function (answer) {
+    polling = false;
+    if (answer && answer.ok) takeAll(answer.pending);
+  });
+}
+
+function signInMessage(message, sender) {
+  var tabId = sender.tab.id, mine = signIns.get(tabId);
+  if (sender.frameId > 0) return undefined;
+  if (message.op === "sign-in-poke") { poll(); return undefined; }
+  if (message.op === "sign-in-here") {
+    // A page in a tab with a sign-in under way, after a step loaded it: carry on, up to MAX_STEPS pages.
+    if (!mine) return Promise.resolve(null);
+    mine.steps += 1;
+    if (mine.steps > MAX_STEPS) {
+      signIns.delete(tabId);
+      return native({ op: "sign-in-report", id: mine.id, status: "needs_you", reason: "unknown_step" }).then(function () { return null; });
+    }
+    return Promise.resolve({ id: mine.id, submit: mine.submit, steps: mine.steps });
+  }
+  if (!mine || message.id !== mine.id) return Promise.resolve({ ok: false, error: "This tab isn't signing in." });
+  var origin;
+  try { origin = new URL(sender.tab.url).origin; } catch (e) { return undefined; }
+  if (message.op === "sign-in-fill") {
+    return native({ op: "fill", signIn: mine.id, field: message.field, page: origin });
+  }
+  if (message.op === "sign-in-report") {
+    return native({ op: "sign-in-report", id: mine.id, status: message.status, stage: message.stage, reason: message.reason, detail: message.detail })
+      .then(function (answer) {
+        if (!answer || !answer.ok || answer.status !== "in_progress") signIns.delete(tabId);
+        return answer;
+      });
+  }
+  return undefined;
+}
+
+if (browser.tabs && browser.tabs.onRemoved) browser.tabs.onRemoved.addListener(function (tabId) { signIns.delete(tabId); });
+
+// The wake-up channel: Safari delivers the app's message on this port; in Chrome and Firefox the native helper on it
+// waits for sign-ins and sends them. Reopened when the browser starts the extension again.
+function listen() {
+  if (!browser.runtime.connectNative) return;
+  try {
+    var port = browser.runtime.connectNative(APP);
+    port.onMessage.addListener(function (message) {
+      if (message && message.pending) takeAll(message.pending); else poll();
+    });
+    port.postMessage({ op: "sign-in-listen" });
+  } catch (e) {}
+}
+listen();
+poll();

@@ -147,6 +147,10 @@ Files refer to them as pistachio://ID.
       Replace items: ends grants that cover them, shows where to make each new key (--open opens it), asks for the
       new value (the old one stays in history), then pushes to linked environments with --push. --generate makes
       each new token or password at random instead of asking, for secrets you issue yourself.
+  pst sign-in SITE|URL [--account ID] [--browser safari|chrome|firefox] [--no-submit] [--wait SECONDS] [--json]
+      Sign in to a site in your browser with a login saved in Pistachio, through its browser extension. Asks you
+      first (or uses a sign-in grant). Never prints a value. `pst sign-in --help` lists its exit codes.
+  pst accounts SITE [--json] The logins that could sign in to SITE: IDs, user names and sign-in pages. No values.
   pst grants                 Grants that are in effect.
   pst revoke ID|all
   pst status
@@ -791,7 +795,7 @@ func printGrants(_ grants: [Grant]) {
     guard !grants.isEmpty else { print("No grants in effect."); return }
     for g in grants {
         let limits = g.limits.isEmpty ? "" : ", \(g.limits)"
-        print("\(g.id)  \(Broker.tilde(g.folder))  \(g.names.joined(separator: ", "))  (\(g.whenItEnds())\(limits))")
+        print("\(g.id)  \(Broker.tilde(g.folder))  \(g.shownNames.joined(separator: ", "))  (\(g.whenItEnds())\(limits))")
     }
 }
 
@@ -1522,6 +1526,12 @@ case "forget":
     let ids = expandIDs(args)
     let r = send(Request(op: "forget", names: ids))
     if let m = r.missing, !m.isEmpty { print("No earlier values of \(m.joined(separator: ", ")).") } else { print("forgot the earlier values of \(ids.count) item\(ids.count == 1 ? "" : "s")") }
+
+case "sign-in":
+    signInCommand(args)
+
+case "accounts":
+    accountsCommand(args)
 
 case "grants":
     printGrants(send(Request(op: "grants")).grants ?? [])

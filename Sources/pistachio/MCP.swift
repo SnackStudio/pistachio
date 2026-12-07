@@ -130,6 +130,9 @@ final class MCPServer: @unchecked Sendable {
             case "pistachio_request_grant": return try requestGrant(args)
             case "pistachio_project": return try project(args)
             case "pistachio_export_references": return try exportReferences(args)
+            case "pistachio_sign_in": return try signIn(args)
+            case "pistachio_sign_in_status": return try signInStatus(args)
+            case "pistachio_accounts": return try accounts(args)
             default: return .error(-32602, "unknown tool: \(given)")
             }
         } catch {
@@ -217,6 +220,56 @@ final class MCPServer: @unchecked Sendable {
         let span = g.untilRevoked ? "until your session ends" : "\(GrantStore.span(g.expires.timeIntervalSince(g.created))) or until your session ends"
         let summary = "Granted \(g.names.joined(separator: ", ")) to programs in \(Broker.tilde(g.folder))\(g.repo == nil ? "" : " and its worktrees") \(span) (grant \(g.id))."
         return Self.toolResult(summary, ["grant": Self.json(g)])
+    }
+
+    /// Signs in to a site in the person's browser through `pst sign-in`, run in the agent's folder so a sign-in grant
+    /// for that folder applies. The answer is a status, never a value.
+    private func signIn(_ args: [String: Any]) throws -> Outcome {
+        let site = (args["site"] as? String) ?? ""
+        let url = (args["url"] as? String) ?? ""
+        guard !site.isEmpty || !url.isEmpty else { throw RunError.usage("site or url is required, such as github.com") }
+        var cli = ["sign-in", url.isEmpty ? site : url, "--json", "--wait", String(Int(Self.signInWait(args)))]
+        if let account = args["account"] as? String, !account.isEmpty { cli += ["--account", account] }
+        if let browser = args["browser"] as? String, !browser.isEmpty { cli += ["--browser", browser] }
+        if args["submit"] as? Bool == false { cli.append("--no-submit") }
+        return try signInResult(cli, args)
+    }
+
+    private func signInStatus(_ args: [String: Any]) throws -> Outcome {
+        guard let id = args["id"] as? String, !id.isEmpty else { throw RunError.usage("id is required: the id pistachio_sign_in returned") }
+        return try signInResult(["sign-in", "--id", id, "--json", "--wait", String(Int(Self.signInWait(args)))], args)
+    }
+
+    private func signInResult(_ cli: [String], _ args: [String: Any]) throws -> Outcome {
+        // The approval can take as long as the person does; the tool waits for it, then for wait_seconds.
+        let result = try latchkey(cli, in: try folder(args), timeout: SignIn.totalTimeout + SignIn.maxWait, id: nil)
+        guard let data = result.stdout.text.data(using: .utf8),
+              let state = try? Wire.decoder().decode(SignInState.self, from: data) else { throw Self.failure(result) }
+        var lines = [state.status.rawValue + (state.stage.map { state.status == .inProgress ? " (\($0))" : "" } ?? "")
+                     + (state.reason.map { " (\($0))" } ?? "")]
+        if let host = state.host { lines[0] += ": \(host)" + (state.account.map { " as \($0)" } ?? "") + (state.browser.map { " in \($0)" } ?? "") }
+        for a in state.accounts ?? [] { lines.append("- \(a.account) (\(a.username))") }
+        if let detail = state.detail { lines.append("The site says: \(detail)") }
+        if let next = state.next { lines.append(next) }
+        if let id = state.id, state.status == .inProgress || state.status == .needsYou {
+            lines.append("Follow it with pistachio_sign_in_status {\"id\": \"\(id)\"}.")
+        }
+        let failed: Set<SignIn.Status> = [.refused, .blocked, .siteRejected, .noBrowser]
+        return Self.toolResult(lines.joined(separator: "\n"), Self.json(state) as? [String: Any] ?? [:], isError: failed.contains(state.status))
+    }
+
+    private func accounts(_ args: [String: Any]) throws -> Outcome {
+        guard let site = args["site"] as? String, !site.isEmpty else { throw RunError.usage("site is required, such as github.com") }
+        let message = site.contains("://") ? SignInMessage(url: site) : SignInMessage(site: site)
+        let state = try ask(Request(op: "accounts", signIn: message)).signIn
+        let accounts = state?.accounts ?? []
+        let text = accounts.isEmpty ? "No login in Pistachio can sign in to \(state?.host ?? site). Ask the person to save one; don't ask for the password."
+            : accounts.map { "\($0.account)  \($0.username)\($0.url.map { "  \($0)" } ?? "")" }.joined(separator: "\n")
+        return Self.toolResult(text, ["accounts": Self.json(accounts)])
+    }
+
+    static func signInWait(_ args: [String: Any]) -> Double {
+        min(max((args["wait_seconds"] as? Double) ?? (args["wait_seconds"] as? Int).map(Double.init) ?? SignIn.maxWait, 0), SignIn.maxWait)
     }
 
     /// Which project this folder's checkout is, from its Git remotes, and its environments.
@@ -414,7 +467,9 @@ final class MCPServer: @unchecked Sendable {
     Env files hold pistachio:// references instead of values. To run a command that needs secrets, call \
     pistachio_run; the values reach the command, and its output is masked. Call pistachio_check first to see whether \
     it would start without asking. If the owner refuses or an item is missing, stop and tell them; you may ask once \
-    with pistachio_request_grant. Never try to read values another way.
+    with pistachio_request_grant. Never try to read values another way. When a web page asks you to sign in, call \
+    pistachio_sign_in: Pistachio fills the form in the person's browser after they approve. Never ask the person for a \
+    password and never type one.
     """
 
     // MARK: tool definitions
@@ -440,9 +495,12 @@ final class MCPServer: @unchecked Sendable {
         name.hasPrefix(oldPrefix) ? "pistachio_" + name.dropFirst(oldPrefix.count) : name
     }
 
+    /// Tools added after the rename, which never had a `latchkey_` name.
+    static let withoutOldName: Set<String> = ["pistachio_sign_in", "pistachio_sign_in_status", "pistachio_accounts"]
+
     /// The tools, then each under its old `latchkey_` name, kept for one release so configs and allow-lists that name
     /// them keep working.
-    static let tools: [[String: Any]] = currentTools + currentTools.map { tool in
+    static let tools: [[String: Any]] = currentTools + currentTools.filter { !withoutOldName.contains($0["name"] as! String) }.map { tool in
         var old = tool
         let name = tool["name"] as! String
         old["name"] = oldPrefix + name.dropFirst("pistachio_".count)
@@ -519,6 +577,44 @@ final class MCPServer: @unchecked Sendable {
                 "cwd": cwdProperty,
             ]],
             "annotations": ["readOnlyHint": false, "destructiveHint": true, "openWorldHint": false],
+        ],
+        [
+            "name": "pistachio_sign_in",
+            "title": "Sign in to a website",
+            "description": "When a page in the person's browser (or a browser you drive) asks you to sign in, call this instead of asking for a password. Pistachio asks the person to approve, or uses a sign-in grant, then its browser extension fills and submits the form in that browser with a login saved in Pistachio. You get a status, never a value: signed_in or already_signed_in (carry on); in_progress (call pistachio_sign_in_status with the id); needs_you (tell the person what the page wants, such as a code or passkey, then call pistachio_sign_in_status); choose_account (call again with account); no_account (ask the person to save a login in Pistachio); refused, blocked or site_rejected (stop; don't retry and don't look for the password elsewhere); no_browser (ask the person to open a browser with the Pistachio extension).",
+            "inputSchema": ["type": "object", "properties": [
+                "site": ["type": "string", "description": "The site, such as github.com."],
+                "url": ["type": "string", "description": "Or the sign-in page's https address."],
+                "account": ["type": "string", "description": "The login item to use when several can, from pistachio_accounts."],
+                "browser": ["type": "string", "enum": ["safari", "chrome", "firefox"],
+                            "description": "The browser to sign in in, when several are open on the site."],
+                "submit": ["type": "boolean", "description": "Submit each step's form. Default true."],
+                "wait_seconds": ["type": "number", "minimum": 0, "maximum": SignIn.maxWait,
+                                 "description": "How long to wait for the sign-in to finish after the person approves. Default and at most 45."],
+                "cwd": cwdProperty,
+            ]],
+            "annotations": ["readOnlyHint": false, "destructiveHint": false, "openWorldHint": true],
+        ],
+        [
+            "name": "pistachio_sign_in_status",
+            "title": "Follow a sign-in",
+            "description": "The status of a sign-in pistachio_sign_in started and that was in_progress or needs_you, waiting up to wait_seconds for it to change. The same statuses as pistachio_sign_in.",
+            "inputSchema": ["type": "object", "required": ["id"], "properties": [
+                "id": ["type": "string", "description": "The id pistachio_sign_in returned."],
+                "wait_seconds": ["type": "number", "minimum": 0, "maximum": SignIn.maxWait,
+                                 "description": "How long to wait for a change. Default and at most 45."],
+                "cwd": cwdProperty,
+            ]],
+            "annotations": ["readOnlyHint": true, "openWorldHint": false],
+        ],
+        [
+            "name": "pistachio_accounts",
+            "title": "Accounts for a site",
+            "description": "The logins saved in Pistachio that can sign in to a site: item ID, user name and sign-in page. Never values. Use it to pick account for pistachio_sign_in.",
+            "inputSchema": ["type": "object", "required": ["site"], "properties": [
+                "site": ["type": "string", "description": "The site, such as github.com, or a page's https address."],
+            ]],
+            "annotations": ["readOnlyHint": true, "openWorldHint": false],
         ],
         [
             "name": "pistachio_request_grant",

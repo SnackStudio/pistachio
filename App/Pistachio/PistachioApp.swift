@@ -4,6 +4,7 @@ import PistachioCore
 import PistachioSeal
 #endif
 import LocalAuthentication
+import SafariServices
 import ServiceManagement
 import SwiftUI
 
@@ -646,6 +647,12 @@ final class AppModel {
            let path = Paths.extensionSocket(group: group) {
             try? FileManager.default.createDirectory(atPath: (path as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
             Thread.detachNewThread { try? broker.serve(socketPath: path, gate: .safariExtension) }
+            // An agent's sign-in waiting for a browser wakes Pistachio for Safari, which then asks for it on its socket.
+            // The message carries nothing; Chrome and Firefox hear through their native helper instead.
+            broker.signIns.onPending = { _ in
+                SFSafariApplication.dispatchMessage(withName: "sign-in", toExtensionWithIdentifier: CodeIdentity.safariExtensionIdentifier,
+                                                    userInfo: nil) { _ in }
+            }
         }
         if let group = Bundle.main.object(forInfoDictionaryKey: "LatchkeyAppGroup") as? String,
            let path = Paths.browserSocket(group: group) {
@@ -1076,7 +1083,7 @@ final class AppModel {
         }
     }
 
-    func grants(for name: String) -> [Grant] { grants.filter { $0.names.contains { Grant.entry($0, matches: name) } } }
+    func grants(for name: String) -> [Grant] { grants.filter { $0.shownNames.contains { Grant.entry($0, matches: name) } } }
 
     /// The only sites Latchkey for Safari may fill this item on; an empty list goes back to the default.
     func setFillSites(_ name: String, _ sites: [String]) async -> String? {

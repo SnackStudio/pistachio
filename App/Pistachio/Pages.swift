@@ -885,7 +885,7 @@ struct GrantList: View {
 
     var body: some View {
         let q = search.lowercased()
-        let shown = model.grants.filter { g in q.isEmpty || g.folder.lowercased().contains(q) || g.names.joined().lowercased().contains(q) }
+        let shown = model.grants.filter { g in q.isEmpty || g.folder.lowercased().contains(q) || g.shownNames.joined().lowercased().contains(q) }
         let ending = model.grants.filter { $0.expires.timeIntervalSinceNow < 3600 }.count
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top) {
@@ -897,11 +897,11 @@ struct GrantList: View {
             Table(shown, selection: $model.selectedGrant) {
                 TableColumn("Grant") { g in
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(g.names.count == 1 ? (ItemID(g.names[0])?.name ?? g.names[0]) : "\(g.names.count) items").font(.body.weight(.medium)).lineLimit(1)
-                        if g.names.count == 1, let ref = ItemID(g.names[0]) {
+                        Text(g.shownNames.count == 1 ? (ItemID(g.shownNames[0])?.name ?? g.shownNames[0]) : "\(g.shownNames.count) items").font(.body.weight(.medium)).lineLimit(1)
+                        if g.shownNames.count == 1, let ref = ItemID(g.shownNames[0]) {
                             PlaceChips(project: ref.isShared ? nil : ref.project, environment: ref.isShared ? nil : ref.environment)
                         } else {
-                            Text(g.names.joined(separator: ", ")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                            Text(g.shownNames.joined(separator: ", ")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         }
                     }
                     .padding(.vertical, 3)
@@ -949,11 +949,11 @@ struct GrantDetail: View {
     let grant: Grant
 
     var body: some View {
-        let single = grant.names.count == 1 ? ItemID(grant.names[0]) : nil
+        let single = grant.shownNames.count == 1 ? ItemID(grant.shownNames[0]) : nil
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 DetailHeader(symbol: "checkmark.shield", tint: .teal,
-                             title: single.map(\.name) ?? "\(grant.names.count) items") {
+                             title: single.map(\.name) ?? "\(grant.shownNames.count) items") {
                     if let ref = single { PlaceChips(project: ref.isShared ? nil : ref.project, environment: ref.isShared ? nil : ref.environment) }
                 } trailing: { EmptyView() }
                 Card {
@@ -965,8 +965,8 @@ struct GrantDetail: View {
                         }
                         .foregroundStyle(.secondary)
                     }
-                    CardRow(label: grant.names.count == 1 ? "Item" : "Items") {
-                        Text(grant.names.joined(separator: "\n")).font(.callout.monospaced()).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
+                    CardRow(label: grant.shownNames.count == 1 ? "Item" : "Items") {
+                        Text(grant.shownNames.joined(separator: "\n")).font(.callout.monospaced()).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
                     }
                     CardRow(label: "Limits", last: true) {
                         Text(grant.limits.isEmpty ? "Any command, any number of reads" : grant.limits).foregroundStyle(.secondary).multilineTextAlignment(.trailing)

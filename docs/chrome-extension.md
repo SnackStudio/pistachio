@@ -56,8 +56,10 @@ checks; other Chromium browsers need separately reviewed support.
 
 Both packages use native host `io.snackstud.pistachio`. The signed helper authenticates its browser parent and
 configured extension arguments, then connects to `browser.sock` in the existing App Group container. The app admits
-only helper identity `io.snackstud.pistachio.browser` from its signing team. Its gate allows `status`, `list`, `set`
-and `fill`, and refuses CLI reads, exports, grants and execution. Safari retains its existing handler and endpoint.
+only helper identity `io.snackstud.pistachio.browser` from its signing team. Its gate allows `status`, `list`, `set`,
+`fill` and the agent sign-in steps (`sign-in-next`, `sign-in-claim`, `sign-in-report`), and refuses CLI reads, exports,
+grants and execution. For agent sign-in the extension keeps one native port open: the helper on it waits on
+`browser.sock` for sign-ins and never starts the app ([Signing in to websites](agents.md#signing-in-to-websites)). Safari retains its existing handler and endpoint.
 The shared translator never offers a general broker passthrough.
 
 Unit tests, deterministic package checks, Firefox manifest lint and a signed direct-app build cover the local

@@ -9,6 +9,8 @@ public struct ApprovalRequest: Sendable, Equatable {
         case compare
         /// Compare values found in files with stored values, without releasing them (pst scan).
         case scan
+        /// Sign in to `page` with a login item, filled by a browser extension; nothing goes to the caller (SignIn).
+        case signIn
     }
     public var action: Action
     public var names: [String]
@@ -87,7 +89,7 @@ public struct ApprovalRequest: Sendable, Equatable {
     }
 
     /// Reads from a folder can be turned into a grant from the approval itself.
-    public var canGrant: Bool { offersGrant && action == .read && !folder.isEmpty && folder != "/" && remote == nil && !overSSH }
+    public var canGrant: Bool { offersGrant && (action == .read || action == .signIn) && !folder.isEmpty && folder != "/" && remote == nil && !overSSH }
 }
 
 public enum ApprovalDecision: Sendable, Equatable {

@@ -99,11 +99,23 @@ pst grant ANTHROPIC_API_KEY,OPENAI_API_KEY --command "npm test" --for 2h
 Grants can't cover production items you ask for through MCP, and you shouldn't ask for production in a suggestion
 either unless the person brought it up.
 
+## Signing in to websites
+
+When a page asks you to sign in, never ask the person for a password and never type one. Run `pst sign-in SITE` (or
+call `pistachio_sign_in`): Pistachio asks the person, then its browser extension fills the form in their browser.
+
+- `choose_account` (exit 66): run `pst accounts SITE` and sign in again with `--account ID`, or ask which.
+- `in_progress` or `needs_you` (exit 75): on `needs_you`, tell the person exactly what the page wants (a code, a
+  passkey, a check that they're human, or to submit the form); then follow with `pst sign-in --id ID`.
+- `refused`, `blocked`, `site_rejected` or `no_browser`: stop and tell the person. Don't retry, and don't look for the
+  password another way.
+
 ## MCP
 
 If the `pistachio` MCP server is connected (`pst mcp`, or `lk mcp`), its tools do the same without a shell: `pistachio_check`,
 `pistachio_run` (output masked, last 64 KB), `pistachio_list`, `pistachio_status`, `pistachio_request_grant`,
-`pistachio_project` and `pistachio_export_references` (an env file of references for a fresh checkout). They never
+`pistachio_project`, `pistachio_export_references` (an env file of references for a fresh checkout), and
+`pistachio_sign_in`, `pistachio_sign_in_status` and `pistachio_accounts` for signing in to websites. They never
 return a value.
 
 ## Exit codes
@@ -117,3 +129,6 @@ return a value.
 | 73 | A file couldn't be rewritten | Stop and report |
 | 77 | Refused | Stop; the person denied it or no grant covers it. Show them the `pst grant` line it printed. Don't retry |
 | 127 | The command couldn't start | Fix the command |
+
+`pst sign-in` also exits 75 (still going, or waiting on the person: follow with `--id`) and 1 (the site rejected the
+saved sign-in: stop).

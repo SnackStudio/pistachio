@@ -36,7 +36,7 @@ class BrowserPackageTests(unittest.TestCase):
                     self.assertNotIn("none", manifest["browser_specific_settings"]["gecko"]["data_collection_permissions"]["required"])
                 for name in ("detector.js", "icon-48.png", "icon-96.png", "icon-128.png"):
                     self.assertEqual((output / target / name).read_bytes(), (ROOT / "App/Safari/Resources" / name).read_bytes())
-                for name in ("content.js", "background.js", "popup.js"):
+                for name in ("content.js", "signin.js", "background.js", "popup.js"):
                     self.assertIn((ROOT / "App/Safari/Resources" / name).read_text(), (output / target / name).read_text())
                 with zipfile.ZipFile(output / result["archive"]) as archive:
                     self.assertIn("manifest.json", archive.namelist())

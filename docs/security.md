@@ -99,6 +99,18 @@ command gets which value. This page says what it protects against, how, and wher
   when you press Save, and its toolbar panel gets a short preview, never the value. Password fields are not read. Fields that expect a key are recognized by their labels and attributes only.
   Detection covers the main page DOM, not embedded frames or shadow roots.
   Use Safari’s website permissions to choose which sites the extension may inspect.
+- **Agent sign-in** (`pst sign-in`, `pistachio_sign_in`) is the one fill that doesn't ask at the page: the agent's
+  request asks you (or a sign-in grant for that folder, site and login stands in), and that approval covers one sign-in
+  to one https host with one login, for at most five minutes and six fills. The agent never gets a value or the user
+  name, only statuses, and the site's error text trimmed to 200 characters with the released value masked. The app
+  hands the user name and password only to the browser it chose for the sign-in, only for a page on that host or its
+  subdomains that the login may be filled on (the origin comes from the browser, never the page), and a page off the
+  site ends the sign-in. Extensions learn of a sign-in as its host, address and whether to submit; never which item.
+  Only the tab the background script gave the sign-in can fill for it, and never a frame. Each start, fill and outcome
+  is logged. A sign-in grant is kept apart from read grants: it lets no command read the item. Three refusals in a row
+  for one agent and site pause its sign-ins there for ten minutes, and an agent can start at most five a minute.
+  Pistachio wakes its Safari extension with an empty message (`SFSafariApplication.dispatchMessage`); in Chrome and
+  Firefox the extension's native helper waits on the app's browser socket and never starts the app.
 - **Exporting values** (`pst export --values`) asks every time, naming the file, and nothing stands in for that
   approval. The file is written beside its destination, readable only by you, and renamed into place, so an existing
   file isn't touched until the new one is complete; a symbolic link at the destination is refused. The access log

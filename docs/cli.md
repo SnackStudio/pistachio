@@ -299,12 +299,25 @@ See [Importing](import.md) for how projects and environments are chosen, and how
 | `pst deleted` | Items deleted in the last 30 days, with days left. |
 | `pst forget IDS` | Delete earlier values for good. Asks. |
 
+## Signing in to websites
+
+| Command | |
+|---|---|
+| `pst sign-in SITE\|URL [--account ID] [--browser safari\|chrome\|firefox] [--no-submit] [--wait SECONDS] [--json]` | Sign in to a site in your browser with a login saved in Pistachio, through its browser extension. Asks you first, or uses a sign-in grant. Prints the status, never a value, and follows the sign-in for `--wait` seconds (default 45). |
+| `pst sign-in --id ID [--wait SECONDS] [--json]` | Follow a sign-in that's still going or waiting on you. |
+| `pst accounts SITE [--json]` | The logins that can sign in to SITE: item IDs, user names and sign-in pages. No values. |
+
+`pst sign-in` exits 0 when signed in (or already), 66 with no login for the site or several to choose from
+(`--account`), 75 while it's still going or needs you, 77 when refused or blocked, 64 when two browsers have the site
+open (`--browser`), 69 when no browser with the extension answered, and 1 when the site rejected the sign-in. See
+[Signing in to websites](agents.md#signing-in-to-websites).
+
 ## Grants
 
 | Command | |
 |---|---|
 | `pst grant IDS [--folder DIR] [--for TIME] [--session] [--command CMD]... [--once]` | Let commands run from DIR (default: here), the folders inside it and that repository's worktrees read these items without asking. TIME is like `30m`, `2h`, `1d`, or `always` for a grant that lasts until revoked; default 1 hour, no maximum. IDS can include `project/*` and `project/environment/*`. Asks once. |
-| `pst grants` | Grants in effect, with time left and any limits. |
+| `pst grants` | Grants in effect, with time left and any limits. A sign-in grant shows as "sign in to SITE as ID". |
 | `pst revoke ID` or `all` | End a grant, or all of them. Doesn't ask. |
 
 Narrow a grant further with any of:
@@ -380,6 +393,8 @@ Use the `PISTACHIO_` variables to configure the tool on this Mac.
 | 73 | A file couldn't be rewritten |
 | 77 | Refused: not agent-safe, not approved, no grant |
 | 127 | The command couldn't start |
+
+`pst sign-in` adds 75 (still going, or waiting on you) and 1 (the site rejected the sign-in).
 
 On 66 and 77, Pistachio prints the item IDs and what to do, including the `pst grant` command that would allow
 the refused items.

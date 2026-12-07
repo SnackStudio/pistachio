@@ -17,6 +17,19 @@
   here, after anything already in them, and keeps the original beside it as `.before-pistachio`. A file that is a link
   is changed where it points. Turning it off, or Remove Pistachio's Files, takes the block out again.
 
+### Agents sign in to websites
+
+- When a page asks an agent to sign in, it can ask Pistachio instead of asking you for a password:
+  `pst sign-in github.com`, or the MCP tool `pistachio_sign_in`. You approve once (Sign In Once, or Allow from Folder
+  for a sign-in grant), and Pistachio's extension in Safari, Chrome or Firefox fills the form and submits it in your
+  browser, in the tab already on the site or a new one at the login's sign-in page. The agent gets a status, never a
+  value: signed in, already signed in, a step for you (a code, a check that you're human), the site's own error, or
+  refused. `pst accounts SITE` and `pistachio_accounts` list the logins for a site; `pistachio_sign_in_status` and
+  `pst sign-in --id` follow a sign-in. The default instructions for agents and the skill say to use it.
+- Sign-in grants show in `pst grants` and on the Grants page as "sign in to SITE as ID"; they let no command read the
+  item.
+- Sites must be https with a host name, so local development servers aren't covered yet.
+
 ### Claude Code plugin
 
 - The plugin and its marketplace are now `pistachio`: `/plugin marketplace add SnackStudio/pistachio`, then
