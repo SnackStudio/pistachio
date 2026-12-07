@@ -4,6 +4,7 @@ import PistachioCore
 import PistachioSeal
 #endif
 import LocalAuthentication
+import SafariServices
 import ServiceManagement
 import SwiftUI
 
@@ -362,6 +363,8 @@ final class AppModel {
     @ObservationIgnored var openMainWindow: () -> Void = { NSApp.activate() }
     let store: KeychainStore
     let broker: Broker
+    /// Tells the person when an agent's sign-in waits on them.
+    @ObservationIgnored private var signInNotifier: SignInNotifier?
     /// Looks again while a window is open, for changes made on your other Macs.
     @ObservationIgnored private var syncTimer: Timer?
     var items: [SecretInfo] = []
@@ -615,6 +618,9 @@ final class AppModel {
         watchForLock()
         ApprovalWindow.shared.items = { [weak self] in self?.items ?? [] }
         broker.onChange = { [weak self] in Task { @MainActor in self?.refresh() } }
+        let notifier = SignInNotifier(signIns: broker.signIns)
+        signInNotifier = notifier
+        broker.signIns.onNeedsYou = { notifier.notify($0) }
         // Changes made on your other Macs arrive through iCloud Keychain without any notice to the app, so look again
         // whenever Latchkey comes to the front, and every 30 seconds while one of its windows is open.
         NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
@@ -646,6 +652,12 @@ final class AppModel {
            let path = Paths.extensionSocket(group: group) {
             try? FileManager.default.createDirectory(atPath: (path as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
             Thread.detachNewThread { try? broker.serve(socketPath: path, gate: .safariExtension) }
+            // An agent's sign-in waiting for a browser wakes Pistachio for Safari, which then asks for it on its socket.
+            // The message carries nothing; Chrome and Firefox hear through their native helper instead.
+            broker.signIns.onPending = { _ in
+                SFSafariApplication.dispatchMessage(withName: "sign-in", toExtensionWithIdentifier: CodeIdentity.safariExtensionIdentifier,
+                                                    userInfo: nil) { _ in }
+            }
         }
         if let group = Bundle.main.object(forInfoDictionaryKey: "LatchkeyAppGroup") as? String,
            let path = Paths.browserSocket(group: group) {
@@ -1076,7 +1088,7 @@ final class AppModel {
         }
     }
 
-    func grants(for name: String) -> [Grant] { grants.filter { $0.names.contains { Grant.entry($0, matches: name) } } }
+    func grants(for name: String) -> [Grant] { grants.filter { $0.shownNames.contains { Grant.entry($0, matches: name) } } }
 
     /// The only sites Latchkey for Safari may fill this item on; an empty list goes back to the default.
     func setFillSites(_ name: String, _ sites: [String]) async -> String? {

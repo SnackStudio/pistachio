@@ -200,6 +200,8 @@ public struct Request: Codable, Sendable {
     public var clearAfter: Int?      // export to the clipboard: seconds until it clears, one of AppPreferences.clipboardChoices
     public var origins: [String]?    // project-link, project-unlink: normalized remote URLs
     public var into: String?         // combine: the shared item the duplicates become
+    public var signIn: SignInMessage? // sign-in, sign-in-status, accounts, sign-in-next, sign-in-claim, sign-in-report;
+                                     // fill: the pending sign-in it's for and the field it fills
 
     public init(op: String, names: [String]? = nil, value: String? = nil, kind: ItemKind? = nil,
                 agentSafe: Bool? = nil, note: String? = nil,
@@ -210,8 +212,9 @@ public struct Request: Codable, Sendable {
                 uses: Int? = nil, intended: [String]? = nil, remote: RemoteClaim? = nil, page: String? = nil,
                 fillSites: [String]? = nil, environments: [EnvironmentRecord]? = nil, unset: [String]? = nil,
                 confirm: [String]? = nil, destination: String? = nil, clipboard: Bool? = nil, clearAfter: Int? = nil, origins: [String]? = nil, logLimit: Int? = nil, into: String? = nil,
-                username: String? = nil, url: String? = nil) {
+                username: String? = nil, url: String? = nil, signIn: SignInMessage? = nil) {
         self.into = into
+        self.signIn = signIn
         self.username = username
         self.url = url
         self.logLimit = logLimit
@@ -298,6 +301,8 @@ public struct Response: Codable, Sendable {
     public var environments: [EnvironmentRecord]?
     public var projects: [ProjectRecord]?
     public var logEntries: [Broker.LogEntry]?
+    /// sign-in and the other sign-in ops: what's happening, never a value (SignIn).
+    public var signIn: SignInState?
     /// duplicates: groups of item IDs holding the same value. Never the values.
     public var groups: [[String]]?
     /// duplicates: the IDs in `groups` whose values look like identifiers (IDs, hosts, public addresses), not secrets.

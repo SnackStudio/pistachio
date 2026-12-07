@@ -38,12 +38,25 @@
       sendMessage: (...args) => call(api.runtime, "sendMessage", args),
       sendNativeMessage: (_host, message) => call(api.runtime, "sendNativeMessage", [
         config.host, { version: 1, message }
-      ]).catch(() => ({ ok: false, error: failure }))
+      ]).catch(() => ({ ok: false, error: failure })),
+      // A long-lived port to the native helper, which waits for agents' sign-ins and sends them on it.
+      connectNative: () => {
+        const port = api.runtime.connectNative(config.host);
+        return {
+          onMessage: port.onMessage,
+          onDisconnect: port.onDisconnect,
+          postMessage: message => port.postMessage({ version: 1, message })
+        };
+      }
     },
     tabs: {
       query: (...args) => call(api.tabs, "query", args),
-      sendMessage: (...args) => call(api.tabs, "sendMessage", args)
+      sendMessage: (...args) => call(api.tabs, "sendMessage", args),
+      create: options => call(api.tabs, "create", [options]),
+      update: (...args) => call(api.tabs, "update", args),
+      onRemoved: api.tabs.onRemoved
     },
+    windows: api.windows && { update: (...args) => call(api.windows, "update", args) },
     scripting: api.scripting && { executeScript: options => call(api.scripting, "executeScript", [options]) },
     action: api.action,
     menus: menus && {

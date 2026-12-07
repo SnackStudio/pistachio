@@ -93,8 +93,15 @@ claude mcp add pistachio -- ~/.local/bin/pistachio mcp
 
 - Tools: pistachio_status, pistachio_list (IDs, never values), pistachio_check, pistachio_run (runs a command with
   references filled in; output masked, last 64 KB of each stream; stops after 10 minutes by default, at most 60;
-  `proxy`, `proxy_models` and `proxy_requests` work as on the command line), pistachio_request_grant, pistachio_project
-  and pistachio_export_references. There is no tool that reads a value, exports values, changes items or pushes.
+  `proxy`, `proxy_models` and `proxy_requests` work as on the command line), pistachio_request_grant, pistachio_project,
+  pistachio_export_references, and pistachio_sign_in, pistachio_sign_in_status and pistachio_accounts for signing in
+  to websites. There is no tool that reads a value, exports values, changes items or pushes.
+- Signing in: when a web page asks you to sign in, run `pistachio sign-in SITE` (or call pistachio_sign_in); never ask
+  for a password or type one. The person approves, and Pistachio's browser extension fills the form in their browser.
+  You get a status: signed_in or already_signed_in; needs_you (Pistachio has notified the person; tell them what the
+  page wants and follow with `pistachio sign-in --id ID --wait 60`, which says signed_in when they finish or
+  timed_out after five minutes); choose_account (`pistachio accounts SITE`, then `--account`); refused, blocked,
+  site_rejected or no_browser (stop). It exits 0, 66, 75, 77, 64, 69 or 1; https sites only.
 - Another MCP server started as a command can get its keys through Pistachio: wrap its command and keep references in
   its environment.
 

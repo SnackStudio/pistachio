@@ -653,6 +653,9 @@ pistachio_runRuns command (an argument array) in cwd with references filled in. 
 pistachio_request_grantAsks you for a grant on ids in the agent’s folder for durationAlways
 pistachio_projectWhich project the folder’s checkout is, from its Git remotes, and its environmentsNo
 pistachio_export_referencesWrites an environment’s env file of references and plain settings, never values, inside its cwd onlyNo
+pistachio_sign_inSigns in to site in your browser with a login saved in Pistachio, through its browser extension. Returns a status, never a valueYes, unless a sign-in grant covers it
+pistachio_sign_in_statusFollows a sign-in by id that’s still going or waiting on youNo
+pistachio_accountsThe logins that can sign in to site: item ID, user name and sign-in page. Never valuesNo
 - Output is always masked, and only the last 64 KB of each stream is returned, with a flag when it was cut. Standard input is empty.
 - Commands stop after timeout_seconds: 600 by default, at most 3600. Use it for tests, builds and scripts; run dev servers in a shell with pistachio run. A cancelled request stops its command.
 - Grants an agent asks for cover only the folder it runs in (and that repository’s worktrees), last for the time it asked for (which you see and approve), end when the agent quits, and can’t include production environments or a whole project. Grant those yourself with pistachio grant.

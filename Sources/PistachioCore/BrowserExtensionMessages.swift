@@ -42,6 +42,55 @@ public enum BrowserExtensionMessages {
                     "items": items.map { ["id": $0.name, "service": $0.service ?? "", "kind": $0.kind.rawValue,
                                           "username": $0.kind == .login ? $0.username ?? "" : ""] }]
 
+        case "fill" where message["signIn"] is String:
+            // A step of an agent's sign-in: the value for one field, under the approval the person already gave.
+            guard let id = message["signIn"] as? String, let field = message["field"] as? String, ["username", "password"].contains(field) else {
+                return ["ok": false, "error": "Not filled."]
+            }
+            var request = Request(op: "fill", page: page)
+            request.signIn = SignInMessage(id: id, field: field)
+            guard let r = send(request) else { return unreachable() }
+            guard r.ok, let value = r.values?.values.first else { return ["ok": false, "error": r.error ?? "Not filled."] }
+            return ["ok": true, "value": value]
+
+        case "sign-in-listen":
+            // Safari's wake-up port: the app sends on it itself (SFSafariApplication.dispatchMessage).
+            return ["ok": true]
+
+        case "sign-in-next":
+            // The agents' sign-ins waiting for a browser: where, and whether to submit. No item, user name or value.
+            var request = Request(op: "sign-in-next")
+            request.signIn = SignInMessage(wait: min(max(message["wait"] as? Double ?? 0, 0), SignIn.maxWait))
+            guard let r = send(request), r.ok else { return unreachable() }
+            let pending = (r.signIn?.pending ?? []).map { ["id": $0.id, "host": $0.host, "url": $0.url, "submit": $0.submit] as [String: Any] }
+            return ["ok": true, "pending": pending, "focus": r.signIn?.focus ?? []]
+
+        case "sign-in-claim":
+            guard let id = message["id"] as? String else { return ["ok": false, "error": "Unknown sign-in."] }
+            var tab: SignInTab?
+            if let t = message["tab"] as? [String: Any] {
+                tab = SignInTab(active: t["active"] as? Bool ?? false, form: t["form"] as? Bool ?? false,
+                                signedIn: t["signedIn"] as? Bool ?? false, lastUsed: t["lastUsed"] as? Double)
+            }
+            var request = Request(op: "sign-in-claim")
+            request.signIn = SignInMessage(id: id, tab: tab)
+            guard let r = send(request) else { return unreachable() }
+            guard r.ok, let state = r.signIn else { return ["ok": false, "error": r.error ?? "Unknown sign-in."] }
+            var answer: [String: Any] = ["ok": true, "status": state.status.rawValue, "assigned": state.assigned ?? false]
+            if let open = state.open { answer["open"] = open }
+            return answer
+
+        case "sign-in-report":
+            guard let id = message["id"] as? String, let status = SignIn.Status(rawValue: message["status"] as? String ?? "") else {
+                return ["ok": false, "error": "Unknown sign-in."]
+            }
+            var request = Request(op: "sign-in-report")
+            request.signIn = SignInMessage(id: id, status: status, stage: message["stage"] as? String,
+                                           reason: message["reason"] as? String, detail: message["detail"] as? String)
+            guard let r = send(request) else { return unreachable() }
+            guard r.ok, let state = r.signIn else { return ["ok": false, "error": r.error ?? "Unknown sign-in."] }
+            return ["ok": true, "status": state.status.rawValue, "waiting": state.isWaiting]
+
         case "fill":
             guard let id = message["id"] as? String, Wire.isValidName(id) else { return ["ok": false, "error": "Choose an item to fill."] }
             guard let r = send(Request(op: "fill", names: [id], page: page)) else { return unreachable() }

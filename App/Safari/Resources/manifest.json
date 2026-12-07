@@ -23,7 +23,8 @@
       ],
       "js": [
         "detector.js",
-        "content.js"
+        "content.js",
+        "signin.js"
       ],
       "run_at": "document_idle"
     }

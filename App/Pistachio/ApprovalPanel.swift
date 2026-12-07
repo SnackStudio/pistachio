@@ -245,6 +245,7 @@ struct ApprovalView: View {
         case .push: return "push \(items("value"))"
         case .compare: return "compare \(items()) to find duplicates"
         case .scan: return "compare values found in files with \(items())"
+        case .signIn: return "sign in to \(request.page.flatMap { URL(string: $0)?.host } ?? "a site") as \(items())"
         }
     }
 
@@ -562,7 +563,8 @@ struct ApprovalView: View {
         switch request.action {
         case .push: return "Push"
         case .compare, .scan: return "Compare"
-        case .read where choice.grant: return "Allow from Folder"
+        case .read where choice.grant, .signIn where choice.grant: return "Allow from Folder"
+        case .signIn: return "Sign In Once"
         case .read: return "Allow Once"
         default: return "Allow"
         }

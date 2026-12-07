@@ -34,6 +34,12 @@ func answer() -> [String: Any] {
         }
         let message = try BrowserNativeFrame.message(from: BrowserNativeFrame.read(from: .standardInput))
         let path = container.appendingPathComponent("browser.sock").path
+        let op = message["op"] as? String ?? ""
+        if op == "sign-in-listen" { listen(path: path) }
+        // Waiting for agents' sign-ins never starts the app: there are none while it isn't running.
+        if op.hasPrefix("sign-in"), NSRunningApplication.runningApplications(withBundleIdentifier: CodeIdentity.appIdentifier).isEmpty {
+            return op == "sign-in-next" ? ["ok": true, "pending": [Any]()] : ["ok": false, "error": "Open Pistachio and try again."]
+        }
         if NSRunningApplication.runningApplications(withBundleIdentifier: CodeIdentity.appIdentifier).isEmpty {
             guard let app = try? BrokerEndpoint.copyToStart(verified: verified) else {
                 return ["ok": false, "error": "Several copies of Pistachio are installed. Open the one you use and try again."]
@@ -57,6 +63,30 @@ func answer() -> [String: Any] {
         return ["ok": false, "error": "Open Pistachio and try again."]
     } catch {
         return ["ok": false, "error": "Browser connection refused: invalid setup, request or protocol version."]
+    }
+}
+
+/// The extension's long-lived port: waits in the app for agents' sign-ins this browser can take and sends each batch
+/// on the port. Never starts the app; while it isn't running, checks again every few seconds. Ends when the browser
+/// closes the port (standard input reaches its end).
+func listen(path: String) -> Never {
+    Thread.detachNewThread {
+        _ = try? FileHandle.standardInput.readToEnd()
+        exit(0)
+    }
+    while true {
+        var request = Request(op: "sign-in-next")
+        request.signIn = SignInMessage(wait: SignIn.maxWait)
+        guard FileManager.default.fileExists(atPath: path),
+              let r = try? BrokerClient.send(request, socketPath: path), r.ok else {
+            sleep(5)
+            continue
+        }
+        let pending = (r.signIn?.pending ?? []).map { ["id": $0.id, "host": $0.host, "url": $0.url, "submit": $0.submit] as [String: Any] }
+        let focus = r.signIn?.focus ?? []
+        if !pending.isEmpty || !focus.isEmpty {
+            do { try BrowserNativeFrame.write(["ok": true, "pending": pending, "focus": focus], to: .standardOutput) } catch { exit(0) }
+        }
     }
 }
 
