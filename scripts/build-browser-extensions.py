@@ -9,7 +9,7 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ("detector.js", "content.js", "background.js", "popup.js", "popup.html", "icon-48.png", "icon-96.png", "icon-128.png")
+FILES = ("detector.js", "content.js", "signin.js", "background.js", "popup.js", "popup.html", "icon-48.png", "icon-96.png", "icon-128.png")
 HOST = "io.snackstud.pistachio"
 FIREFOX_ID = "pistachio@snackstud.io"
 
@@ -20,7 +20,7 @@ def package(target, output):
     manifest["name"] = "Pistachio for " + target.title()
     manifest["permissions"].append("scripting")
     manifest["host_permissions"] = ["<all_urls>"]
-    manifest["content_scripts"][0]["js"] = ["browser-config.js", "browser-api.js", "detector.js", "content.js"]
+    manifest["content_scripts"][0]["js"] = ["browser-config.js", "browser-api.js", "detector.js", "content.js", "signin.js"]
     if target == "chrome":
         manifest["minimum_chrome_version"] = "120"
         manifest["background"] = {"service_worker": "background-worker.js"}
@@ -34,7 +34,7 @@ def package(target, output):
         stage = Path(temp)
         for name in FILES:
             shutil.copy2(source / name, stage / name)
-        for name in ("background.js", "popup.js", "content.js"):
+        for name in ("background.js", "popup.js", "content.js", "signin.js"):
             body = (stage / name).read_text()
             (stage / name).write_text("(function (browser) {\n" + body + "\n})(globalThis.PistachioBrowserAPI);\n")
         shutil.copy2(ROOT / "App/Browser/browser-api.js", stage / "browser-api.js")

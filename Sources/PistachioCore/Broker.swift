@@ -20,6 +20,8 @@ public final class Broker: @unchecked Sendable {
     /// Environment and project records: which variables each environment has, and which remotes each project's
     /// checkouts use.
     public let records: EnvironmentStore
+    /// Agent sign-ins waiting on a browser (SignIn). In memory only.
+    public let signIns = SignInRegistry()
     let runner: RemoteRunner
     /// Talks to the services' HTTPS APIs for links that name a token item.
     let native: NativeRemote
@@ -110,6 +112,7 @@ public final class Broker: @unchecked Sendable {
     /// from the start and uses the answer only if it asks the same question (`covers`) about items whose values haven't
     /// changed since it was shown. Otherwise it asks again, three times at most.
     public func handle(_ req: Request, peer: PeerInfo) -> Response {
+        if let waited = signInWaiting(req, peer: peer) { return waited }
         for _ in 0..<3 {
             serial.lock()
             firstPass = FirstPass()
@@ -163,7 +166,12 @@ public final class Broker: @unchecked Sendable {
                 return Response(ok: true, logEntries: logURL.map { Self.readLog(limit: limit, from: $0) } ?? [])
             case "get": return try get(req, peer: peer)
             case "set": return try set(req, peer: peer)
-            case "fill": return try fill(req, peer: peer)
+            case "fill":
+                if let id = req.signIn?.id, peer.isWebExtension { return try fillForSignIn(req, peer: peer, id: id) }
+                return try fill(req, peer: peer)
+            case "sign-in": return try signIn(req, peer: peer)
+            case "accounts": return try accounts(req, peer: peer)
+            case "sign-in-report": return signInReport(req, peer: peer)
             case "rm": return try remove(req, peer: peer)
             case "import": return try importItems(req, peer: peer)
             case "grants": return Response(ok: true, grants: grants.all())
@@ -333,6 +341,224 @@ public final class Broker: @unchecked Sendable {
         let values = try store.values([name])
         log("fill", [name], "approved (into a field on \(host))", peer, req)
         return Response(ok: true, values: values)
+    }
+
+    // MARK: agent sign-in (SignIn, #202)
+
+    /// sign-in: an agent asks to sign in to a site. Finds the login item, asks (or finds a sign-in grant), then hands
+    /// the sign-in to the browser extensions. The answer is a status, never a value.
+    func signIn(_ req: Request, peer: PeerInfo) throws -> Response {
+        guard !peer.isWebExtension else { return Response(ok: false, error: "sign-in is for agents and commands, not extensions") }
+        let m = req.signIn ?? SignInMessage()
+        guard let host = SignIn.host(site: m.site, url: m.url) else {
+            return Response(ok: false, error: "give the site to sign in to, such as github.com, or its sign-in page's address")
+        }
+        func answer(_ status: SignIn.Status, account: String? = nil, next: String) -> Response {
+            var r = Response(ok: true)
+            r.signIn = SignInState(status: status, host: host, account: account, next: next)
+            return r
+        }
+        let origin = "https://" + host
+        guard Services.fillHost(origin) != nil else {
+            return answer(.blocked, next: "Pistachio signs in only to https sites with a host name. Don't retry.")
+        }
+        let logins = try store.list().filter { $0.kind == .login && Services.mayFill(origin: origin, item: $0) }
+        let item: SecretInfo
+        if let wanted = m.account {
+            guard let info = try store.info(wanted) else {
+                return answer(.noAccount, account: wanted, next: "There's no item named \(wanted). Call pistachio_accounts with site \(host) to see the ones you can use.")
+            }
+            guard info.kind == .login, Services.mayFill(origin: origin, item: info) else {
+                return answer(.blocked, account: wanted, next: "\(wanted) can't be used to sign in to \(host). Don't retry; call pistachio_accounts with site \(host) to see the ones you can use.")
+            }
+            item = info
+        } else if logins.isEmpty {
+            return answer(.noAccount, next: "Pistachio has no sign-in for \(host). Ask the person to save one in Pistachio (a login item for \(host)), then call pistachio_sign_in again. Don't ask for the password yourself.")
+        } else if logins.count > 1 {
+            var r = answer(.chooseAccount, next: "Several accounts can sign in to \(host). Call pistachio_sign_in again with account set to one of these, or ask the person which.")
+            r.signIn?.accounts = logins.map { SignInAccount(account: $0.name, username: $0.username ?? "", url: $0.url) }.sorted { $0.account < $1.account }
+            return r
+        } else {
+            item = logins[0]
+        }
+        guard let username = item.username, !username.isEmpty else {
+            return answer(.noAccount, account: item.name, next: "\(item.name) has no user name. Ask the person to add one in Pistachio, then call pistachio_sign_in again.")
+        }
+        _ = username
+        let caller = Self.who(peer) + " in " + peer.cwd
+        if let why = signIns.limited(caller: caller, host: host) {
+            log("sign-in", [item.name], "refused (\(why))", peer, req)
+            return answer(.blocked, account: item.name, next: "Pistachio paused sign-ins: \(why). Don't retry now.")
+        }
+        let url = SignIn.openURL(item: item, host: host)
+        let submit = m.submit ?? true
+
+        if !peer.isSSHForward, let g = grants.coveringSignIn(item.name, host: host, cwd: peer.cwd, ancestors: peer.ancestors) {
+            grants.used([g.id])
+            return startSignIn(item: item.name, host: host, url: url, submit: submit, browser: m.browser, peer: peer, req: req,
+                               how: "allowed (grant \(g.id))")
+        }
+        var question = approvalRequest(.signIn, [item.name], peer, req,
+                                       "sign in to \(host) as \(item.name), asked by \(Self.describe(peer, req))")
+        question.page = origin
+        question.offersGrant = true
+        question.caller = ""   // never grouped with other requests
+        switch try decide(question) {
+        case .deny:
+            signIns.noteRefusal(caller: caller, host: host)
+            log("sign-in", [item.name], "denied (\(host))", peer, req)
+            return answer(.refused, account: item.name, next: "The person refused signing in to \(host). Stop, and don't retry or look for the password elsewhere.")
+        case .once:
+            return startSignIn(item: item.name, host: host, url: url, submit: submit, browser: m.browser, peer: peer, req: req, how: "approved")
+        case .grant(let choice):
+            var how = "approved"
+            if !(peer.cwd.isEmpty || Grant.normalize(peer.cwd) == "/" || peer.isSSHForward) {
+                let session = choice.untilAgentQuits ? peer.sessionProcess.map { GrantSession(process: $0.stamp, name: $0.name) } : nil
+                let g = grants.add(names: [], folder: peer.cwd, duration: choice.duration, createdBy: Self.who(peer),
+                                   session: session, signIn: [item.name], hosts: [host])
+                how = "approved (grant \(g.id) \(GrantStore.span(choice.duration)), \(g.limits))"
+            }
+            return startSignIn(item: item.name, host: host, url: url, submit: submit, browser: m.browser, peer: peer, req: req, how: how)
+        }
+    }
+
+    private func startSignIn(item: String, host: String, url: String, submit: Bool, browser: String?, peer: PeerInfo,
+                             req: Request, how: String) -> Response {
+        let caller = Self.who(peer) + " in " + peer.cwd
+        signIns.noteStart(caller: caller)
+        let p = signIns.start(item: item, host: host, url: url, submit: submit, browser: browser,
+                              asker: Self.describe(peer, req), caller: caller, account: item)
+        log("sign-in", [item], "\(how) (\(host), sign-in \(p.id.prefix(8)))", peer, req)
+        var r = Response(ok: true)
+        r.signIn = p.state
+        return r
+    }
+
+    /// accounts: the login items an agent could sign in to a site with. Names, user names and sign-in pages only.
+    func accounts(_ req: Request, peer: PeerInfo) throws -> Response {
+        guard !peer.isWebExtension else { return Response(ok: false, error: "accounts isn't available to extensions") }
+        guard let host = SignIn.host(site: req.signIn?.site, url: req.signIn?.url) else {
+            return Response(ok: false, error: "give the site, such as github.com")
+        }
+        let origin = "https://" + host
+        let logins = try store.list().filter { $0.kind == .login && Services.mayFill(origin: origin, item: $0) }
+        var r = Response(ok: true)
+        var state = SignInState(status: logins.isEmpty ? .noAccount : .chooseAccount, host: host)
+        state.accounts = logins.map { SignInAccount(account: $0.name, username: $0.username ?? "", url: $0.url) }.sorted { $0.account < $1.account }
+        r.signIn = state
+        return r
+    }
+
+    /// fill for a sign-in: the one value a step needs, under the sign-in's approval, to the browser doing it.
+    func fillForSignIn(_ req: Request, peer: PeerInfo, id: String) throws -> Response {
+        // The sign-in names the item; an extension may leave the name out, and one it gives must be that item.
+        guard let p = signIns.get(id), !p.state.status.isFinal, p.decided, req.names == nil || req.names! == [p.item],
+              p.state.browser?.lowercased() == peer.webExtensionName?.lowercased() else {
+            log("fill", req.names ?? [], "refused (no such sign-in for this browser)", peer, req)
+            return Response(ok: false, error: "This sign-in has ended or belongs to another browser.")
+        }
+        let name = p.item
+        guard let info = try store.info(name) else { return Response(ok: false, error: "\(name) isn't in Pistachio.", missing: [name]) }
+        guard let page = req.page, let host = Services.fillHost(page), host == p.host || host.hasSuffix("." + p.host),
+              Services.mayFill(origin: page, item: info) else {
+            signIns.update(id) {
+                $0.state.status = .blocked
+                $0.state.stage = nil
+                $0.state.next = "The sign-in page left \(p.host), so Pistachio stopped. Don't retry; tell the person."
+            }
+            log("fill", [name], "refused (sign-in \(id.prefix(8)) left \(p.host) for \(req.page ?? "no page"))", peer, req)
+            return Response(ok: false, error: "\(name) can't be filled on this site.")
+        }
+        guard p.releases < 6 else { return Response(ok: false, error: "This sign-in has used its fills.") }
+        let value: String
+        switch req.signIn?.field {
+        case "username": value = info.username ?? ""
+        case "password": value = try store.values([name])[name] ?? ""
+        default: return Response(ok: false, error: "say which field: username or password")
+        }
+        guard !value.isEmpty else { return Response(ok: false, error: "\(name) has no \(req.signIn?.field ?? "value").") }
+        signIns.update(id) {
+            $0.releases += 1
+            if req.signIn?.field == "password" { $0.released.append(value) }
+            $0.state.stage = "filling"
+            $0.deadline = min(Date().addingTimeInterval(SignIn.stepTimeout), $0.created.addingTimeInterval(SignIn.totalTimeout))
+        }
+        log("fill", [name], "allowed (\(req.signIn?.field ?? "") for sign-in \(id.prefix(8)) on \(host), asked by \(p.asker))", peer, req)
+        return Response(ok: true, values: [name: value])
+    }
+
+    /// sign-in-report: what the browser doing a sign-in saw after a step.
+    func signInReport(_ req: Request, peer: PeerInfo) -> Response {
+        guard peer.isWebExtension, let m = req.signIn, let id = m.id, let status = m.status else {
+            return Response(ok: false, error: "sign-in-report is for the browser doing the sign-in")
+        }
+        guard let p = signIns.get(id), p.state.browser?.lowercased() == peer.webExtensionName?.lowercased() else {
+            return Response(ok: false, error: "This sign-in has ended or belongs to another browser.")
+        }
+        guard !p.state.status.isFinal else { var r = Response(ok: true); r.signIn = p.state; return r }
+        let browser = p.state.browser ?? "the browser"
+        let updated = signIns.update(id) { q in
+            q.state.status = status
+            q.state.stage = status == .inProgress ? (m.stage ?? "checking") : nil
+            q.state.reason = status == .needsYou ? (m.reason ?? "unknown_step") : nil
+            q.state.detail = status == .siteRejected || status == .blocked ? SignIn.trimmed(m.detail, masking: q.released) : nil
+            q.deadline = min(Date().addingTimeInterval(SignIn.stepTimeout), q.created.addingTimeInterval(SignIn.totalTimeout))
+            switch status {
+            case .signedIn: q.state.next = "Signed in to \(q.host) in \(browser). Carry on there."
+            case .alreadySignedIn: q.state.next = "\(q.host) was already signed in in \(browser). Carry on there."
+            case .siteRejected: q.state.next = "\(q.host) didn't accept the saved sign-in for \(q.item). Tell the person, who may need to update it in Pistachio. Don't retry."
+            case .needsYou where q.state.reason == "submit":
+                q.state.next = "Pistachio filled the sign-in form for \(q.host) in \(browser) without submitting it. Ask the person to submit it, then call pistachio_sign_in_status with this id."
+            case .needsYou:
+                let what: String
+                switch q.state.reason {
+                case "code": what = "a one-time code"
+                case "passkey": what = "a passkey"
+                case "captcha": what = "a check that you're human"
+                case "consent": what = "a consent screen"
+                default: what = "a step Pistachio doesn't know"
+                }
+                q.state.next = "\(q.host) is asking for \(what) in \(browser). Ask the person to finish it there, then call pistachio_sign_in_status with this id."
+            case .blocked: q.state.next = "Pistachio stopped the sign-in to \(q.host). Don't retry; tell the person."
+            case .inProgress: q.state.next = "Still signing in to \(q.host). Call pistachio_sign_in_status with this id."
+            default: q.state.next = nil
+            }
+        }
+        if status.isFinal, let u = updated {
+            if status == .signedIn { signIns.noteSuccess(caller: u.caller, host: u.host) }
+            log("sign-in", [u.item], "\(status.rawValue) (\(u.host), sign-in \(id.prefix(8)))", peer, req)
+        }
+        var r = Response(ok: true)
+        r.signIn = updated?.state
+        return r
+    }
+
+    /// The sign-in ops that wait, answered outside the broker's lock: an agent following a sign-in, a browser waiting
+    /// for the next one, and a browser's answer about its tabs. Nil for every other op.
+    func signInWaiting(_ req: Request, peer: PeerInfo) -> Response? {
+        let m = req.signIn ?? SignInMessage()
+        func with(_ state: SignInState?) -> Response {
+            guard let state else { return Response(ok: false, error: "no such sign-in; it may have ended") }
+            var r = Response(ok: true)
+            r.signIn = state
+            return r
+        }
+        switch req.op {
+        case "sign-in-status":
+            guard !peer.isWebExtension, let id = m.id, let p = signIns.get(id) else { return with(nil) }
+            if p.state.status.isFinal { return with(p.state) }
+            return with(signIns.wait(id, after: p.revision, seconds: m.wait ?? 0)?.state)
+        case "sign-in-next":
+            guard peer.isWebExtension, let browser = peer.webExtensionName else { return Response(ok: false, error: "for extensions") }
+            var state = SignInState(status: .inProgress)
+            state.pending = signIns.next(for: browser, seconds: m.wait ?? 0)
+            return with(state)
+        case "sign-in-claim":
+            guard peer.isWebExtension, let browser = peer.webExtensionName, let id = m.id else { return Response(ok: false, error: "for extensions") }
+            return with(signIns.claim(id, browser: browser, tab: m.tab))
+        default:
+            return nil
+        }
     }
 
     /// Deletes one or many items with one approval. If any named item is missing nothing is deleted, so a typo
@@ -1578,10 +1804,12 @@ public final class Broker: @unchecked Sendable {
             "status", "list", "check", "verify-log", "log", "get", "set", "rm", "import", "grants", "grant", "revoke",
             "move", "update", "history", "deleted", "version", "restore", "forget", "links", "link", "unlink", "remote-status", "push",
             "environments", "environment-add", "environment-set", "environment-remove", "export", "projects", "project-link", "project-unlink",
-            "duplicates", "combine", "scan"
+            "duplicates", "combine", "scan", "sign-in", "sign-in-status", "accounts"
         ])
-        public static let browserExtension = Gate(identifier: CodeIdentity.browserHostIdentifier, ops: ["status", "list", "set", "fill"])
-        public static let safariExtension = Gate(identifier: CodeIdentity.safariExtensionIdentifier, ops: ["status", "list", "set", "fill"])
+        public static let browserExtension = Gate(identifier: CodeIdentity.browserHostIdentifier, ops: ["status", "list", "set", "fill",
+            "sign-in-next", "sign-in-claim", "sign-in-report"])
+        public static let safariExtension = Gate(identifier: CodeIdentity.safariExtensionIdentifier, ops: ["status", "list", "set", "fill",
+            "sign-in-next", "sign-in-claim", "sign-in-report"])
     }
 
     /// `handle`, limited to what a gate allows.

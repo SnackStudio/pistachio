@@ -86,8 +86,9 @@ final class RunTests: XCTestCase {
 final class MCPToolNameTests: XCTestCase {
     func testOnlyTheCurrentNamesAreListedAndOldNamesStillResolve() throws {
         let listed = MCPServer.tools.map { $0["name"] as! String }
-        XCTAssertEqual(listed.sorted(), ["pistachio_check", "pistachio_export_references", "pistachio_list", "pistachio_project",
-                                         "pistachio_request_grant", "pistachio_run", "pistachio_status"])
+        XCTAssertEqual(listed.sorted(), ["pistachio_accounts", "pistachio_check", "pistachio_export_references", "pistachio_list",
+                                         "pistachio_project", "pistachio_request_grant", "pistachio_run", "pistachio_sign_in",
+                                         "pistachio_sign_in_status", "pistachio_status"])
         for name in listed {
             XCTAssertEqual(MCPServer.currentName("latchkey_" + name.dropFirst("pistachio_".count)), name)
             XCTAssertEqual(MCPServer.currentName(name), name)

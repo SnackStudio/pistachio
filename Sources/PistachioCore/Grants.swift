@@ -24,6 +24,10 @@ public struct Grant: Codable, Identifiable, Hashable, Sendable {
     public var commands: [[String]]?
     /// How many more requests it covers; nil for no limit.
     public var usesLeft: Int?
+    /// A sign-in grant (SignIn): these login items may be used to sign in to `hosts` without asking. It never releases
+    /// a value to the caller. Its `names` stay empty, so a build that doesn't know sign-in grants matches nothing.
+    public var signIn: [String]?
+    public var hosts: [String]?
 
 
     /// Lasts until revoked: no end date.
@@ -37,7 +41,9 @@ public struct Grant: Codable, Identifiable, Hashable, Sendable {
     }
     public init(id: String = Grant.newID(), names: [String], folder: String, expires: Date,
                 created: Date = Date(), createdBy: String, repo: String? = nil, session: GrantSession? = nil,
-                commands: [[String]]? = nil, usesLeft: Int? = nil) {
+                commands: [[String]]? = nil, usesLeft: Int? = nil, signIn: [String]? = nil, hosts: [String]? = nil) {
+        self.signIn = signIn?.sorted()
+        self.hosts = hosts?.sorted()
         self.id = id
         self.names = names.sorted()
         self.folder = Grant.normalize(folder)
@@ -64,9 +70,27 @@ public struct Grant: Codable, Identifiable, Hashable, Sendable {
         return true
     }
 
+    /// Whether it lets this caller sign in to `host` with `item` now: a sign-in grant for that item and host, the
+    /// folder and time, then any session limit.
+    public func allowsSignIn(_ item: String, host: String, cwd: String, ancestors: [ProcessStamp], now: Date = Date()) -> Bool {
+        guard let signIn, signIn.contains(item), let hosts, hosts.contains(host), expires > now, !cwd.isEmpty else { return false }
+        if let usesLeft, usesLeft <= 0 { return false }
+        let c = Grant.normalize(cwd)
+        guard c == folder || c.hasPrefix(folder == "/" ? "/" : folder + "/") || (repo != nil && Repo.commonDir(for: c) == repo) else { return false }
+        if let session {
+            guard session.process.isRunning, ancestors.contains(session.process) else { return false }
+        }
+        return true
+    }
+
     /// The limits beyond folder and time, as words: "only npm test, until claude quits, 1 use left".
+    /// The items the grant is about, for showing it: what it lets commands read, or the logins it lets agents sign in
+    /// with.
+    public var shownNames: [String] { names.isEmpty ? signIn ?? [] : names }
+
     public var limits: String {
         var parts: [String] = []
+        if let signIn, let hosts { parts.append("sign in to " + hosts.joined(separator: ", ") + " as " + signIn.joined(separator: ", ")) }
         if let commands { parts.append("only " + commands.map { $0.joined(separator: " ") }.joined(separator: " or ")) }
         if let session { parts.append("until \(session.name) quits") }
         if let usesLeft { parts.append("\(usesLeft) use\(usesLeft == 1 ? "" : "s") left") }
@@ -233,6 +257,11 @@ public final class GrantStore: @unchecked Sendable {
         all(now: now).first { $0.allows(name, cwd: cwd, ancestors: ancestors, command: command, now: now) }
     }
 
+    /// The sign-in grant that lets this caller sign in to `host` with `item` right now, if any.
+    public func coveringSignIn(_ item: String, host: String, cwd: String, ancestors: [ProcessStamp] = [], now: Date = Date()) -> Grant? {
+        all(now: now).first { $0.allowsSignIn(item, host: host, cwd: cwd, ancestors: ancestors, now: now) }
+    }
+
     /// Counts one use against each of these grants; a grant with no uses left ends.
     public func used(_ ids: [String]) {
         lock.withLock {
@@ -247,11 +276,12 @@ public final class GrantStore: @unchecked Sendable {
 
     @discardableResult
     public func add(names: [String], folder: String, duration: TimeInterval, createdBy: String, now: Date = Date(),
-                    session: GrantSession? = nil, commands: [[String]]? = nil, uses: Int? = nil) -> Grant {
-        let g = Grant(names: names, folder: folder,
+                    session: GrantSession? = nil, commands: [[String]]? = nil, uses: Int? = nil,
+                    signIn: [String]? = nil, hosts: [String]? = nil) -> Grant {
+        let g = Grant(names: signIn == nil ? names : [], folder: folder,
                       expires: duration >= Self.untilRevoked ? .distantFuture : now.addingTimeInterval(duration),
                       created: now, createdBy: createdBy, repo: Repo.commonDir(for: folder), session: session,
-                      commands: commands, usesLeft: uses)
+                      commands: commands, usesLeft: uses, signIn: signIn, hosts: hosts)
         lock.withLock {
             reload()
             cache.append(g)

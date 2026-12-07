@@ -76,7 +76,32 @@ Without the skill or the setting, put something like this in your agent instruct
 > Secrets are in Pistachio. Env files hold `pistachio://` references, not values. Run anything that needs secrets as
 > `pst run --env-file .env.local -- <command>` or `pst run --env <project>/<environment> -- <command>`.
 > Never run `pst get`, never print the environment, and never read or write values in `.env` files. If
-> `pistachio` exits with 77 (refused) or 66 (missing), stop and ask; don't retry.
+> `pistachio` exits with 77 (refused) or 66 (missing), stop and ask; don't retry. When a web page asks you to sign
+> in, run `pst sign-in <site>`; never ask for a password or type one.
+
+## Signing in to websites
+
+When a page in your browser asks an agent to sign in, the agent calls `pistachio_sign_in` (or runs
+`pst sign-in github.com`) instead of asking you for a password. Pistachio asks you once (**Sign In Once**, or
+**Allow from Folder** for a sign-in grant), then its extension in Safari, Chrome or Firefox fills the form and submits
+it in your browser. The agent gets a status; the value goes only from the app to the extension, into that page.
+
+- **Which login:** the one login whose sites include the page's site. With several, the agent gets `choose_account`
+  and the list (`pistachio_accounts` shows it too), and asks again with `account`.
+- **Which browser and tab:** the browser you name, else the one with a tab on the site (the active tab first, then
+  the one used most recently). With no tab anywhere, Pistachio opens the login's sign-in page in the browser that
+  answered. Two browsers with the site open is `ambiguous`; the agent asks again with `browser`.
+- **Steps:** a user name and password on one page, or a user name page then a password page. A one-time code, a check
+  that you're human or a step Pistachio doesn't know returns `needs_you` with what the page wants; you finish it in the
+  browser, and the agent follows with `pistachio_sign_in_status`. `submit: false` (`--no-submit`) fills without
+  submitting, for you to submit.
+- **Results:** `signed_in` or `already_signed_in`; `site_rejected` with the site's own error text, trimmed to 200
+  characters with the value masked; `refused`, `blocked` (the page left the site, or sign-ins are paused after three
+  refusals in a row) or `no_browser`. Agents stop on these, as on 77.
+- **Sign-in grants** let an agent in a folder sign in to one site with one login without asking, for the time you
+  choose. They release no value to any command; `pst grants` and the Grants page show them as "sign in to … as …".
+- **Limits:** https sites with a host name only, so not `localhost` or plain-http development servers. Only the page
+  itself is filled, never a frame inside it. Passkeys and one-time codes are left to you.
 
 ## Exit codes
 
@@ -89,6 +114,9 @@ Without the skill or the setting, put something like this in your agent instruct
 | 73 | A file couldn't be rewritten | Stop and report |
 | 77 | Refused: not agent-safe, not approved, no grant | Stop; ask the person to approve or grant. Don't retry |
 | 127 | The command couldn't start | Fix the command |
+
+`pst sign-in` also exits 75 while a sign-in is still going or waiting on the person (follow it with `--id`), and 1 when
+the site rejected the saved sign-in.
 
 On 77 and 66, Pistachio prints the item IDs and, for 77, the exact `pst grant` command that would allow them.
 
@@ -174,9 +202,12 @@ claude mcp add pistachio -- ~/.local/bin/pst mcp
 | `pistachio_request_grant` | Asks you for a grant on items in the agent's folder | Always |
 | `pistachio_project` | Which project the folder's checkout is, from its Git remotes, and its environments | No |
 | `pistachio_export_references` | Writes an environment's env file of references and plain settings, never values, inside the tool's `cwd` only, and that `cwd` must be the folder the server started in, inside it, or a worktree of its repository; an existing file only with `replace` | No |
+| `pistachio_sign_in` | Signs in to a site in your browser with a login saved in Pistachio, through its browser extension ([Signing in to websites](#signing-in-to-websites)). Returns a status, never a value | Yes, unless a sign-in grant covers it |
+| `pistachio_sign_in_status` | Follows a sign-in that's still going or waiting on you | No |
+| `pistachio_accounts` | The logins that can sign in to a site: item ID, user name and sign-in page. Never values | No |
 
-The tools were named `pistachio_status`, `pistachio_run` and so on. The old names still work, listed beside the new ones,
-until the next release.
+The tools were named `latchkey_status`, `latchkey_run` and so on. The old names still work, listed beside the new ones,
+until the next release. The sign-in tools are new and have no old name.
 
 - **Output** is always masked, and only the last 64 KB of each stream is returned. Standard input is empty.
 - **Commands stop** after 10 minutes by default, at most 60. Use it for tests, builds and scripts; run dev servers in

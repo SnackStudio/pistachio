@@ -186,8 +186,9 @@ public enum AgentSetup {
         URL or any other credential, run it through Pistachio, for example `pst run --env-file .env.local -- npm test`, \
         instead of reading, asking for or writing the value. Env files hold Pistachio references, never values. Never \
         run `pst get`, and never print the environment of a command started by `pst run`. If `pst` exits with 77 \
-        (refused) or 66 (missing), stop and tell the person what it printed. The Pistachio skill and MCP server, where \
-        they are installed, have the details.
+        (refused) or 66 (missing), stop and tell the person what it printed. When a web page asks you to sign in, run \
+        `pst sign-in SITE`: Pistachio fills the form in the person's browser once they approve. Never ask for a password \
+        or type one. The Pistachio skill and MCP server, where they are installed, have the details.
         """
 
     static var defaultBlock: String { defaultStart + "\n" + defaultInstructions + "\n" + defaultEnd }
