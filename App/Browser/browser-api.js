@@ -53,8 +53,10 @@
       query: (...args) => call(api.tabs, "query", args),
       sendMessage: (...args) => call(api.tabs, "sendMessage", args),
       create: options => call(api.tabs, "create", [options]),
+      update: (...args) => call(api.tabs, "update", args),
       onRemoved: api.tabs.onRemoved
     },
+    windows: api.windows && { update: (...args) => call(api.windows, "update", args) },
     scripting: api.scripting && { executeScript: options => call(api.scripting, "executeScript", [options]) },
     action: api.action,
     menus: menus && {

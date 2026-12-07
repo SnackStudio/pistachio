@@ -308,7 +308,8 @@ See [Importing](import.md) for how projects and environments are chosen, and how
 | `pst accounts SITE [--json]` | The logins that can sign in to SITE: item IDs, user names and sign-in pages. No values. |
 
 `pst sign-in` exits 0 when signed in (or already), 66 with no login for the site or several to choose from
-(`--account`), 75 while it's still going or needs you, 77 when refused or blocked, 64 when two browsers have the site
+(`--account`), 75 while it's still going or waiting for you to finish a step (a code, a passkey; `--wait` keeps
+following while you do, and after five minutes it ends as `needs_you` with reason `timed_out`), 77 when refused or blocked, 64 when two browsers have the site
 open (`--browser`), 69 when no browser with the extension answered, and 1 when the site rejected the sign-in. See
 [Signing in to websites](agents.md#signing-in-to-websites).
 

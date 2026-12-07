@@ -2,7 +2,10 @@
 // person approves, the background script picks this tab and tells this script to go on. It works out the step the
 // page shows (a user name and password, a user name alone, a code, a check that you're human), asks the app for the one
 // value the step needs, fills it, submits, and says what happened. It never reads a password field, and what it says
-// back is a status and, when the site refuses, the site's own error text (which the app trims and masks).
+// back is a status and, when the site refuses, the site's own error text (which the app trims and masks). At a step
+// only the person can do (a code, a passkey, a check that they're human), it points at the step, never fills it, and
+// keeps watching until the page moves on, then says signed_in. Safari's AutoFill and the system passkey sheet do
+// those steps; codes and passkeys stay in Apple Passwords.
 (function () {
   "use strict";
   if (window.top !== window) return;
@@ -73,13 +76,70 @@
 
   var running = null;   // { id, submit, steps }
   var gone = false;
+  var banner = null;
   window.addEventListener("pagehide", function () { gone = true; });
+
+  // What the banner says at each step the person does. Pistachio never fills these.
+  var ASK = {
+    code: "Passwords can fill this code: click the code field.",
+    passkey: "Use your passkey to continue.",
+    captcha: "Finish the check that you're human to continue.",
+    consent: "Review and confirm to continue.",
+    submit: "Pistachio filled the sign-in. Check it and submit.",
+    unknown_step: "Finish this step to sign in."
+  };
+
+  // A banner of the extension's own above the page, in a closed shadow root the page's styles and scripts can't reach.
+  function showBanner(reason) {
+    hideBanner();
+    try {
+      var host = document.createElement("div");
+      host.setAttribute("data-pistachio-sign-in", "");
+      var root = host.attachShadow ? host.attachShadow({ mode: "closed" }) : host;
+      var box = document.createElement("div");
+      box.setAttribute("role", "status");
+      box.setAttribute("style", "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483647;" +
+        "max-width:min(92vw,520px);padding:10px 14px;border-radius:10px;background:#1d2a17;color:#f3f7ee;" +
+        "font:13px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.25)");
+      box.textContent = "Pistachio: " + (ASK[reason] || ASK.unknown_step);
+      root.appendChild(box);
+      (document.body || document.documentElement).appendChild(host);
+      banner = host;
+    } catch (e) { banner = null; }
+  }
+  function hideBanner() {
+    if (banner && banner.parentNode) banner.parentNode.removeChild(banner);
+    banner = null;
+  }
 
   function report(status, extra) {
     if (!running) return Promise.resolve();
     var message = Object.assign({ op: "sign-in-report", id: running.id, status: status }, extra || {});
-    if (status !== "in_progress") running = null;
-    return Promise.resolve(browser.runtime.sendMessage(message)).catch(function () {});
+    if (status !== "in_progress" && status !== "needs_you") { running = null; hideBanner(); }
+    return Promise.resolve(browser.runtime.sendMessage(message)).catch(function () { return null; }).then(function (answer) {
+      // At needs_you the sign-in goes on while the app waits for the person; it has ended if the app says so.
+      if (status === "needs_you" && !(answer && answer.ok && answer.waiting)) { running = null; hideBanner(); }
+      return answer;
+    });
+  }
+
+  // A step only the person can do: say so, point at it, and watch for the page to move on.
+  function needYou(reason) {
+    return report("needs_you", { reason: reason }).then(function () {
+      if (!running) return;
+      showBanner(reason);
+      waitForPerson(reason);
+    });
+  }
+
+  function waitForPerson(reason) {
+    var timer = setInterval(function () {
+      if (gone || !running) { clearInterval(timer); hideBanner(); return; }   // a new page carries on
+      var s = step(document);
+      if (s.kind === "password" && reason !== "submit") { clearInterval(timer); hideBanner(); running.steps += 1; go(); return; }
+      if (s.kind === "none") { clearInterval(timer); report("signed_in"); }
+      // A refused code or a failed check stays on the person: they try again, and the app's clock ends the wait.
+    }, 1000);
   }
 
   function fill(field, el) {
@@ -107,19 +167,19 @@
       tries += 1;
       var s = step(document), error = rejection(document);
       if (stage === "next_step" && s.kind === "password") { clearInterval(timer); running.steps += 1; go(); return; }
-      if (s.kind === "code") { clearInterval(timer); report("needs_you", { reason: "code" }); return; }
-      if (s.kind === "captcha") { clearInterval(timer); report("needs_you", { reason: "captcha" }); return; }
+      if (s.kind === "code") { clearInterval(timer); needYou("code"); return; }
+      if (s.kind === "captcha") { clearInterval(timer); needYou("captcha"); return; }
       if (s.kind === "none") { clearInterval(timer); report("signed_in"); return; }
       if (error && tries > 2) { clearInterval(timer); report("site_rejected", { detail: error }); return; }
-      if (tries >= 20) { clearInterval(timer); report("needs_you", { reason: "unknown_step" }); }
+      if (tries >= 20) { clearInterval(timer); needYou("unknown_step"); }
     }, 500);
   }
 
   function finish(el, stage) {
-    if (!running.submit) return report("needs_you", { reason: "submit" });
+    if (!running.submit) return needYou("submit");
     return report("in_progress", { stage: stage }).then(function () {
       if (!running) return;
-      if (!submit(el)) return report("needs_you", { reason: "submit" });
+      if (!submit(el)) return needYou("submit");
       watch(stage);
     });
   }
@@ -134,14 +194,14 @@
     } else if (s.kind === "username") {
       fill("username", s.user).then(function () { return finish(s.user, "next_step"); }).catch(function () { running = null; });
     } else if (s.kind === "code") {
-      report("needs_you", { reason: "code" });
+      needYou("code");
     } else if (s.kind === "captcha") {
-      report("needs_you", { reason: "captcha" });
+      needYou("captcha");
     } else if (signedIn(document) || running.steps > 1) {
       // No form: signed in already, or (after a step) the site moved on from its sign-in page.
       report(running.steps > 1 ? "signed_in" : "already_signed_in");
     } else {
-      report("needs_you", { reason: "unknown_step" });
+      needYou("unknown_step");
     }
   }
 

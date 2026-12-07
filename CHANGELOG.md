@@ -26,6 +26,10 @@
   value: signed in, already signed in, a step for you (a code, a check that you're human), the site's own error, or
   refused. `pst accounts SITE` and `pistachio_accounts` list the logins for a site; `pistachio_sign_in_status` and
   `pst sign-in --id` follow a sign-in. The default instructions for agents and the skill say to use it.
+- At a step only you can do (a one-time code, a passkey, a check that you're human), Pistachio sends a notification
+  naming the site, the step and the agent; clicking it brings the tab forward, and a banner in the page says what to
+  do. Safari's AutoFill and the passkey sheet do the step, so codes and passkeys stay in Apple Passwords. The sign-in
+  waits up to five minutes and finishes as signed in when the page moves on, without the agent asking you again.
 - Sign-in grants show in `pst grants` and on the Grants page as "sign in to SITE as ID"; they let no command read the
   item.
 - Sites must be https with a host name, so local development servers aren't covered yet.

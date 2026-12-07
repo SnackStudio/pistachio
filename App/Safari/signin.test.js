@@ -35,13 +35,27 @@ function page({ inputs = [], links = [], frames = [], errors = [] } = {}) {
       return shownBox(errors);
     },
     querySelector() { return null; },
-    contains() { return true; }
+    contains() { return true; },
+    body: {
+      children: [],
+      appendChild(c) { this.children.push(c); c.parentNode = this; },
+      removeChild(c) { this.children.splice(this.children.indexOf(c), 1); c.parentNode = null; }
+    },
+    createElement(tag) {
+      return {
+        tag, attrs: {}, children: [], textContent: '',
+        setAttribute(k, v) { this.attrs[k] = v; },
+        appendChild(c) { this.children.push(c); },
+        attachShadow(o) { this.shadow = { mode: o.mode, children: [], appendChild(c) { this.children.push(c); } }; return this.shadow; }
+      };
+    }
   };
   return doc;
 }
 
 function runPage(doc, { top = true, messages = [], answer = () => undefined } = {}) {
   let listener;
+  const timers = [];
   const window = { addEventListener() {} };
   window.top = top ? window : {};
   class HTMLInputElement {}
@@ -53,9 +67,11 @@ function runPage(doc, { top = true, messages = [], answer = () => undefined } = 
     }
   };
   const context = { window, document: doc, browser, HTMLInputElement, Event: class { constructor(type) { this.type = type; } },
-                    setInterval: () => 0, clearInterval() {}, Promise, Object, Array };
+                    setInterval: fn => { timers.push(fn); return timers.length; }, clearInterval(n) { timers[n - 1] = null; },
+                    Promise, Object, Array };
   vm.runInNewContext(PAGE, context);
-  return { api: window.PistachioSignIn, listener: () => listener, messages };
+  const tick = () => timers.slice().forEach(fn => fn && fn());
+  return { api: window.PistachioSignIn, listener: () => listener, messages, tick };
 }
 
 const plain = x => JSON.parse(JSON.stringify(x));
@@ -142,16 +158,51 @@ test('a page loaded during a sign-in carries on; with no form after a step it is
   assert.equal(before.messages.at(-1).status, 'already_signed_in');
 });
 
+test('at a code step the page points at it without filling it, keeps watching, and says signed_in when it moves on', async () => {
+  const doc = page({ inputs: [{ type: 'text', autocomplete: 'one-time-code' }] });
+  const r = runPage(doc, { answer: m => m.op === 'sign-in-report' ? { ok: true, status: m.status, waiting: m.status === 'needs_you' } : null });
+  r.listener()({ op: 'sign-in-run', id: 'w' });
+  await flush();
+  assert.equal(lastReport(r).status, 'needs_you');
+  assert.equal(lastReport(r).reason, 'code');
+  assert.equal(doc.body.children.length, 1, 'a banner of its own');
+  const banner = doc.body.children[0];
+  assert.equal(banner.shadow.mode, 'closed');
+  assert.match(banner.shadow.children[0].textContent, /Passwords can fill this code/);
+  assert.equal(banner.shadow.children[0].attrs.role, 'status');
+  assert.deepEqual(doc.inputs[0].set, [], 'the code is never filled');
+  r.tick();
+  await flush();
+  assert.equal(r.messages.filter(m => m.op === 'sign-in-report').length, 1, 'still on the code page: nothing new');
+  doc.inputs.splice(0);   // the person entered the code and the page moved on
+  r.tick();
+  await flush();
+  assert.equal(lastReport(r).status, 'signed_in');
+  assert.equal(doc.body.children.length, 0, 'the banner goes');
+});
+
+test('when the app has stopped waiting, the page stops too', async () => {
+  const doc = page({ frames: [{ src: 'https://challenges.cloudflare.com/turnstile' }] });
+  const r = runPage(doc, { answer: m => m.op === 'sign-in-report' ? { ok: true, status: 'needs_you', waiting: false } : null });
+  r.listener()({ op: 'sign-in-run', id: 'v' });
+  await flush();
+  assert.equal(lastReport(r).reason, 'captcha');
+  assert.equal(doc.body.children.length, 0);
+  r.tick();
+  await flush();
+  assert.equal(r.messages.filter(m => m.op === 'sign-in-report').length, 1);
+});
+
 function runBackground({ tabs = [], claim = { ok: true, assigned: true }, next = [] } = {}) {
   let incoming, port;
-  const native = [], toTabs = [], created = [];
+  const native = [], toTabs = [], created = [], updated = [], focused = [];
   const browser = {
     runtime: {
       onMessage: { addListener(fn) { incoming = fn; } }, onInstalled: { addListener() {} }, onStartup: { addListener() {} },
       sendNativeMessage(app, m) {
         native.push(m);
         if (m.op === 'sign-in-claim') return Promise.resolve(claim);
-        if (m.op === 'sign-in-report') return Promise.resolve({ ok: true, status: m.status });
+        if (m.op === 'sign-in-report') return Promise.resolve({ ok: true, status: m.status, waiting: m.status === 'needs_you' && m.reason !== 'unknown_step' });
         if (m.op === 'fill') return Promise.resolve({ ok: true, value: VALUE });
         return Promise.resolve({ ok: true, pending: next.splice(0) });
       },
@@ -164,12 +215,14 @@ function runBackground({ tabs = [], claim = { ok: true, assigned: true }, next =
       query: () => Promise.resolve(tabs),
       sendMessage(id, m) { toTabs.push({ id, m }); return Promise.resolve(m.op === 'sign-in-probe' ? { form: true, signedIn: false } : true); },
       create(o) { created.push(o); return Promise.resolve({ id: 99 }); },
+      update(id, o) { updated.push([id, o]); return Promise.resolve({ id, windowId: 7 }); },
       onRemoved: { addListener() {} }
     },
+    windows: { update(id, o) { focused.push([id, o]); return Promise.resolve({}); } },
     action: { setBadgeText() {}, setTitle() {} }
   };
   vm.runInNewContext(BACKGROUND, { browser, URL, Promise, Object, Map });
-  return { send: (m, tab, frameId = 0) => incoming(m, { tab, frameId }), native, toTabs, created, port: () => port };
+  return { send: (m, tab, frameId = 0) => incoming(m, { tab, frameId }), native, toTabs, created, updated, focused, port: () => port };
 }
 
 const OFFER = { id: 'abc', host: 'github.com', url: 'https://github.com/login', submit: true };
@@ -230,4 +283,22 @@ test('a browser not chosen does nothing; too many pages in one sign-in hand it t
   for (let step = 2; step <= 5; step++) assert.equal((await b.send({ op: 'sign-in-here' }, tab)).steps, step);
   assert.equal(await b.send({ op: 'sign-in-here' }, tab), null);
   assert.deepEqual(plain(b.native.at(-1)), { op: 'sign-in-report', id: 'abc', status: 'needs_you', reason: 'unknown_step' });
+});
+
+test('waiting for the person: pages don\'t count against the limit, and the notification brings the tab forward', async () => {
+  const b = runBackground({ tabs: [{ id: 2, url: 'https://github.com/login', active: true }], next: [OFFER] });
+  await flush();
+  const tab = { id: 2, url: 'https://github.com/login' };
+  const answer = await b.send({ op: 'sign-in-report', id: 'abc', status: 'needs_you', reason: 'code' }, tab);
+  assert.equal(answer.waiting, true);
+  for (let i = 0; i < 8; i++) assert.equal((await b.send({ op: 'sign-in-here' }, tab)).steps, 1, 'the person\'s pages are theirs');
+  b.port().listeners[0]({ ok: true, pending: [], focus: ['other'] });
+  await flush();
+  assert.deepEqual(b.updated, [], 'only this browser\'s own sign-in');
+  b.port().listeners[0]({ ok: true, pending: [], focus: ['abc'] });
+  await flush();
+  assert.deepEqual(plain(b.updated), [[2, { active: true }]]);
+  assert.deepEqual(plain(b.focused), [[7, { focused: true }]]);
+  await b.send({ op: 'sign-in-report', id: 'abc', status: 'signed_in' }, tab);
+  assert.equal(await b.send({ op: 'sign-in-here' }, tab), null, 'over once it has ended');
 });
