@@ -906,7 +906,7 @@ final class AppModel {
     /// The tool shipped inside the app (release builds); nil in development builds, where scripts/install.sh
     /// copies it instead.
     var bundledTool: URL? {
-        let url = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/latchkey")
+        let url = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/pistachio")
         return FileManager.default.isExecutableFile(atPath: url.path) ? url : nil
     }
 

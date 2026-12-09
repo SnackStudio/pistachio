@@ -61,6 +61,10 @@ public struct PeerInfo: Codable, Sendable, Hashable {
     static let launchers: Set<String> = ["zsh", "bash", "sh", "dash", "fish", "tcsh", "csh", "ksh", "login", "sudo", "env",
                                          "nohup", "tmux", "screen", "latchkey", "lk", "pistachio", "pst", "pist", "xargs", "make", "npx", "npm", "pnpm", "yarn", "bun"]
 
+    /// Helpers an app starts a tool through that aren't the app itself: Claude's desktop app starts MCP servers
+    /// through `disclaimer`. Skipped when naming who asks; a session grant still lasts only as long as the helper.
+    public static let helpers: Set<String> = ["disclaimer"]
+
     /// The process a session grant should last as long as: the nearest ancestor that isn't a shell or launcher,
     /// usually the agent (`claude`, `codex`, `cursor`).
     public var sessionProcess: (name: String, stamp: ProcessStamp)? {

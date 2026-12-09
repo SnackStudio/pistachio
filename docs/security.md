@@ -162,6 +162,12 @@ Be clear about these before you rely on Pistachio:
 - **An exported file is a plain copy.** After `pst export --values`, the file holds the values; delete it when
   you're done, and keep it out of Git. The file named in the approval is the one the command says it will write.
 - **`pst get` prints the value.** Keep agents away from it (your agent instructions, or a hook that refuses it).
+- **macOS privacy permissions belong to the command.** `pst run` starts its command as its own responsible process,
+  so when a command reaches for protected files (Documents, Desktop, a network volume), macOS asks about that
+  command and keeps any permission on it, as it would in Terminal. Without this, an app that starts `pst mcp` the way
+  Claude's desktop app does would make every command an agent runs borrow one permission given to `pistachio`. The
+  call that does it is private to macOS; on a version without it, commands start as before and macOS asks about
+  `pistachio`, so answer that prompt as you would for every agent command.
 - **The same Mac account.** Malware running as you could also ask for approvals until you click one, or read a
   temporary key file while the command runs. Pistachio raises the bar; it doesn't replace a clean machine.
 - **History keeps old values.** That's what makes restore work, but an old value stays readable (with your approval)

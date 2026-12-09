@@ -5,8 +5,8 @@
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 466,
-    "includedBytes": 4528959,
+    "includedCount": 467,
+    "includedBytes": 4541008,
     "excludedCounts": {
       "extension": 189,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "3c5204ebc88ed08d01ffaeca175accd4c279b7aa",
-        "branch": null,
+        "commit": "31e5403864b049095957e4f36bad9a43d235b213",
+        "branch": "fix/run-disclaim",
         "dirty": true,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "8694bd3a415a4e410eb287ba622ccebb3091d293d99da9a22ad1cd444df4e1a4",
+  "aggregateSourceDigest": "8427c13ca119012799e2cbaa23a33e753dd74cd4c0844f8851136cc100f89853",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1070,13 +1070,13 @@
     },
     {
       "path": "App/Pistachio/Pages.swift",
-      "bytes": 54516,
-      "sha256": "04b0166e99776938daa676b7d774a3c4ede0ff76134efc62df1edc68e9adbd9c"
+      "bytes": 55026,
+      "sha256": "89b2ad39c89e1cadd0fc01e587ed212a0d0d32384680567aee7c9719afab6882"
     },
     {
       "path": "App/Pistachio/PistachioApp.swift",
-      "bytes": 75766,
-      "sha256": "3299441108be278e5dc410b5dad6891ce29423c1885bcc77547bbf64d004a17c"
+      "bytes": 75767,
+      "sha256": "f7c2519036cdb5d18f32078503ba5ec3879b988cbf4a454a25c06a87de0bebfb"
     },
     {
       "path": "App/Pistachio/ProEntitlement.swift",
@@ -1110,8 +1110,8 @@
     },
     {
       "path": "App/Pistachio/Snapshot.swift",
-      "bytes": 15962,
-      "sha256": "79e9bcb005fd2b7c2ed029b22ab2f34264bed2b3386588e5ba0ec16ff235154f"
+      "bytes": 16469,
+      "sha256": "dd1bd037c8618e1a5e85907ce2583e0cab9f9bfb33bd2bc154aa5b23ff95a168"
     },
     {
       "path": "App/Pistachio/Style.swift",
@@ -1200,8 +1200,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 50048,
-      "sha256": "dcdc6f2a0e90d5ff657b5e9acc9f6501b26360ad684c3c16f13bbbfcdd89c17e"
+      "bytes": 51192,
+      "sha256": "d3ba4ec4466f277c2e07a80522977d4f304c4c97751fde5bea34b094291c716b"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -1210,8 +1210,8 @@
     },
     {
       "path": "CONTRIBUTING.md",
-      "bytes": 2528,
-      "sha256": "0070de73364c1d09350ed8a80d7ff8217cbc21f5e9b9713bc783e6498d3e6143"
+      "bytes": 2402,
+      "sha256": "468f55452c6d58f45c73b1bf035bd39f23d2bc9cfd05712a33f28a825f44d492"
     },
     {
       "path": "LICENSE.md",
@@ -1225,8 +1225,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 6080,
-      "sha256": "751881a9affd6eb11e4e5af3a8f71d432c4b71b3c8786efa5bdfca4a9707b76e"
+      "bytes": 6268,
+      "sha256": "83b4d503e25da53e0806bcb611bd6f3cd03b372130b1dd2b11a89e9f40a46ff8"
     },
     {
       "path": "SECURITY.md",
@@ -1255,8 +1255,8 @@
     },
     {
       "path": "Sources/PistachioCore/Approval.swift",
-      "bytes": 9643,
-      "sha256": "5c450ad70a4a5a7492c2c11b644a3764f2ab8290ed153a942093eed39eb33e44"
+      "bytes": 9782,
+      "sha256": "0210d80cadc7e5879ecac7a2ebdae832944874cc2aaa3695ad8503cd741044b5"
     },
     {
       "path": "Sources/PistachioCore/BackgroundLaunch.swift",
@@ -1370,8 +1370,8 @@
     },
     {
       "path": "Sources/PistachioCore/Peer.swift",
-      "bytes": 9211,
-      "sha256": "4eb783c46ae220b6a9a232732029297d8302f0153f71956ccdcf2877a00869b0"
+      "bytes": 9501,
+      "sha256": "332efcc208374f4dc4f00db0287d99626127b851062b897127835caa995e95d7"
     },
     {
       "path": "Sources/PistachioCore/ProGate.swift",
@@ -1465,13 +1465,13 @@
     },
     {
       "path": "Sources/pistachio/Run.swift",
-      "bytes": 9710,
-      "sha256": "fa6878a2d7620fb2c9c2752420f655780c7e077ec88ddaecd42db6f1915ae223"
+      "bytes": 13770,
+      "sha256": "0e665a92f5b66767ed88cc103fa9885518a53ba80343bebabd5c84ef4425312e"
     },
     {
       "path": "Sources/pistachio/main.swift",
-      "bytes": 85713,
-      "sha256": "b56253624f91eafcd1c8e17f8a20f77f760087315226a9bfa9cd01d14a2f6315"
+      "bytes": 85599,
+      "sha256": "9b22b167f05c6956402feba5ac1af68f86cc62648955f02ed6889f4a30204f1e"
     },
     {
       "path": "Tests/PistachioCoreTests/AWSTests.swift",
@@ -1530,8 +1530,8 @@
     },
     {
       "path": "Tests/PistachioCoreTests/BrokerTests.swift",
-      "bytes": 8931,
-      "sha256": "eacf0d3084b74a8ac1bd68da9dee262b328da1e045b0d6af55c1ec0b14b1d377"
+      "bytes": 9276,
+      "sha256": "52329ef5233220e9b9dbbc8fee16c052a8d5492688f51c0a011701c3bd5a4a78"
     },
     {
       "path": "Tests/PistachioCoreTests/BrowserExtensionTests.swift",
@@ -1689,6 +1689,11 @@
       "sha256": "841521365b1623ee2e4f7b4b46de5c23be95469962485559876e60110c28eda9"
     },
     {
+      "path": "Tests/PistachioRunTests/CommandSpawnTests.swift",
+      "bytes": 2553,
+      "sha256": "16c4d651ce30f7a7fe31907078553211a91db6265ea13131348c20dc0236a839"
+    },
+    {
       "path": "Tests/PistachioRunTests/EnvironmentRunTests.swift",
       "bytes": 14080,
       "sha256": "25ba5e81af5ce599c625334a47ed92e54868e09f7dcbefb17ae9cb79132efec2"
@@ -1800,8 +1805,8 @@
     },
     {
       "path": "docs/development.md",
-      "bytes": 17343,
-      "sha256": "f6dadff7d31c3428fa3845fed4003cb175bca74f87c82a19c00e7352a8a4d6a7"
+      "bytes": 17308,
+      "sha256": "503d90361e08d3fd5fa111ce768586b6f4065bd22258d608cc51adddd9d50881"
     },
     {
       "path": "docs/evidence/app-store/2026-11-11-cli-transport.json",
@@ -1885,8 +1890,8 @@
     },
     {
       "path": "docs/releasing.md",
-      "bytes": 11383,
-      "sha256": "b1ac5e4c2effdcf981d00d173aa3fb25b888765ef0fef5fef57cf35390eb0ab6"
+      "bytes": 11422,
+      "sha256": "f3d393d05ad256aec81401a2f92a4cd52cafc2639d3d2416bb9161bb36ed8224"
     },
     {
       "path": "docs/remote.md",
@@ -1895,8 +1900,8 @@
     },
     {
       "path": "docs/security.md",
-      "bytes": 19507,
-      "sha256": "bb9dfe1cecd948d38e9f84d0924f420a9de456fbfb8822e50ad846199f7fa707"
+      "bytes": 20153,
+      "sha256": "ec8a1864124b4e08aa3b52173080a32ec7988878ddecb6a4bf07adce8e4f5518"
     },
     {
       "path": "docs/site.md",
@@ -1995,8 +2000,8 @@
     },
     {
       "path": "scripts/install.sh",
-      "bytes": 6456,
-      "sha256": "0daa362306fdfd7ee1fb3163cc56145ed8fb28e7102ef54769a85aa77fcc0b8a"
+      "bytes": 7048,
+      "sha256": "867a3603f3819600cb691a639137be5274025c6f9821e27bfc852462879e887b"
     },
     {
       "path": "scripts/og-image.html",
@@ -2010,8 +2015,8 @@
     },
     {
       "path": "scripts/release.sh",
-      "bytes": 10978,
-      "sha256": "f8532c044098cf70f71be316bb4dc53965cfcc5ec6c68b89fe4b569e10d61e4e"
+      "bytes": 11208,
+      "sha256": "a5dbc57476c99308de9bce082359523cb4196a4abbc02494740fbdc4d3c24e99"
     },
     {
       "path": "scripts/release_notes.py",
@@ -2065,8 +2070,8 @@
     },
     {
       "path": "scripts/tests/test_stored_identifiers.py",
-      "bytes": 3840,
-      "sha256": "cd747b159d44af5229e6ea80f9226f9dedb486a8cc3f335d17cb39aad877a9eb"
+      "bytes": 4920,
+      "sha256": "3e2b77075fe46b3edf967d01d1bf6285b48e51944738fc28898ee78d2d713378"
     },
     {
       "path": "scripts/tests/test_third_party_notices.py",

@@ -51,7 +51,7 @@ signed, notarized and stapled disk image.
    ```
 
    It builds a universal (Apple silicon and Intel) command-line tool, archives the app, exports it with Developer
-   ID, puts the tool in `Pistachio.app/Contents/Helpers/latchkey` and signs both, notarizes and staples the app, then
+   ID, puts the tool in `Pistachio.app/Contents/Helpers/pistachio` (with `latchkey` beside it as a link) and signs both, notarizes and staples the app, then
    builds, signs, notarizes and staples `build/release/VERSION/Pistachio-VERSION.dmg` and writes its SHA-256 next to
    it. `scripts/release.sh --skip-notarize` stops before submitting anything to Apple, to check signing.
 

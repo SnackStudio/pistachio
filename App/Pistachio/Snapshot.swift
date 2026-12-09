@@ -61,7 +61,7 @@ enum Snapshot {
             drawOffscreen(SettingsView(model: model, section: model.settingsSection).frame(width: 620, height: 720), to: path)
             return
         }
-        if arg("--filter") == "activity" { model.filter = .activity }
+        if arg("--filter") == "activity" { model.filter = .activity; model.selectedLog = model.log.first?.key }
         if arg("--filter") == "grants" { model.filter = .grants }
         if let f = arg("--filter"), f.hasPrefix("project:") { model.filter = .project(String(f.dropFirst(8))) }
         if arg("--filter") == "review" { model.filter = .overview }
@@ -220,13 +220,17 @@ enum Snapshot {
     /// A few access-log entries, decoded the way the log file is read.
     static var sampleLog: [Broker.LogEntry] {
         let now = Date()
-        func entry(_ minutesAgo: Double, _ op: String, _ names: [String], _ decision: String, _ chain: [String]) -> Broker.LogEntry? {
-            let json: [String: Any] = ["time": ISO8601DateFormatter().string(from: now.addingTimeInterval(-minutesAgo * 60)), "op": op,
+        func entry(_ minutesAgo: Double, _ op: String, _ names: [String], _ decision: String, _ chain: [String],
+                   command: String? = nil) -> Broker.LogEntry? {
+            var json: [String: Any] = ["time": ISO8601DateFormatter().string(from: now.addingTimeInterval(-minutesAgo * 60)), "op": op,
                                        "names": names, "decision": decision, "chain": chain, "cwd": NSHomeDirectory() + "/Projects/shop"]
+            if let command { json["command"] = command }
             return (try? JSONSerialization.data(withJSONObject: json)).flatMap { try? Wire.decoder().decode(Broker.LogEntry.self, from: $0) }
         }
         return [
-            entry(3, "get", ["shop/production/DATABASE_URL"], "approved", ["zsh", "agent"]),
+            // A long command, as agents send them: the detail must wrap it, not widen past the window.
+            entry(3, "get", ["shop/production/DATABASE_URL"], "approved", ["pistachio", "disclaimer", "agent"],
+                  command: "pst run --env-file .env -- sh -c 'python3 scripts/migrate.py --database production --batch-size 500 --dry-run && python3 scripts/report.py --since yesterday --format markdown --out reports/migration-summary.md'"),
             entry(9, "update", ["shop/development/API_TOKEN"], "denied", ["the Pistachio app"]),
             entry(42, "rm", ["shop/preview/OLD_KEY"], "approved", ["zsh", "zsh", "agent"]),
             entry(65, "revoke", ["shop/development/API_TOKEN"], "revoked 1 grant", ["zsh", "agent"]),

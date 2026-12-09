@@ -72,9 +72,9 @@ extension Broker.LogEntry {
 
     /// The program asking, in a word: the nearest one in its chain that isn't a shell.
     var actor: String {
-        if let p = program { return p }
+        if let p = program, !PeerInfo.helpers.contains(p.lowercased()) { return p }
         let shells: Set<String> = ["zsh", "bash", "sh", "fish", "login", "sudo", "env", "tmux", "screen", "sshd-session", "latchkey", "lk", "pistachio", "pst", "pist"]
-        let name = chain.first { !shells.contains($0.lowercased()) } ?? chain.first ?? ""
+        let name = chain.first { !shells.contains($0.lowercased()) && !PeerInfo.helpers.contains($0.lowercased()) } ?? chain.first ?? ""
         return name.prefix(1).uppercased() + name.dropFirst()
     }
 
@@ -703,7 +703,11 @@ struct ActivityDetail: View {
                         }
                         if let c = entry.command {
                             CardRow(label: "Command", last: true) {
-                                Text(c).font(.callout.monospaced()).textSelection(.enabled).lineLimit(3).multilineTextAlignment(.trailing)
+                                // Selectable text on macOS sizes itself to its whole length on one line, which widened the
+                                // detail past the window; the frame gives it the row's width to wrap in instead.
+                                Text(c).font(.callout.monospaced()).lineLimit(3).multilineTextAlignment(.trailing)
+                                    .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing).fixedSize(horizontal: false, vertical: true)
+                                    .textSelection(.enabled)
                                     .padding(.horizontal, 8).padding(.vertical, 3)
                                     .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(.quaternary.opacity(0.6)))
                             }

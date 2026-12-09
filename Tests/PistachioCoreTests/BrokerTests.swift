@@ -56,6 +56,10 @@ final class BrokerTests: XCTestCase {
         XCTAssertEqual(r.asker, "Claude", "the nearest program that isn't a shell")
         r.sessionName = "codex"
         XCTAssertEqual(r.touchIDReason, "add shop/development/DB, asked by Codex in ~/Projects/shop")
+        // Claude's desktop app starts MCP servers through its `disclaimer` helper: name the app, not the helper.
+        var mcp = ApprovalRequest(action: .read, names: ["A"], chain: ["pistachio", "disclaimer", "claude"], folder: "/tmp/x", reason: "release A")
+        mcp.sessionName = "disclaimer"
+        XCTAssertEqual(mcp.asker, "Claude")
         var read = ApprovalRequest(action: .read, names: ["A", "B"], chain: ["zsh", "claude"], folder: "/tmp/x", reason: "release A and B, asked by zsh")
         XCTAssertEqual(read.touchIDReason, "give A and B to Claude in /tmp/x")
         read.fromApp = true

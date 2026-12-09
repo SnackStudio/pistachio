@@ -70,6 +70,18 @@ class StoredIdentifierTests(unittest.TestCase):
         for path in ("scripts/release.sh", "scripts/install.sh"):
             self.assertIn("--identifier io.snackstud.latchkey.cli ", text(path), path)
 
+    def test_cli_is_installed_as_pistachio_with_latchkey_kept_as_a_link(self):
+        # macOS names the tool's file in privacy prompts; links keep scripts and settings that call latchkey working.
+        install, release = text("scripts/install.sh"), text("scripts/release.sh")
+        self.assertIn('install -m 0755 .build/release/pistachio "$BIN_DIR/pistachio"', install)
+        self.assertIn("for name in pst pist lk latchkey; do", install)
+        self.assertIn('cp "$CLI" "$APP/Contents/Helpers/pistachio"', release)
+        self.assertIn('ln -sf pistachio "$APP/Contents/Helpers/latchkey"', release)
+        self.assertIn('bin.install "pistachio"', text("packaging/homebrew/pistachio-cli.rb.template"))
+        self.assertIn('bin.install_symlink "pistachio" => "latchkey"', text("packaging/homebrew/pistachio-cli.rb.template"))
+        self.assertIn('Contents/Helpers/pistachio", target: "latchkey"', text("packaging/homebrew/pistachio.rb.template"))
+        self.assertIn('appendingPathComponent("Contents/Helpers/pistachio")', text("App/Pistachio/PistachioApp.swift"))
+
     def test_safari_extension_messages_the_same_app(self):
         popup = text("App/Safari/Resources/popup.js")
         background = text("App/Safari/Resources/background.js")

@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Builds Pistachio and installs it:
-#   app → /Applications/Pistachio.app      CLI → ~/.local/bin/latchkey, with pst, pist, pistachio and lk  (override with PISTACHIO_BIN_DIR or LATCHKEY_BIN_DIR)
+#   app → /Applications/Pistachio.app      CLI → ~/.local/bin/pistachio, with pst, pist, lk and latchkey  (override with PISTACHIO_BIN_DIR or LATCHKEY_BIN_DIR)
 #
 # With DEVELOPMENT_TEAM set in App/project.yml the app is signed with your team and keeps values in
 # iCloud Keychain. Without it, the app is signed ad hoc and keeps values in this Mac's login keychain.
@@ -16,7 +16,7 @@ DERIVED=build/DerivedData
 TEAM=$(sed -n 's/^ *DEVELOPMENT_TEAM: *"\{0,1\}\([A-Z0-9]*\)"\{0,1\} *$/\1/p' App/project.yml | head -1)
 
 echo "==> Building the command-line tool"
-build swift build -c release --product latchkey
+build swift build -c release --product pistachio
 
 echo "==> Building the app"
 command -v xcodegen >/dev/null || { echo "xcodegen is required: brew install xcodegen" >&2; exit 1; }
@@ -63,16 +63,24 @@ if [[ -d "$OLD_APP" ]]; then
   fi
 fi
 mkdir -p "$BIN_DIR"
-install -m 0755 .build/release/latchkey "$BIN_DIR/latchkey"
-# `pst` for short and `pistachio` in full; keep `lk` for existing scripts. Leave existing files alone.
-for name in pst pist pistachio lk; do
-  if [[ -L "$BIN_DIR/$name" || ! -e "$BIN_DIR/$name" ]]; then ln -sf "$BIN_DIR/latchkey" "$BIN_DIR/$name"; fi
+# The tool is installed as `pistachio`, the name macOS shows when it asks about the tool (privacy prompts, Activity
+# Monitor). Earlier installs made `pistachio` a link to `latchkey`; replace the link, never write through it.
+[[ -L "$BIN_DIR/pistachio" ]] && rm -f "$BIN_DIR/pistachio"
+install -m 0755 .build/release/pistachio "$BIN_DIR/pistachio"
+# `pst` for short; keep `lk` and `latchkey` for existing scripts and agent settings. A `latchkey` left by an earlier
+# install is this tool (its signing identifier says so) and becomes a link too. Leave any other file alone.
+ours() { codesign -dv "$1" 2>&1 | grep -qE '^Identifier=(io\.snackstud\.latchkey\.cli|latchkey)$'; }
+for name in pst pist lk latchkey; do
+  target="$BIN_DIR/$name"
+  if [[ -L "$target" || ! -e "$target" ]] || { [[ "$name" == latchkey && -f "$target" ]] && ours "$target"; }; then
+    ln -sf "$BIN_DIR/pistachio" "$target"
+  fi
 done
 # The app tells its own tool from any other program on its socket by this signature, and the tool checks the app's.
 if [[ -n "$TEAM" ]]; then
   IDENTITY=$(security find-identity -v -p codesigning | awk -v t="($TEAM)\"" '/"(Apple Development|Developer ID Application):/ && index($0, t) {print $2; exit}')
   if [[ -n "$IDENTITY" ]]; then
-    codesign --force --options runtime --timestamp=none --identifier io.snackstud.latchkey.cli --sign "$IDENTITY" "$BIN_DIR/latchkey"
+    codesign --force --options runtime --timestamp=none --identifier io.snackstud.latchkey.cli --sign "$IDENTITY" "$BIN_DIR/pistachio"
   else
     echo "    no signing certificate for team $TEAM: the command-line tool stays unsigned, and approvals will say so" >&2
   fi
@@ -103,7 +111,7 @@ fi
 
 open /Applications/Pistachio.app
 for _ in {1..20}; do
-  "$BIN_DIR/latchkey" status >/dev/null 2>&1 && break
+  "$BIN_DIR/pistachio" status >/dev/null 2>&1 && break
   sleep 0.5
 done
 

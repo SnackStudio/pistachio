@@ -403,23 +403,16 @@ func runCommand(_ input: [String]) -> Never {
     }
     if limits.isLimited { FileHandle.standardError.write(Data("pistachio: proxy limits enforced: \(limits.summary)\n".utf8)) }
 
-    // Exec in place when there's nothing to mask and nothing to clean up afterwards.
+    // Become the command when there's nothing to mask and nothing to clean up afterwards. Either way the command is
+    // its own responsible process (CommandSpawn).
     if secretValues.isEmpty && tempDir == nil && proxies.isEmpty {
-        for (k, v) in env { setenv(k, v, 1) }
-        var argv: [UnsafeMutablePointer<CChar>?] = cmd.map { strdup($0) }
-        argv.append(nil)
-        execvp(cmd[0], &argv)
-        fail("cannot start \(cmd[0]): \(String(cString: strerror(errno)))", code: 127)
+        if case .failure(let error) = CommandSpawn.start(cmd, environment: env, replacing: true) {
+            fail("cannot start \(cmd[0]): \(String(cString: strerror(error.code.rawValue)))", code: 127)
+        }
+        fail("cannot start \(cmd[0])", code: 127)
     }
 
-    let process = Process()
-    process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-    process.arguments = cmd
-    process.environment = env
     let outPipe = Pipe(), errPipe = Pipe()
-    process.standardOutput = outPipe
-    process.standardError = errPipe
-    process.standardInput = FileHandle.standardInput
 
     let lock = NSLock()
     let group = DispatchGroup()
@@ -431,17 +424,21 @@ func runCommand(_ input: [String]) -> Never {
     signal(SIGHUP) { _ in if childPID > 0 { kill(childPID, SIGHUP) } }
     signal(SIGINT) { _ in }   // the terminal already sent it to the child; wait for the child to finish
 
-    do { try process.run() } catch { prepared.cleanUp(); fail("cannot start \(cmd[0]): \(error.localizedDescription)", code: 127) }
-    childPID = process.processIdentifier
+    switch CommandSpawn.start(cmd, environment: env, replacing: false, output: outPipe, errors: errPipe) {
+    case .success(let pid): childPID = pid
+    case .failure(let error):
+        prepared.cleanUp()
+        proxies.forEach { $0.stop() }
+        fail("cannot start \(cmd[0]): \(String(cString: strerror(error.code.rawValue)))", code: 127)
+    }
     if let began = PeerInfo.started(childPID) { proxies.forEach { $0.bind(to: ProcessStamp(pid: childPID, started: began)) } }
     pump(outPipe, to: FileHandle.standardOutput)
     pump(errPipe, to: FileHandle.standardError)
-    process.waitUntilExit()
+    let code = CommandSpawn.wait(childPID)
     proxies.forEach { $0.stop() }
     group.wait()
     prepared.cleanUp()
-    if process.terminationReason == .uncaughtSignal { exit(128 + process.terminationStatus) }
-    exit(process.terminationStatus)
+    exit(code)
 }
 
 // MARK: - check

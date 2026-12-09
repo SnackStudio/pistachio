@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Commands keep their own macOS privacy permissions
+
+- `pst run`, and so `pistachio_run`, starts its command as its own responsible process. When a command an agent runs
+  reaches for protected files, macOS now asks about that command, as it would in Terminal, instead of about
+  Pistachio's tool, and a permission you give stays with that command. Before, under Claude's desktop app, one Allow
+  on a prompt naming `latchkey` applied to every command any agent ran through Pistachio
+  ([#206](https://github.com/SnackStudio/pistachio/issues/206)).
+- The command-line tool is installed as `pistachio`, the name macOS shows when it does ask about the tool.
+  `latchkey`, `lk`, `pst` and `pist` are links to it, so scripts and agent settings that call `latchkey` keep
+  working, and so do approvals and grants, which know the tool by its signature. In the app it is
+  `Contents/Helpers/pistachio`, with `latchkey` beside it as a link.
+- Activity and approvals name the app behind Claude's `disclaimer` helper (Claude) instead of the helper.
+- Activity's detail no longer grows past the window for a long command; the command wraps in its row.
+
 ### Repository and links
 
 - The repository moved to [SnackStudio/pistachio](https://github.com/SnackStudio/pistachio). Docs, site, release

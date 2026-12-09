@@ -68,7 +68,8 @@ public struct ApprovalRequest: Sendable, Equatable {
     /// Nil for the Latchkey window and Safari, and over SSH, where nothing on the other computer can be seen.
     public var asker: String? {
         guard !fromApp, !fromBrowser, !overSSH else { return nil }
-        let name = sessionName ?? chain.first { !PeerInfo.launchers.contains($0.lowercased()) }
+        let named = sessionName.flatMap { PeerInfo.helpers.contains($0.lowercased()) ? nil : $0 }
+        let name = named ?? chain.first { !PeerInfo.launchers.contains($0.lowercased()) && !PeerInfo.helpers.contains($0.lowercased()) }
         guard let name, !name.isEmpty else { return nil }
         return name.prefix(1).uppercased() + name.dropFirst()
     }

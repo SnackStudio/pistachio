@@ -12,16 +12,16 @@ class PistachioCli < Formula
   conflicts_with cask: "pistachio", because: "the Pistachio cask already installs this tool"
 
   def install
-    bin.install "latchkey"
-    bin.install_symlink "latchkey" => "lk"
-    bin.install_symlink "latchkey" => "pistachio"
-    bin.install_symlink "latchkey" => "pst"
-    bin.install_symlink "latchkey" => "pist"
+    bin.install "pistachio"
+    bin.install_symlink "pistachio" => "pst"
+    bin.install_symlink "pistachio" => "pist"
+    bin.install_symlink "pistachio" => "lk"
+    bin.install_symlink "pistachio" => "latchkey"
   end
 
   def caveats
     <<~EOS
-      latchkey asks the Pistachio app for every value. Install the app from the Mac App Store and open it once.
+      pistachio asks the Pistachio app for every value. Install the app from the Mac App Store and open it once.
     EOS
   end
 

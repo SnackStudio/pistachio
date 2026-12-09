@@ -174,3 +174,69 @@ func pumpMasked(_ pipe: Pipe, secrets: [String], group: DispatchGroup, sink: @es
         group.leave()
     }
 }
+
+// MARK: - starting the command
+
+/// Starts the command `pst run` runs as its own responsible process, so macOS asks for that command's own access to
+/// protected files and folders (TCC) and keeps any grant on it, never on Pistachio's tool. Under an app that hands
+/// responsibility to the tool, such as an agent app starting `pst mcp`, every command would otherwise borrow the
+/// tool's permissions (SnackStudio/pistachio#206). The call that does it is private to macOS; when it isn't there,
+/// the command starts as before. It changes nothing the app sees: the caller is still known by its process and parents.
+enum CommandSpawn {
+    private typealias Disclaim = @convention(c) (UnsafeMutablePointer<posix_spawnattr_t?>, Int32) -> Int32
+    private typealias Responsible = @convention(c) (pid_t) -> pid_t
+    // RTLD_DEFAULT: search every image already loaded.
+    private static let anyImage = UnsafeMutableRawPointer(bitPattern: -2)
+    private static let disclaim = dlsym(anyImage, "responsibility_spawnattrs_setdisclaim").map { unsafeBitCast($0, to: Disclaim.self) }
+
+    /// Whether commands start as their own responsible process on this Mac.
+    static var disclaims: Bool { disclaim != nil }
+
+    /// The process macOS holds responsible for `pid`, or nil when it can't say. For tests.
+    static func responsible(for pid: pid_t) -> pid_t? {
+        dlsym(anyImage, "responsibility_get_pid_responsible_for_pid").map { unsafeBitCast($0, to: Responsible.self)(pid) }
+    }
+
+    /// Starts `/usr/bin/env command…` with exactly `environment`, so the command is found on that environment's PATH.
+    /// With `replacing`, this process becomes the command, as exec does, and returns only with the error. Otherwise
+    /// `output` and `errors`, when given, take the command's standard output and error (their other ends are closed
+    /// in the command), and it returns the command's process ID. Standard input is shared.
+    static func start(_ command: [String], environment: [String: String], replacing: Bool,
+                      output: Pipe? = nil, errors: Pipe? = nil) -> Result<pid_t, POSIXError> {
+        var attributes: posix_spawnattr_t?
+        posix_spawnattr_init(&attributes)
+        defer { posix_spawnattr_destroy(&attributes) }
+        if let disclaim { _ = disclaim(&attributes, 1) }
+        if replacing { posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_SETEXEC)) }
+
+        var actions: posix_spawn_file_actions_t?
+        posix_spawn_file_actions_init(&actions)
+        defer { posix_spawn_file_actions_destroy(&actions) }
+        for (pipe, fd) in [(output, STDOUT_FILENO), (errors, STDERR_FILENO)] {
+            guard let pipe else { continue }
+            posix_spawn_file_actions_adddup2(&actions, pipe.fileHandleForWriting.fileDescriptor, fd)
+            posix_spawn_file_actions_addclose(&actions, pipe.fileHandleForReading.fileDescriptor)
+            posix_spawn_file_actions_addclose(&actions, pipe.fileHandleForWriting.fileDescriptor)
+        }
+
+        let argv = (["/usr/bin/env"] + command).map { strdup($0) } + [nil]
+        let envp = environment.map { strdup("\($0.key)=\($0.value)") } + [nil]
+        defer { (argv + envp).forEach { free($0) } }
+        var pid: pid_t = 0
+        let status = posix_spawn(&pid, "/usr/bin/env", &actions, &attributes, argv, envp)
+        guard status == 0 else { return .failure(POSIXError(POSIXErrorCode(rawValue: status) ?? .EINVAL)) }
+        // This process keeps only the reading ends, so each stream ends when the command closes it.
+        try? output?.fileHandleForWriting.close()
+        try? errors?.fileHandleForWriting.close()
+        return .success(pid)
+    }
+
+    /// Waits for the command and returns the exit code `pst run` passes on: the command's own, or 128 plus the
+    /// signal that ended it.
+    static func wait(_ pid: pid_t) -> Int32 {
+        var status: Int32 = 0
+        while waitpid(pid, &status, 0) == -1 && errno == EINTR {}
+        let signal = status & 0x7f
+        return signal == 0 ? (status >> 8) & 0xff : 128 + signal
+    }
+}

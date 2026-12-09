@@ -46,8 +46,8 @@ step "Pistachio $VERSION, team $TEAM$( (( NOTARIZE )) || print ', not notarizing
 
 # ---------------------------------------------------------------- build
 step "Building the command-line tool (Apple silicon and Intel)"
-build swift build -c release --arch arm64 --arch x86_64 --product latchkey
-CLI="$(build swift build -c release --arch arm64 --arch x86_64 --show-bin-path | tail -1)/latchkey"
+build swift build -c release --arch arm64 --arch x86_64 --product pistachio
+CLI="$(build swift build -c release --arch arm64 --arch x86_64 --show-bin-path | tail -1)/pistachio"
 [[ -x "$CLI" ]] || die "the universal build didn't produce $CLI"
 
 step "Archiving the app"
@@ -72,7 +72,9 @@ APP="$OUT/export/Pistachio.app"
 [[ -d "$APP" ]] || die "export didn't produce $APP"
 
 # ---------------------------------------------------------------- the CLI inside the app
-# Settings › Install Command Line Tool links ~/.local/bin/latchkey to it. Adding a file changes the bundle, so the
+# Settings › Install Command Line Tool links ~/.local/bin/pistachio and its other names to it. The tool's file is named
+# pistachio, the name macOS shows when it asks about it; Helpers/latchkey stays as a link for links made by earlier
+# versions. Adding a file changes the bundle, so the
 # app is signed again afterwards with the entitlements and provisioning profile the export gave it.
 step "Embedding and signing the command-line tool"
 # The tool claims the app's team-prefixed App Group, so it can reach the Mac App Store version's socket in that
@@ -85,9 +87,10 @@ cat > "$OUT/cli.entitlements" <<EOF
 </dict></plist>
 EOF
 mkdir -p "$APP/Contents/Helpers"
-cp "$CLI" "$APP/Contents/Helpers/latchkey"
+cp "$CLI" "$APP/Contents/Helpers/pistachio"
 codesign --force --options runtime --timestamp --identifier io.snackstud.latchkey.cli --entitlements "$OUT/cli.entitlements" \
-  --sign "$IDENTITY" "$APP/Contents/Helpers/latchkey"
+  --sign "$IDENTITY" "$APP/Contents/Helpers/pistachio"
+ln -sf pistachio "$APP/Contents/Helpers/latchkey"
 codesign -d --entitlements - --xml "$APP" > "$OUT/entitlements.plist" 2>/dev/null
 codesign --force --options runtime --timestamp --entitlements "$OUT/entitlements.plist" --sign "$IDENTITY" "$APP"
 codesign --verify --deep --strict --verbose=2 "$APP" 2>&1 | tail -1
@@ -114,9 +117,9 @@ fi
 step "Packaging the standalone command-line tool"
 CLI_ZIP="$OUT/pistachio-cli-$VERSION.zip"
 mkdir -p "$OUT/cli"
-ditto "$APP/Contents/Helpers/latchkey" "$OUT/cli/latchkey"
+ditto "$APP/Contents/Helpers/pistachio" "$OUT/cli/pistachio"
 # Archive all command names as relative links to the same signed executable.
-for name in pst pist pistachio lk; do ln -sf latchkey "$OUT/cli/$name"; done
+for name in pst pist lk latchkey; do ln -sf pistachio "$OUT/cli/$name"; done
 ditto -c -k "$OUT/cli" "$CLI_ZIP"
 (( NOTARIZE )) && notarize "$CLI_ZIP"
 (cd "${CLI_ZIP:h}" && shasum -a 256 "${CLI_ZIP:t}") | tee "$CLI_ZIP.sha256"
