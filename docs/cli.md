@@ -48,6 +48,21 @@ COMMAND's exit status becomes `pst run`'s. If COMMAND is killed by a signal, the
 What `pst run` with the same options would get without asking (agent-safe or covered by a grant), what would ask you, and what's missing. Asks nothing and releases nothing. Exits 66 if an
 item is missing, otherwise 0.
 
+### `pst shell-hook zsh|bash`
+
+Prints a hook for your shell's startup file, so a project's secrets are in the terminal as soon as you `cd` into it:
+
+```sh
+eval "$(pst shell-hook zsh)"   # in ~/.zshrc; bash: eval "$(pst shell-hook bash)" in ~/.bashrc
+```
+
+After each change of folder the hook runs `pst shell-env`. Entering a folder whose `.env` or `.env.local` (or a
+parent's, up to your home folder) holds `pistachio://` references sets those variables to their values, `.env.local`
+over `.env`. They're asked for once, as `pst run` asks, so **Allow from this folder** covers later visits. Moving
+around inside the folder asks nothing more; leaving it unsets them. Variables without a reference aren't touched, and
+`pistachio-file://` references are left to `pst run`. Commands in that shell get the values directly: unlike `pst run`,
+their output isn't masked. `pst shell-env` refuses to print to a terminal; only the hook reads it.
+
 ### `pst mcp`
 
 Serves Pistachio's tools to an agent over MCP, on standard input and output. See

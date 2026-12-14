@@ -161,6 +161,9 @@ Be clear about these before you rely on Pistachio:
   command prints; it doesn't stop a command that tries to leak.
 - **An exported file is a plain copy.** After `pst export --values`, the file holds the values; delete it when
   you're done, and keep it out of Git. The file named in the approval is the one the command says it will write.
+- **The shell hook keeps values in the shell.** With `pst shell-hook` installed, a project's values sit in that
+  shell's environment until you leave the folder, and every command started there inherits them, unmasked. Leave it
+  out of shells where agents run, and prefer `pst run` when that matters.
 - **`pst get` prints the value.** Keep agents away from it (your agent instructions, or a hook that refuses it).
 - **macOS privacy permissions belong to the command.** `pst run` starts its command as its own responsible process,
   so when a command reaches for protected files (Documents, Desktop, a network volume), macOS asks about that

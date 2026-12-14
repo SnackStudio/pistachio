@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Secrets in the terminal on cd
+
+- `eval "$(pst shell-hook zsh)"` (or `bash`) in your shell's startup file sets a project's `pistachio://` variables
+  when you `cd` into it and unsets them when you leave, asking once as `pst run` does. Output in that shell isn't
+  masked.
+
 ### Commands keep their own macOS privacy permissions
 
 - `pst run`, and so `pistachio_run`, starts its command as its own responsible process. When a command an agent runs

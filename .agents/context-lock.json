@@ -5,8 +5,8 @@
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 467,
-    "includedBytes": 4541008,
+    "includedCount": 469,
+    "includedBytes": 4553354,
     "excludedCounts": {
       "extension": 189,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "31e5403864b049095957e4f36bad9a43d235b213",
-        "branch": "fix/run-disclaim",
+        "commit": "82d6c20293310905d24cb75ad389d1ff2d4f6bf8",
+        "branch": "feat/shell-hook",
         "dirty": true,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "8427c13ca119012799e2cbaa23a33e753dd74cd4c0844f8851136cc100f89853",
+  "aggregateSourceDigest": "8d11b7da54eb66fa314b5ae028996e6a3beb1f2d8fe145b855da092cc9904338",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1200,8 +1200,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 51192,
-      "sha256": "d3ba4ec4466f277c2e07a80522977d4f304c4c97751fde5bea34b094291c716b"
+      "bytes": 51468,
+      "sha256": "43b2c51cb4ec156d6b88b4fc4f8beaf431f4aa9bbf7ac2c4ed67d37a687fb867"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -1469,9 +1469,14 @@
       "sha256": "0e665a92f5b66767ed88cc103fa9885518a53ba80343bebabd5c84ef4425312e"
     },
     {
+      "path": "Sources/pistachio/ShellHook.swift",
+      "bytes": 7196,
+      "sha256": "aef95174abd1e96995eb464606dadc03fc5be57ca3a97d708f039a06de1eb438"
+    },
+    {
       "path": "Sources/pistachio/main.swift",
-      "bytes": 85599,
-      "sha256": "9b22b167f05c6956402feba5ac1af68f86cc62648955f02ed6889f4a30204f1e"
+      "bytes": 86033,
+      "sha256": "7731c31d5bb38bd797c665a3c6b8bb5ff583ea016e4c4162d9c3c68ed089c10f"
     },
     {
       "path": "Tests/PistachioCoreTests/AWSTests.swift",
@@ -1704,6 +1709,11 @@
       "sha256": "bdc1f95737f307185f231ba5cbead02b5d86a30e578b8a157cd24536b08d04a4"
     },
     {
+      "path": "Tests/PistachioRunTests/ShellHookTests.swift",
+      "bytes": 3202,
+      "sha256": "631518d528de4f4bdb9c72b689f7a1fcf631fa4fb070aeb2118934121ce212b6"
+    },
+    {
       "path": "Tests/PistachioSealTests/SealedBoxTests.swift",
       "bytes": 8498,
       "sha256": "1d122d1782103ba5daa3372278cad5f38cb6e36ba2ad391563967e9931f01dcd"
@@ -1795,8 +1805,8 @@
     },
     {
       "path": "docs/cli.md",
-      "bytes": 26505,
-      "sha256": "54f946a3d4a10da3f92cc71f762841a940ef88b8920317fd53fa4a986a9f672e"
+      "bytes": 27441,
+      "sha256": "b929964d3eff2a2dde3f46172f54efa2d8d739ab06eee1dcc82f16afa6072bff"
     },
     {
       "path": "docs/concepts.md",
@@ -1900,8 +1910,8 @@
     },
     {
       "path": "docs/security.md",
-      "bytes": 20153,
-      "sha256": "ec8a1864124b4e08aa3b52173080a32ec7988878ddecb6a4bf07adce8e4f5518"
+      "bytes": 20455,
+      "sha256": "60ea22b13b849b49b953c32f993615ceaf5a3a84409784c3748db76a378c30a4"
     },
     {
       "path": "docs/site.md",

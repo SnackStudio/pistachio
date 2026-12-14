@@ -26,6 +26,10 @@ Files refer to them as pistachio://ID.
   pst check [--env-file FILE]... [--env PROJECT/ENV]... [--file NAME=ID]... [ID,...] [--json] [-- COMMAND...]
       What `pst run` with the same options would get without asking (agent-safe or granted), what would ask, and what's missing. Asks nothing and releases nothing. Give the COMMAND to
       count grants limited to it.
+  pst shell-hook zsh|bash
+      Print a hook for ~/.zshrc or ~/.bashrc: eval "$(pst shell-hook zsh)". Entering a folder whose .env or
+      .env.local holds pistachio:// references sets those variables in the shell, asked for once as pst run asks;
+      leaving it unsets them. Unlike pst run, what commands in that shell print isn't masked.
   pst mcp                    Serve Pistachio's tools to an agent over MCP (standard input and output).
   pst list [--project P] [--json]   IDs, kinds and whether agents may read them. Never values.
   pst get ID [--username|--url]  Print one value, or a login's user name or URL (not secret; no approval).
@@ -1416,6 +1420,12 @@ case "run":
 
 case "check":
     checkCommand(args)
+
+case "shell-hook":
+    shellHookCommand(args)
+
+case "shell-env":
+    shellEnvCommand(args)
 
 case "log":
     if args.contains("--verify") {
