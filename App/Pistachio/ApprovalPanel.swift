@@ -354,7 +354,8 @@ struct ApprovalView: View {
             if group.tickets.contains(where: { $0.request.canGrant }) {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Toggle(many ? "Allow these from this folder" : "Allow from this folder", isOn: $choice.grant).toggleStyle(.checkbox)
+                        Toggle(request.autofillHost.map { "Always fill on \($0)" } ?? (many ? "Allow these from this folder" : "Allow from this folder"),
+                               isOn: $choice.grant).toggleStyle(.checkbox)
                         Picker("", selection: $choice.grantFor) {
                             if let agent = request.sessionName { Text("until \(agent) quits").tag(ApprovalChoice.untilQuit) }
                             Text("for 1 hour").tag(3600.0)
@@ -364,6 +365,10 @@ struct ApprovalView: View {
                             Text("until revoked").tag(GrantStore.untilRevoked)
                         }
                         .labelsHidden().fixedSize().disabled(!choice.grant)
+                    }
+                    if let host = request.autofillHost {
+                        Text("Pistachio fills this login into \(host)'s sign-in form when the page opens, without asking. End it in Grants.")
+                            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                     if !many, let command = request.runCommand {
                         Toggle("Only for \(command.joined(separator: " "))", isOn: $choice.thisCommandOnly)

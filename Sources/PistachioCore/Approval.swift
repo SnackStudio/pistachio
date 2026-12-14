@@ -47,6 +47,8 @@ public struct ApprovalRequest: Sendable, Equatable {
     public var page: String?
     /// Releasing values to a command, where the approval can also become a grant for its folder. Only `get` sets it.
     public var offersGrant = false
+    /// fill of a login item: the host Always fill here would make a fill grant for, in place of a folder grant.
+    public var autofillHost: String?
     /// What the request does, without its "asked by" part, set by the broker from the exact suffix it appended. Text a
     /// caller supplied (a service name, a link label) can't end it early by containing ", asked by ".
     public var what: String?
@@ -95,7 +97,11 @@ public struct ApprovalRequest: Sendable, Equatable {
     public var canReuseTouchID: Bool { !production && action != .push && program == nil && !overSSH }
 
     /// Reads from a folder can be turned into a grant from the approval itself.
-    public var canGrant: Bool { offersGrant && (action == .read || action == .signIn) && !folder.isEmpty && folder != "/" && remote == nil && !overSSH }
+    public var canGrant: Bool {
+        guard offersGrant, remote == nil, !overSSH else { return false }
+        if autofillHost != nil { return action == .read }
+        return (action == .read || action == .signIn) && !folder.isEmpty && folder != "/"
+    }
 }
 
 /// When a click may stand for Touch ID: within `minutes` of the last Touch ID or Mac password, and only once the

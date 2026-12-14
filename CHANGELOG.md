@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Sign-in forms fill themselves
+
+- Approving a login's fill from the extension's badge offers **Always fill on HOST**. With it ticked, a sign-in form on
+  that exact site gets the login's user name and password as the page opens, with nothing asked; you check it and
+  submit. It's a fill grant in Grants, shown with its site, and it lets no command or agent read the item. Only logins,
+  and only when one login is granted for the site.
+
 ### Agents sign in to websites
 
 - When a page asks an agent to sign in, it can ask Pistachio instead of asking you for a password:

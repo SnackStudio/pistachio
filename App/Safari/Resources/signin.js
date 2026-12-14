@@ -218,6 +218,22 @@
     return undefined;
   });
 
+  // A sign-in form you haven't started on (no user name typed, no box focused; a password box is never read), on a site you chose Always fill here for (a fill grant in Pistachio): fill the
+  // user name and password, and leave submitting to you. With no grant the app says no and nothing changes.
+  function autofill() {
+    var s = step(document);
+    var busy = function () { return document.activeElement === s.pass || (s.user && (s.user.value || document.activeElement === s.user)); };
+    if (s.kind !== "password" || busy()) return;
+    Promise.resolve(browser.runtime.sendMessage({ op: "autofill" })).then(function (res) {
+      if (!res || !res.ok || typeof res.password !== "string" || running || !document.contains(s.pass) || busy()) return;
+      if (s.user && typeof res.username === "string") { setValue(s.user, res.username); mark(s.user); }
+      setValue(s.pass, res.password);
+      res.password = null;
+      mark(s.pass);
+    }).catch(function () {});
+  }
+  window.PistachioSignIn.autofill = autofill;
+
   // A page loaded in a tab with a sign-in under way (after a step, or the sign-in page Pistachio opened) carries on.
   Promise.resolve(browser.runtime.sendMessage({ op: "sign-in-here" })).then(function (state) {
     if (state && typeof state.id === "string") {
@@ -226,6 +242,7 @@
     } else if (step(document).kind !== "none") {
       // A sign-in form: in case an agent's sign-in is waiting and nothing woke this browser yet.
       browser.runtime.sendMessage({ op: "sign-in-poke" });
+      autofill();
     }
   }).catch(function () {});
 })();

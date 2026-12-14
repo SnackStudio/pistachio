@@ -72,6 +72,17 @@ enum Snapshot {
             drawOffscreen(MainWindow(model: model).frame(width: width, height: height), to: path)
             return
         }
+        if arg("--part") == "approval", CommandLine.arguments.contains("--fill") {
+            // A login filled from the extension's badge, which offers Always fill on its site.
+            var sample = ApprovalRequest(action: .read, names: ["web/personal/GITHUB"], chain: [], folder: "",
+                                         reason: "fill web/personal/GITHUB into a field on github.com")
+            sample.browserName = "Chrome"
+            sample.page = "https://github.com"
+            sample.offersGrant = true
+            sample.autofillHost = "github.com"
+            drawOffscreen(ApprovalView(group: ApprovalGroup(ApprovalTicket(sample)), item: { ApprovalView.item(named: $0, in: model.items) }) { _ in }, to: path)
+            return
+        }
         if arg("--part") == "approval" {
             var sample = ApprovalRequest(action: .read, names: ["shop/development/DATABASE_URL", "shop/development/API_TOKEN"],
                                          chain: ["zsh", "agent", "Terminal"], folder: NSHomeDirectory() + "/Projects/shop",

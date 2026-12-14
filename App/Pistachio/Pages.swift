@@ -416,7 +416,7 @@ struct FindingDetail: View {
                     Text("Grants (\(finding.grants.count))").font(.headline)
                     Card {
                         ForEach(Array(finding.grants.enumerated()), id: \.element.id) { i, g in
-                            CardRow(label: Broker.tilde(g.folder), last: i == finding.grants.count - 1) {
+                            CardRow(label: g.place, last: i == finding.grants.count - 1) {
                                 Text(g.untilRevoked ? "until revoked" : "ends \(g.expires.formatted(.relative(presentation: .named)))").foregroundStyle(.secondary)
                             }
                         }
@@ -889,7 +889,7 @@ struct GrantList: View {
 
     var body: some View {
         let q = search.lowercased()
-        let shown = model.grants.filter { g in q.isEmpty || g.folder.lowercased().contains(q) || g.shownNames.joined().lowercased().contains(q) }
+        let shown = model.grants.filter { g in q.isEmpty || g.place.lowercased().contains(q) || g.shownNames.joined().lowercased().contains(q) }
         let ending = model.grants.filter { $0.expires.timeIntervalSinceNow < 3600 }.count
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top) {
@@ -910,7 +910,7 @@ struct GrantList: View {
                     }
                     .padding(.vertical, 3)
                 }
-                TableColumn("Folder") { g in Text(Broker.tilde(g.folder)).font(.callout.monospaced()).lineLimit(1).truncationMode(.head) }
+                TableColumn("Folder") { g in Text(g.place).font(.callout.monospaced()).lineLimit(1).truncationMode(.head) }
                 TableColumn("Limits") { g in Text(g.limits.isEmpty ? "Any command" : g.limits.prefix(1).capitalized + g.limits.dropFirst()).lineLimit(1) }
                 TableColumn("Status") { g in GrantStatus(grant: g) }.width(min: 90, ideal: 110)
                 TableColumn("Ends") { g in Text(g.untilRevoked ? "Until revoked" : g.expires.formatted(date: .abbreviated, time: .shortened)).lineLimit(1) }
@@ -962,9 +962,9 @@ struct GrantDetail: View {
                 } trailing: { EmptyView() }
                 Card {
                     CardRow(label: "Status") { GrantStatus(grant: grant) }
-                    CardRow(label: "Folder") {
+                    CardRow(label: grant.autofill != nil ? "Site" : "Folder") {
                         VStack(alignment: .trailing, spacing: 2) {
-                            Text(Broker.tilde(grant.folder)).font(.callout.monospaced()).textSelection(.enabled)
+                            Text(grant.place).font(.callout.monospaced()).textSelection(.enabled)
                             if grant.repo != nil { Text("and its repository's worktrees").font(.caption) }
                         }
                         .foregroundStyle(.secondary)
@@ -996,7 +996,9 @@ struct GrantDetail: View {
                 HStack {
                     Button(role: .destructive) { Task { await model.revoke(grant.id) } } label: { Label("Revoke Grant", systemImage: "nosign") }
                         .buttonStyle(.borderedProminent).tint(.red)
-                    Button("Show Folder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: grant.folder)]) }
+                    if grant.autofill == nil {
+                        Button("Show Folder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: grant.folder)]) }
+                    }
                 }
                 .controlSize(.large)
                 Text("Revoking stops future reads through this grant. It can't recall values already released.")

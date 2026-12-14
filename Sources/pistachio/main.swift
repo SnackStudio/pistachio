@@ -796,7 +796,7 @@ func printGrants(_ grants: [Grant]) {
     guard !grants.isEmpty else { print("No grants in effect."); return }
     for g in grants {
         let limits = g.limits.isEmpty ? "" : ", \(g.limits)"
-        print("\(g.id)  \(Broker.tilde(g.folder))  \(g.shownNames.joined(separator: ", "))  (\(g.whenItEnds())\(limits))")
+        print("\(g.id)  \(g.place)  \(g.shownNames.joined(separator: ", "))  (\(g.whenItEnds())\(limits))")
     }
 }
 
