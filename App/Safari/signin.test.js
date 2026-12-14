@@ -112,12 +112,13 @@ test('a run fills the user name and password from the app, marks them, reports, 
   const r = runPage(doc, { answer: m => m.op === 'sign-in-fill' ? { ok: true, value: m.field === 'password' ? VALUE : 'me@example.com' }
                                      : m.op === 'sign-in-report' ? { ok: true, status: 'in_progress' } : null });
   await flush();
-  assert.deepEqual(r.messages.map(m => m.op), ['sign-in-here', 'sign-in-poke'], 'a sign-in form pokes the background');
+  assert.deepEqual(r.messages.map(m => m.op), ['sign-in-here', 'sign-in-poke', 'autofill'],
+                   'a sign-in form pokes the background and asks for a fill grant');
   r.listener()({ op: 'sign-in-run', id: 'abc', submit: true });
   await flush();
-  const ops = r.messages.slice(2).map(m => m.op + (m.field ? ':' + m.field : '') + (m.status ? ':' + m.status : ''));
+  const ops = r.messages.slice(3).map(m => m.op + (m.field ? ':' + m.field : '') + (m.status ? ':' + m.status : ''));
   assert.deepEqual(ops, ['sign-in-fill:username', 'sign-in-fill:password', 'sign-in-report:in_progress']);
-  assert.ok(r.messages.slice(2).every(m => m.id === 'abc'));
+  assert.ok(r.messages.slice(3).every(m => m.id === 'abc'));
   assert.deepEqual(doc.inputs[0].set, ['me@example.com']);
   assert.deepEqual(doc.inputs[1].set, [VALUE]);
   assert.ok(doc.inputs[1].events.includes('input') && doc.inputs[1].style.outline);
@@ -301,4 +302,50 @@ test('waiting for the person: pages don\'t count against the limit, and the noti
   assert.deepEqual(plain(b.focused), [[7, { focused: true }]]);
   await b.send({ op: 'sign-in-report', id: 'abc', status: 'signed_in' }, tab);
   assert.equal(await b.send({ op: 'sign-in-here' }, tab), null, 'over once it has ended');
+});
+
+test('a fill grant fills the user name and password on load and never submits; without one nothing changes', async () => {
+  const doc = page({ inputs: [{ type: 'email', autocomplete: 'username' }, { type: 'password' }] });
+  const r = runPage(doc, { answer: m => m.op === 'autofill' ? { ok: true, username: 'me@example.com', password: VALUE } : null });
+  await flush();
+  assert.deepEqual(doc.inputs[0].set, ['me@example.com']);
+  assert.deepEqual(doc.inputs[1].set, [VALUE]);
+  assert.ok(doc.inputs[1].style.outline, 'filled boxes are marked');
+  assert.equal(doc.form.submitted, 0, 'the person submits');
+  assert.deepEqual(plain(r.messages.find(m => m.op === 'autofill')), { op: 'autofill' }, 'it asks with nothing but the op');
+
+  const none = page({ inputs: [{ type: 'email', autocomplete: 'username' }, { type: 'password' }] });
+  runPage(none, { answer: m => m.op === 'autofill' ? { ok: false } : null });
+  await flush();
+  assert.deepEqual([none.inputs[0].set, none.inputs[1].set], [[], []]);
+});
+
+test('a sign-in form already started on, or with no password box, is left alone', async () => {
+  const typed = page({ inputs: [{ type: 'email', autocomplete: 'username', value: 'someone@example.com' }, { type: 'password' }] });
+  let r = runPage(typed, { answer: m => m.op === 'autofill' ? { ok: true, username: 'me@example.com', password: VALUE } : null });
+  await flush();
+  assert.ok(!r.messages.some(m => m.op === 'autofill'));
+  assert.deepEqual(typed.inputs[1].set, []);
+
+  const focused = page({ inputs: [{ type: 'email', autocomplete: 'username' }, { type: 'password' }] });
+  focused.activeElement = focused.inputs[1];
+  r = runPage(focused, { answer: m => m.op === 'autofill' ? { ok: true, username: 'me@example.com', password: VALUE } : null });
+  await flush();
+  assert.deepEqual(focused.inputs[1].set, [], 'a focused password box is the person typing');
+
+  const userOnly = page({ inputs: [{ type: 'email', autocomplete: 'username' }] });
+  r = runPage(userOnly, { answer: m => m.op === 'autofill' ? { ok: true, username: 'me@example.com', password: VALUE } : null });
+  await flush();
+  assert.ok(!r.messages.some(m => m.op === 'autofill'), 'a user-name-only step never asks for a password');
+});
+
+test('the background passes autofill on with the page\'s origin, only from the page itself over https', async () => {
+  const b = runBackground();
+  await flush();
+  b.native.length = 0;
+  await b.send({ op: 'autofill' }, { id: 5, url: 'https://github.com/login' });
+  assert.deepEqual(plain(b.native), [{ op: 'autofill', page: 'https://github.com' }]);
+  assert.equal(b.send({ op: 'autofill' }, { id: 5, url: 'https://github.com/login' }, 1), undefined, 'not a frame');
+  assert.equal(b.send({ op: 'autofill' }, { id: 6, url: 'http://github.com/login' }), undefined, 'not http');
+  assert.equal(b.native.length, 1);
 });

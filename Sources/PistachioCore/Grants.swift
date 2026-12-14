@@ -28,6 +28,10 @@ public struct Grant: Codable, Identifiable, Hashable, Sendable {
     /// a value to the caller. Its `names` stay empty, so a build that doesn't know sign-in grants matches nothing.
     public var signIn: [String]?
     public var hosts: [String]?
+    /// A fill grant: Pistachio's browser extensions may fill these login items into a sign-in form on `hosts` when the
+    /// page loads, without asking. Made from a fill approval with Always fill here. Not tied to a folder; it never
+    /// releases a value to a command or an agent, and `signIn` and `names` stay empty, so nothing else matches it.
+    public var autofill: [String]?
 
 
     /// Lasts until revoked: no end date.
@@ -41,8 +45,10 @@ public struct Grant: Codable, Identifiable, Hashable, Sendable {
     }
     public init(id: String = Grant.newID(), names: [String], folder: String, expires: Date,
                 created: Date = Date(), createdBy: String, repo: String? = nil, session: GrantSession? = nil,
-                commands: [[String]]? = nil, usesLeft: Int? = nil, signIn: [String]? = nil, hosts: [String]? = nil) {
+                commands: [[String]]? = nil, usesLeft: Int? = nil, signIn: [String]? = nil, hosts: [String]? = nil,
+                autofill: [String]? = nil) {
         self.signIn = signIn?.sorted()
+        self.autofill = autofill?.sorted()
         self.hosts = hosts?.sorted()
         self.id = id
         self.names = names.sorted()
@@ -83,13 +89,24 @@ public struct Grant: Codable, Identifiable, Hashable, Sendable {
         return true
     }
 
+    /// Where it applies, as shown: a fill grant's site, else its folder.
+    public var place: String { autofill != nil ? (hosts ?? []).joined(separator: ", ") : Broker.tilde(folder) }
+
+    /// Whether it lets a browser extension fill `item` on `host` now: a fill grant for that item and exactly that host.
+    public func allowsAutofill(_ item: String, host: String, now: Date = Date()) -> Bool {
+        guard let autofill, autofill.contains(item), let hosts, hosts.contains(host), expires > now else { return false }
+        if let usesLeft, usesLeft <= 0 { return false }
+        return true
+    }
+
     /// The limits beyond folder and time, as words: "only npm test, until claude quits, 1 use left".
     /// The items the grant is about, for showing it: what it lets commands read, or the logins it lets agents sign in
     /// with.
-    public var shownNames: [String] { names.isEmpty ? signIn ?? [] : names }
+    public var shownNames: [String] { names.isEmpty ? signIn ?? autofill ?? [] : names }
 
     public var limits: String {
         var parts: [String] = []
+        if let autofill, let hosts { parts.append("fill on " + hosts.joined(separator: ", ") + " without asking, as " + autofill.joined(separator: ", ")) }
         if let signIn, let hosts { parts.append("sign in to " + hosts.joined(separator: ", ") + " as " + signIn.joined(separator: ", ")) }
         if let commands { parts.append("only " + commands.map { $0.joined(separator: " ") }.joined(separator: " or ")) }
         if let session { parts.append("until \(session.name) quits") }
@@ -262,6 +279,11 @@ public final class GrantStore: @unchecked Sendable {
         all(now: now).first { $0.allowsSignIn(item, host: host, cwd: cwd, ancestors: ancestors, now: now) }
     }
 
+    /// The login items fill grants let browser extensions fill on `host` right now.
+    public func autofillItems(host: String, now: Date = Date()) -> [(item: String, grant: Grant)] {
+        all(now: now).flatMap { g in (g.autofill ?? []).filter { g.allowsAutofill($0, host: host, now: now) }.map { ($0, g) } }
+    }
+
     /// Counts one use against each of these grants; a grant with no uses left ends.
     public func used(_ ids: [String]) {
         lock.withLock {
@@ -277,11 +299,11 @@ public final class GrantStore: @unchecked Sendable {
     @discardableResult
     public func add(names: [String], folder: String, duration: TimeInterval, createdBy: String, now: Date = Date(),
                     session: GrantSession? = nil, commands: [[String]]? = nil, uses: Int? = nil,
-                    signIn: [String]? = nil, hosts: [String]? = nil) -> Grant {
-        let g = Grant(names: signIn == nil ? names : [], folder: folder,
+                    signIn: [String]? = nil, hosts: [String]? = nil, autofill: [String]? = nil) -> Grant {
+        let g = Grant(names: signIn == nil && autofill == nil ? names : [], folder: folder,
                       expires: duration >= Self.untilRevoked ? .distantFuture : now.addingTimeInterval(duration),
                       created: now, createdBy: createdBy, repo: Repo.commonDir(for: folder), session: session,
-                      commands: commands, usesLeft: uses, signIn: signIn, hosts: hosts)
+                      commands: commands, usesLeft: uses, signIn: signIn, hosts: hosts, autofill: autofill)
         lock.withLock {
             reload()
             cache.append(g)

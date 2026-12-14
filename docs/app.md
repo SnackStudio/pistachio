@@ -321,8 +321,13 @@ Pistachio selected. Tick it, then allow it on the sites you use.
   Netlify, Render, Cloudflare, Supabase, Heroku, and the AWS and Google Cloud consoles. Never on a site a platform
   hosts for its customers (railway.app, vercel.app, netlify.app, onrender.com, fly.dev, herokuapp.com). To choose instead, set **Fill in Safari on** in the item's
   details (host names separated by commas, each covering its subdomains): the item is then filled only on those
-  sites. Leave it empty for the default. The app decides this, over https only, and asks every time; no grant or
-  agent-safe setting stands in. Fill never reaches a frame inside the page.
+  sites. Leave it empty for the default. The app decides this, over https only, and asks every time; no folder grant
+  or agent-safe setting stands in. Fill never reaches a frame inside the page.
+- **Always fill on a site:** when you approve filling a login, tick **Always fill on HOST** (for a time, or until
+  revoked). From then on, a sign-in form on exactly that host gets the user name and password as the page opens, with
+  nothing asked; you check it and submit. It's a fill grant, listed in Grants with the site in place of a folder, and
+  revoking it ends it. It applies only to logins, only when that login is the one granted for the site, and never to a
+  form you've already started typing in.
 
 The app asks you to approve, showing the page's site, and the item's note says where it came from. Saving over an
 existing item keeps the old value in its history. After a save, the panel shows the reference to use, ready to copy.

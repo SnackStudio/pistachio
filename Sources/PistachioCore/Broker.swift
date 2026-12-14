@@ -321,12 +321,14 @@ public final class Broker: @unchecked Sendable {
         return Response(ok: true)
     }
 
-    /// Latchkey for Safari filling one item into a field on the page you're on. Only that item, only on a site it may
-    /// go to (the item's own fill sites, else `Services.mayFill`'s default; decided here, not by the extension), and
-    /// only with your approval every time: no
-    /// grant, recent approval or agent-safe setting stands in, because the value leaves Latchkey for a web page.
+    /// Pistachio's browser extension filling one item into a field on the page you're on. Only that item, only on a
+    /// site it may go to (the item's own fill sites, else `Services.mayFill`'s default; decided here, not by the
+    /// extension), and with your approval every time: no folder grant, recent approval or agent-safe setting stands
+    /// in, because the value leaves Pistachio for a web page. The one exception is a fill grant for a login on that
+    /// exact host (`autofill`), which you make from this approval with Always fill here.
     func fill(_ req: Request, peer: PeerInfo) throws -> Response {
         guard peer.isWebExtension else { return Response(ok: false, error: "fill is only for Pistachio browser extensions") }
+        if req.autofill == true { return try autofill(req, peer: peer) }
         guard let name = req.names?.first, req.names?.count == 1 else { return Response(ok: false, error: "fill takes one name") }
         guard let info = try store.info(name) else { return Response(ok: true, missing: [name]) }
         guard let page = req.page, let host = Services.fillHost(page), Services.mayFill(origin: page, item: info) else {
@@ -334,13 +336,55 @@ public final class Broker: @unchecked Sendable {
             let allowed = info.fillSites.map { "only on \($0.joined(separator: ", "))" } ?? "only on its service's own site and where deployments keep their environment variables"
             return Response(ok: false, error: "\(name) can't be filled on this site. It may be filled \(allowed); change that in Pistachio.")
         }
-        guard try ask(.read, [name], peer, req, "fill \(name) into a field on \(host)").allowed else {
+        var question = approvalRequest(.read, [name], peer, req, "fill \(name) into a field on \(host)")
+        if info.kind == .login {
+            question.offersGrant = true
+            question.autofillHost = host
+            question.caller = ""   // never grouped: Always fill here is for this one login and site
+        }
+        var how = "approved (into a field on \(host))"
+        switch try decide(question) {
+        case .deny:
             log("fill", [name], "denied", peer, req)
             return Response(ok: false, error: "filling \(name) was not approved")
+        case .once:
+            break
+        case .grant(let choice):
+            if info.kind == .login {
+                let g = grants.add(names: [], folder: "/", duration: choice.duration, createdBy: Self.who(peer),
+                                   hosts: [host], autofill: [name])
+                how = "approved (into a field on \(host); grant \(g.id) \(GrantStore.span(choice.duration)), \(g.limits))"
+            }
         }
         let values = try store.values([name])
-        log("fill", [name], "approved (into a field on \(host))", peer, req)
+        log("fill", [name], how, peer, req)
         return Response(ok: true, values: values)
+    }
+
+    /// A sign-in form on a page that just loaded: the login a fill grant covers for this exact host, if there is just
+    /// one that may still be filled there. Its user name and password go to the extension; nothing is asked. With no
+    /// grant (the usual case on most pages) nothing is logged.
+    private func autofill(_ req: Request, peer: PeerInfo) throws -> Response {
+        guard req.names == nil, let page = req.page, let host = Services.fillHost(page) else {
+            return Response(ok: false, error: "autofill takes the page and no names")
+        }
+        let granted = grants.autofillItems(host: host)
+        let items = try granted.compactMap { entry -> (SecretInfo, Grant)? in
+            guard let info = try store.info(entry.item), info.kind == .login, Services.mayFill(origin: page, item: info) else { return nil }
+            return (info, entry.grant)
+        }
+        guard !items.isEmpty else { return Response(ok: false, error: "no fill grant for \(host)") }
+        guard items.count == 1, let (info, grant) = items.first else {
+            return Response(ok: false, error: "several logins may fill \(host); choose one from the field")
+        }
+        guard let username = info.username, !username.isEmpty, let password = try store.values([info.name])[info.name] else {
+            return Response(ok: false, error: "\(info.name) has no user name or password")
+        }
+        grants.used([grant.id])
+        log("fill", [info.name], "allowed (sign-in form on \(host), grant \(grant.id))", peer, req)
+        var r = Response(ok: true, values: [info.name: password])
+        r.info = ["username": username]
+        return r
     }
 
     // MARK: agent sign-in (SignIn, #202)

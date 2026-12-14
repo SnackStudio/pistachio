@@ -91,6 +91,16 @@ public enum BrowserExtensionMessages {
             guard r.ok, let state = r.signIn else { return ["ok": false, "error": r.error ?? "Unknown sign-in."] }
             return ["ok": true, "status": state.status.rawValue, "waiting": state.isWaiting]
 
+        case "autofill":
+            // A sign-in form on a page that just loaded: the login a fill grant covers for this site, if any. Nothing
+            // is asked; with no grant the answer is just no.
+            guard page != nil else { return ["ok": false] }
+            var request = Request(op: "fill", page: page)
+            request.autofill = true
+            guard let r = send(request) else { return unreachable() }
+            guard r.ok, let password = r.values?.values.first, let username = r.info?["username"] else { return ["ok": false] }
+            return ["ok": true, "username": username, "password": password]
+
         case "fill":
             guard let id = message["id"] as? String, Wire.isValidName(id) else { return ["ok": false, "error": "Choose an item to fill."] }
             guard let r = send(Request(op: "fill", names: [id], page: page)) else { return unreachable() }

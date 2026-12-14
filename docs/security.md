@@ -90,7 +90,12 @@ command gets which value. This page says what it protects against, how, and wher
 - **The Safari extension** is sandboxed and reaches the app through its own socket in the App Group container
   both share. The app admits only Pistachio's signed extension there (checked by code signature), and only to list
   item names, save a value, which asks like any change, and fill one item into the page you're on. Fill asks every
-  time (no grant, recent approval or agent-safe setting stands in), works only on the item's own fill sites if it has any, else
+  time (no folder grant, recent approval or agent-safe setting stands in), except under a fill grant: approving a
+  login's fill with **Always fill on HOST** lets the extensions fill that login into a sign-in form on exactly that
+  host when the page loads, without asking, until you revoke it in Grants. Only logins (never keys or other kinds),
+  only one login granted for the host (with two, neither fills on load), only into a form nobody has started on, never
+  submitted for you; it lets no command or agent read the item. Anything running in that page can read what's filled,
+  as with any password manager's fill. Fill works only on the item's own fill sites if it has any, else
   for a login only its sign-in URL's host and subdomains, else
   its service's own key page host and deployment platforms' dashboards, never a customer-hosted subdomain (decided by the app from the origin Safari reports, https only, never in a frame), and is
   logged. A login's user name and URL aren't secret: they're listed with the item like its note, and the user name is

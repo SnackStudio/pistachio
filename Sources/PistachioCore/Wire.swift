@@ -200,6 +200,8 @@ public struct Request: Codable, Sendable {
     public var clearAfter: Int?      // export to the clipboard: seconds until it clears, one of AppPreferences.clipboardChoices
     public var origins: [String]?    // project-link, project-unlink: normalized remote URLs
     public var into: String?         // combine: the shared item the duplicates become
+    public var autofill: Bool?       // fill from a browser extension on page load: the login a fill grant covers for
+                                     // `page`'s host, if exactly one; no names
     public var signIn: SignInMessage? // sign-in, sign-in-status, accounts, sign-in-next, sign-in-claim, sign-in-report;
                                      // fill: the pending sign-in it's for and the field it fills
 

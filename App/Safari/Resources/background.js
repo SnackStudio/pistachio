@@ -27,9 +27,12 @@ browser.runtime.onMessage.addListener(function (message, sender) {
     return undefined;
   }
   if (message.op && message.op.indexOf("sign-in") === 0) return signInMessage(message, sender);
-  if (["places", "save", "fillable", "fill"].indexOf(message.op) < 0) return undefined;
-  // Filling only ever goes to the page itself, never a frame inside it.
-  if ((message.op === "fillable" || message.op === "fill") && sender.frameId > 0) return undefined;
+  if (["places", "save", "fillable", "fill", "autofill"].indexOf(message.op) < 0) return undefined;
+  // Filling only ever goes to the page itself, never a frame inside it, and only over https.
+  if (["fillable", "fill", "autofill"].indexOf(message.op) >= 0 && sender.frameId > 0) return undefined;
+  if (message.op === "autofill" && sender.tab.url.indexOf("https://") !== 0) return undefined;
+  // An agent's sign-in in this tab fills its own way.
+  if (message.op === "autofill" && signIns.get(sender.tab.id)) return Promise.resolve({ ok: false });
   var origin;
   try { origin = new URL(sender.tab.url).origin; } catch (e) { return undefined; }
   return Promise.resolve(browser.runtime.sendNativeMessage(APP, Object.assign({}, message, { page: origin })))

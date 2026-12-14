@@ -267,6 +267,70 @@ final class SignInTests: XCTestCase {
         XCTAssertNil(b.grants.coveringSignIn("web/work/GITHUB", host: "github.com", cwd: "/tmp/shop"))
     }
 
+    /// Fill grants (Always fill here): made from a fill approval for a login on its host, then used by the extension on
+    /// page load with nothing asked, for that login and exact host only.
+    func testAlwaysFillHereLetsTheExtensionFillThatLoginOnThatSiteWithoutAsking() throws {
+        final class GrantFill: Approver, @unchecked Sendable {
+            var requests: [ApprovalRequest] = []
+            var method: String { "t" }
+            var groupsRequests: Bool { false }
+            func approve(_ r: ApprovalRequest) -> ApprovalDecision { requests.append(r); return .grant(GrantChoice(duration: GrantStore.untilRevoked)) }
+        }
+        let approver = GrantFill()
+        let b = Broker(store: store, approver: approver, logURL: nil)
+        func autofill(_ page: String, peer: PeerInfo? = nil) -> Response {
+            var r = Request(op: "fill", page: page)
+            r.autofill = true
+            return b.handle(r, peer: peer ?? chrome, gate: .browserExtension)
+        }
+        XCTAssertFalse(autofill("https://github.com").ok, "no grant yet")
+        XCTAssertTrue(approver.requests.isEmpty, "autofill never asks")
+
+        let filled = b.handle(Request(op: "fill", names: ["web/personal/GITHUB"], page: "https://github.com"), peer: chrome, gate: .browserExtension)
+        XCTAssertEqual(filled.values?["web/personal/GITHUB"], password)
+        let question = try XCTUnwrap(approver.requests.first)
+        XCTAssertEqual(question.autofillHost, "github.com")
+        XCTAssertTrue(question.canGrant, "an extension has no folder, but a login fill offers Always fill here")
+        let g = try XCTUnwrap(b.grants.all().first)
+        XCTAssertEqual(g.autofill, ["web/personal/GITHUB"])
+        XCTAssertEqual(g.hosts, ["github.com"])
+        XCTAssertEqual(g.names, [], "it lets no command read the item")
+        XCTAssertNil(g.signIn, "nor an agent sign in")
+        XCTAssertEqual(g.place, "github.com")
+        XCTAssertNil(b.grants.covering("web/personal/GITHUB", cwd: "/tmp/shop"))
+        XCTAssertNil(b.grants.coveringSignIn("web/personal/GITHUB", host: "github.com", cwd: "/tmp/shop"))
+
+        let page = autofill("https://github.com")
+        XCTAssertTrue(page.ok)
+        XCTAssertEqual(page.values?["web/personal/GITHUB"], password)
+        XCTAssertEqual(page.info?["username"], "me@example.com")
+        XCTAssertEqual(approver.requests.count, 1, "nothing asked on load")
+        XCTAssertTrue(b.handle(Request(op: "fill", page: "https://github.com"), peer: chrome, gate: .browserExtension).values == nil,
+                      "without autofill a fill needs a name")
+        // Only that exact host, over https, from an extension.
+        XCTAssertFalse(autofill("https://gist.github.com").ok)
+        XCTAssertFalse(autofill("http://github.com").ok)
+        XCTAssertFalse(autofill("https://github.com.evil.example").ok)
+        var agentAsking = Request(op: "fill", page: "https://github.com")
+        agentAsking.autofill = true
+        XCTAssertNil(b.handle(agentAsking, peer: agent, gate: .commandLineTool).values, "not for agents or commands")
+
+        // A second login granted for the site: neither fills on load; the person chooses from the field.
+        try login("web/work/GITHUB", user: "work@example.com", url: "https://github.com/login")
+        _ = b.handle(Request(op: "fill", names: ["web/work/GITHUB"], page: "https://github.com"), peer: chrome, gate: .browserExtension)
+        XCTAssertFalse(autofill("https://github.com").ok)
+    }
+
+    func testAFillOfAKeyOffersNoAlwaysFill() throws {
+        try store.save(name: "STRIPE_SECRET_KEY", value: password, kind: .key, agentSafe: false, note: "", usedIn: nil, service: "stripe",
+                       fillSites: ["dashboard.stripe.com"], username: nil, url: nil)
+        let approver = RecordingApprover()
+        let b = Broker(store: store, approver: approver, logURL: nil)
+        _ = b.handle(Request(op: "fill", names: ["STRIPE_SECRET_KEY"], page: "https://dashboard.stripe.com"), peer: chrome, gate: .browserExtension)
+        XCTAssertNil(approver.requests.first?.autofillHost)
+        XCTAssertFalse(approver.requests.first?.canGrant ?? true, "keys are filled with an approval every time")
+    }
+
     func testChoosingTheBrowser() throws {
         func pending(_ claims: [String: SignInTab?], browser: String? = nil) -> SignInState {
             var p = SignInRegistry.Pending(id: "x", item: "i", host: "github.com", url: "https://github.com/", submit: true,

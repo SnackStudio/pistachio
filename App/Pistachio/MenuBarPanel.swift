@@ -227,7 +227,7 @@ struct MenuBarPanel: View {
                         Image(systemName: "checkmark.shield").foregroundStyle(.secondary).frame(width: 22)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(g.shownNames.count == 1 ? g.shownNames[0] : "\(g.shownNames.count) items").font(.callout).lineLimit(1).truncationMode(.middle)
-                            Text("\(Broker.tilde(g.folder)) · until \(g.expires.formatted(date: .omitted, time: .shortened))")
+                            Text("\(g.place) · until \(g.expires.formatted(date: .omitted, time: .shortened))")
                                 .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                         }
                         Spacer()
