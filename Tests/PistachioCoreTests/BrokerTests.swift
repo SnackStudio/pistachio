@@ -61,6 +61,12 @@ final class BrokerTests: XCTestCase {
         mcp.sessionName = "disclaimer"
         XCTAssertEqual(mcp.asker, "Claude")
         var read = ApprovalRequest(action: .read, names: ["A", "B"], chain: ["zsh", "claude"], folder: "/tmp/x", reason: "release A and B, asked by zsh")
+        XCTAssertTrue(read.canReuseTouchID)
+        var production = read; production.production = true
+        var other = read; other.program = "/tmp/not-pistachio"
+        var remote = read; remote.overSSH = true
+        XCTAssertFalse(production.canReuseTouchID || other.canReuseTouchID || remote.canReuseTouchID,
+                       "production, other programs and other computers always ask for Touch ID")
         XCTAssertEqual(read.touchIDReason, "give A and B to Claude in /tmp/x")
         read.fromApp = true
         XCTAssertEqual(read.touchIDReason, "release A and B", "the window asking for itself names no one")

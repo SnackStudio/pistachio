@@ -58,7 +58,8 @@ enum Snapshot {
             return
         }
         if arg("--part") == "settings" {
-            drawOffscreen(SettingsView(model: model, section: model.settingsSection).frame(width: 620, height: 720), to: path)
+            let height = Double(arg("--height") ?? "720") ?? 720
+            drawOffscreen(SettingsView(model: model, section: model.settingsSection).frame(width: 620, height: height), to: path)
             return
         }
         if arg("--filter") == "activity" { model.filter = .activity; model.selectedLog = model.log.first?.key }
@@ -78,6 +79,8 @@ enum Snapshot {
                                          reason: "release DATABASE_URL and API_TOKEN")
             sample.sessionName = "agent"
             sample.offersGrant = true
+            // --recent-touch-id: as within a few minutes of a Touch ID, when a click allows.
+            if CommandLine.arguments.contains("--recent-touch-id") { ApprovalWindow.verifiedAt = Date() }
             drawOffscreen(ApprovalView(group: ApprovalGroup(ApprovalTicket(sample)), item: { ApprovalView.item(named: $0, in: model.items) }) { _ in }, to: path)
             return
         }

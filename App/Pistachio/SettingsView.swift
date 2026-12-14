@@ -69,6 +69,8 @@ struct SettingsView: View {
     @AppStorage(AppPreferences.Key.lockApp) private var lockApp = true
     @AppStorage(AppPreferences.Key.lockAfterMinutes) private var lockAfterMinutes = AppPreferences.defaultLockMinutes
     @AppStorage(AppPreferences.Key.keepRunningFromDock) private var keepRunningFromDock = true
+    @AppStorage(AppPreferences.Key.touchIDReuseMinutes) private var touchIDReuseMinutes = AppPreferences.defaultTouchIDReuseMinutes
+    @State private var grantDefaults = AppPreferences().grantDefaults
     @State private var atLogin = false
     @State private var loginError: String?
     #if !PISTACHIO_APP_STORE
@@ -207,10 +209,61 @@ struct SettingsView: View {
         }
         Section("Approval & Grants") {
             LabeledContent("Approval method", value: model.broker.approver.method)
+            Picker("Ask for Touch ID again after", selection: $touchIDReuseMinutes) {
+                ForEach(AppPreferences.touchIDReuseChoices, id: \.self) { Text($0 == 0 ? "Every approval" : $0 == 1 ? "1 minute" : "\($0) minutes").tag($0) }
+            }
+            SettingsNote("After Touch ID or your Mac password, for an approval or to unlock Pistachio, approvals in that time need only a click. Production, pushes, programs that aren't Pistachio's command-line tool and requests from another computer always ask again, and locking Pistachio or your Mac ends it.")
             SettingsNote("Allow Once authorizes one read request. Repeated reads need an explicit grant or an item set to No Approval. These preferences never bypass approval.")
             LabeledContent("Active grants", value: "\(model.grants.count)")
             Button("Review Grants…") { model.filter = .grants }
             SettingsNote("Revoking a grant stops future reads through it. It cannot recall a value already released to a process.")
+        }
+        grantDefaultsSection
+    }
+
+    @ViewBuilder private var grantDefaultsSection: some View {
+        Section("Allow from This Folder") {
+            grantDefaultRow("Everything else", grantDefaults.standard) { grantDefaults.standard = $0 }
+            ForEach(grantDefaults.scoped.keys.sorted(), id: \.self) { scope in
+                grantDefaultRow(GrantDefaults.title(scope), grantDefaults.scoped[scope] ?? .standard,
+                                remove: { grantDefaults.scoped[scope] = nil }) { grantDefaults.scoped[scope] = $0 }
+            }
+            Menu("Add a Project or Environment") {
+                ForEach(model.projects, id: \.self) { project in
+                    Menu(project) {
+                        Button("All of \(project)") { grantDefaults.scoped[project] = grantDefaults.standard }
+                        ForEach(model.environments(in: project), id: \.self) { env in
+                            Button(env) { grantDefaults.scoped["\(project)/\(env)"] = grantDefaults.standard }
+                        }
+                    }
+                }
+                let environments = Set(model.projects.flatMap { model.environments(in: $0) }).sorted()
+                if !environments.isEmpty {
+                    Divider()
+                    ForEach(environments, id: \.self) { env in
+                        Button("\(env) in every project") { grantDefaults.scoped["*/\(env)"] = grantDefaults.standard }
+                    }
+                }
+            }
+            .fixedSize()
+            SettingsNote("What an approval starts with ticked, and for how long. A project's environment comes before the project, the project before an environment in every project, and those before everything else. You still approve each request; this only saves changing the choice each time.")
+        }
+        .onChange(of: grantDefaults) { _, value in AppPreferences().grantDefaults = value }
+    }
+
+    private func grantDefaultRow(_ title: String, _ value: GrantDefault, remove: (() -> Void)? = nil,
+                                 set: @escaping (GrantDefault) -> Void) -> some View {
+        HStack {
+            Toggle(title, isOn: Binding(get: { value.allow }, set: { set(GrantDefault(allow: $0, duration: value.duration)) }))
+            Spacer()
+            Picker("", selection: Binding(get: { value.duration }, set: { set(GrantDefault(allow: value.allow, duration: $0)) })) {
+                ForEach(GrantDefault.durations, id: \.self) { Text(GrantDefault.title($0)).tag($0) }
+            }
+            .labelsHidden().fixedSize().disabled(!value.allow)
+            if let remove {
+                Button { remove() } label: { Image(systemName: "minus.circle.fill").foregroundStyle(.secondary) }
+                    .buttonStyle(.plain).help("Remove")
+            }
         }
     }
 

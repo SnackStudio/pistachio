@@ -460,6 +460,8 @@ final class AppModel {
 
     /// `byHand`: the Lock command, which works even with automatic locking turned off.
     func lock(byHand: Bool = false) {
+        // A lock, or the Mac sleeping, ends the time approvals can stand on the last Touch ID, even with locking off.
+        ApprovalWindow.verifiedAt = nil
         guard byHand || AppPreferences().lockApp else { return }
         concealRevealedValues()
         locked = true
@@ -473,7 +475,7 @@ final class AppModel {
         context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "unlock Pistachio") { [weak self] passed, error in
             touchIDLog.notice("lock screen: Touch ID ended; passed \(passed, privacy: .public), error \((error as? LAError)?.code.rawValue ?? 0, privacy: .public)")
             Task { @MainActor in
-                if passed { self?.locked = false } else { failed() }
+                if passed { self?.locked = false; ApprovalWindow.verifiedAt = Date() } else { failed() }
             }
         }
     }
@@ -486,7 +488,7 @@ final class AppModel {
             let passed = SystemApprover().confirm("unlock Pistachio")
             await MainActor.run {
                 self.unlocking = false
-                if passed { self.locked = false }
+                if passed { self.locked = false; ApprovalWindow.verifiedAt = Date() }
             }
         }
     }

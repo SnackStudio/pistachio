@@ -112,4 +112,31 @@ final class AppPreferencesTests: XCTestCase {
         defaults.removeObject(forKey: AppPreferences.Key.lastSeenVersion)
         XCTAssertTrue(p.takeWhatsNew(for: "0.5.0", existingUser: true), "an update from a version that didn't record one")
     }
+
+    func testTouchIDReuseDefaultsToFiveMinutesAndRejectsOtherValues() throws {
+        let (_, defaults) = try makeSuite()
+        let preferences = AppPreferences(defaults: defaults)
+        XCTAssertEqual(preferences.touchIDReuseMinutes, 5)
+        defaults.set(0, forKey: AppPreferences.Key.touchIDReuseMinutes)
+        XCTAssertEqual(preferences.touchIDReuseMinutes, 0, "every approval asks")
+        defaults.set(7, forKey: AppPreferences.Key.touchIDReuseMinutes)
+        XCTAssertEqual(preferences.touchIDReuseMinutes, 5)
+    }
+
+    func testGrantDefaultsPersistAndTheMostSpecificScopeWins() throws {
+        let (_, defaults) = try makeSuite()
+        let preferences = AppPreferences(defaults: defaults)
+        XCTAssertEqual(preferences.grantDefaults.resolve(["shop/development/DB"]), .standard)
+        let hour = GrantDefault(allow: true, duration: 3600), day = GrantDefault(allow: true, duration: 86400)
+        let never = GrantDefault(allow: false, duration: 3600), week = GrantDefault(allow: true, duration: 7 * 86400)
+        preferences.grantDefaults = GrantDefaults(standard: hour, scoped: ["shop": day, "shop/production": never, "*/staging": week])
+        let rules = preferences.grantDefaults
+        XCTAssertEqual(rules.resolve(["shop/production/DB"]), never, "the project's environment before the project")
+        XCTAssertEqual(rules.resolve(["shop/development/DB", "shop/development/KEY"]), day)
+        XCTAssertEqual(rules.resolve(["shop/staging/DB"]), day, "the project before an environment in every project")
+        XCTAssertEqual(rules.resolve(["site/staging/DB", "blog/staging/KEY"]), week)
+        XCTAssertEqual(rules.resolve(["shop/development/DB", "site/development/KEY"]), hour, "no shared project or rule")
+        XCTAssertEqual(rules.resolve(["AI_GATEWAY_API_KEY"]), hour, "shared items use the default")
+        XCTAssertEqual(GrantDefault(allow: true, duration: 42).duration, GrantDefault.untilAgentQuits, "unknown durations fall back")
+    }
 }

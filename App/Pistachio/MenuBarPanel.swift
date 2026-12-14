@@ -3,8 +3,8 @@ import PistachioCore
 import LocalAuthentication
 import SwiftUI
 
-/// The menu bar icon: a click shows the panel below it, as menu bar apps do; a right-click (or Control-click) shows a
-/// short menu. SwiftUI's MenuBarExtra can't tell the two apart, so this is an AppKit status item.
+/// The menu bar icon: a click opens the main window; Option-click shows the quick panel below it; a right-click (or
+/// Control-click) shows a short menu. SwiftUI's MenuBarExtra can't tell these apart, so this is an AppKit status item.
 @MainActor
 final class MenuBarItem: NSObject {
     private static var shared: MenuBarItem?
@@ -53,6 +53,13 @@ final class MenuBarItem: NSObject {
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
     }
 
+    private func showPanel() {
+        guard let button = item.button, !popover.isShown else { return }
+        model.refresh()
+        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        popover.contentViewController?.view.window?.makeKey()
+    }
+
     @objc private func clicked(_ sender: NSStatusBarButton) {
         let event = NSApp.currentEvent
         if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {
@@ -61,9 +68,7 @@ final class MenuBarItem: NSObject {
             return
         }
         if popover.isShown { popover.performClose(nil); return }
-        model.refresh()
-        popover.show(relativeTo: sender.bounds, of: sender, preferredEdge: .minY)
-        popover.contentViewController?.view.window?.makeKey()
+        if event?.modifierFlags.contains(.option) == true { showPanel() } else { model.openMainWindow() }
     }
 
     private func menu() -> NSMenu {
@@ -76,6 +81,7 @@ final class MenuBarItem: NSObject {
             menu.addItem(entry)
         }
         add("Open Pistachio") { [model] in model.openMainWindow() }
+        add("Show Quick Panel") { [weak self] in self?.showPanel() }
         add("New Item…") { [model] in model.showingAdd = true; model.openMainWindow() }
         menu.addItem(.separator())
         if model.locked {

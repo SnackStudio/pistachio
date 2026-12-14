@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Fewer approval prompts
+
+- After Touch ID or your Mac password, for an approval or to unlock Pistachio, approvals in the next 5 minutes need
+  only a click. Settings › Privacy › **Ask for Touch ID again after** sets 1, 5 or 15 minutes, or every approval.
+  Production, pushes, requests over SSH and programs that aren't Pistachio's tool still ask for Touch ID, and locking
+  ends it.
+- Settings › Privacy › **Allow from This Folder** sets whether an approval starts with Allow from this folder ticked,
+  and for how long: until the agent quits, 1 or 8 hours, 1 or 7 days, or until revoked. Set it for everything, a
+  project, one of its environments, or an environment in every project.
+- Clicking the menu bar icon opens the main window. Option-click it, or choose **Show Quick Panel** from its
+  right-click menu, for the quick panel.
+
 ### Commands keep their own macOS privacy permissions
 
 - `pst run`, and so `pistachio_run`, starts its command as its own responsible process. When a command an agent runs

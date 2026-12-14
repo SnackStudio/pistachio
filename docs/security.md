@@ -42,7 +42,14 @@ command gets which value. This page says what it protects against, how, and wher
   time, from the kernel) that arrive while the panel is up are listed in it as rows and answered by one touch; a row
   joining restarts Touch ID. Pushes, requests over SSH, from Pistachio for Safari or from a program the kernel couldn't
   identify are never grouped. Nothing unanswered is allowed: a request denies after two minutes. Allow Once authorizes
-  one request; approvals are never cached.
+  one request; an answer is never reused for another request.
+- **A recent Touch ID can stand for the next approvals.** For a few minutes after Touch ID or the Mac password passes,
+  for an approval or to unlock Pistachio (Settings › Privacy › **Ask for Touch ID again after**: every approval, 1, 5
+  or 15 minutes; 5 by default), the panel still shows every request but allows with a click instead of a touch. That
+  trades the Secure Enclave check for a click: in that window, a program able to click in your session (Accessibility
+  or synthetic events) could approve a request you didn't read. Production, pushes, requests over SSH and requests
+  from a program that isn't Pistachio's own signed tool always need Touch ID, and locking Pistachio, the Mac sleeping
+  or the screen locking ends the window. Choose **Every approval** to keep a touch for each one.
 - **Approval waits outside the broker lock.** A request that needs approval runs once to find its question, waits
   for the answer without holding the broker, then runs again from the start. It uses the answer only if it asks the
   same question (for releasing values, the same or fewer of the same items) and each item's value is unchanged (a

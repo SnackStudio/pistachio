@@ -83,6 +83,14 @@ final class ApprovalGroup: ObservableObject {
 @MainActor
 final class ApprovalWindow {
     static let shared = ApprovalWindow()
+    /// When Touch ID or the Mac password last passed, for an approval or to unlock Pistachio. Within
+    /// `AppPreferences.touchIDReuseMinutes` of it, approvals that allow it need only a click. Locking clears it.
+    static var verifiedAt: Date?
+    static var recentlyVerified: Bool {
+        let minutes = AppPreferences().touchIDReuseMinutes
+        guard minutes > 0, let at = verifiedAt else { return false }
+        return Date().timeIntervalSince(at) < Double(minutes) * 60
+    }
     /// Rows one panel holds; more from the same caller wait for the next panel.
     static let most = 12
     /// The items Pistachio holds, to show each requested name with its type's icon. Set by the app model.
@@ -197,6 +205,8 @@ struct ApprovalView: View {
     @State private var decided = false
     /// The Touch ID request shown in the panel; nil when this Mac has no Touch ID, or after it gave up.
     @State private var touchID: LAContext?
+    /// Touch ID or the password passed a moment ago (`ApprovalWindow.recentlyVerified`): a click allows.
+    @State private var clickOnly = false
     /// The system sheet is up (Use Password…, or Allow… without Touch ID).
     @State private var sheetUp = false
     /// Who's asking in full (the process chain, the folder, the command), folded until asked for.
@@ -358,8 +368,14 @@ struct ApprovalView: View {
                             .toggleStyle(.checkbox).lineLimit(1).truncationMode(.middle).disabled(!choice.grant)
                     }
                 }
-                // Narrowest first: a grant that ends with the agent's session.
-                .onAppear { if request.sessionName != nil { choice.grantFor = ApprovalChoice.untilQuit } }
+                // Settings › Privacy › Allow from This Folder picks the starting choice; until the agent quits falls
+                // back to an hour for a caller that runs under no agent.
+                .onAppear {
+                    let start = AppPreferences().grantDefaults.resolve(group.tickets.flatMap(\.request.names))
+                    choice.grant = start.allow
+                    choice.grantFor = start.duration == GrantDefault.untilAgentQuits
+                        ? (request.sessionName != nil ? ApprovalChoice.untilQuit : 3600) : start.duration
+                }
                 .font(.callout)
                 .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -372,12 +388,13 @@ struct ApprovalView: View {
         // No keyboard focus rings: with keyboard navigation on, one landed on Details or Use Password… as if that were
         // the thing to press. Tab still moves between controls.
         .focusEffectDisabled()
-        .onAppear { startTouchID() }
+        .onAppear { clickOnly = reusable; startTouchID() }
         // A question that just joined starts Touch ID over, after a moment to read it.
         .onChange(of: group.joined) { _, _ in
             touchID?.invalidate()
             touchID = nil
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { startTouchID() }
+            clickOnly = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { clickOnly = reusable; startTouchID() }
         }
     }
 
@@ -438,10 +455,18 @@ struct ApprovalView: View {
                 }
                 .frame(maxWidth: .infinity)
             }
+            if clickOnly {
+                Text("You used Touch ID a moment ago, so a click allows this.").font(.callout).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+            }
             HStack {
                 Spacer()
                 Button("Deny", role: .cancel) { finish(.deny) }.keyboardShortcut(.cancelAction)
-                if touchID == nil {
+                if clickOnly {
+                    Button(allowLabel) { finish(choice.decision) }
+                        .keyboardShortcut(.defaultAction)
+                        .disabled(!ready)
+                } else if touchID == nil {
                     Button(allowLabel + "…") { useSheet() }
                         .keyboardShortcut(.defaultAction)
                         .disabled(!ready || sheetUp)
@@ -517,8 +542,11 @@ struct ApprovalView: View {
     /// Production waits for its box to be ticked before anything can allow it.
     private var ready: Bool { !request.production || confirmedProduction }
 
+    /// Every question in the panel may stand on a recent Touch ID.
+    private var reusable: Bool { ApprovalWindow.recentlyVerified && group.tickets.allSatisfy(\.request.canReuseTouchID) }
+
     private func startTouchID() {
-        guard !decided, !sheetUp, touchID == nil else { return }
+        guard !decided, !sheetUp, touchID == nil, !clickOnly else { return }
         let context = LAContext()
         guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else { return }
         touchID = context
@@ -530,7 +558,7 @@ struct ApprovalView: View {
             touchIDLog.notice("approval: Touch ID ended; passed \(passed, privacy: .public), error \((error as? LAError)?.code.rawValue ?? 0, privacy: .public)")
             DispatchQueue.main.async {
                 guard touchID === context else { return }   // started over, or the sheet took over
-                if passed { finish(choice.decision) } else { touchID = nil }
+                if passed { ApprovalWindow.verifiedAt = Date(); finish(choice.decision) } else { touchID = nil }
             }
         }
     }
@@ -545,7 +573,7 @@ struct ApprovalView: View {
             let passed = SystemApprover().confirm(reason)
             DispatchQueue.main.async {
                 sheetUp = false
-                if passed { finish(choice.decision) }
+                if passed { ApprovalWindow.verifiedAt = Date(); finish(choice.decision) }
             }
         }
     }

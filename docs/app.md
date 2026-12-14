@@ -166,10 +166,14 @@ once"). **Details** opens the process chain, the folder and the command that rec
 The panel appears over whatever app you're in, without bringing Pistachio's window forward, and Touch ID listens as
 soon as it appears: touch the sensor, with no click first. The fingerprint is grey until there's something to allow
 (a production push waits for its box) and turns red while it reads. **Use Password…** brings up the macOS sheet for
-your password or an Apple Watch; a Mac without Touch ID shows **Allow…**, which does the same.
+your password or an Apple Watch; a Mac without Touch ID shows **Allow…**, which does the same. For a few minutes
+after you use Touch ID or your password (5 by default; **Ask for Touch ID again after** in Settings › Privacy), the
+panel says so and **Allow** needs only a click. Production, pushes, requests over SSH and programs that aren't
+Pistachio's tool still ask for Touch ID.
 
 - **Releasing values to a command:** allow once, or tick **Allow from this folder** (for a time, until the agent
-  quits, until revoked, or only for this command). Earlier values, grants asked for ahead of time and changes (add, change, delete,
+  quits, until revoked, or only for this command). Whether it starts ticked, and for how long, comes from Settings ›
+  Privacy › **Allow from This Folder**. Earlier values, grants asked for ahead of time and changes (add, change, delete,
   import, move, restore, link) show the same panel. A change that lets agents read an item without approval, or makes
   it a plain value, says so.
 - **Several requests at once:** requests from the same agent in the same folder that come in while the panel is up
@@ -204,10 +208,10 @@ After an import or a new item, Pistachio shows what to do next: the reference to
 
 ## The menu bar
 
-Click the icon for the panel: **Open Pistachio**, search your items (Return opens the first match in the window), copy
-an item's reference or value, end a grant, and see the last three things that happened, with **Lock**, **Settings…**
-and **Quit** at the bottom. Right-click it (or Control-click) for a short menu: **Open Pistachio**, **New Item…**,
-**Lock**, **Settings…** and **Quit Pistachio**.
+Click the icon to open the main window. Option-click it for the quick panel: **Open Pistachio**, search your items
+(Return opens the first match in the window), copy an item's reference or value, end a grant, and see the last three
+things that happened, with **Lock**, **Settings…** and **Quit** at the bottom. Right-click it (or Control-click) for a
+short menu: **Open Pistachio**, **Show Quick Panel**, **New Item…**, **Lock**, **Settings…** and **Quit Pistachio**.
 
 **Pistachio › Check for Updates…** (direct download only; the App Store updates it) looks for a newer version now. By default the direct download also checks on a schedule, downloads a found update in the background and installs it when Pistachio quits, so after a background run quits the next start is already the new version. Both are switches in **Settings › General**.
 
@@ -269,7 +273,10 @@ sidebar, or use **Pistachio › Settings…** or the menu bar panel's **Settings
   10, 30 or 60 seconds; hide revealed values when the app loses focus; or hide them immediately. Timer changes apply on
   the next copy or reveal. Closing the window also hides values. Clipboard clearing preserves anything copied
   afterward; values stay on this Mac and retain the clipboard-manager concealment markers. This section also
-  explains approval and links to active grants. No preference bypasses authorization.
+  explains approval and links to active grants, and sets how long a Touch ID lasts for later approvals. **Allow from
+  This Folder** sets what an approval starts with: ticked or not and for how long, for everything, a project, one of
+  its environments, or an environment in every project (the most specific wins). No preference bypasses
+  authorization.
 - **Storage**: Keychain location, legacy-item migration, and remembered file/folder permissions in
   the App Store build. File permission and secret-release approval remain separate. macOS may retain access to
   an opened file for the rest of the process even after its bookmark is removed.

@@ -87,6 +87,11 @@ public struct ApprovalRequest: Sendable, Equatable {
         return "\(what), asked by \(who)\(place)"
     }
 
+    /// Whether a recent Touch ID or Mac password can stand for this approval, so it needs only a click
+    /// (`AppPreferences.touchIDReuseMinutes`). Never for production, a push, a program that isn't Pistachio's own tool,
+    /// or a request from another computer: those always ask again.
+    public var canReuseTouchID: Bool { !production && action != .push && program == nil && !overSSH }
+
     /// Reads from a folder can be turned into a grant from the approval itself.
     public var canGrant: Bool { offersGrant && action == .read && !folder.isEmpty && folder != "/" && remote == nil && !overSSH }
 }
