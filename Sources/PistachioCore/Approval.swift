@@ -96,6 +96,21 @@ public struct ApprovalRequest: Sendable, Equatable {
     public var canGrant: Bool { offersGrant && action == .read && !folder.isEmpty && folder != "/" && remote == nil && !overSSH }
 }
 
+/// When a click may stand for Touch ID: within `minutes` of the last Touch ID or Mac password, and only once the
+/// question has been on screen long enough to see, so a click or key already on its way can't answer it.
+public enum ClickApproval {
+    /// How long a question is shown before its Allow button works.
+    public static let settle: TimeInterval = 1
+
+    public static func offered(verifiedAt: Date?, minutes: Int, now: Date = Date()) -> Bool {
+        guard minutes > 0, let verifiedAt else { return false }
+        let age = now.timeIntervalSince(verifiedAt)
+        return age >= 0 && age < Double(minutes) * 60
+    }
+
+    public static func settled(shownAt: Date, now: Date = Date()) -> Bool { now.timeIntervalSince(shownAt) >= settle }
+}
+
 public enum ApprovalDecision: Sendable, Equatable {
     case deny
     case once

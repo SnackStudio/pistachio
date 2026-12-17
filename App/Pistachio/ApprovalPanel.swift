@@ -87,9 +87,7 @@ final class ApprovalWindow {
     /// `AppPreferences.touchIDReuseMinutes` of it, approvals that allow it need only a click. Locking clears it.
     static var verifiedAt: Date?
     static var recentlyVerified: Bool {
-        let minutes = AppPreferences().touchIDReuseMinutes
-        guard minutes > 0, let at = verifiedAt else { return false }
-        return Date().timeIntervalSince(at) < Double(minutes) * 60
+        ClickApproval.offered(verifiedAt: verifiedAt, minutes: AppPreferences().touchIDReuseMinutes)
     }
     /// Rows one panel holds; more from the same caller wait for the next panel.
     static let most = 12
@@ -207,6 +205,9 @@ struct ApprovalView: View {
     @State private var touchID: LAContext?
     /// Touch ID or the password passed a moment ago (`ApprovalWindow.recentlyVerified`): a click allows.
     @State private var clickOnly = false
+    /// When the click was offered, and whether it has been up long enough to count (`ClickApproval.settle`).
+    @State private var clickShownAt = Date.distantFuture
+    @State private var clickReady = false
     /// The system sheet is up (Use Password…, or Allow… without Touch ID).
     @State private var sheetUp = false
     /// Who's asking in full (the process chain, the folder, the command), folded until asked for.
@@ -388,13 +389,13 @@ struct ApprovalView: View {
         // No keyboard focus rings: with keyboard navigation on, one landed on Details or Use Password… as if that were
         // the thing to press. Tab still moves between controls.
         .focusEffectDisabled()
-        .onAppear { clickOnly = reusable; startTouchID() }
+        .onAppear { offerClick(); startTouchID() }
         // A question that just joined starts Touch ID over, after a moment to read it.
         .onChange(of: group.joined) { _, _ in
             touchID?.invalidate()
             touchID = nil
             clickOnly = false
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { clickOnly = reusable; startTouchID() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { offerClick(); startTouchID() }
         }
     }
 
@@ -463,9 +464,11 @@ struct ApprovalView: View {
                 Spacer()
                 Button("Deny", role: .cancel) { finish(.deny) }.keyboardShortcut(.cancelAction)
                 if clickOnly {
-                    Button(allowLabel) { finish(choice.decision) }
-                        .keyboardShortcut(.defaultAction)
-                        .disabled(!ready)
+                    // Not the default action: the panel takes the keyboard as it opens, so a Return typed for the
+                    // window behind it would allow a question nobody read.
+                    Button(allowLabel) { allowByClick() }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(!ready || !clickReady)
                 } else if touchID == nil {
                     Button(allowLabel + "…") { useSheet() }
                         .keyboardShortcut(.defaultAction)
@@ -544,6 +547,28 @@ struct ApprovalView: View {
 
     /// Every question in the panel may stand on a recent Touch ID.
     private var reusable: Bool { ApprovalWindow.recentlyVerified && group.tickets.allSatisfy(\.request.canReuseTouchID) }
+
+    private func offerClick() {
+        clickOnly = reusable
+        clickReady = false
+        guard clickOnly else { return }
+        clickShownAt = Date()
+        DispatchQueue.main.asyncAfter(deadline: .now() + ClickApproval.settle + 0.05) {
+            clickReady = clickOnly && ClickApproval.settled(shownAt: clickShownAt)
+        }
+    }
+
+    /// Checked again at the click: the panel may have been up since before Pistachio locked or the minutes ran out,
+    /// and then it asks for Touch ID instead.
+    private func allowByClick() {
+        guard clickReady, ClickApproval.settled(shownAt: clickShownAt) else { return }
+        guard reusable else {
+            clickOnly = false
+            startTouchID()
+            return
+        }
+        finish(choice.decision)
+    }
 
     private func startTouchID() {
         guard !decided, !sheetUp, touchID == nil, !clickOnly else { return }

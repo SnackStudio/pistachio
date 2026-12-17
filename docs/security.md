@@ -46,7 +46,9 @@ command gets which value. This page says what it protects against, how, and wher
 - **A recent Touch ID can stand for the next approvals.** For a few minutes after Touch ID or the Mac password passes,
   for an approval or to unlock Pistachio (Settings › Privacy › **Ask for Touch ID again after**: every approval, 1, 5
   or 15 minutes; 5 by default), the panel still shows every request but allows with a click instead of a touch. That
-  trades the Secure Enclave check for a click: in that window, a program able to click in your session (Accessibility
+  trades the Secure Enclave check for a click. The button works only after the request has been shown for a second, and
+  Return doesn't press it, so typing or clicking when the panel appears allows nothing; the window is checked again at
+  the click. What remains: in that window, a program able to click in your session (Accessibility
   or synthetic events) could approve a request you didn't read. Production, pushes, requests over SSH and requests
   from a program that isn't Pistachio's own signed tool always need Touch ID, and locking Pistachio, the Mac sleeping
   or the screen locking ends the window. Choose **Every approval** to keep a touch for each one.

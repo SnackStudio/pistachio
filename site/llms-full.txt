@@ -223,7 +223,7 @@ Latest: 0.7.0, 17 December 2026. Download.
 - 0.6.0 was never published as a download, so this update also brings everything listed under 0.6.0.
 - Update Pistachio and pst on every Mac you use. Login and Note items are new since 0.5.0, and iCloud Keychain brings them to your other Macs straight away: an older Pistachio shows them as tokens, and an older pst can't read the list while they exist. Don't edit them on a Mac that hasn't updated.
 ### Fewer approval prompts
-- After Touch ID or your Mac password, for an approval or to unlock Pistachio, approvals in the next 5 minutes need only a click. Settings › Privacy › Ask for Touch ID again after sets 1, 5 or 15 minutes, or every approval. Production, pushes, requests over SSH and programs that aren't Pistachio's tool still ask for Touch ID, and locking ends it.
+- After Touch ID or your Mac password, for an approval or to unlock Pistachio, approvals in the next 5 minutes need only a click. Settings › Privacy › Ask for Touch ID again after sets 1, 5 or 15 minutes, or every approval. Production, pushes, requests over SSH and programs that aren't Pistachio's tool still ask for Touch ID, and locking ends it. The button works after the request has been up for a second, and Return never presses it.
 - Settings › Privacy › Allow from This Folder sets whether an approval starts with Allow from this folder ticked, and for how long: until the agent quits, 1 or 8 hours, 1 or 7 days, or until revoked. Set it for everything, a project, one of its environments, or an environment in every project.
 - Clicking the menu bar icon opens the main window. Option-click it, or choose Show Quick Panel from its right-click menu, for the quick panel.
 ### Secrets in the terminal on cd

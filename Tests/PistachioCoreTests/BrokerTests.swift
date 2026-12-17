@@ -49,6 +49,21 @@ final class BrokerTests: XCTestCase {
         XCTAssertEqual(allow.handle(Request(op: "rm", names: ["DB_PASS"]), peer: peer).missing, ["DB_PASS"])
     }
 
+    func testAClickStandsForTouchIDOnlyForAWhileAndOnceTheQuestionHasBeenSeen() {
+        let now = Date()
+        func offered(_ ago: TimeInterval?, _ minutes: Int) -> Bool {
+            ClickApproval.offered(verifiedAt: ago.map { now.addingTimeInterval(-$0) }, minutes: minutes, now: now)
+        }
+        XCTAssertTrue(offered(0, 5) && offered(299, 5))
+        XCTAssertFalse(offered(300, 5), "the minutes are up")
+        XCTAssertFalse(offered(nil, 5), "no Touch ID yet, or Pistachio locked since")
+        XCTAssertFalse(offered(1, 0), "every approval asks")
+        XCTAssertFalse(offered(-60, 5), "a clock set back doesn't extend it")
+        XCTAssertFalse(ClickApproval.settled(shownAt: now, now: now))
+        XCTAssertFalse(ClickApproval.settled(shownAt: now.addingTimeInterval(-0.5), now: now), "already clicking when it appeared")
+        XCTAssertTrue(ClickApproval.settled(shownAt: now.addingTimeInterval(-ClickApproval.settle), now: now))
+    }
+
     func testTheTouchIDLineSaysWhatWhoAndWhere() {
         var r = ApprovalRequest(action: .add, names: ["shop/development/DB"], chain: ["zsh", "claude", "disclaimer", "Claude"],
                                 folder: NSHomeDirectory() + "/Projects/shop",
