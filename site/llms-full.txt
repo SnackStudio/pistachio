@@ -216,7 +216,33 @@ URL: https://secretsinashell.com/changelog.html
 
 # Changelog
 What changed in each version of Pistachio, newest first. The app shows the same notes once after it updates, and again from What's New… in the app menu.
-Latest: 0.6.0, 3 December 2026. Download.
+Latest: 0.7.0, 17 December 2026. Download.
+## 0.7.0
+17 December 2026
+### Before you update
+- 0.6.0 was never published as a download, so this update also brings everything listed under 0.6.0.
+- Update Pistachio and pst on every Mac you use. Login and Note items are new since 0.5.0, and iCloud Keychain brings them to your other Macs straight away: an older Pistachio shows them as tokens, and an older pst can't read the list while they exist. Don't edit them on a Mac that hasn't updated.
+### Fewer approval prompts
+- After Touch ID or your Mac password, for an approval or to unlock Pistachio, approvals in the next 5 minutes need only a click. Settings › Privacy › Ask for Touch ID again after sets 1, 5 or 15 minutes, or every approval. Production, pushes, requests over SSH and programs that aren't Pistachio's tool still ask for Touch ID, and locking ends it.
+- Settings › Privacy › Allow from This Folder sets whether an approval starts with Allow from this folder ticked, and for how long: until the agent quits, 1 or 8 hours, 1 or 7 days, or until revoked. Set it for everything, a project, one of its environments, or an environment in every project.
+- Clicking the menu bar icon opens the main window. Option-click it, or choose Show Quick Panel from its right-click menu, for the quick panel.
+### Secrets in the terminal on cd
+- eval "$(pst shell-hook zsh)" (or bash) in your shell's startup file sets a project's pistachio:// variables when you cd into it and unsets them when you leave, asking once as pst run does. Output in that shell isn't masked.
+### Commands keep their own macOS privacy permissions
+- pst run, and so pistachio_run, starts its command as its own responsible process. When a command an agent runs reaches for protected files, macOS now asks about that command, as it would in Terminal, instead of about Pistachio's tool, and a permission you give stays with that command. Before, under Claude's desktop app, one Allow on a prompt naming latchkey applied to every command any agent ran through Pistachio (#206).
+- The command-line tool is installed as pistachio, the name macOS shows when it does ask about the tool. latchkey, lk, pst and pist are links to it, so scripts and agent settings that call latchkey keep working, and so do approvals and grants, which know the tool by its signature. In the app it is Contents/Helpers/pistachio, with latchkey beside it as a link.
+- Activity and approvals name the app behind Claude's disclaimer helper (Claude) instead of the helper.
+- Activity's detail no longer grows past the window for a long command; the command wraps in its row.
+### Repository and links
+- The repository moved to SnackStudio/pistachio. Docs, site, release scripts and the update feed's download links point there; the old path redirects.
+- App, docs and site links use https://secretsinashell.com, and support and security reports go to info@snackstud.io. Stored identifiers (bundle IDs, Keychain service and access groups) are unchanged.
+### Agents use Pistachio first
+- One button tells your coding agents that Pistachio is how secrets are handled on this Mac: Make Default on the agents page of Welcome, or Make Pistachio the default for secrets in Settings › Developer. It adds a short, marked block of instructions to ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md and ~/.gemini/GEMINI.md for the agents found here, after anything already in them, and keeps the original beside it as .before-pistachio. A file that is a link is changed where it points. Turning it off, or Remove Pistachio's Files, takes the block out again.
+### Claude Code plugin
+- The plugin and its marketplace are now pistachio: /plugin marketplace add SnackStudio/pistachio, then /plugin install pistachio@pistachio. A copy installed as latchkey keeps working but won't update; remove it and install pistachio. Its MCP server starts as pst, and the skill folder is plugins/pistachio/skills/pistachio.
+### App name
+- The app is now Pistachio.app (executable Pistachio) instead of Latchkey.app. Your items, settings, grants, activity log, command-line tool (latchkey, pistachio, pst) and browser connections carry over unchanged. The installer script replaces an older /Applications/Latchkey.app and updates browser connections to the new location; an app updated in place keeps its existing location and name.
+- Approvals, messages, keychain item labels (as Keychain Access shows them) and the updater feed say Pistachio, and releases ship Pistachio-VERSION.dmg and pistachio-cli-VERSION.zip.
 ## 0.6.0
 3 December 2026
 ### Before you update
@@ -375,7 +401,7 @@ Latest: 0.6.0, 3 December 2026. Download.
 - Export Environment… in the app writes an env file of references or values, with the same checks as the command and the same merge.
 - pst export PROJECT/ENV --values --clipboard and Copy Environment as .env… copy an environment as an env block for dashboards that take a pasted one. Each copy asks, naming the environment and the clipboard; it stays on this Mac, is hidden from clipboard managers and clears after 60 seconds. Agents and Safari can't copy. The log says "copied to the clipboard".
 ### App
-- The direct download updates itself with Sparkle: Pistachio › Check for Updates…, and Check for updates automatically in Settings. It reads https://secretsinashell.com/appcast.xml and sends no system profile. The App Store build has no updater. scripts/release.sh signs the disk image and writes site/appcast.xml when Sparkle's sign_update and key are available.
+- The direct download updates itself with Sparkle: Pistachio › Check for Updates…, and Check for updates automatically in Settings. It reads https://latchkey.snackstud.io/appcast.xml and sends no system profile. The App Store build has no updater. scripts/release.sh signs the disk image and writes site/appcast.xml when Sparkle's sign_update and key are available.
 - Help menu: Pistachio Help, Privacy Policy, Terms of Use and Report a Security Issue.
 - App Store build: Pistachio for Safari carries its own privacy manifest (no tracking, no data collected, no required-reason API), and packaging/app-store/listing.md drafts the store listing.
 ## 0.2.1
@@ -515,9 +541,9 @@ URL: https://secretsinashell.com/cli.html
 
 Command line
 # The command-line tool
-Install the pistachio command and check that it can reach the running app. The v0.5.0 download and some installer names still say Latchkey.
+Install the pistachio command and check that it can reach the running app.
 ## With the disk image
-Download Latchkey-0.5.0.dmg, drag Latchkey.app to Applications, and open it. Choose Latchkey › Install Command Line Tool…. It links pistachio, latchkey and lk in ~/.local/bin.
+Download Pistachio-0.7.0.dmg, drag Pistachio.app to Applications, and open it. Choose Pistachio › Install Command Line Tool…. It links pistachio, pst, pist, lk and latchkey in ~/.local/bin.
 ## With Homebrew
 Use the cask for the app and CLI together. Use brew install snackstudio/tap/pistachio-cli if you already have a compatible app and need just the CLI.
 Terminal
@@ -525,13 +551,13 @@ Terminal
 brew install --cask snackstudio/tap/pistachio
 ```
 ## With the standalone ZIP
-Download latchkey-cli-0.5.0.zip. The ZIP contains a binary named latchkey. In a terminal, go to the folder where you extracted it, then install it under its shipped name and use a symlink for pistachio:
+Download pistachio-cli-0.7.0.zip. The ZIP contains a binary named pistachio. In a terminal, go to the folder where you extracted it, then install it and add a symlink for each short name you want:
 Terminal
 ```
 mkdir -p "$HOME/.local/bin"
-install -m 755 latchkey "$HOME/.local/bin/latchkey"
-ln -s latchkey "$HOME/.local/bin/pistachio"
-ln -s latchkey "$HOME/.local/bin/lk"
+install -m 755 pistachio "$HOME/.local/bin/pistachio"
+ln -s pistachio "$HOME/.local/bin/pst"
+ln -s pistachio "$HOME/.local/bin/lk"
 ```
 If either install path is already in use, check the existing installation before replacing it. The CLI needs a running compatible app to access its store.
 ## Verify the install
@@ -710,7 +736,7 @@ URL: https://secretsinashell.com/developers/api.html
 The formats Pistachio reads and writes: references in your files, the protocol between the command-line tool and the app, and the files it keeps on disk.
 Use the command-line tool. pistachio is the supported interface, from any language. The socket protocol below is how it talks to the app; it changes only by adding optional fields, but scripts that speak it directly also take on its approval rules.
 ## References
-The v0.5.0 importer writes latchkey://. The CLI also accepts pistachio:// and both pistachio-file:// and latchkey-file:// for file references.
+The importer writes latchkey://. The CLI also accepts pistachio:// and both pistachio-file:// and latchkey-file:// for file references.
 FormWhereBecomes
 latchkey://IDValues in env files and in the environment of pistachio runThe item’s value
 pistachio-file://IDValues in env files and in the environment of pistachio runThe path of a temporary file holding the value, mode 0600, deleted when the command exits
@@ -1132,8 +1158,8 @@ URL: https://secretsinashell.com/developers/quickstart.html
 # Quickstart
 From an env file full of secrets to a command that gets them at start-up, in four steps.
 ## 1. Install
-Download Latchkey-0.5.0.dmg, drag Latchkey.app to Applications, and open it. Pistachio is the product name. The v0.5.0 download and app menu still use Latchkey.
-Choose Latchkey › Install Command Line Tool… to add pistachio, latchkey and lk to ~/.local/bin. Add that folder to your PATH if you need to:
+Download Pistachio-0.7.0.dmg, drag Pistachio.app to Applications, and open it.
+Choose Pistachio › Install Command Line Tool… to add pistachio, pst, pist, lk and latchkey to ~/.local/bin. Add that folder to your PATH if you need to:
 Terminal
 ```
 export PATH="$HOME/.local/bin:$PATH"
@@ -1588,7 +1614,7 @@ In shortRun pistachio import .env.local --rewrite. Each secret moves into iCloud
 A .env file is ignored by Git, but nothing else ignores it. Backups and cloud-synced folders copy it, screen shares show it, it gets pasted into chat to "just get the build working", and any program you run in the project, a coding agent included, can open it. Rotating a key means finding every copy.
 ## Move the values into Keychain
 ### Install Pistachio and its command-line tool
-Install Pistachio and verify the CLI before importing your first env file. The disk image is named Latchkey in v0.5.0. The CLI install guide also covers Homebrew and the standalone ZIP.
+Install Pistachio and verify the CLI before importing your first env file. The CLI install guide also covers Homebrew and the standalone ZIP.
 ### Preview the import
 Terminal
 ```
@@ -2504,10 +2530,10 @@ Pistachio is designed and built by Zach Shallbetter, a systems engineer in Spoka
 ## A safer home for your secrets.
 Keep the project moving. Keep access in your hands. Pistachio is free to download and use, and the core is meant to stay free. Pro will add more for a one-time price in the Mac App Store.
 Download freeSee what Pro adds
-- 1Download and installOpen the v0.5.0 disk image and drag Latchkey.app to Applications, or run brew install --cask snackstudio/tap/pistachio.
-- 2Add the command-line toolThe Homebrew cask adds the commands for you. With the disk image, open Latchkey.app and choose Latchkey › Install Command Line Tool…. It links pistachio, latchkey and lk in ~/.local/bin.
+- 1Download and installOpen the v0.7.0 disk image and drag Pistachio.app to Applications, or run brew install --cask snackstudio/tap/pistachio.
+- 2Add the command-line toolThe Homebrew cask adds the commands for you. With the disk image, open Pistachio.app and choose Pistachio › Install Command Line Tool…. It links pistachio, pst, pist, lk and latchkey in ~/.local/bin.
 - 3Check itRun pistachio status to confirm the tool can reach the open app. See the Quickstart if you need to add it to your PATH.
-Development previewLatest version 0.6.0 (what's new). Notarized by Apple and free. macOS 15 or later; Intel verification is pending; iCloud Keychain on for sync between Macs. Installation steps · Source · Command reference
+Development previewLatest version 0.7.0 (what's new). Notarized by Apple and free. macOS 15 or later; Intel verification is pending; iCloud Keychain on for sync between Macs. Installation steps · Source · Command reference
 
 ---
 

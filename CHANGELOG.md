@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2026-12-17)
+
+### Before you update
+
+- 0.6.0 was never published as a download, so this update also brings everything listed under 0.6.0.
+- Update Pistachio and `pst` on every Mac you use. Login and Note items are new since 0.5.0, and iCloud Keychain
+  brings them to your other Macs straight away: an older Pistachio shows them as tokens, and an older `pst` can't read
+  the list while they exist. Don't edit them on a Mac that hasn't updated.
 
 ### Fewer approval prompts
 

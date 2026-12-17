@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 469,
-    "includedBytes": 4568982,
+    "includedBytes": 4574664,
     "excludedCounts": {
       "extension": 189,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "60a19e5987b62ecf470a92de9f594bd8176c41e5",
-        "branch": "feat/shell-hook",
+        "commit": "cc195c391ad6d36e2415740bbcef631a405034ef",
+        "branch": "release/0.7.0",
         "dirty": true,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "cd1facbe7ca99ea2baf8045712ef757f7bd20ca3b20c5dd057ca86e226ccb59b",
+  "aggregateSourceDigest": "3a80bd9cfe70415e3c431d4dea418bf459c5dc4e855024f7ff213f863600f1d0",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1156,7 +1156,7 @@
     {
       "path": "App/Safari/Resources/manifest.json",
       "bytes": 789,
-      "sha256": "08c54ad50389112aec67e0243183a3826b0905a82342a253d15380f19fd97225"
+      "sha256": "73db8c132b4cb7c0dbf9681b50887888d1770cb639879e26717f39c674096acc"
     },
     {
       "path": "App/Safari/Resources/popup.html",
@@ -1196,12 +1196,12 @@
     {
       "path": "App/project.yml",
       "bytes": 6730,
-      "sha256": "b3404d3f7a944c919c23b1bfceafcbb7696e62e7c0a2b397fa9f760d169deffa"
+      "sha256": "4b416c132ccdd6377332324a67ef23e9cc71b87720b1c9fae9b94c44a3038eef"
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 52317,
-      "sha256": "22edac574687ef42338ba5d45ca7a72dae85f8618b2da6c50ea1790f0bef501c"
+      "bytes": 52757,
+      "sha256": "3e4eeaf0397d909b1a6e032c770ab3acd07feacce87d2ab4da5e7a7beeb9e151"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -1225,8 +1225,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 6268,
-      "sha256": "83b4d503e25da53e0806bcb611bd6f3cd03b372130b1dd2b11a89e9f40a46ff8"
+      "bytes": 6127,
+      "sha256": "6cdbcfa153f80f208b97db5abc2b582bb280b5f774917168890ffed9f40cb12f"
     },
     {
       "path": "SECURITY.md",
@@ -1900,8 +1900,8 @@
     },
     {
       "path": "docs/releasing.md",
-      "bytes": 11422,
-      "sha256": "f3d393d05ad256aec81401a2f92a4cd52cafc2639d3d2416bb9161bb36ed8224"
+      "bytes": 11416,
+      "sha256": "c1860ed625b8cfef6832bb38bc4ee0cac8c8389a6cdc3d4205e012b0c3a2577e"
     },
     {
       "path": "docs/remote.md",
@@ -2170,13 +2170,13 @@
     },
     {
       "path": "site/changelog.html",
-      "bytes": 63024,
-      "sha256": "62db693fbf2dc7c8d9dbc17cbe950fdd1833492e6e6cac290455c497385020c6"
+      "bytes": 68508,
+      "sha256": "20a10c235ed1cf8caa2a1ae7f5e3598c3ccf1cc9ca77f21c0037e45ed550c443"
     },
     {
       "path": "site/cli.html",
-      "bytes": 12878,
-      "sha256": "8b1d04f16b973767303a4b3c8a7411534d9f9c4b30d74ad72b8e07ad53514fad"
+      "bytes": 12834,
+      "sha256": "01b2ab8ad6c6e3f4e19651be06a16e6887d0b41a44627f9df5a4531ef7528ae6"
     },
     {
       "path": "site/developers/agents.html",
@@ -2185,8 +2185,8 @@
     },
     {
       "path": "site/developers/api.html",
-      "bytes": 27113,
-      "sha256": "6daf8e73c9be49755fdd8284e513b0e34320b236e1b8d595cf599688831e2555"
+      "bytes": 27106,
+      "sha256": "08fbe978b9419f6b3331106efb0458b799d9017c40f148c7d9f315150ad60572"
     },
     {
       "path": "site/developers/cli.html",
@@ -2200,8 +2200,8 @@
     },
     {
       "path": "site/developers/quickstart.html",
-      "bytes": 22603,
-      "sha256": "352fd03ae817952bede669fc6343e54825ce9a18e201ddcedb74ce7d9cd06f20"
+      "bytes": 22560,
+      "sha256": "28420b848f2f793ec8f2ca86ffe6c191229b6e511939634074ac13c6dc62b2cf"
     },
     {
       "path": "site/features.html",
@@ -2225,8 +2225,8 @@
     },
     {
       "path": "site/guides/env-files-without-secrets.html",
-      "bytes": 20108,
-      "sha256": "1c87d81fa3dff546765a28d029755b8d397886392fd528d5e546e5644b4829f9"
+      "bytes": 20064,
+      "sha256": "f406275402a3ea655ce94c74bda70ad738ea11932adad9a61472b3c71b429720"
     },
     {
       "path": "site/guides/fastlane-app-store-connect-key.html",
@@ -2305,8 +2305,8 @@
     },
     {
       "path": "site/index.html",
-      "bytes": 80979,
-      "sha256": "9ad5bc1c93953bd94565ac0d81be727d854b1ca679795f8ba228982f0a1bec72"
+      "bytes": 81022,
+      "sha256": "d22a407f96148212746b492fe4c2849e7db2a27f7140d3e1c1a4054066e07730"
     },
     {
       "path": "site/pistachio.css",

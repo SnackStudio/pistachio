@@ -102,7 +102,7 @@ check covers and what stays opt-in.
 
 ## Status and limitations
 
-Pistachio is pre-1.0; releases are listed in the [changelog](CHANGELOG.md). The latest published release is 0.5.0, whose app and downloads are still named Latchkey; the Pistachio naming described under Unreleased in the changelog ships with the next release. The command-line tool needs macOS 14
+Pistachio is pre-1.0; releases are listed in the [changelog](CHANGELOG.md). Releases before 0.7.0 are named Latchkey. The command-line tool needs macOS 14
 or later and the app needs macOS 15 or later. The Mac App Store build is sandboxed and leaves out GitHub Actions
 pushes. [Security](docs/security.md#where-protection-ends) lists what Pistachio does not protect against.
 
