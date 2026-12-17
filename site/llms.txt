@@ -6,6 +6,8 @@
 > agents they run. This file is everything an agent needs to work with it; the full text of every page is at
 > https://secretsinashell.com/llms-full.txt.
 
+Pistachio is a Mac secrets manager from Snack Studio, made by Zach Shallbetter. It isn't related to the Pistachio Fi finance app.
+
 - Platform: a Mac app, macOS 15 or later, with a command-line tool, `pistachio` (`pistachio` for short).
 - Storage: iCloud Keychain, in Pistachio's own access group, synced to the owner's Macs. No Pistachio server or account.
 - Price: free to download and use, and the core is meant to stay free. Pistachio Pro is a planned one-time purchase in the Mac
@@ -141,6 +143,7 @@ default. https://secretsinashell.com/security.html covers every protection and w
 
 - All guides: https://secretsinashell.com/guides/
 - Keep API keys out of your .env files: https://secretsinashell.com/guides/env-files-without-secrets.html
+- Keep API keys out of .env files and shell history: https://secretsinashell.com/guides/api-keys-out-of-env-and-shell-history.html
 - Block commits that contain secrets: https://secretsinashell.com/guides/pre-commit-secret-check.html
 - Set up a clone or worktree without .env: https://secretsinashell.com/guides/worktrees-and-fresh-clones.html
 - Find the same API key in many projects: https://secretsinashell.com/guides/duplicate-api-keys.html

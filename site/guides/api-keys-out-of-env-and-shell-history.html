@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>try{var savedTheme=localStorage.getItem("pistachio-theme");if(savedTheme==="light"||savedTheme==="dark")document.documentElement.dataset.theme=savedTheme}catch(e){}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How to keep API keys out of .env files and shell history on a Mac · Pistachio</title>
+  <meta name="description" content="Keep API keys out of zsh history and .env files on a Mac: the Keychain and shell settings macOS already has, other tools, and where Pistachio fits.">
+  <link rel="canonical" href="https://secretsinashell.com/guides/api-keys-out-of-env-and-shell-history.html">
+  <meta property="og:url" content="https://secretsinashell.com/guides/api-keys-out-of-env-and-shell-history.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Pistachio">
+  <meta property="og:image" content="https://secretsinashell.com/social/guides-api-keys-out-of-env-and-shell-history.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How to keep API keys out of .env files and shell history on a Mac. Pistachio, a Mac app from Snack Studio.">
+  <meta property="og:title" content="How to keep API keys out of .env files and shell history on a Mac · Pistachio">
+  <meta property="og:description" content="Keep API keys out of zsh history and .env files on a Mac: the Keychain and shell settings macOS already has, other tools, and where Pistachio fits.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fafaf6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151b17" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="author" href="https://zachshallbetter.com/">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="Pistachio for language models">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="author" content="Zach Shallbetter">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="application-name" content="Pistachio">
+  <meta name="apple-mobile-web-app-title" content="Pistachio">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta name="twitter:title" content="How to keep API keys out of .env files and shell history on a Mac · Pistachio">
+  <meta name="twitter:description" content="Keep API keys out of zsh history and .env files on a Mac: the Keychain and shell settings macOS already has, other tools, and where Pistachio fits.">
+  <meta name="twitter:image" content="https://secretsinashell.com/social/guides-api-keys-out-of-env-and-shell-history.jpg">
+  <meta name="twitter:image:alt" content="How to keep API keys out of .env files and shell history on a Mac. Pistachio, a Mac app from Snack Studio.">
+  <meta property="article:author" content="https://zachshallbetter.com/">
+  <link rel="stylesheet" href="../site.css">
+  <style>
+    .guides .eyebrow { margin-top: 8px; }
+    .guides .byline { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+    .guides h3 { font-size: 18px; margin: 28px 0 8px; }
+    .guides .short { margin-top: 28px; padding: 18px 22px; border: 1px solid var(--line); border-radius: var(--card-radius); background: var(--surface); box-shadow: var(--card-shadow); }
+    .guides .short p { margin: 0; }
+    .guides .short b { display: block; margin-bottom: 6px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+    .guides ol.steps { padding-left: 1.2em; }
+    .guides .next { margin-top: 48px; }
+    .guides .card-grid { margin-top: 12px; }
+    .guides .cat { margin-top: 44px; }
+    .guides .cat > p { color: var(--muted); margin: 0; }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://secretsinashell.com/guides/api-keys-out-of-env-and-shell-history.html#webpage",
+      "url": "https://secretsinashell.com/guides/api-keys-out-of-env-and-shell-history.html",
+      "name": "How to keep API keys out of .env files and shell history on a Mac · Pistachio",
+      "description": "Keep API keys out of zsh history and .env files on a Mac: the Keychain and shell settings macOS already has, other tools, and where Pistachio fits.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://secretsinashell.com/#website"
+      },
+      "about": {
+        "@id": "https://secretsinashell.com/#latchkey"
+      },
+      "author": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "publisher": {
+        "@id": "https://www.snackstud.io/#organization"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://secretsinashell.com/social/guides-api-keys-out-of-env-and-shell-history.jpg",
+        "width": 1200,
+        "height": 630,
+        "caption": "How to keep API keys out of .env files and shell history on a Mac. Pistachio, a Mac app from Snack Studio."
+      },
+      "breadcrumb": {
+        "@id": "https://secretsinashell.com/guides/api-keys-out-of-env-and-shell-history.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Pistachio",
+          "item": "https://secretsinashell.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://secretsinashell.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Env files",
+          "item": "https://secretsinashell.com/guides/api-keys-out-of-env-and-shell-history.html"
+        }
+      ],
+      "@id": "https://secretsinashell.com/guides/api-keys-out-of-env-and-shell-history.html#breadcrumb"
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://secretsinashell.com/guides/api-keys-out-of-env-and-shell-history.html#article",
+      "headline": "Keep API keys out of .env files and shell history",
+      "description": "Keep API keys out of zsh history and .env files on a Mac: the Keychain and shell settings macOS already has, other tools, and where Pistachio fits.",
+      "url": "https://secretsinashell.com/guides/api-keys-out-of-env-and-shell-history.html",
+      "datePublished": "2026-12-17",
+      "author": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "publisher": {
+        "@id": "https://www.snackstud.io/#organization"
+      },
+      "about": {
+        "@id": "https://secretsinashell.com/#latchkey"
+      },
+      "articleSection": "Env files",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://zachshallbetter.com/#person",
+      "name": "Zach Shallbetter",
+      "url": "https://zachshallbetter.com/",
+      "sameAs": [
+        "https://github.com/zachshallbetter"
+      ],
+      "jobTitle": "Systems engineer",
+      "description": "Zach Shallbetter designs and builds Pistachio. He is a systems engineer in Spokane, Washington, and the founder of Snack Studio, which publishes it.",
+      "homeLocation": {
+        "@type": "Place",
+        "name": "Spokane, Washington"
+      },
+      "worksFor": {
+        "@id": "https://www.snackstud.io/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://www.snackstud.io/#organization",
+      "name": "Snack Studio",
+      "url": "https://www.snackstud.io",
+      "email": "info@snackstud.io",
+      "founder": {
+        "@id": "https://zachshallbetter.com/#person"
+      },
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://secretsinashell.com/icon-512.png",
+        "width": 512,
+        "height": 512
+      }
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="../pistachio.css?v=20261125-guide">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site">
+    <nav class="top wrap" aria-label="Main">
+      <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
+      <ul>
+        <li><a href="../index.html#how">How it works</a></li>
+        <li><a href="../pricing.html">Pricing</a></li>
+        <li><a href="../security.html">Security</a></li>
+        <li><a href="../developers/index.html">Developers</a></li>
+        <li><a href="../articles/index.html">Articles</a></li>
+        <li><a href="../developers/agents.html">Agents</a></li>
+      </ul>
+    <details class="mobile-menu"><summary><i class="ic ic-menu" aria-hidden="true"></i>Menu</summary><div class="mobile-menu-links">
+        <a href="../index.html#how">How it works</a>
+        <a href="../pricing.html">Pricing</a>
+        <a href="../security.html">Security</a>
+        <a href="../developers/index.html">Developers</a>
+        <a href="../articles/index.html">Articles</a>
+        <a href="../developers/agents.html">Agents</a>
+      </div></details></nav>
+  </header>
+
+  <main id="main" class="wrap docs guides">
+
+    <nav class="side" aria-label="Developers and guides"><div class="side-group"><p class="side-title">Developers</p><ul><li><a href="../developers/index.html"><i class="ic ic-book" aria-hidden="true"></i>Overview</a></li><li><a href="../developers/quickstart.html"><i class="ic ic-bolt" aria-hidden="true"></i>Quickstart</a></li><li><a href="../developers/cli.html"><i class="ic ic-terminal" aria-hidden="true"></i>CLI reference</a></li><li><a href="../developers/agents.html"><i class="ic ic-agent" aria-hidden="true"></i>Agents and MCP</a></li><li><a href="../developers/api.html"><i class="ic ic-code" aria-hidden="true"></i>References and API</a></li></ul></div><div class="side-group current"><p class="side-title">Guides</p><ul><li><a href="index.html"><i class="ic ic-grid" aria-hidden="true"></i>All guides</a></li><li><a href="index.html#env" class="here"><i class="ic ic-fileenv" aria-hidden="true"></i>Env files</a></li><li><a href="index.html#agents"><i class="ic ic-sparkles" aria-hidden="true"></i>Coding agents</a></li><li><a href="index.html#deploy"><i class="ic ic-upload" aria-hidden="true"></i>Deploying</a></li><li><a href="index.html#everyday"><i class="ic ic-macs" aria-hidden="true"></i>Everyday use</a></li></ul></div></nav>
+    <article class="doc">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Pistachio</a></li><li><a href="index.html">Guides</a></li><li><span aria-current="page">Env files</span></li></ol></nav>
+      <p class="eyebrow">Guide · Env files</p>
+      <h1>Keep API keys out of .env files <span class="moves">and</span> shell history</h1>
+      <p class="lede">A key pasted into a command line is saved in your shell history, and a key in a <code>.env</code> file is copied wherever the folder goes. Here's what a Mac can do about both on its own, what other tools do, and where Pistachio fits.</p>
+      <p class="byline"><span>By <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a></span><span>Published 17 December 2026</span></p>
+      <nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#where-keys-end-up">Where keys end up</a></li><li><a href="#with-what-every-mac-has">With what every Mac has</a></li><li><a href="#if-a-key-is-already-in-your-history">If a key is already in your history</a></li><li><a href="#other-tools">Other tools</a></li><li><a href="#where-pistachio-fits">Where Pistachio fits</a></li><li><a href="#what-this-doesn-t-do">What this doesn't do</a></li></ul></nav>
+      <div class="short"><p><b>In short</b>Never type a key as part of a command. Store it once in the Keychain from a hidden prompt, and have each command that needs it read it as it starts. The <code>security</code> tool built into macOS can do that by hand; tools such as 1Password's CLI, envchain or Pistachio do it for a whole <code>.env</code> file. A key that's already in your history has to be rotated, not only deleted.</p></div>
+
+    <h2 id="where-keys-end-up">Where keys end up</h2>
+    <ul>
+      <li><b>Shell history.</b> zsh, the Mac's default shell, saves each command you run, so <code>export OPENAI_API_KEY=sk-…</code> or <code>curl -H "Authorization: Bearer sk-…"</code> is written to <code>~/.zsh_history</code>. Terminal also keeps a history per window in <code>~/.zsh_sessions</code>, to restore windows after a restart.</li>
+      <li><b><code>.env</code> files.</b> <code>.gitignore</code> keeps the file out of commits, but backups, cloud-synced folders, screen shares and every program you run in the project, a coding agent included, can still read it.</li>
+      <li><b>Shell startup files.</b> An <code>export</code> in <code>~/.zshrc</code> puts the key in a plain file and in the environment of every program started from every terminal.</li>
+      <li><b>Command lines.</b> A key passed as an argument can be seen by other programs on the Mac while the command runs, for example with <code>ps</code>.</li>
+    </ul>
+
+    <h2 id="with-what-every-mac-has">With what every Mac has</h2>
+    <ol class="steps">
+      <li>
+        <h3>Store the key in your login keychain from a hidden prompt</h3>
+        <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">security add-generic-password -a "$USER" -s OPENAI_API_KEY -w</code></pre></figure>
+        <p>With <code>-w</code> last and no value after it, <code>security</code> asks for the key and doesn't echo it, so it never appears in the command or the history. Add <code>-U</code> to replace a key that's already stored.</p>
+      </li>
+      <li>
+        <h3>Read it only for the command that needs it</h3>
+        <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">OPENAI_API_KEY="$(security find-generic-password -a "$USER" -s OPENAI_API_KEY -w)" npm run dev</code></pre></figure>
+        <p>History saves this line as you typed it, with the <code>security</code> call and not the key. The key is in <code>npm</code>'s environment and its child processes, and nowhere else. A shell function or a small script saves retyping it.</p>
+      </li>
+      <li>
+        <h3>Keep the occasional command out of history</h3>
+        <figure class="code"><figcaption><span>~/.zshrc</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">setopt HIST_IGNORE_SPACE</code></pre></figure>
+        <p>After that, a command that starts with a space isn't saved to history. In bash, the setting is <code>HISTCONTROL=ignorespace</code>. It only helps when you remember the space, so treat it as a backstop.</p>
+      </li>
+    </ol>
+    <p>The catch with the built-in route: an item that the <code>security</code> tool saved lists <code>security</code> as allowed to read it, so any program you run can read it the same way without a prompt. It also gives you nothing for a <code>.env</code> file with twenty keys, or for knowing which program read which key.</p>
+
+    <h2 id="if-a-key-is-already-in-your-history">If a key is already in your history</h2>
+    <ol class="steps">
+      <li>
+        <h3>Rotate it</h3>
+        <p>Make a new key at the provider and revoke the old one. A key that was in a file may already be in a backup, a synced copy or a transcript, and deleting the line doesn't reach those.</p>
+      </li>
+      <li>
+        <h3>Then remove the line</h3>
+        <p>Quit every other terminal window first, because each running shell writes its own history back when it exits. Then delete the line from <code>~/.zsh_history</code> and from the files in <code>~/.zsh_sessions</code> in a text editor, and open a new window.</p>
+      </li>
+    </ol>
+
+    <h2 id="other-tools">Other tools</h2>
+    <p>These keep keys out of files and history by storing them elsewhere and passing them to a command as it starts. In alphabetical order:</p>
+    <ul>
+      <li><b>1Password CLI.</b> <code>op run</code> starts a command with the values that <code>op://</code> references in an env file point to, from your 1Password vaults.</li>
+      <li><b>Bitwarden Secrets Manager.</b> <code>bws run</code> starts a command with secrets from a Bitwarden Secrets Manager project.</li>
+      <li><b>Doppler.</b> <code>doppler run</code> starts a command with the secrets of a Doppler project and config, kept in Doppler's service.</li>
+      <li><b>dotenvx.</b> Encrypts the values inside the <code>.env</code> file itself, so the file can be committed; <code>dotenvx run</code> decrypts them for a command with a private key you keep apart from the repository.</li>
+      <li><b>envchain.</b> Stores environment variables in the macOS Keychain in named groups; <code>envchain group command</code> runs a command with that group's variables.</li>
+      <li><b>Infisical.</b> <code>infisical run</code> starts a command with secrets from Infisical, hosted or self-hosted.</li>
+      <li><b>SOPS.</b> Encrypts the values in YAML, JSON and env files with age, PGP or a cloud key service, and decrypts them to run a command.</li>
+    </ul>
+    <p>The hosted ones suit teams that share keys across machines and CI. The local ones keep everything on your Mac.</p>
+
+    <h2 id="where-pistachio-fits">Where Pistachio fits</h2>
+    <p>Pistachio is a Mac app for one developer's keys and the coding agents that run on that Mac. Keys are kept in iCloud Keychain in Pistachio's own access group, so other programs can't read them with <code>security</code>, and they follow you to your other Macs. Your <code>.env</code> file keeps a <code>latchkey://</code> reference in place of each value.</p>
+    <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio set shop/development/OPENAI_API_KEY
+pistachio import .env.local --rewrite
+pistachio run --env-file .env.local -- npm run dev</code></pre></figure>
+    <p><code>pistachio set</code> reads the value from a hidden prompt, so it never reaches your history. <code>import --rewrite</code> moves an existing file's values into the Keychain. <code>run</code> fills them in for that one command, after you approve with Touch ID or under a grant you made, and shows you which program asked, from which folder. It also hides those values if the command prints them. It's Mac-only and not a team vault. The <a href="env-files-without-secrets.html">.env files guide</a> walks through the move, and <a href="coding-agents-and-api-keys.html">the agents guide</a> covers what an agent can use.</p>
+
+    <h2 id="what-this-doesn-t-do">What this doesn't do</h2>
+    <p>Each of these keeps a key out of files and history. None of them can stop the command that receives a key from printing it, logging it or sending it somewhere. And a key that already leaked stays leaked until you rotate it. The <a href="../security.html">security page</a> covers where Pistachio's protection ends.</p>
+    <section class="next" aria-labelledby="next-title">
+      <h2 id="next-title">Related</h2>
+      <div class="card-grid g2"><a class="card" href="env-files-without-secrets.html"><span class="cico" aria-hidden="true"><i class="ic ic-fileenv"></i></span><b>Keep API keys out of your .env files</b><span>Move values into iCloud Keychain and leave references in the file.</span></a><a class="card" href="pre-commit-secret-check.html"><span class="cico" aria-hidden="true"><i class="ic ic-scan"></i></span><b>Block commits that contain secrets</b><span>Refuse commits that add plain secrets to env files.</span></a></div>
+    </section>
+    </article>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="brand" href="../index.html"><img class="logo" src="../logo.svg" alt="">Pistachio</a>
+          <p>Development credentials in your Mac's iCloud Keychain, filled in when a command starts.</p>
+          <a class="button primary small" href="https://github.com/SnackStudio/pistachio/releases/latest"><i class="ic ic-download" aria-hidden="true"></i>Download free</a>
+        </div>
+        <nav class="foot-col" aria-label="Product">
+          <h2>Product</h2>
+          <ul>
+            <li><a href="../features.html">Features</a></li>
+            <li><a href="../index.html#how">How it works</a></li>
+            <li><a href="../pricing.html">Pricing</a></li>
+            <li><a href="../teams.html">For teams</a></li>
+            <li><a href="../roadmap.html">Roadmap</a></li>
+            <li><a href="../changelog.html">Changelog</a></li>
+          </ul>
+        </nav>
+        <nav class="foot-col" aria-label="Developers">
+          <h2>Developers</h2>
+          <ul>
+            <li><a href="../developers/index.html">Developers</a></li>
+            <li><a href="../guides/index.html">Guides</a></li>
+            <li><a href="../articles/index.html">Articles</a></li>
+            <li><a href="../developers/quickstart.html">Quickstart</a></li>
+            <li><a href="../cli.html">Command-line tool</a></li>
+            <li><a href="../developers/cli.html">CLI reference</a></li>
+            <li><a href="../developers/agents.html">Agents and MCP</a></li>
+            <li><a href="../developers/api.html">References and API</a></li>
+            <li><a href="https://github.com/SnackStudio/pistachio">Source on GitHub</a></li>
+            <li><a href="https://judgmentmachines.com/instruments/agent-boundary">Judgment Machines: the agent boundary</a></li>
+            <li><a href="../llms.txt">For agents (llms.txt)</a></li>
+          </ul>
+        </nav>
+        <nav class="foot-col" aria-label="Trust and help">
+          <h2>Trust and help</h2>
+          <ul>
+            <li><a href="../security.html">Security</a></li>
+            <li><a href="../support.html">Support</a></li>
+            <li><a href="../support.html#mistake">Report a mistake</a></li>
+            <li><a href="../privacy.html">Privacy</a></li>
+            <li><a href="../terms.html">Terms</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <span>Designed and built by <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a> at <a href="https://www.snackstud.io">Snack Studio</a></span>
+        <span>Source-available under FSL-1.1-ALv2. This site makes no third-party requests.</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../site.js"></script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

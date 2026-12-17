@@ -50,6 +50,7 @@ presented as independently verified. Repeating a claim on another surface doesn'
 | `c-license` | Source-available under FSL-1.1-ALv2 | Home (JSON-LD), Pricing, Terms | `LICENSE` | Verifiable |
 | `c-proxy` | With `--proxy`, OpenAI and Anthropic keys never reach the command | Home, Features, Security | `Sources/PistachioCore/KeyProxy.swift`, `docs/cli.md` | Verifiable in source |
 | `c-output` | Scenes show what Pistachio prints and shows, with example data | Every scene caption | `print` calls in `Sources/pistachio`, panel text in `App/Latchkey` | Verifiable in source |
+| `c-name` | Pistachio is a Mac secrets manager from Snack Studio, made by Zach Shallbetter, and isn't related to the Pistachio Fi finance app | Home, README, llms.txt | Publisher and maker records above | Verifiable |
 | `c-pro` | Pro is planned as a $79 one-time Mac App Store purchase | Home, Pricing | Owner decision; purchase built, not on sale | Proposed price |
 | `c-teams` | Teams is planned at $15 per user a month | Pricing | Owner decision | Proposed price |
 | `c-migration` | Migration from $2,500 | Teams, Pricing | Owner decision | Offered |

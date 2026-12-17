@@ -6,6 +6,8 @@ Your project files keep references like `pistachio://shop/production/DATABASE_UR
 iCloud Keychain and fills them in when a command starts, so `.env` files stop holding secrets, values follow you
 to every Mac you use, and an agent only gets what you've allowed.
 
+Pistachio is a Mac secrets manager from Snack Studio, made by Zach Shallbetter. It isn't related to the Pistachio Fi finance app.
+
 ```
 .env.local                         Pistachio                            your command
 DATABASE_URL=pistachio://shop/…  ──► approve (Touch ID) or a grant ──► DATABASE_URL=postgres://…

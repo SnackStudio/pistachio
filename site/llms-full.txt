@@ -1442,6 +1442,70 @@ Download freeSee what Pro adds
 
 ---
 
+Page: How to keep API keys out of .env files and shell history on a Mac · Pistachio
+URL: https://secretsinashell.com/guides/api-keys-out-of-env-and-shell-history.html
+
+Guide · Env files
+# Keep API keys out of .env files and shell history
+A key pasted into a command line is saved in your shell history, and a key in a .env file is copied wherever the folder goes. Here's what a Mac can do about both on its own, what other tools do, and where Pistachio fits.
+By Zach ShallbetterPublished 17 December 2026
+In shortNever type a key as part of a command. Store it once in the Keychain from a hidden prompt, and have each command that needs it read it as it starts. The security tool built into macOS can do that by hand; tools such as 1Password's CLI, envchain or Pistachio do it for a whole .env file. A key that's already in your history has to be rotated, not only deleted.
+## Where keys end up
+- Shell history. zsh, the Mac's default shell, saves each command you run, so export OPENAI_API_KEY=sk-… or curl -H "Authorization: Bearer sk-…" is written to ~/.zsh_history. Terminal also keeps a history per window in ~/.zsh_sessions, to restore windows after a restart.
+- .env files. .gitignore keeps the file out of commits, but backups, cloud-synced folders, screen shares and every program you run in the project, a coding agent included, can still read it.
+- Shell startup files. An export in ~/.zshrc puts the key in a plain file and in the environment of every program started from every terminal.
+- Command lines. A key passed as an argument can be seen by other programs on the Mac while the command runs, for example with ps.
+## With what every Mac has
+### Store the key in your login keychain from a hidden prompt
+Terminal
+```
+security add-generic-password -a "$USER" -s OPENAI_API_KEY -w
+```
+With -w last and no value after it, security asks for the key and doesn't echo it, so it never appears in the command or the history. Add -U to replace a key that's already stored.
+### Read it only for the command that needs it
+Terminal
+```
+OPENAI_API_KEY="$(security find-generic-password -a "$USER" -s OPENAI_API_KEY -w)" npm run dev
+```
+History saves this line as you typed it, with the security call and not the key. The key is in npm's environment and its child processes, and nowhere else. A shell function or a small script saves retyping it.
+### Keep the occasional command out of history
+~/.zshrc
+```
+setopt HIST_IGNORE_SPACE
+```
+After that, a command that starts with a space isn't saved to history. In bash, the setting is HISTCONTROL=ignorespace. It only helps when you remember the space, so treat it as a backstop.
+The catch with the built-in route: an item that the security tool saved lists security as allowed to read it, so any program you run can read it the same way without a prompt. It also gives you nothing for a .env file with twenty keys, or for knowing which program read which key.
+## If a key is already in your history
+### Rotate it
+Make a new key at the provider and revoke the old one. A key that was in a file may already be in a backup, a synced copy or a transcript, and deleting the line doesn't reach those.
+### Then remove the line
+Quit every other terminal window first, because each running shell writes its own history back when it exits. Then delete the line from ~/.zsh_history and from the files in ~/.zsh_sessions in a text editor, and open a new window.
+## Other tools
+These keep keys out of files and history by storing them elsewhere and passing them to a command as it starts. In alphabetical order:
+- 1Password CLI. op run starts a command with the values that op:// references in an env file point to, from your 1Password vaults.
+- Bitwarden Secrets Manager. bws run starts a command with secrets from a Bitwarden Secrets Manager project.
+- Doppler. doppler run starts a command with the secrets of a Doppler project and config, kept in Doppler's service.
+- dotenvx. Encrypts the values inside the .env file itself, so the file can be committed; dotenvx run decrypts them for a command with a private key you keep apart from the repository.
+- envchain. Stores environment variables in the macOS Keychain in named groups; envchain group command runs a command with that group's variables.
+- Infisical. infisical run starts a command with secrets from Infisical, hosted or self-hosted.
+- SOPS. Encrypts the values in YAML, JSON and env files with age, PGP or a cloud key service, and decrypts them to run a command.
+The hosted ones suit teams that share keys across machines and CI. The local ones keep everything on your Mac.
+## Where Pistachio fits
+Pistachio is a Mac app for one developer's keys and the coding agents that run on that Mac. Keys are kept in iCloud Keychain in Pistachio's own access group, so other programs can't read them with security, and they follow you to your other Macs. Your .env file keeps a latchkey:// reference in place of each value.
+Terminal
+```
+pistachio set shop/development/OPENAI_API_KEY
+pistachio import .env.local --rewrite
+pistachio run --env-file .env.local -- npm run dev
+```
+pistachio set reads the value from a hidden prompt, so it never reaches your history. import --rewrite moves an existing file's values into the Keychain. run fills them in for that one command, after you approve with Touch ID or under a grant you made, and shows you which program asked, from which folder. It also hides those values if the command prints them. It's Mac-only and not a team vault. The .env files guide walks through the move, and the agents guide covers what an agent can use.
+## What this doesn't do
+Each of these keeps a key out of files and history. None of them can stop the command that receives a key from printing it, logging it or sending it somewhere. And a key that already leaked stays leaked until you rotate it. The security page covers where Pistachio's protection ends.
+## Related
+Keep API keys out of your .env filesMove values into iCloud Keychain and leave references in the file.Block commits that contain secretsRefuse commits that add plain secrets to env files.
+
+---
+
 Page: Audit which programs read your secrets · Pistachio
 URL: https://secretsinashell.com/guides/audit-secret-access.html
 
@@ -1725,7 +1789,7 @@ Task-sized walkthroughs, each with the exact commands and what it doesn't cover.
 Read the Pistachio articles
 ## Env files
 Keep values out of files, find duplicates, and set up new checkouts.
-Keep API keys out of your .env filesMove values into iCloud Keychain and leave references in the file.Block commits that contain secretsRefuse commits that add plain secrets to env files.Set up a clone or worktree without .envGet a new clone or worktree running without copying .env.Find the same API key in many projectsFind reused keys and give production its own.Merge into an existing .env fileAdd variables to a .env and keep your comments and order.Paste env vars into a dashboard, no filePaste an environment into a hosting dashboard, no file on disk.
+Keep API keys out of your .env filesMove values into iCloud Keychain and leave references in the file.Keep API keys out of shell historyWhat macOS, other tools and Pistachio do about keys in history and .env files.Block commits that contain secretsRefuse commits that add plain secrets to env files.Set up a clone or worktree without .envGet a new clone or worktree running without copying .env.Find the same API key in many projectsFind reused keys and give production its own.Merge into an existing .env fileAdd variables to a .env and keep your comments and order.Paste env vars into a dashboard, no filePaste an environment into a hosting dashboard, no file on disk.
 ## Coding agents
 Give agents what a task needs, and nothing they could keep.
 Give coding agents API keys without handing them overApprovals, grants, and keys an agent can use but never read.Hide your OpenAI or Anthropic key from an AI agentLet a command call OpenAI or Anthropic without holding the key.Rotate the keys an AI agent touchedList what an agent was given, then replace each key in one pass.Keep API keys out of MCP server configsStart the server through pistachio run so the config holds references.
@@ -2414,6 +2478,7 @@ URL: https://secretsinashell.com/
 Keep API keys in Apple’s Keychain. Choose which commands and coding agents can use them.
 Download for Mac Try the demo
 Free to use · macOS 15 or later
+Pistachio is a Mac secrets manager from Snack Studio, made by Zach Shallbetter. It isn’t related to the Pistachio Fi finance app.
 Pistachio Agent wants to use 2 keys~/Projects/shop
 ```
 $ pistachio run --env shop/development -- npm test

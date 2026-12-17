@@ -5,8 +5,8 @@
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 469,
-    "includedBytes": 4577865,
+    "includedCount": 470,
+    "includedBytes": 4601940,
     "excludedCounts": {
       "extension": 189,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "2198cc929fa69fb7c6479624bac03a4ebec96b65",
-        "branch": "fix/click-approval-return",
+        "commit": "3d917d90592552115c751c32aa6add91e73500c3",
+        "branch": "docs/name-and-keys-page",
         "dirty": true,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "14cbafff4c2ea7461cf8a06ab88e4e88a43e27edf2b26f14f4f50304c9d97bac",
+  "aggregateSourceDigest": "9824551d40361127782c3e1798536b0d7bd7c36b65c4488df23eef18b2ce5723",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1225,8 +1225,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 6127,
-      "sha256": "6cdbcfa153f80f208b97db5abc2b582bb280b5f774917168890ffed9f40cb12f"
+      "bytes": 6258,
+      "sha256": "8afb83c0aa5c60885d214a93d87670305a432378828694637754528ac8717bd1"
     },
     {
       "path": "SECURITY.md",
@@ -1895,8 +1895,8 @@
     },
     {
       "path": "docs/presence.md",
-      "bytes": 11937,
-      "sha256": "9b52cd5cdac79baa82ddc37025c849705a157366e495d30abd2457e32570e0f5"
+      "bytes": 12156,
+      "sha256": "53a47e84ad4d2f790019ee86b2f7d66333f31f292a90f8dad13e769da15b1f52"
     },
     {
       "path": "docs/releasing.md",
@@ -1915,8 +1915,8 @@
     },
     {
       "path": "docs/site.md",
-      "bytes": 24784,
-      "sha256": "63aaa516639272ddfe427d34c015ee30d918e1b69f1603f6a6456244db3386e0"
+      "bytes": 24783,
+      "sha256": "a0ac430eac4f39ad7bd2f67dd3854faeebfecb0b47a11e48da73324ccd51236b"
     },
     {
       "path": "docs/troubleshooting.md",
@@ -2209,6 +2209,11 @@
       "sha256": "9be8b989d1795a609c9c0bb29e77f0d1b2c75cdfb4dae5daf267b9c079c16be1"
     },
     {
+      "path": "site/guides/api-keys-out-of-env-and-shell-history.html",
+      "bytes": 23279,
+      "sha256": "4ccf5de8055377ea433e8fad06707ca5a93aa688e065cda274b711df119a3824"
+    },
+    {
       "path": "site/guides/audit-secret-access.html",
       "bytes": 20555,
       "sha256": "4a53490881ac8b094a38d4bd6a874da5314a342d9edea67865fa3510386568e7"
@@ -2235,8 +2240,8 @@
     },
     {
       "path": "site/guides/index.html",
-      "bytes": 18126,
-      "sha256": "0c41ce023e40c8b385d28d64733ca5ae33c8a2e4f448c13b1384bb445ff0ce64"
+      "bytes": 18403,
+      "sha256": "f213d9332c9ee0398ff1579aa6aca4d5ea7a004d40c10a78e02319036f613456"
     },
     {
       "path": "site/guides/linux-server-credentials.html",
@@ -2305,8 +2310,8 @@
     },
     {
       "path": "site/index.html",
-      "bytes": 81022,
-      "sha256": "d22a407f96148212746b492fe4c2849e7db2a27f7140d3e1c1a4054066e07730"
+      "bytes": 81192,
+      "sha256": "6d533bcfcf462c11e45dacffb3d222f258e3358558163e391ab1ef2596467743"
     },
     {
       "path": "site/pistachio.css",
