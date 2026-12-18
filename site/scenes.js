@@ -1,7 +1,7 @@
 // Scenes: small drawings of Pistachio in use that play by themselves while they're on screen, then start over.
 // Each .scene-wrap[data-scene] names a script below; its HTML is the drawing at its last frame, so a page without
 // scripts, or a visitor who prefers reduced motion, sees how the scene ends. Commands and output are what Pistachio
-// prints (from Sources/latchkey); project output and values are examples.
+// prints (from Sources/pistachio); project output and values are examples.
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var PAUSE = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".8"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".8"/></svg>';
@@ -203,7 +203,7 @@
         await s.wait(260);
         s.on(l, "hl", false);
       }
-      await s.lines(tty, ["rewrote .env.local: 3 values now latchkey://ID", '<span class="d">next: pistachio run --env-file .env.local -- &lt;your command&gt;</span>']);
+      await s.lines(tty, ["rewrote .env.local: 3 values now pistachio://ID", '<span class="d">next: pistachio run --env-file .env.local -- &lt;your command&gt;</span>']);
     }
   };
 
@@ -270,7 +270,7 @@
       await s.wait(600);
       s.hide("#agent-panel");
       await s.rest(700);
-      await s.lines(tty, ['<span class="d"> ✓ db/connect.test.ts (3 tests)</span>', '   connecting to <span class="c">&lt;concealed by latchkey&gt;</span>',
+      await s.lines(tty, ['<span class="d"> ✓ db/connect.test.ts (3 tests)</span>', '   connecting to <span class="c">&lt;concealed by pistachio&gt;</span>',
                           '<span class="d"> Test Files  2 passed (2)</span>']);
       await s.wait(900);
       await s.type(tty, "pistachio run --env shop/development -- npm test -- --watch=false");
@@ -291,7 +291,7 @@
       await s.click(s.$("#agent-deny"));
       s.hide("#agent-panel");
       await s.rest(600);
-      await s.lines(tty, ['<span class="err">latchkey: refused: shop/production/DATABASE_URL (not agent-safe, not approved, no grant)</span>',
+      await s.lines(tty, ['<span class="err">pistachio: refused: shop/production/DATABASE_URL (not agent-safe, not approved, no grant)</span>',
                           '<span class="k">⏺ Claude</span> <span class="d">Pistachio refused that (exit 77), so I\'ll stop and ask you.</span>'], 220);
     }
   };
@@ -310,7 +310,7 @@
       await s.type(tty, "pistachio touched --since 4h --by claude");
       await s.lines(tty, ["shop/development/DATABASE_URL  4×, last Nov 11, 2026 at 3:12 PM  (zsh › claude › Terminal)",
                           "shop/development/STRIPE_KEY  2×, last Nov 11, 2026 at 3:12 PM  (zsh › claude › Terminal)", "",
-                          '<span class="d">Replace them with: latchkey rotate --touched --by claude</span>']);
+                          '<span class="d">Replace them with: pst rotate --touched --by claude</span>']);
       await s.wait(1000);
       await s.type(tty, "pistachio rotate shop/development/STRIPE_KEY --open");
       await s.lines(tty, ["ended grant 7c41e9 (shop/development/*)", "",
@@ -359,7 +359,7 @@
       await s.wait(500);
       await s.type(tty, "pistachio history shop/development/STRIPE_KEY");
       await s.lines(tty, ["1   Nov 11, 2026 at 3:20 PM  replaced  by zsh › Terminal",
-                          '<span class="d">Kept: the last 10 per item. `latchkey restore shop/development/STRIPE_KEY --version N` puts one back.</span>']);
+                          '<span class="d">Kept: the last 10 per item. `pst restore shop/development/STRIPE_KEY --version N` puts one back.</span>']);
       await s.wait(900);
       await s.type(tty, "pistachio log --verify");
       await s.lines(tty, ['<span class="ok">intact: 412 signed entries</span>']);
@@ -376,7 +376,7 @@
       s.clear(tty);
       await s.wait(500);
       await s.type(tty, "git show HEAD:.env.local");
-      await s.lines(tty, ["DATABASE_URL=latchkey://shop/development/DATABASE_URL", "STRIPE_KEY=latchkey://shop/development/STRIPE_KEY"]);
+      await s.lines(tty, ["DATABASE_URL=pistachio://shop/development/DATABASE_URL", "STRIPE_KEY=pistachio://shop/development/STRIPE_KEY"]);
       s.show("#dir-note");
       await s.wait(1800);
       s.hide("#dir-note");
@@ -413,10 +413,10 @@
       await s.wait(1800);
       await s.type(tty, "pistachio import --scan ~/Projects --share-identical --rewrite", "~");
       await s.lines(tty, ["recorded api/development, blog/development, shop/development", "imported 10 new",
-                          "rewrote ~/Projects/api/.env: 3 now latchkey://ID",
-                          "rewrote ~/Projects/api/.env.local: 4 now latchkey://ID",
-                          "rewrote ~/Projects/blog/.env: 2 now latchkey://ID",
-                          "rewrote ~/Projects/shop/.env.local: 4 now latchkey://ID"], 140);
+                          "rewrote ~/Projects/api/.env: 3 now pistachio://ID",
+                          "rewrote ~/Projects/api/.env.local: 4 now pistachio://ID",
+                          "rewrote ~/Projects/blog/.env: 2 now pistachio://ID",
+                          "rewrote ~/Projects/shop/.env.local: 4 now pistachio://ID"], 140);
     }
   };
 

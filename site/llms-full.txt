@@ -543,7 +543,7 @@ Command line
 # The command-line tool
 Install the pistachio command and check that it can reach the running app.
 ## With the disk image
-Download Pistachio-0.7.0.dmg, drag Pistachio.app to Applications, and open it. Choose Pistachio › Install Command Line Tool…. It links pistachio, pst, pist, lk and latchkey in ~/.local/bin.
+Download Pistachio-0.7.0.dmg, drag Pistachio.app to Applications, and open it. Choose Pistachio › Install Command Line Tool…. It links pistachio, pst and pist (lk and latchkey also work, as older names) in ~/.local/bin.
 ## With Homebrew
 Use the cask for the app and CLI together. Use brew install snackstudio/tap/pistachio-cli if you already have a compatible app and need just the CLI.
 Terminal
@@ -557,7 +557,7 @@ Terminal
 mkdir -p "$HOME/.local/bin"
 install -m 755 pistachio "$HOME/.local/bin/pistachio"
 ln -s pistachio "$HOME/.local/bin/pst"
-ln -s pistachio "$HOME/.local/bin/lk"
+ln -s pistachio "$HOME/.local/bin/pist"
 ```
 If either install path is already in use, check the existing installation before replacing it. The CLI needs a running compatible app to access its store.
 ## Verify the install
@@ -601,7 +601,7 @@ Pistachio can write them for you. Make Default on the agents page of Welcome, or
 Without the skill or the setting, put this in CLAUDE.md, AGENTS.md or your agent’s equivalent:
 CLAUDE.md / AGENTS.md
 ```
-Secrets are in Pistachio. Env files hold latchkey:// references, not values.
+Secrets are in Pistachio. Env files hold pistachio:// references, not values.
 Run anything that needs secrets as
 `pistachio run --env-file .env.local -- <command>` or
 `pistachio run --env <project>/<environment> -- <command>`.
@@ -645,7 +645,7 @@ pistachio rotate --touched --since 4h --by claude --open --push
 Forward Pistachio’s socket when you connect, then point pistachio on the other Mac at it:
 Terminal
 ```
-ssh -o StreamLocalBindUnlink=yes -R /tmp/pistachio-$USER.sock:"$HOME/Library/Application Support/Latchkey/broker.sock" devmac
+ssh -o StreamLocalBindUnlink=yes -R /tmp/pistachio-$USER.sock:"$HOME/Library/Application Support/Pistachio/broker.sock" devmac
 ```
 On the other Mac
 ```
@@ -709,7 +709,7 @@ An MCP server that your agent starts as a command can get its keys through Pista
     "some-server": {
       "command": "pistachio",
       "args": ["run", "--no-masking", "--", "npx", "-y", "some-mcp-server"],
-      "env": { "SOME_API_KEY": "latchkey://SOME_API_KEY" }
+      "env": { "SOME_API_KEY": "pistachio://SOME_API_KEY" }
     }
   }
 }
@@ -729,26 +729,27 @@ A value you release to a command is in that command’s memory and environment. 
 
 ---
 
-Page: latchkey:// references and the broker API · Pistachio
+Page: pistachio:// references and the broker API · Pistachio
 URL: https://secretsinashell.com/developers/api.html
 
 # References and API
 The formats Pistachio reads and writes: references in your files, the protocol between the command-line tool and the app, and the files it keeps on disk.
 Use the command-line tool. pistachio is the supported interface, from any language. The socket protocol below is how it talks to the app; it changes only by adding optional fields, but scripts that speak it directly also take on its approval rules.
 ## References
-The importer writes latchkey://. The CLI also accepts pistachio:// and both pistachio-file:// and latchkey-file:// for file references.
+The importer writes pistachio://. The CLI also accepts pistachio:// and both pistachio-file:// and pistachio-file:// for file references.
 FormWhereBecomes
-latchkey://IDValues in env files and in the environment of pistachio runThe item’s value
+pistachio://IDValues in env files and in the environment of pistachio runThe item’s value
 pistachio-file://IDValues in env files and in the environment of pistachio runThe path of a temporary file holding the value, mode 0600, deleted when the command exits
-A latchkey:// reference can sit inside a longer value, as in postgres://app:latchkey://shop/production/DB_PASSWORD@db/shop; each one is replaced. A pistachio-file:// reference must be the whole value. ID is NAME or project/environment/NAME, each part letters, digits, _, - and ., at most 64 bytes.
+Pistachio writes pistachio://. pist:// and, in older env files, latchkey:// are read too, with the same -file forms.
+A pistachio:// reference can sit inside a longer value, as in postgres://app:pistachio://shop/production/DB_PASSWORD@db/shop; each one is replaced. A pistachio-file:// reference must be the whole value. ID is NAME or project/environment/NAME, each part letters, digits, _, - and ., at most 64 bytes.
 .env.local
 ```
-DATABASE_URL=latchkey://shop/development/DATABASE_URL
-SENTRY_DSN=latchkey://SENTRY_DSN
+DATABASE_URL=pistachio://shop/development/DATABASE_URL
+SENTRY_DSN=pistachio://SENTRY_DSN
 ASC_KEY_PATH=pistachio-file://shop/production/ASC_P8
 ```
 ## The broker protocol
-The app listens on a Unix socket at ~/Library/Application Support/Latchkey/broker.sock, mode 0600 in a 0700 folder. A client connects, writes one JSON object followed by a newline, and reads one JSON object followed by a newline. Keys are sorted; dates are ISO 8601. Requests say nothing about their caller. The broker asks the kernel instead: the caller’s working folder, command line and parent processes, and, by code signature, whether it’s Pistachio’s own command-line tool. The approval panel and the log show those, and grants are matched against the real folder. A signed pistachio also checks that the socket belongs to the Pistachio app before it sends anything.
+The app listens on a Unix socket at ~/Library/Application Support/Pistachio/broker.sock, mode 0600 in a 0700 folder. A client connects, writes one JSON object followed by a newline, and reads one JSON object followed by a newline. Keys are sorted; dates are ISO 8601. Requests say nothing about their caller. The broker asks the kernel instead: the caller’s working folder, command line and parent processes, and, by code signature, whether it’s Pistachio’s own command-line tool. The approval panel and the log show those, and grants are matched against the real folder. A signed pistachio also checks that the socket belongs to the Pistachio app before it sends anything.
 Requests are handled one at a time. A request that needs approval waits until you answer, so allow for that in timeouts.
 Request
 ```
@@ -756,7 +757,7 @@ Request
 ```
 Response
 ```
-{"info":{"approval":"Touch ID, password","caller":"Pistachio's command-line tool (signature checked)","grants":"0","items":"17","socket":"/Users/you/Library/Application Support/Latchkey/broker.sock","storage":"iCloud Keychain storage (sync status not verified)"},"ok":true}
+{"info":{"approval":"Touch ID, password","caller":"Pistachio's command-line tool (signature checked)","grants":"0","items":"17","socket":"/Users/you/Library/Application Support/Pistachio/broker.sock","storage":"iCloud Keychain storage (sync status not verified)"},"ok":true}
 ```
 ### Operations
 opFieldsReturns
@@ -830,7 +831,7 @@ Grant
 ```
 repo is the repository’s common .git folder, present when the folder is in one; commands run from any of its worktrees are covered.
 ## The access log
-~/Library/Application Support/Latchkey/access.jsonl, mode 0600: one JSON object per line for every read, change and refusal. Never values.
+~/Library/Application Support/Pistachio/access.jsonl, mode 0600: one JSON object per line for every read, change and refusal. Never values.
 access.jsonl
 ```
 {"chain":["zsh","claude","Terminal"],"command":"pistachio run -- npm test","cwd":"/Users/you/Projects/shop","decision":"allowed (grant k3v9q2)","names":["shop/development/DATABASE_URL"],"op":"get","time":"2026-11-10T20:14:03Z"}
@@ -847,11 +848,11 @@ programThe calling program’s path, when it isn’t Pistachio’s signed comman
 prev, macThe keyed hash (HMAC-SHA256) of the entry before and of this one. pistachio log --verify checks the chain against a key and head only Pistachio can read
 ## Files and storage
 WhereWhat
-iCloud Keychain, access group TEAM.io.snackstud.latchkeyItems, earlier values and remote links, as generic passwords in the app’s keychain services. Synced to your Macs.
-~/Library/Application Support/Latchkey/broker.sockThe broker socket
-~/Library/Application Support/Latchkey/access.jsonlThe access log
-The app’s local keychain grant serviceGrants in effect, on this Mac only, changeable only by Pistachio
-/Applications/Pistachio.app/Contents/Helpers/latchkeyThe command-line tool, linked from ~/.local/bin/pistachio
+iCloud Keychain, access group TEAM.io.snackstud.latchkeyItems, earlier values and remote links, as generic passwords in the app’s keychain services (pistachio, pistachio.history, pistachio.remote). Synced to your Macs.
+~/Library/Application Support/Pistachio/broker.sockThe broker socket. Versions before 0.7.1 used ~/Library/Application Support/Latchkey.
+~/Library/Application Support/Pistachio/access.jsonlThe access log
+The app’s local keychain services pistachio.grants, pistachio.logkey and pistachio.logheadGrants in effect, and the activity log’s key and chain head, on this Mac only, changeable only by Pistachio
+/Applications/Pistachio.app/Contents/Helpers/pistachioThe command-line tool, linked from ~/.local/bin/pistachio
 
 ---
 
@@ -861,7 +862,7 @@ URL: https://secretsinashell.com/developers/cli.html
 # CLI reference
 Every pistachio command and option. pistachio help prints a summary. Nothing here prints a value except pistachio get.
 ## Conventions
-- lk and latchkey are aliases in the app and Homebrew installers.
+- pst and pist are aliases in the app and Homebrew installers. lk and latchkey still work as older names.
 - IDs are NAME or project/environment/NAME. Where a command takes several, separate them with commas.
 - PATTERN means project/* or project/environment/*.
 - Each command that changes items asks for approval once, for everything it touches.
@@ -872,7 +873,7 @@ Synopsis
 ```
 pistachio run [options] -- COMMAND [ARGS...]
 ```
-Starts COMMAND with every latchkey://ID in its environment replaced by the item’s value.
+Starts COMMAND with every pistachio://ID in its environment replaced by the item’s value.
 OptionMeaning
 --env-file FILELoad KEY=VALUE lines from FILE first. Repeatable.
 --env PROJECT/ENVSet the environment’s variables from its record (see Environments). Without a record, or before env migrate has run, it also loads what the older lookup finds: each item in the environment as its name, plus the shared items in the same checkout as its files (as recorded on import), and says so. Repeatable.
@@ -978,10 +979,10 @@ pistachio scan --install-hook [--force]
 ```
 Finds env files under DIR (default: the current folder; .env, .env.* and *.env, not examples, templates or backups, not in node_modules, build or .git folders) that still hold plain values, and prints each as FILE:LINE NAME with the reason, never a value:
 - the value equals a stored item: the line names the item(s). The values are compared inside Pistachio, which receives the values found in the files and returns only item IDs. Like duplicates, it asks every time (grants and agent-safe settings don’t stand in), and agents can’t ask. Plain items and values shorter than 8 characters are left out;
-- the value looks secret: a private key, a password or a connection string with credentials, a token with a known prefix (sk_live_, ghp_, AKIA…), or a long value under a name such as *_TOKEN, *_SECRET or *_API_KEY. Identifiers (IDs, hosts, public addresses) and latchkey:// references are not findings. This check is local.
+- the value looks secret: a private key, a password or a connection string with credentials, a token with a known prefix (sk_live_, ghp_, AKIA…), or a long value under a name such as *_TOKEN, *_SECRET or *_API_KEY. Identifiers (IDs, hosts, public addresses) and pistachio:// references are not findings. This check is local.
 It exits 1 when anything is found, so it works in scripts. If Pistachio can’t compare (not approved, not running), the values that look secret are still reported, and it exits 1. --json gives place, key, reason (stored or looks-secret) and items for each finding.
 --staged scans only the lines a commit would add, from the Git index, in env files that are staged.
---install-hook writes a Git pre-commit hook (honoring core.hooksPath, and worktrees) that runs pistachio scan --staged and refuses the commit on findings. A hook that isn’t Pistachio’s is left alone unless --force. If neither lk nor latchkey is on the PATH, the hook says so and lets the commit through. Skip it for one commit with git commit --no-verify.
+--install-hook writes a Git pre-commit hook (honoring core.hooksPath, and worktrees) that runs pistachio scan --staged and refuses the commit on findings. A hook that isn’t Pistachio’s is left alone unless --force. If none of pst, pistachio or pist is on the PATH, the hook says so and lets the commit through. Skip it for one commit with git commit --no-verify.
 Examples
 ```
 pistachio scan ~/Projects/shop
@@ -992,7 +993,7 @@ Each environment has a record: its variables, each pointing at an item (shared i
 CommandWhat it does
 pistachio env [list], pistachio env show PROJECT/ENV [--json]Records, and one record’s variables. Unconfirmed variables are marked.
 pistachio env migrate [--dry-run]Makes or completes records from your items and, where they’re on this Mac, the files they came from. Only adds: a stored variable is never changed, and running it again is safe. Reports conflicts, missing items, missing files and plain values that may be secret. What it found through files is unconfirmed until env confirm. Only numbers up to six digits and true/false are recorded from files without asking you. Asks once.
-pistachio env set PROJECT/ENV NAME=latchkey://ID|NAME=VALUE..., env unset, env confirmChange one record. NAME=latchkey://ID points a variable at an item (it must exist); NAME=VALUE is a plain setting. A plain setting that looks secret is refused: save it as an item and point the variable at it. env confirm with no names confirms everything unconfirmed. Asks once.
+pistachio env set PROJECT/ENV NAME=pistachio://ID|NAME=VALUE..., env unset, env confirmChange one record. NAME=pistachio://ID points a variable at an item (it must exist); NAME=VALUE is a plain setting. A plain setting that looks secret is refused: save it as an item and point the variable at it. env confirm with no names confirms everything unconfirmed. Asks once.
 pistachio env rm PROJECT/ENVForgets an environment’s record, with one approval. Its items stay, and run --env goes back to finding them by ID until a record is made again.
 pistachio project [DIR], project link [NAME] [DIR] [--remote R], project unlink NAME [DIR], project listWhich project a checkout is, from its Git remotes (never with credentials). project shows the matching project, its environments, and the export command to run. link remembers the checkout’s origin (or --remote R, or its only remote) as project NAME, by default the folder’s name, so clones on your other Macs are recognized; it asks. A remote belongs to one project; unlinking a project’s last remote forgets the project. A match only names the project: it never releases a value or widens a grant. A match through a remote other than origin, as a fork has, is flagged and never taken as the project.
 ## Export
@@ -1001,7 +1002,7 @@ Synopsis
 ```
 pistachio export PROJECT/ENV [--out FILE [--merge [--yes] | --replace]] [--values [--clipboard]]
 ```
-Writes the environment’s env file from its record: latchkey:// references and plain settings, sorted by name, to standard output or FILE.
+Writes the environment’s env file from its record: pistachio:// references and plain settings, sorted by name, to standard output or FILE.
 - An existing FILE is left alone, and the variables that would change are named, unless --merge or --replace. A symbolic link or anything but a regular file is refused. The file is written beside its destination and renamed into place, so it’s never half-written.
 - --merge updates the variables the record has, appends the ones missing, and leaves every other byte of the file as it is: comments, blank lines, order, variables Pistachio doesn’t manage, line endings, a last line without one. A variable already holding the value is left as written; an updated line keeps its indentation and export and loses an inline comment. It lists the names it will add and update, then asks to go ahead (--yes skips that; without a terminal --yes is required). The file must be UTF-8 KEY=VALUE lines, and it’s refused if it changes while waiting. Nothing to change writes nothing. A file that doesn’t exist yet is created, as without --merge. With --values, a variable already in the file is listed as an update before its value is known, and a merged file becomes readable only by you.
 - --replace rewrites the whole file, losing its comments and other variables.
@@ -1041,7 +1042,7 @@ ClassExamplesWhat import does
 SecretTokens, passwords, connection strings with credentials, key blocksSaved masked
 SettingPORT, NODE_ENV, LOG_LEVEL, *_ENABLED, *_PORT, true/false valuesLeft in the file
 PublicNEXT_PUBLIC_*, VITE_*, PUBLIC_*, EXPO_PUBLIC_*, REACT_APP_*, publishable and public keys, IDs and hosts, web addresses with no credentialsSaved as a plain value (not masked, not agent-safe unless you say so)
-Referencelatchkey://...Left alone
+Referencepistachio://...Left alone
 A value that carries credentials (a key block, a URL with a user or password) is a secret whatever its name says, and anything unclear is a secret. Settings stay in the file, so --rewrite doesn’t touch them. In the app, the Class column of the import sheet does the same as --class. Classes aren’t remembered between imports yet.
 Example
 ```
@@ -1117,7 +1118,7 @@ Everything you can script: the pistachio command-line tool, the references your 
 ## The pieces
 - The app holds the keychain. It runs the broker, shows approval panels, and keeps the log, grants and history. Only the signed app can read Pistachio’s keychain access group.
 - pistachio, the command-line tool, asks the app for everything over a Unix socket. It starts the app in the background if it isn’t running.
-- References such as latchkey://shop/production/DATABASE_URL go in env files and environment variables in place of values.
+- References such as pistachio://shop/production/DATABASE_URL go in env files and environment variables in place of values.
 How it fits together
 ```
 pistachio (CLI)
@@ -1159,7 +1160,7 @@ URL: https://secretsinashell.com/developers/quickstart.html
 From an env file full of secrets to a command that gets them at start-up, in four steps.
 ## 1. Install
 Download Pistachio-0.7.0.dmg, drag Pistachio.app to Applications, and open it.
-Choose Pistachio › Install Command Line Tool… to add pistachio, pst, pist, lk and latchkey to ~/.local/bin. Add that folder to your PATH if you need to:
+Choose Pistachio › Install Command Line Tool… to add pistachio, pst and pist (lk and latchkey also work, as older names) to ~/.local/bin. Add that folder to your PATH if you need to:
 Terminal
 ```
 export PATH="$HOME/.local/bin:$PATH"
@@ -1175,15 +1176,15 @@ cd ~/Projects/shop
 pistachio import .env.local --dry-run
 ```
 The dry run also classes each line: secret, setting (such as PORT, left in the file), public value (such as NEXT_PUBLIC_*, saved as a plain value) or existing reference. It counts each class and lists each setting it would leave. Change a line with --class KEY=secret|setting|public.
-Then import, and replace each value in the file with its reference. The project is named after the repository; the environment comes from the file name (.env.local is development). The importer writes latchkey:// for compatibility. It also reads pistachio://.
+Then import, and replace each value in the file with its reference. The project is named after the repository; the environment comes from the file name (.env.local is development). The importer writes pistachio:// for compatibility. It also reads pistachio://.
 Terminal
 ```
 pistachio import .env.local --rewrite
 ```
 .env.local
 ```
-DATABASE_URL=latchkey://shop/development/DATABASE_URL
-STRIPE_KEY=latchkey://shop/development/STRIPE_KEY
+DATABASE_URL=pistachio://shop/development/DATABASE_URL
+STRIPE_KEY=pistachio://shop/development/STRIPE_KEY
 ```
 Imports support quoted multiline values and refuse malformed syntax before saving anything. Rewriting replaces the complete assignment and stops if the file changed while approval was pending.
 The dry run, then the import: one approval, and each value in the file becomes its reference. Here --skip PORT leaves a plain setting as it is. Example data; the output is what Pistachio prints.
@@ -1274,7 +1275,7 @@ Environments
 ## References in your files. Values in Keychain.
 Each environment has a record of its variables: each points at an item or holds a plain setting like PORT=3000. Records sync with your items, so a checkout anywhere can get its env file back.
 ### Import, then rewrite
-The dry run shows where each value goes and sends nothing. One approval saves them, and --rewrite puts a latchkey:// reference where each value was. Comments, order and file permissions are kept.
+The dry run shows where each value goes and sends nothing. One approval saves them, and --rewrite puts a pistachio:// reference where each value was. Comments, order and file permissions are kept.
 ### Import one file or every project In this build
 The project comes from the repository's folder, the environment from the file name. Each line is classed as a secret, a setting, a public value or an existing reference: settings like PORT stay in the file, public values are saved plain, and anything unclear is a secret.
 ```
@@ -1491,7 +1492,7 @@ These keep keys out of files and history by storing them elsewhere and passing t
 - SOPS. Encrypts the values in YAML, JSON and env files with age, PGP or a cloud key service, and decrypts them to run a command.
 The hosted ones suit teams that share keys across machines and CI. The local ones keep everything on your Mac.
 ## Where Pistachio fits
-Pistachio is a Mac app for one developer's keys and the coding agents that run on that Mac. Keys are kept in iCloud Keychain in Pistachio's own access group, so other programs can't read them with security, and they follow you to your other Macs. Your .env file keeps a latchkey:// reference in place of each value.
+Pistachio is a Mac app for one developer's keys and the coding agents that run on that Mac. Keys are kept in iCloud Keychain in Pistachio's own access group, so other programs can't read them with security, and they follow you to your other Macs. Your .env file keeps a pistachio:// reference in place of each value.
 Terminal
 ```
 pistachio set shop/development/OPENAI_API_KEY
@@ -1526,7 +1527,7 @@ Terminal
 ```
 pistachio log --limit 20
 ```
-pistachio log prints one readable line per entry. The file behind it, ~/Library/Application Support/Latchkey/access.jsonl, holds one JSON object per line. The fields to read are op (what happened), names (which items), decision (allowed or approved, with why; or denied or refused), chain (the calling program's parent processes, nearest first), cwd and command. This one is an example:
+pistachio log prints one readable line per entry. The file behind it, ~/Library/Application Support/Pistachio/access.jsonl, holds one JSON object per line. The fields to read are op (what happened), names (which items), decision (allowed or approved, with why; or denied or refused), chain (the calling program's parent processes, nearest first), cwd and command. This one is an example:
 Example entry
 ```
 {"chain":["zsh","claude","Terminal"],"command":"pistachio run -- npm test","cwd":"/Users/you/Projects/shop","decision":"allowed (grant k3v9q2)","names":["shop/development/DATABASE_URL"],"op":"get","time":"2026-11-10T20:14:03Z"}
@@ -1571,17 +1572,17 @@ Guide · Coding agents
 # Give coding agents API keys without handing them over
 An agent that runs your tests needs the keys your tests use. It doesn't need to see them, keep them, or have them pasted into a chat window.
 By Zach ShallbetterPublished 14 November 2026Needs the command-line tool
-In shortKeep latchkey:// references in your env files and tell the agent to run commands through pistachio run. Each read asks you with Touch ID, showing the agent, folder and command, unless a grant you made covers it. For OpenAI and Anthropic keys, --proxy lets the command call the API without ever holding the key.
+In shortKeep pistachio:// references in your env files and tell the agent to run commands through pistachio run. Each read asks you with Touch ID, showing the agent, folder and command, unless a grant you made covers it. For OpenAI and Anthropic keys, --proxy lets the command call the API without ever holding the key.
 ## The usual shortcuts
 Pasting a key into the conversation puts it in a transcript. Leaving it in .env lets the agent read the file, and so print, log or commit it. Exporting it in your shell hands it to everything that shell starts, for as long as it runs.
 ## Set it up
 ### Put references in the env files
-Import the files so they hold latchkey:// references rather than values.
+Import the files so they hold pistachio:// references rather than values.
 ### Tell the agent how to run things
 Add this to CLAUDE.md, AGENTS.md or your agent's instructions:
 Agent instructions
 ```
-Secrets are in Pistachio. Env files hold latchkey:// references, not values.
+Secrets are in Pistachio. Env files hold pistachio:// references, not values.
 Run anything that needs secrets as
 `pistachio run --env-file .env.local -- <command>`.
 Never run `pistachio get`, never print the environment, and never read or
@@ -1673,7 +1674,7 @@ Guide · Env files
 # Keep API keys out of your .env files
 An env file that holds real keys gets copied, synced, pasted and read by every tool in the folder. Keep the names in the file and the values in your Mac's iCloud Keychain instead.
 By Zach ShallbetterPublished 14 November 2026Needs the command-line tool
-In shortRun pistachio import .env.local --rewrite. Each secret moves into iCloud Keychain and the file keeps a latchkey:// reference in its place. Then start the project with pistachio run --env-file .env.local -- npm run dev, and Pistachio fills the values in for that command only.
+In shortRun pistachio import .env.local --rewrite. Each secret moves into iCloud Keychain and the file keeps a pistachio:// reference in its place. Then start the project with pistachio run --env-file .env.local -- npm run dev, and Pistachio fills the values in for that command only.
 ## Where plain values leak
 A .env file is ignored by Git, but nothing else ignores it. Backups and cloud-synced folders copy it, screen shares show it, it gets pasted into chat to "just get the build working", and any program you run in the project, a coding agent included, can open it. Rotating a key means finding every copy.
 ## Move the values into Keychain
@@ -1693,8 +1694,8 @@ pistachio import .env.local --rewrite
 One Touch ID approval saves everything. Comments, order and the settings stay as they were:
 .env.local, after
 ```
-STRIPE_KEY=latchkey://shop/development/STRIPE_KEY
-DATABASE_URL=latchkey://shop/development/DATABASE_URL
+STRIPE_KEY=pistachio://shop/development/STRIPE_KEY
+DATABASE_URL=pistachio://shop/development/DATABASE_URL
 PORT=3000
 ```
 ### Run the project the same way as before
@@ -1883,7 +1884,7 @@ Guide · MCP servers
 # Keep API keys out of MCP server configs
 MCP clients start servers from a JSON config, and the usual way to give a server its key is to type the key into that file. Pistachio lets the config hold a reference instead.
 By Zach ShallbetterPublished 14 November 2026Needs the command-line tool
-In shortSave the key in Pistachio, then change the server's command to pistachio run --no-masking -- … and put latchkey://NAME in its env. The client starts the server as before; Pistachio fills the key in for that process.
+In shortSave the key in Pistachio, then change the server's command to pistachio run --no-masking -- … and put pistachio://NAME in its env. The client starts the server as before; Pistachio fills the key in for that process.
 ## Why the config is a problem
 A config such as .mcp.json or Claude Desktop's settings file holds every server's keys in plain text. It gets shared to set up a teammate, checked into a repository for a project's tools, or synced between Macs, and every key in it goes along.
 ## Wrap the server
@@ -1899,7 +1900,7 @@ MCP server config
 {
   "command": "pistachio",
   "args": ["run", "--no-masking", "--", "npx", "-y", "some-mcp-server"],
-  "env": { "SOME_API_KEY": "latchkey://SOME_API_KEY" }
+  "env": { "SOME_API_KEY": "pistachio://SOME_API_KEY" }
 }
 ```
 --no-masking matters here: MCP speaks over standard output, which must pass through untouched.
@@ -1958,11 +1959,11 @@ the result keeps the comments, the blank line, the order and DEBUG_SQL:
 .env.local, after
 ```
 # Stripe, test mode
-STRIPE_KEY=latchkey://shop/development/STRIPE_KEY
+STRIPE_KEY=pistachio://shop/development/STRIPE_KEY
 
 # my own notes
 DEBUG_SQL=1
-DATABASE_URL=latchkey://shop/development/DATABASE_URL
+DATABASE_URL=pistachio://shop/development/DATABASE_URL
 ```
 A variable that already holds the right value is left as written. An updated line keeps its indentation and any export prefix, but loses an inline comment. Line endings and a last line without a newline are kept. If there is nothing to change, nothing is written.
 ### Skip the question in a script
@@ -2058,7 +2059,7 @@ Terminal (example)
 ```
 .env.staging:3  STRIPE_KEY  holds the value of shop/staging/STRIPE_KEY
 ```
-There are two reasons. The value equals an item you have stored, or it looks secret: a private key, a connection string with credentials, a token with a known prefix such as sk_live_ or ghp_, or a value of 8 or more characters under a name like *_TOKEN, *_SECRET or *_API_KEY. Identifiers, hosts and latchkey:// references are not findings.
+There are two reasons. The value equals an item you have stored, or it looks secret: a private key, a connection string with credentials, a token with a known prefix such as sk_live_ or ghp_, or a value of 8 or more characters under a name like *_TOKEN, *_SECRET or *_API_KEY. Identifiers, hosts and pistachio:// references are not findings.
 ### Move what it found into Keychain
 Import the file and rewrite it, so the value is replaced by a reference.
 Terminal
@@ -2085,7 +2086,7 @@ The comparison with stored items asks for approval every time. Grants and agent-
 - It reads env files only. A key pasted into source code, a README or a config file is not checked.
 - The "looks secret" test is a heuristic. A secret with an unusual shape under an innocent name can pass.
 - Stored values shorter than 8 characters, and items saved as plain values, are left out of the comparison with Keychain.
-- If neither lk nor latchkey is on the PATH, the hook says so and lets the commit through.
+- If none of pst, pistachio or pist is on the PATH, the hook says so and lets the commit through.
 - git commit --no-verify skips it, as it skips any hook.
 The CLI reference lists every option, and the security page explains where protection ends.
 ## Related
@@ -2106,10 +2107,10 @@ Normally pistachio run puts the real value in the command's environment. That is
 For OpenAI and Anthropic keys there is a better arrangement. The command doesn't need the key. It needs to make API calls that carry it. So Pistachio adds the key to those calls outside the command.
 ## Run the command through the proxy
 ### Keep the key as a whole reference
-The variable must be exactly a latchkey:// reference to the key, in an env file or in the environment's record. If you haven't moved your keys yet, start with Keep API keys out of your .env files.
+The variable must be exactly a pistachio:// reference to the key, in an env file or in the environment's record. If you haven't moved your keys yet, start with Keep API keys out of your .env files.
 .env.local
 ```
-OPENAI_API_KEY=latchkey://shop/development/OPENAI_API_KEY
+OPENAI_API_KEY=pistachio://shop/development/OPENAI_API_KEY
 ```
 ### Add --proxy
 Terminal
@@ -2282,10 +2283,10 @@ When the page says it won't show the key again, the save panel opens by itself, 
 ### Choose a place and a name
 The panel opens beside the key, not over it. Choose where it goes, either shared or a project's environment, and give it a name. A live or test key is matched to production or development when it can be. Press Save to Pistachio.
 ### Approve and copy the reference
-The app asks you to approve, and shows the page's site. After the save, the panel shows the latchkey:// reference, ready to copy, and a new item's note says where it came from. Saving over an existing item keeps the old value in its history.
+The app asks you to approve, and shows the page's site. After the save, the panel shows the pistachio:// reference, ready to copy, and a new item's note says where it came from. Saving over an existing item keeps the old value in its history.
 Example reference
 ```
-STRIPE_KEY=latchkey://shop/development/STRIPE_KEY
+STRIPE_KEY=pistachio://shop/development/STRIPE_KEY
 ```
 ### Fill it back in later
 Click into a field that expects a key, token or secret, and a Pistachio badge appears in it. Pick an item from the list, approve with Touch ID, and the value goes into that field. Fill asks every time.
@@ -2322,7 +2323,7 @@ Run this on your own Mac, with the Pistachio app running. devmac is an example h
 Your Mac
 ```
 ssh -o StreamLocalBindUnlink=yes \
-  -R /tmp/pistachio-$USER.sock:"$HOME/Library/Application Support/Latchkey/broker.sock" \
+  -R /tmp/pistachio-$USER.sock:"$HOME/Library/Application Support/Pistachio/broker.sock" \
   devmac
 ```
 ### Point the tool at the forwarded socket
@@ -2367,11 +2368,11 @@ Put a long-lived access key in ~/.zshrc, a .env file or a CI log and it keeps wo
 The alternative is temporary credentials from AWS STS. Pistachio requests them for you and hands them to one command, so the long-lived key can stay in iCloud Keychain. Each run gets a fresh set, so there is nothing to refresh by hand and nothing to clean up afterwards.
 ## Set it up
 ### Store the long-lived key as references
-The two halves of your access key are items in an environment, referenced by the names AWS tools look for. Import them from an env file, or save each one with pistachio set. Both variables must be latchkey:// references.
+The two halves of your access key are items in an environment, referenced by the names AWS tools look for. Import them from an env file, or save each one with pistachio set. Both variables must be pistachio:// references.
 .env.local
 ```
-AWS_ACCESS_KEY_ID=latchkey://shop/development/AWS_ACCESS_KEY_ID
-AWS_SECRET_ACCESS_KEY=latchkey://shop/development/AWS_SECRET_ACCESS_KEY
+AWS_ACCESS_KEY_ID=pistachio://shop/development/AWS_ACCESS_KEY_ID
+AWS_SECRET_ACCESS_KEY=pistachio://shop/development/AWS_SECRET_ACCESS_KEY
 ```
 ### Ask for a session
 Terminal
@@ -2436,13 +2437,13 @@ Terminal
 ```
 pistachio export shop/development --out .env.local
 ```
-The file holds latchkey:// references and plain settings, sorted by name, and no values. If the file already exists, it is left alone and the variables that would change are named. Merge into an existing .env file covers that case.
+The file holds pistachio:// references and plain settings, sorted by name, and no values. If the file already exists, it is left alone and the variables that would change are named. Merge into an existing .env file covers that case.
 .env.local, after
 ```
 # Pistachio environment shop/development
-DATABASE_URL=latchkey://shop/development/DATABASE_URL
+DATABASE_URL=pistachio://shop/development/DATABASE_URL
 PORT=3000
-STRIPE_KEY=latchkey://shop/development/STRIPE_KEY
+STRIPE_KEY=pistachio://shop/development/STRIPE_KEY
 ```
 ### Or run without a file
 Terminal
@@ -2487,7 +2488,7 @@ $ pistachio run --env shop/development -- npm test
 - STRIPE_KEYAPI key · Stripe
 Interactive demo · Example credentials
 ## References in files. Values in Keychain.
-API_KEY=latchkey://shop/development/API_KEY
+API_KEY=pistachio://shop/development/API_KEY
 ## Less copying. More building.
 Import your environment once. Keep your workflow. Pistachio keeps the values in Keychain and leaves references in your project. Your commands get the credentials you approve when they start.
 1
@@ -2568,7 +2569,7 @@ The security model, trust boundaries and limits
 Everything above is free in the direct download, and will be in the Mac App Store version, with no account and no trial. Pistachio Pro adds four sets of tools on top, as a one-time in-app purchase in the Mac App Store, with updates included and no subscription.
 PistachioFree
 Available now, and the core is meant to stay free.
-- iCloud Keychain storage and latchkey:// references
+- iCloud Keychain storage and pistachio:// references
 - Env file import and pistachio run
 - Approvals, grants and the security protections
 - The CLI, the MCP server and the header-injecting proxy
@@ -2596,7 +2597,7 @@ Pistachio is designed and built by Zach Shallbetter, a systems engineer in Spoka
 Keep the project moving. Keep access in your hands. Pistachio is free to download and use, and the core is meant to stay free. Pro will add more for a one-time price in the Mac App Store.
 Download freeSee what Pro adds
 - 1Download and installOpen the v0.7.0 disk image and drag Pistachio.app to Applications, or run brew install --cask snackstudio/tap/pistachio.
-- 2Add the command-line toolThe Homebrew cask adds the commands for you. With the disk image, open Pistachio.app and choose Pistachio › Install Command Line Tool…. It links pistachio, pst, pist, lk and latchkey in ~/.local/bin.
+- 2Add the command-line toolThe Homebrew cask adds the commands for you. With the disk image, open Pistachio.app and choose Pistachio › Install Command Line Tool…. It links pistachio, pst and pist (lk and latchkey also work, as older names) in ~/.local/bin.
 - 3Check itRun pistachio status to confirm the tool can reach the open app. See the Quickstart if you need to add it to your PATH.
 Development previewLatest version 0.7.0 (what's new). Notarized by Apple and free. macOS 15 or later; Intel verification is pending; iCloud Keychain on for sync between Macs. Installation steps · Source · Command reference
 
@@ -2611,7 +2612,7 @@ Your credentials never depend on paying.Keychain storage, references, import, ru
 ## Pistachio
 $0
 Available now. Free for every developer.
-- iCloud Keychain storage and latchkey:// references
+- iCloud Keychain storage and pistachio:// references
 - Env file import and pistachio run
 - Approvals, grants and the security protections
 - The CLI, the MCP server and the key proxy
@@ -2731,7 +2732,7 @@ URL: https://secretsinashell.com/roadmap.html
 
 Roadmap · November 2026
 # What’s built, what’s next and what Pistachio won’t do
-Pistachio keeps secrets for one person's Macs and the agents running on them. Files hold latchkey:// references; the app holds the values and releases them when a command starts. Below is what's built and what's planned, by tier, and then what Pistachio won't do.
+Pistachio keeps secrets for one person's Macs and the agents running on them. Files hold pistachio:// references; the app holds the values and releases them when a command starts. Below is what's built and what's planned, by tier, and then what Pistachio won't do.
 Guiding rule: values move from the keychain straight to the process that needs them. People approve; agents get references.
 - BuiltCLI: run, check, import, export, scan, duplicates, environments, grants, rotate, push, log, MCP
 - BuiltMac app: window, import sheet, menu bar, settings, Pistachio for Safari
@@ -2796,7 +2797,7 @@ M
 ### Projects and environments
 Built
 Gap: one flat list doesn't capture that a project has development, staging and production values.
-Built: IDs project/environment/NAME (latchkey://acp/production/DATABASE_URL), import placement from the repo and file name, moving items with their references, project-wide grants, and a service field filled in on import. Next: remote locations (Vercel, GitHub Actions, Fly) recorded alongside local files.
+Built: IDs project/environment/NAME (pistachio://acp/production/DATABASE_URL), import placement from the repo and file name, moving items with their references, project-wide grants, and a service field filled in on import. Next: remote locations (Vercel, GitHub Actions, Fly) recorded alongside local files.
 - YouAgents
 L
 ### Remote machines and services
@@ -2959,7 +2960,7 @@ Pistachio keeps secret values out of files and transcripts, and makes you the on
 A reference in a committed file names the item and nothing more. A script that asks Pistachio directly, instead of through the signed pistachio tool, is named by its path with a warning, and is refused unless you allow it. The scene uses example data.
 ## Six distinctions worth knowing
 - The keychain protects stored values, not released ones.Once a command has a value, it's in that command's memory and environment, and Pistachio can't control what it does with it: print it, write it to a file or send it on. Masking catches exact copies in output, not changed ones.
-- A reference names a secret; it doesn't grant access to it.latchkey://shop/development/STRIPE_KEY in a committed file reveals a name. Reading the item still needs it to be agent-safe, a grant covering the caller, or your approval.
+- A reference names a secret; it doesn't grant access to it.pistachio://shop/development/STRIPE_KEY in a committed file reveals a name. Reading the item still needs it to be agent-safe, a grant covering the caller, or your approval.
 - A proxy hides a key without narrowing what it can do.With --proxy the command never holds the OpenAI or Anthropic key, but it can still make any call that key allows through the proxy. --proxy-models and --proxy-requests narrow that.
 - iCloud Keychain sync is separate from agent authorization.Items and environment records sync to your Macs. Grants don't: each is kept on the Mac where you made it.
 - The access log records releases, not provider-side use.It shows what Pistachio gave to which program, from where. What that program then did at the service is the service's record.
@@ -3048,7 +3049,7 @@ Most answers are in the docs. For anything else, write to Contact support; we an
 - pistachio status shows whether the command-line tool reaches the app, how you approve, and where values are kept. Include its output when you write (it never shows values).
 ## Common problems
 - "cannot reach the Pistachio app" (exit 69): the tool starts Pistachio itself, so this usually means PISTACHIO_NO_LAUNCH=1 is set or the app can't start. Open Pistachio (the current download) once and try again. It stays in the menu bar after you close its window, and keeps answering the tool.
-- A command still sees latchkey:// references: run it through pistachio run -- …, which replaces them with values for that command only.
+- A command still sees pistachio:// references: run it through pistachio run -- …, which replaces them with values for that command only.
 - Values don't appear on another Mac: both Macs need iCloud Keychain turned on with the same Apple Account, and the items must have been saved to iCloud Keychain. Syncing to a second Mac hasn't been tested end to end yet.
 ## Pistachio Pro
 Pro isn't on sale yet. When it is, it's bought in the Mac App Store. To unlock it on another Mac, sign in with the same Apple Account and choose Restore Purchases in Pistachio's Settings. Refunds go through Apple at reportaproblem.apple.com.

@@ -26,9 +26,8 @@ A reference can be the whole value or part of one. `pst run` fills them in when 
 the form `pistachio-file://ID` is different: the command gets the path of a temporary file holding the value (see
 [key files](#key-files)).
 
-`latchkey://ID`, `pistachio://ID` and `pist://ID` all mean the same, as do `latchkey-file://ID`,
-`pistachio-file://ID` and `pist-file://ID`. All of them keep working permanently, so env files never need rewriting.
-The app and `pst export` still write `latchkey://` until the other tools that read env files accept the new schemes.
+`pistachio://ID` is the form Pistachio writes, and `pistachio-file://ID` the file form. `pist://ID` and `pist-file://ID`
+are read too, as are `latchkey://ID` and `latchkey-file://ID` in older env files, so files never need rewriting.
 
 ## Projects, environments and services
 
@@ -129,8 +128,8 @@ NAME=ID` (or `NAME=pistachio-file://ID` in an env file) writes the value to a te
 | Values, versions, links | iCloud Keychain (in Pistachio's own access group), synced to your Macs |
 | Kind, agent-safe, service, note, the files an item was imported from | With the item, synced |
 | Grants | A keychain item only Pistachio can change ("Pistachio grants"), this Mac only |
-| Activity log (never values) | `~/Library/Application Support/Latchkey/access.jsonl`, this Mac only |
-| The connection between the command-line tool and the app | `~/Library/Application Support/Latchkey/broker.sock` |
+| Activity log (never values) | `~/Library/Application Support/Pistachio/access.jsonl`, this Mac only |
+| The connection between the command-line tool and the app | `~/Library/Application Support/Pistachio/broker.sock` |
 
 Pistachio's items don't appear in the Passwords app, and it can't read the Passwords app's entries; see
 [Apple Passwords and passkeys](apple-passwords-and-passkeys.md).

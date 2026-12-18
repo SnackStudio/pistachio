@@ -260,7 +260,7 @@ full CLI/identity or execution/proxy/AWS gates.
 
 On 2026-11-13 four fixture-only adversarial cases were added and all 18 passed
 ([report](evidence/app-store/2026-11-13-cli-adversarial.json)): forged `grant`, `get` and `check` fields from an
-unsigned process are refused and create no grant; a signed CLI's claimed `--folder` and `LATCHKEY_ORIGIN` cannot create
+unsigned process are refused and create no grant; a signed CLI's claimed `--folder` and `PISTACHIO_ORIGIN` cannot create
 or widen a grant (only the approver can); a single-use grant cannot be replayed; and a caller that disconnects after
 sending leaves the broker serving. Authentication is bound to the connection, not to message bytes, so replay is
 exercised as a consumed grant and an unsigned resend, not a captured signed request. Still pending: real PID reuse of

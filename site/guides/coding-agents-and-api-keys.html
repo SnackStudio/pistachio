@@ -201,7 +201,7 @@
       <p class="lede">An agent that runs your tests needs the keys your tests use. It doesn't need to see them, keep them, or have them pasted into a chat window.</p>
       <p class="byline"><span>By <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a></span><span>Published 14 November 2026</span><span>Needs <a href="../cli.html">the command-line tool</a></span></p>
       <nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#the-usual-shortcuts">The usual shortcuts</a></li><li><a href="#set-it-up">Set it up</a></li><li><a href="#keys-the-agent-can-use-but-never-read">Keys the agent can use but never read</a></li><li><a href="#after-the-session">After the session</a></li><li><a href="#what-this-doesn-t-do">What this doesn't do</a></li></ul></nav>
-      <div class="short"><p><b>In short</b>Keep <code>latchkey://</code> references in your env files and tell the agent to run commands through <code>pistachio run</code>. Each read asks you with Touch ID, showing the agent, folder and command, unless a grant you made covers it. For OpenAI and Anthropic keys, <code>--proxy</code> lets the command call the API without ever holding the key.</p></div>
+      <div class="short"><p><b>In short</b>Keep <code>pistachio://</code> references in your env files and tell the agent to run commands through <code>pistachio run</code>. Each read asks you with Touch ID, showing the agent, folder and command, unless a grant you made covers it. For OpenAI and Anthropic keys, <code>--proxy</code> lets the command call the API without ever holding the key.</p></div>
 <h2 id="the-usual-shortcuts">The usual shortcuts</h2>
     <p>Pasting a key into the conversation puts it in a transcript. Leaving it in <code>.env</code> lets the agent read the file, and so print, log or commit it. Exporting it in your shell hands it to everything that shell starts, for as long as it runs.</p>
 
@@ -209,12 +209,12 @@
     <ol class="steps">
       <li>
         <h3>Put references in the env files</h3>
-        <p><a href="env-files-without-secrets.html">Import the files</a> so they hold <code>latchkey://</code> references rather than values.</p>
+        <p><a href="env-files-without-secrets.html">Import the files</a> so they hold <code>pistachio://</code> references rather than values.</p>
       </li>
       <li>
         <h3>Tell the agent how to run things</h3>
         <p>Add this to <code>CLAUDE.md</code>, <code>AGENTS.md</code> or your agent's instructions:</p>
-        <figure class="code"><figcaption><span>Agent instructions</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="markdown">Secrets are in Pistachio. Env files hold latchkey:// references, not values.
+        <figure class="code"><figcaption><span>Agent instructions</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="markdown">Secrets are in Pistachio. Env files hold pistachio:// references, not values.
 Run anything that needs secrets as
 `pistachio run --env-file .env.local -- &lt;command&gt;`.
 Never run `pistachio get`, never print the environment, and never read or

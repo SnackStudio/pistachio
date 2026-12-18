@@ -133,7 +133,7 @@ pst rotate --touched --since 4h --by claude --open --push
 Forward Pistachio's socket when you connect, then point `pistachio` on the other Mac at it:
 
 ```bash
-ssh -o StreamLocalBindUnlink=yes -R /tmp/pistachio-$USER.sock:"$HOME/Library/Application Support/Latchkey/broker.sock" devmac
+ssh -o StreamLocalBindUnlink=yes -R /tmp/pistachio-$USER.sock:"$HOME/Library/Application Support/Pistachio/broker.sock" devmac
 ```
 
 ```bash

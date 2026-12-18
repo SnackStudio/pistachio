@@ -101,6 +101,6 @@ If Save then says it couldn't reach Pistachio, open the app and try again.
 
 ## Where are the logs?
 
-The activity log is `~/Library/Application Support/Latchkey/access.jsonl`: one JSON line per read, change, grant,
+The activity log is `~/Library/Application Support/Pistachio/access.jsonl`: one JSON line per read, change, grant,
 move, import or push, with the program chain and folder, never values. Settings › **Show in Finder** opens it.
 `pistachio log` shows recent entries; `pistachio log --verify` checks that none was changed, removed or added.

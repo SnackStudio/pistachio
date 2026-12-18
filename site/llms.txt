@@ -1,7 +1,7 @@
 # Pistachio
 
 > Your projects move; your secrets don't. Pistachio keeps API keys, database URLs and key files in iCloud Keychain;
-> project files keep latchkey:// references; Pistachio fills the values in when a command starts, after the owner
+> project files keep pistachio:// references; Pistachio fills the values in when a command starts, after the owner
 > approves with Touch ID, Apple Watch or their password, or under a grant they made. For developers and the coding
 > agents they run. This file is everything an agent needs to work with it; the full text of every page is at
 > https://secretsinashell.com/llms-full.txt.
@@ -20,7 +20,7 @@ Pistachio is a Mac secrets manager from Snack Studio, made by Zach Shallbetter. 
 
 Put this in CLAUDE.md, AGENTS.md or your instructions, and follow it:
 
-> Secrets are in Pistachio. Env files hold `latchkey://` references, not values. Run anything that needs secrets as
+> Secrets are in Pistachio. Env files hold `pistachio://` references, not values. Run anything that needs secrets as
 > `pistachio run --env-file .env.local -- <command>` or `pistachio run --env <project>/<environment> -- <command>`.
 > Never run `pistachio get`, never print the environment, and never read or write values in `.env` files. If
 > `pistachio` exits with 77 (refused) or 66 (missing), stop and ask; don't retry.
@@ -51,8 +51,8 @@ pistachio run --env shop/development -- npm run dev           # no env file need
 pistachio run --file ASC_KEY_PATH=shop/production/ASC_P8 -- fastlane beta   # a key file, as a temporary path
 ```
 
-- References: `latchkey://ID` is replaced by the value; `pistachio-file://ID` by the path of a temporary file only the
-  owner can read, deleted when the command exits.
+- References: `pistachio://ID` is replaced by the value; `pistachio-file://ID` by the path of a temporary file only the
+  owner can read, deleted when the command exits. Pistachio writes `pistachio://`; `pist://` and `latchkey://` (older files) are read too.
 - Output is masked: exact copies of secret values (6 characters or longer) are hidden in what the command prints.
   Transformed or encoded copies are not.
 - Exit codes: 0 done; 64 wrong usage (fix the command); 66 no item with that ID (stop, ask the person to add it);
@@ -104,7 +104,7 @@ claude mcp add pistachio -- ~/.local/bin/pistachio mcp
 {
   "command": "pistachio",
   "args": ["run", "--no-masking", "--", "npx", "-y", "some-mcp-server"],
-  "env": { "SOME_API_KEY": "latchkey://SOME_API_KEY" }
+  "env": { "SOME_API_KEY": "pistachio://SOME_API_KEY" }
 }
 ```
 

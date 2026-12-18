@@ -1,6 +1,6 @@
 // A working copy of the Pistachio window with example data, laid out as the app is: the sidebar (All Items, Review,
 // Activity, projects, services, Grants, Recently Deleted), a flat list of two-line rows with search and filters, and
-// the item's detail as cards. Icons and their colours follow the app's ItemType (App/Latchkey/Style.swift). What the
+// the item's detail as cards. Icons and their colours follow the app's ItemType (App/Pistachio/Style.swift). What the
 // visitor does in the approval scene on the home page arrives here as lk:activity and lk:grant events; elsewhere it
 // starts from the example data. Revealing or copying a value and changing access ask in the approval panel, as the app does.
 (function () {
@@ -193,7 +193,7 @@
       '<div class="pane-card">' +
       kv("Value", '<code class="val">' + (open ? esc(i.sample) : "••••••••••••••") + '</code><button type="button" class="ib" data-reveal="' + esc(i.id) + '" aria-label="' +
         (open ? "Hide the value" : "Show the value") + '">' + ic(open ? "eyeoff" : "eye") + '</button><button type="button" class="ib" data-copyvalue="' + esc(i.id) + '" aria-label="Copy the value">' + ic("copy") + "</button>") +
-      kv("Reference", '<code class="ref">latchkey://' + esc(i.id) + '</code><button type="button" class="ib" data-copy="latchkey://' + esc(i.id) + '" aria-label="Copy the reference">' + ic("copy") + "</button>") +
+      kv("Reference", '<code class="ref">pistachio://' + esc(i.id) + '</code><button type="button" class="ib" data-copy="pistachio://' + esc(i.id) + '" aria-label="Copy the reference">' + ic("copy") + "</button>") +
       "</div>" +
       '<div class="pane-card">' +
       kv("Type", '<em><span class="tint-' + t[2] + '">' + ic(t[1]) + "</span>" + t[0] + "</em>") +

@@ -257,7 +257,7 @@
     <p>The hosted ones suit teams that share keys across machines and CI. The local ones keep everything on your Mac.</p>
 
     <h2 id="where-pistachio-fits">Where Pistachio fits</h2>
-    <p>Pistachio is a Mac app for one developer's keys and the coding agents that run on that Mac. Keys are kept in iCloud Keychain in Pistachio's own access group, so other programs can't read them with <code>security</code>, and they follow you to your other Macs. Your <code>.env</code> file keeps a <code>latchkey://</code> reference in place of each value.</p>
+    <p>Pistachio is a Mac app for one developer's keys and the coding agents that run on that Mac. Keys are kept in iCloud Keychain in Pistachio's own access group, so other programs can't read them with <code>security</code>, and they follow you to your other Macs. Your <code>.env</code> file keeps a <code>pistachio://</code> reference in place of each value.</p>
     <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio set shop/development/OPENAI_API_KEY
 pistachio import .env.local --rewrite
 pistachio run --env-file .env.local -- npm run dev</code></pre></figure>

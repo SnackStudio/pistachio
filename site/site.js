@@ -86,7 +86,7 @@
   };
   var POSITIONAL = { import: "The env file", scan: "The folder to scan", export: "project/environment" };
   var TIP = {
-    program: "Pistachio's command-line tool (pistachio, latchkey, or lk)",
+    program: "Pistachio's command-line tool (pistachio, pst or pist)",
     sep: "Everything after this is the command pistachio starts",
     item: "An item: NAME, project/environment/NAME, or a project/environment/* pattern",
     child: "The command pistachio starts, with the values filled in",
@@ -112,15 +112,15 @@
     cd: ["Changes folder", {}, {}, { "~/Projects/shop": "The project's checkout" }],
     ssh: ["Connects to the other Mac over SSH", {},
       { "-o": "An SSH option; StreamLocalBindUnlink=yes replaces a stale socket", "-R": "Forwards a socket on the other Mac to Pistachio's socket on this one" }, {}],
-    claude: ["Claude Code's command-line tool", { mcp: "Manages Claude Code's MCP servers", add: "Adds a server: its name, then the command that starts it" }, {}, { latchkey: "The server's name" }],
+    claude: ["Claude Code's command-line tool", { mcp: "Manages Claude Code's MCP servers", add: "Adds a server: its name, then the command that starts it" }, {}, { pistachio: "The server's name" }],
     "/plugin": ["A Claude Code command for plugins",
       { marketplace: "Plugin marketplaces", add: "Adds a marketplace from a folder or repository", install: "Installs a plugin" },
       {}, { "SnackStudio/pistachio": "Pistachio's repository, which is also its plugin marketplace", "pistachio@pistachio": "The Pistachio plugin, from the marketplace of the same name" }],
     printf: ["Prints its arguments exactly, without adding a newline", {}, {}, { "%s": "Print the next argument as it is", '"$TOKEN"': "A value already in a shell variable, so it never appears in your shell history" }]
   };
   var ENVVARS = {
-    LATCHKEY_SOCKET: "Where pistachio finds Pistachio: a socket forwarded over SSH from the Mac running it",
-    LATCHKEY_NO_LAUNCH: "Don't start the app if it isn't running; fail with exit 69 instead",
+    PISTACHIO_SOCKET: "Where pistachio finds Pistachio: a socket forwarded over SSH from the Mac running it",
+    PISTACHIO_NO_LAUNCH: "Don't start the app if it isn't running; fail with exit 69 instead",
     OPENAI_API_KEY: "What the command sees in place of the key: a placeholder only the proxy accepts",
     OPENAI_BASE_URL: "Points the OpenAI library at Pistachio's local proxy"
   };
@@ -138,21 +138,22 @@
     chain: "The calling process and its parents, nearest first", command: "The caller's command line, from the kernel",
     cwd: "The folder the caller ran in, from the kernel", decision: "What happened: allowed and why, denied, refused", time: "When",
     program: "The calling program's path, when it isn't Pistachio's signed command-line tool",
-    mcpServers: "The MCP servers this client starts", args: "Its arguments", env: "Variables for it; latchkey:// references are filled in by pistachio run",
+    mcpServers: "The MCP servers this client starts", args: "Its arguments", env: "Variables for it; pistachio:// references are filled in by pistachio run",
     content: "What the agent reads", type: "The kind of content", text: "The exit code and masked output, as text",
     structuredContent: "The same result as fields", exitCode: "The command's exit status", timedOut: "Whether it was stopped for running too long",
     stdout: "Standard output, masked", stdoutTruncated: "Whether standard output was cut short", stderr: "Standard error, masked",
     stderrTruncated: "Whether standard error was cut short", isError: "Whether the tool call failed",
-    "some-server": "The server's name in this client", latchkey: "The server's name in this client"
+    "some-server": "The server's name in this client", pistachio: "The server's name in this client"
   };
   var REF = {
-    "latchkey://": "A reference: Pistachio fills in this item's value when the command starts",
-    "latchkey-file://": "A file reference: the command gets the path of a temporary file holding the item",
+    "pistachio://": "A reference: Pistachio fills in this item's value when the command starts",
+    "pistachio-file://": "A file reference: the command gets the path of a temporary file holding the item",
     "lk-proxy-": "A placeholder key: the proxy swaps in the real one, and only for the provider's host",
     "http://127.0.0.1": "Pistachio's local proxy, which forwards requests to the provider"
   };
-  REF["pistachio://"] = REF["latchkey://"];
-  REF["pistachio-file://"] = REF["latchkey-file://"];
+  // Older files and pasted text still use the earlier scheme names.
+  REF["latchkey://"] = REF["pistachio://"];
+  REF["latchkey-file://"] = REF["pistachio-file://"];
   var CHECK = { "agent-safe": "Read without asking", granted: "Covered by a grant, with its time left", asks: "Will ask you when the command runs", missing: "No item with that ID" };
   // Parts of the architecture diagram on the developer overview.
   var DIAGRAM = [
@@ -274,7 +275,7 @@
     var focusable = !(opts && opts.inert);
     return line.split(/(`[^`]*`)/).map(function (part) {
       if (part[0] === "`") return tok("t-punct", "`") + shell(part.slice(1, -1), opts) + tok("t-punct", "`");
-      return esc(part).replace(/(?:latchkey|pistachio):\/\//g, function (r) { return tok("t-ref", r, REF["latchkey://"], focusable); });
+      return esc(part).replace(/(?:latchkey|pistachio):\/\//g, function (r) { return tok("t-ref", r, REF["pistachio://"], focusable); });
     }).join("");
   }
 
@@ -334,7 +335,7 @@
     });
   });
 
-  // ---- A latchkey:// reference in prose: drawn as a placeholder (site.css), with the same hover explanation.
+  // ---- A pistachio:// reference in prose: drawn as a placeholder (site.css), with the same hover explanation.
   document.querySelectorAll(":not(pre) > code").forEach(function (c) {
     var t = c.textContent;
     if (c.closest(".scene-wrap, .appwin, .mw") || !/^(?:latchkey|pistachio)(-file)?:\/\//.test(t)) return;

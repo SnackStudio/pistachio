@@ -29,7 +29,7 @@ swift test                                  # unit tests
 node --test App/Safari/*.test.js App/Browser/*.test.js  # shared browser fixtures
 python3 -m unittest discover -s scripts/tests
 python3 scripts/build-browser-extensions.py # Chrome ZIP/unpacked and unsigned Firefox XPI
-LATCHKEY_KEYCHAIN_TESTS=1 swift test        # also round-trips through your real login keychain
+PISTACHIO_KEYCHAIN_TESTS=1 swift test        # also round-trips through your real login keychain
 cd App && xcodegen && open Pistachio.xcodeproj
 scripts/install.sh                          # build Release, install the app and CLI, restart the app
 ```
@@ -54,7 +54,7 @@ pistachio (CLI) ──JSON over a Unix socket──► Broker (in the app) ─�
 
 - **`Broker`** handles every request: one at a time, so approval panels never stack. It decides what's released,
   asks for approval, writes the log, and keeps versions.
-- **`KeychainStore`** keeps items as generic passwords (service `latchkey`, kept from before the rename so existing items stay readable; account = item ID). Kind, agent-safe,
+- **`KeychainStore`** keeps items as generic passwords (service `pistachio`; account = item ID; earlier values, remote links and grants use `pistachio.history`, `pistachio.remote` and `pistachio.grants`). Kind, agent-safe,
   service and "used in" are JSON in `kSecAttrGeneric`; the note is `kSecAttrComment`. `.iCloud` mode uses the
   data-protection keychain with `kSecAttrSynchronizable` in the app's access group; `.thisMac` uses the login
   keychain. `KeychainStore.automatic` picks by trying a write (reads from an unentitled process just say "not
@@ -103,7 +103,10 @@ The CLI target holds `main.swift` (commands), `Run.swift` (filling in an environ
 ## Stored identifiers
 
 Signing identities, access groups, keychain services, container locations and purchase IDs are persistent
-contracts. Display-name changes must not change them: doing so can orphan existing items, grants, history,
+contracts. The services are `pistachio` (items), `pistachio.history`, `pistachio.remote`, `pistachio.grants`,
+`pistachio.logkey` and `pistachio.loghead` (the activity log's key and chain head), `pistachio.environment` and
+`pistachio.project`; the access group and bundle ID keep `io.snackstud.latchkey`.
+Display-name changes must not change them: doing so can orphan existing items, grants, history,
 logs or purchases. The broker verifies callers against the same signed identities.
 
 The exact values are defined in the [project configuration](../App/project.yml),
@@ -237,7 +240,7 @@ artwork in Safari’s Extensions settings separately.
   output masks exact copies only. Command arguments use heuristic redaction, so keep values out of arguments.
 - Every change to items goes through the broker, so it's approved and logged.
 - Tests use `MemoryStore`, `MemoryVersionStore`, `MemoryRemoteStore`, `FixedApprover` and `FakeRunner`; nothing
-  touches the real keychain unless `LATCHKEY_KEYCHAIN_TESTS=1`.
+  touches the real keychain unless `PISTACHIO_KEYCHAIN_TESTS=1`.
 
 ## CLI command names
 

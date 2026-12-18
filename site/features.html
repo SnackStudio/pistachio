@@ -218,16 +218,16 @@ pistachio scan --install-hook</pre><a class="more" href="developers/cli.html#sca
       <header class="shead"><p class="eyebrow">Environments</p><h2 id="environments-title">References in your files. Values in Keychain.</h2>
         <p>Each environment has a record of its variables: each points at an item or holds a plain setting like <code>PORT=3000</code>. Records sync with your items, so a checkout anywhere can get its env file back.</p></header>
       <div class="feature">
-        <div class="copy"><h3>Import, then rewrite</h3><p>The dry run shows where each value goes and sends nothing. One approval saves them, and <code>--rewrite</code> puts a <code>latchkey://</code> reference where each value was. Comments, order and file permissions are kept.</p></div>
+        <div class="copy"><h3>Import, then rewrite</h3><p>The dry run shows where each value goes and sends nothing. One approval saves them, and <code>--rewrite</code> puts a <code>pistachio://</code> reference where each value was. Comments, order and file permissions are kept.</p></div>
         <div class="scene-wrap" data-scene="importenv" style="--w:600;--h:380;--pw:360;--ph:508" aria-hidden="true">
           <div class="canvas">
             <div class="mw ed" id="imp-env" style="left:12px;top:12px;width:576px;height:134px">
               <div class="mw-bar"><i></i><i></i><i></i><span>shop/.env.local</span></div>
-<pre><span class="ln kept"><span class="key">PORT</span>=<span class="lit">3000</span></span><span class="ln"><span class="key">DATABASE_URL</span>=<span class="v ref" data-before="postgres://app:9fK2…@db.neon.tech/shop" data-after="latchkey://shop/development/DATABASE_URL">latchkey://shop/development/DATABASE_URL</span></span><span class="ln"><span class="key">STRIPE_KEY</span>=<span class="v ref" data-before="sk_test_51Hx…" data-after="latchkey://shop/development/STRIPE_KEY">latchkey://shop/development/STRIPE_KEY</span></span><span class="ln"><span class="key">OPENAI_API_KEY</span>=<span class="v ref" data-before="sk-proj-Qx8…" data-after="latchkey://shop/development/OPENAI_API_KEY">latchkey://shop/development/OPENAI_API_KEY</span></span></pre>
+<pre><span class="ln kept"><span class="key">PORT</span>=<span class="lit">3000</span></span><span class="ln"><span class="key">DATABASE_URL</span>=<span class="v ref" data-before="postgres://app:9fK2…@db.neon.tech/shop" data-after="pistachio://shop/development/DATABASE_URL">pistachio://shop/development/DATABASE_URL</span></span><span class="ln"><span class="key">STRIPE_KEY</span>=<span class="v ref" data-before="sk_test_51Hx…" data-after="pistachio://shop/development/STRIPE_KEY">pistachio://shop/development/STRIPE_KEY</span></span><span class="ln"><span class="key">OPENAI_API_KEY</span>=<span class="v ref" data-before="sk-proj-Qx8…" data-after="pistachio://shop/development/OPENAI_API_KEY">pistachio://shop/development/OPENAI_API_KEY</span></span></pre>
             </div>
             <div class="mw tty" style="left:12px;top:158px;width:576px;height:210px">
               <div class="mw-bar"><i></i><i></i><i></i><span>Terminal — ~/Projects/shop</span></div>
-<pre id="imp-tty"><span class="l"><span class="p">~/Projects/shop $</span> pistachio import .env.local --rewrite --skip PORT</span><span class="l">recorded shop/development: DATABASE_URL, OPENAI_API_KEY, STRIPE_KEY</span><span class="l">added    shop/development/DATABASE_URL  password</span><span class="l">added    shop/development/OPENAI_API_KEY  token</span><span class="l">added    shop/development/STRIPE_KEY  token</span><span class="l">rewrote .env.local: 3 values now latchkey://ID</span><span class="l"><span class="d">next: pistachio run --env-file .env.local -- &lt;your command&gt;</span></span></pre>
+<pre id="imp-tty"><span class="l"><span class="p">~/Projects/shop $</span> pistachio import .env.local --rewrite --skip PORT</span><span class="l">recorded shop/development: DATABASE_URL, OPENAI_API_KEY, STRIPE_KEY</span><span class="l">added    shop/development/DATABASE_URL  password</span><span class="l">added    shop/development/OPENAI_API_KEY  token</span><span class="l">added    shop/development/STRIPE_KEY  token</span><span class="l">rewrote .env.local: 3 values now pistachio://ID</span><span class="l"><span class="d">next: pistachio run --env-file .env.local -- &lt;your command&gt;</span></span></pre>
             </div>
             <div class="sheet off" id="imp-touch" style="left:185px;top:120px;width:230px">
               <div class="sheet-head"><span class="mark"><img src="logo.svg" alt=""></span><div><p class="sh">Terminal wants to import 3 items</p><small>Terminal in ~/Projects/shop</small></div></div>
@@ -359,7 +359,7 @@ pistachio grant 'shop/development/*' --command "npm test" --for 2h</pre><a class
             </div>
             <div class="sheet" id="saf-done" style="left:222px;top:128px;width:340px">
               <p class="sh">Saved</p>
-              <dl><dt>Use</dt><dd>latchkey://shop/production/PAYMENTS_KEY</dd></dl>
+              <dl><dt>Use</dt><dd>pistachio://shop/production/PAYMENTS_KEY</dd></dl>
               <div class="acts"><small>The note says where it came from.</small><span class="b go">Copy</span></div>
             </div>
             <svg class="cursor" viewBox="0 0 18 22" style="transform:translate(420px,240px)"><path d="M1.5 1.5v16.2l4.2-4 2.7 6.3 2.8-1.2-2.7-6.2h5.9z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>

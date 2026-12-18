@@ -208,7 +208,7 @@
 <h2 id="instructions">Instructions for agents</h2>
 <p>Pistachio can write them for you. <strong>Make Default</strong> on the agents page of Welcome, or <strong>Make Pistachio the default for secrets</strong> in Settings &rsaquo; Developer, adds a marked block to <code>~/.claude/CLAUDE.md</code>, <code>~/.codex/AGENTS.md</code> and <code>~/.gemini/GEMINI.md</code> for the agents on your Mac, after what is already there. Turning it off takes the block out again.</p>
 <p>Without the skill or the setting, put this in <code>CLAUDE.md</code>, <code>AGENTS.md</code> or your agent&rsquo;s equivalent:</p>
-<figure class="code"><figcaption><span>CLAUDE.md / AGENTS.md</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="markdown">Secrets are in Pistachio. Env files hold latchkey:// references, not values.
+<figure class="code"><figcaption><span>CLAUDE.md / AGENTS.md</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="markdown">Secrets are in Pistachio. Env files hold pistachio:// references, not values.
 Run anything that needs secrets as
 `pistachio run --env-file .env.local -- &lt;command&gt;` or
 `pistachio run --env &lt;project&gt;/&lt;environment&gt; -- &lt;command&gt;`.
@@ -238,7 +238,7 @@ pistachio rotate --touched --since 4h --by claude --open --push</code></pre></fi
 
 <h2 id="ssh">From another Mac over SSH</h2>
 <p>Forward Pistachio&rsquo;s socket when you connect, then point <code>pistachio</code> on the other Mac at it:</p>
-<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">ssh -o StreamLocalBindUnlink=yes -R /tmp/pistachio-$USER.sock:&quot;$HOME/Library/Application Support/Latchkey/broker.sock&quot; devmac</code></pre></figure>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">ssh -o StreamLocalBindUnlink=yes -R /tmp/pistachio-$USER.sock:&quot;$HOME/Library/Application Support/Pistachio/broker.sock&quot; devmac</code></pre></figure>
 <figure class="code"><figcaption><span>On the other Mac</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">export PISTACHIO_SOCKET=/tmp/pistachio-$USER.sock
 pistachio run --env shop/development -- npm test</code></pre></figure>
 <p><code>$USER</code> expands to your login name on each Mac: use the same name on both, or put a fixed name in both commands. Forwarding needs the direct-download app on your Mac; the Mac App Store version doesn&rsquo;t support it yet, and if the other Mac has the App Store version installed, set <code>PISTACHIO_BROKER=direct</code> there.</p>
@@ -286,7 +286,7 @@ pistachio run --env shop/development -- npm test</code></pre></figure>
     &quot;some-server&quot;: {
       &quot;command&quot;: &quot;pistachio&quot;,
       &quot;args&quot;: [&quot;run&quot;, &quot;--no-masking&quot;, &quot;--&quot;, &quot;npx&quot;, &quot;-y&quot;, &quot;some-mcp-server&quot;],
-      &quot;env&quot;: { &quot;SOME_API_KEY&quot;: &quot;latchkey://SOME_API_KEY&quot; }
+      &quot;env&quot;: { &quot;SOME_API_KEY&quot;: &quot;pistachio://SOME_API_KEY&quot; }
     }
   }
 }</code></pre></figure>

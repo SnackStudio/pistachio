@@ -223,11 +223,11 @@ STRIPE_KEY=example-only
 DEBUG_SQL=1</code></pre></figure>
 <p>the result keeps the comments, the blank line, the order and <code>DEBUG_SQL</code>:</p>
 <figure class="code"><figcaption><span>.env.local, after</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="text"># Stripe, test mode
-STRIPE_KEY=latchkey://shop/development/STRIPE_KEY
+STRIPE_KEY=pistachio://shop/development/STRIPE_KEY
 
 # my own notes
 DEBUG_SQL=1
-DATABASE_URL=latchkey://shop/development/DATABASE_URL</code></pre></figure>
+DATABASE_URL=pistachio://shop/development/DATABASE_URL</code></pre></figure>
 <p>A variable that already holds the right value is left as written. An updated line keeps its indentation and any <code>export</code> prefix, but loses an inline comment. Line endings and a last line without a newline are kept. If there is nothing to change, nothing is written.</p>
 </li>
 <li>

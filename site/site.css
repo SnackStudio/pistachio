@@ -1,4 +1,4 @@
-/* Latchkey site: tokens, page chrome (header, footer), text, code blocks, and the developer docs layout.
+/* Pistachio site: tokens, page chrome (header, footer), text, code blocks, and the developer docs layout.
    System fonts only, so the site makes no third-party requests. The accent follows the logo; change it here. */
 :root {
   --bg: #f7f8fa;
@@ -135,7 +135,7 @@ button.copy[data-done] { color: var(--ok); border-color: var(--ok); }
 
 /* lk commands, coloured by part; hover or focus a part for what it means (site.js). */
 .tok[data-tip] { cursor: help; border-radius: 3px; }
-/* A latchkey:// reference in prose is drawn as a placeholder, dashed, because the value isn't there: it's filled in
+/* A pistachio:// reference in prose is drawn as a placeholder, dashed, because the value isn't there: it's filled in
    when a command starts. Hovering says so. */
 code.lk-ref { border-style: dashed; border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); background: transparent; color: var(--accent); }
 code.lk-ref:hover { background: var(--accent-soft); }
@@ -249,7 +249,7 @@ dl.pages dd { margin: 2px 0 0; color: var(--muted); }
 }
 
 /* Product pages: the shared header's sections, feature rows, availability labels and the self-playing scenes
-   (scenes.js). A scene is a small drawing of Latchkey in use: Mac windows at a fixed design size, scaled to fit. */
+   (scenes.js). A scene is a small drawing of Pistachio in use: Mac windows at a fixed design size, scaled to fit. */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .eyebrow { margin: 0 0 10px; font: 650 13px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--hue, var(--accent)); }
 [data-hue="blue"] { --hue: var(--h-blue); } [data-hue="violet"] { --hue: var(--h-violet); } [data-hue="teal"] { --hue: var(--h-teal); }
@@ -317,7 +317,7 @@ html:not(.js) .scene-wrap[style*="--ph"] { aspect-ratio: var(--w) / var(--h); }
 .mw.ed .ln.kept .lit { color: var(--ink); }
 .mw.ed .ln .tag { margin-left: 8px; padding: 0 6px; border-radius: 5px; font: 600 10px/1.6 var(--sans); background: var(--bg-2); color: var(--muted); }
 
-/* The Latchkey side of a scene: the app icon on its tile, a line of state, and the approval moment. */
+/* The Pistachio side of a scene: the app icon on its tile, a line of state, and the approval moment. */
 .lk-card { position: absolute; padding: 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .lk-card .head { display: flex; align-items: center; gap: 10px; }
 .lk-card .mark { width: 36px; height: 36px; border-radius: 9px; }
@@ -333,7 +333,7 @@ html:not(.js) .scene-wrap[style*="--ph"] { aspect-ratio: var(--w) / var(--h); }
 .state.done .fp { color: #34c759; }
 @keyframes fp-read { 50% { opacity: .45; } }
 
-/* Things in flight between windows: a reference on its way to Latchkey, a value on its way to the process. */
+/* Things in flight between windows: a reference on its way to Pistachio, a value on its way to the process. */
 .chip { position: absolute; z-index: 20; padding: 2px 8px; border-radius: 6px; font: 600 10.5px/1.6 var(--mono); white-space: nowrap;
         background: var(--accent); color: var(--accent-ink); box-shadow: 0 4px 12px rgba(16, 24, 40, .2); opacity: 0;
         transition: left .7s cubic-bezier(.5, 0, .2, 1), top .7s cubic-bezier(.5, 0, .2, 1), opacity .25s ease; }
@@ -410,7 +410,7 @@ figure.code + .more { margin-top: 12px; }
 .cloud svg { width: 24px; height: 24px; fill: currentColor; }
 .device { position: absolute; font: 650 11px/1 var(--sans); color: var(--muted); letter-spacing: .02em; }
 
-/* A browser window, for Latchkey for Safari. */
+/* A browser window, for Pistachio for Safari. */
 .mw.web .url { margin: 0 auto; padding: 3px 12px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); font: 500 11px/1.2 var(--sans); color: var(--muted); }
 .mw.web .page { padding: 16px 18px; }
 .mw.web .page h5, .mw.web .page .sh5 { margin: 0 0 4px; font: 700 15px/1.2 var(--display); }
@@ -419,7 +419,7 @@ figure.code + .more { margin-top: 12px; }
 .mw.web .save { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; background: #0a63d1; color: #fff; font: 600 10.5px/1.4 var(--sans); transition: opacity .3s; }
 .mw.web .save svg { width: 9px; height: 11px; fill: #fff; }
 
-/* The Latchkey window drawn inside a scene, after the app's own layout: a sidebar of filter tiles and projects,
+/* The Pistachio window drawn inside a scene, after the app's own layout: a sidebar of filter tiles and projects,
    then the list grouped by environment, or an item's detail. */
 .mw.app .body { display: grid; grid-template-columns: 96px 1fr; height: calc(100% - 28px); }
 .mw.app .sb { padding: 8px 6px; background: var(--bg-2); border-right: 1px solid var(--line); }
@@ -438,7 +438,7 @@ figure.code + .more { margin-top: 12px; }
 .mw.app .kv { display: flex; justify-content: space-between; gap: 8px; margin: 0 8px; padding: 5px 2px; border-bottom: 1px solid var(--line); font-size: 11px; }
 .mw.app .kv em { font-style: normal; color: var(--muted); transition: color .3s; }
 .mw.app .kv em.hl { color: var(--ok); font-weight: 600; }
-/* Rows in the Latchkey window drawn inside a scene. */
+/* Rows in the Pistachio window drawn inside a scene. */
 .mw.app .rows { padding: 6px; min-width: 0; }
 .mw.app .row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 7px; transition: background-color .3s; }
 .mw.app .row b { font-weight: 600; font-size: 12px; }
@@ -474,7 +474,7 @@ figure.code + .more { margin-top: 12px; }
   nav.top ul a { padding: 0 3px; font-size: 13px; }
 }
 
-/* The system's Touch ID sheet, with Latchkey's own words. */
+/* The system's Touch ID sheet, with Pistachio's own words. */
 .touch { position: absolute; z-index: 4; left: 50%; top: 60px; transform: translateX(-50%); width: min(300px, 92%); padding: 18px;
          border-radius: 16px; background: rgba(40, 44, 52, .98); border: 1px solid #3a414b; box-shadow: 0 20px 50px rgba(0, 0, 0, .55);
          color: #f1f3f6; text-align: left; }
@@ -489,7 +489,7 @@ figure.code + .more { margin-top: 12px; }
 .touch-btn:hover { background: #575e69; }
 @media (prefers-reduced-motion: reduce) { .touch.reading .touch-icon { animation: none; } }
 
-/* The Latchkey window (app-demo.js): the app's three panes at the full width of the page. Tints are the app's
+/* The Pistachio window (app-demo.js): the app's three panes at the full width of the page. Tints are the app's
    ItemType colours. */
 .appwrap { width: 100%; margin: 0; }
 /* What the window shows when scripts don't run; app-demo.js replaces it with the working window. */

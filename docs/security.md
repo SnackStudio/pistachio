@@ -23,7 +23,7 @@ command gets which value. This page says what it protects against, how, and wher
   items use the "after first unlock" protection class, so scheduled jobs can read agent-safe items while the screen
   is locked.
 - **One process holds values.** The command-line tool never touches the keychain. It asks the app over a Unix socket
-  (`~/Library/Application Support/Latchkey/broker.sock`, readable and writable only by you). The app accepts
+  (`~/Library/Application Support/Pistachio/broker.sock`, readable and writable only by you). The app accepts
   connections only from your user account.
 - **The tool checks the app.** Before sending anything, a signed `pistachio` checks that the program on the socket is
   the Pistachio app from the same team (signed with the team's certificate, or re-signed by Apple for the App Store or

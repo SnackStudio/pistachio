@@ -171,7 +171,7 @@
 
 <h2 id="install">1. Install</h2>
 <p><a href="https://github.com/SnackStudio/pistachio/releases/download/v0.7.0/Pistachio-0.7.0.dmg">Download Pistachio-0.7.0.dmg</a>, drag <strong>Pistachio.app</strong> to Applications, and open it.</p>
-<p>Choose <strong>Pistachio › Install Command Line Tool…</strong> to add <code>pistachio</code>, <code>pst</code>, <code>pist</code>, <code>lk</code> and <code>latchkey</code> to <code>~/.local/bin</code>. Add that folder to your <code>PATH</code> if you need to:</p>
+<p>Choose <strong>Pistachio › Install Command Line Tool…</strong> to add <code>pistachio</code>, <code>pst</code> and <code>pist</code> (<code>lk</code> and <code>latchkey</code> also work, as older names) to <code>~/.local/bin</code>. Add that folder to your <code>PATH</code> if you need to:</p>
 <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">export PATH="$HOME/.local/bin:$PATH"
 command -v pistachio
 pistachio status</code></pre></figure>
@@ -182,20 +182,20 @@ pistachio status</code></pre></figure>
 <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">cd ~/Projects/shop
 pistachio import .env.local --dry-run</code></pre></figure>
 <p>The dry run also classes each line: <strong>secret</strong>, <strong>setting</strong> (such as <code>PORT</code>, left in the file), <strong>public value</strong> (such as <code>NEXT_PUBLIC_*</code>, saved as a plain value) or <strong>existing reference</strong>. It counts each class and lists each setting it would leave. Change a line with <code>--class KEY=secret|setting|public</code>.</p>
-<p>Then import, and replace each value in the file with its reference. The project is named after the repository; the environment comes from the file name (<code>.env.local</code> is <code>development</code>). The importer writes <code>latchkey://</code> for compatibility. It also reads <code>pistachio://</code>.</p>
+<p>Then import, and replace each value in the file with its reference. The project is named after the repository; the environment comes from the file name (<code>.env.local</code> is <code>development</code>). The importer writes <code>pistachio://</code> for compatibility. It also reads <code>pistachio://</code>.</p>
 <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio import .env.local --rewrite</code></pre></figure>
-<figure class="code"><figcaption><span>.env.local</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="text">DATABASE_URL=latchkey://shop/development/DATABASE_URL
-STRIPE_KEY=latchkey://shop/development/STRIPE_KEY</code></pre></figure>
+<figure class="code"><figcaption><span>.env.local</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="text">DATABASE_URL=pistachio://shop/development/DATABASE_URL
+STRIPE_KEY=pistachio://shop/development/STRIPE_KEY</code></pre></figure>
 <p>Imports support quoted multiline values and refuse malformed syntax before saving anything. Rewriting replaces the complete assignment and stops if the file changed while approval was pending.</p>
 <figure class="doc-scene"><div class="scene-wrap" data-scene="importenv" style="--w:600;--h:380;--pw:360;--ph:508" aria-hidden="true">
           <div class="canvas">
             <div class="mw ed" id="imp-env" style="left:12px;top:12px;width:576px;height:134px">
               <div class="mw-bar"><i></i><i></i><i></i><span>shop/.env.local</span></div>
-<pre><span class="ln kept"><span class="key">PORT</span>=<span class="lit">3000</span></span><span class="ln"><span class="key">DATABASE_URL</span>=<span class="v ref" data-before="postgres://app:9fK2…@db.neon.tech/shop" data-after="latchkey://shop/development/DATABASE_URL">latchkey://shop/development/DATABASE_URL</span></span><span class="ln"><span class="key">STRIPE_KEY</span>=<span class="v ref" data-before="sk_test_51Hx…" data-after="latchkey://shop/development/STRIPE_KEY">latchkey://shop/development/STRIPE_KEY</span></span><span class="ln"><span class="key">OPENAI_API_KEY</span>=<span class="v ref" data-before="sk-proj-Qx8…" data-after="latchkey://shop/development/OPENAI_API_KEY">latchkey://shop/development/OPENAI_API_KEY</span></span></pre>
+<pre><span class="ln kept"><span class="key">PORT</span>=<span class="lit">3000</span></span><span class="ln"><span class="key">DATABASE_URL</span>=<span class="v ref" data-before="postgres://app:9fK2…@db.neon.tech/shop" data-after="pistachio://shop/development/DATABASE_URL">pistachio://shop/development/DATABASE_URL</span></span><span class="ln"><span class="key">STRIPE_KEY</span>=<span class="v ref" data-before="sk_test_51Hx…" data-after="pistachio://shop/development/STRIPE_KEY">pistachio://shop/development/STRIPE_KEY</span></span><span class="ln"><span class="key">OPENAI_API_KEY</span>=<span class="v ref" data-before="sk-proj-Qx8…" data-after="pistachio://shop/development/OPENAI_API_KEY">pistachio://shop/development/OPENAI_API_KEY</span></span></pre>
             </div>
             <div class="mw tty" style="left:12px;top:158px;width:576px;height:210px">
               <div class="mw-bar"><i></i><i></i><i></i><span>Terminal — ~/Projects/shop</span></div>
-<pre id="imp-tty"><span class="l"><span class="p">~/Projects/shop $</span> pistachio import .env.local --rewrite --skip PORT</span><span class="l">recorded shop/development: DATABASE_URL, OPENAI_API_KEY, STRIPE_KEY</span><span class="l">added    shop/development/DATABASE_URL  password</span><span class="l">added    shop/development/OPENAI_API_KEY  token</span><span class="l">added    shop/development/STRIPE_KEY  token</span><span class="l">rewrote .env.local: 3 values now latchkey://ID</span><span class="l"><span class="d">next: pistachio run --env-file .env.local -- &lt;your command&gt;</span></span></pre>
+<pre id="imp-tty"><span class="l"><span class="p">~/Projects/shop $</span> pistachio import .env.local --rewrite --skip PORT</span><span class="l">recorded shop/development: DATABASE_URL, OPENAI_API_KEY, STRIPE_KEY</span><span class="l">added    shop/development/DATABASE_URL  password</span><span class="l">added    shop/development/OPENAI_API_KEY  token</span><span class="l">added    shop/development/STRIPE_KEY  token</span><span class="l">rewrote .env.local: 3 values now pistachio://ID</span><span class="l"><span class="d">next: pistachio run --env-file .env.local -- &lt;your command&gt;</span></span></pre>
             </div>
             <div class="sheet touch off" id="imp-touch" style="left:185px;top:120px">
               <svg class="fp" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 30c0-7 4-12 10-12s10 5 10 12"/><path d="M18 34c0-6 2-10 6-10s6 4 6 10"/><path d="M24 30v8"/><path d="M10 26c1-9 7-15 14-15s13 6 14 15"/><path d="M12 16c3-4 7-6 12-6s9 2 12 6"/></g></svg>
@@ -212,7 +212,7 @@ pistachio run --env shop/development -- npm test      # no env file needed</code
         <div class="canvas" id="flow">
           <div class="mw ed" id="flow-env" style="left:12px;top:16px;width:400px;height:142px">
             <div class="mw-bar"><i></i><i></i><i></i><span>shop/.env.local</span></div>
-<pre><span class="ln r"><span class="key">DATABASE_URL</span>=<span class="ref">latchkey://shop/development/DATABASE_URL</span></span><span class="ln r"><span class="key">STRIPE_KEY</span>=<span class="ref">latchkey://shop/development/STRIPE_KEY</span></span><span class="ln r"><span class="key">OPENAI_API_KEY</span>=<span class="ref">latchkey://OPENAI_API_KEY</span></span><span class="ln kept"><span class="key">PORT</span>=<span class="lit">3000</span></span></pre>
+<pre><span class="ln r"><span class="key">DATABASE_URL</span>=<span class="ref">pistachio://shop/development/DATABASE_URL</span></span><span class="ln r"><span class="key">STRIPE_KEY</span>=<span class="ref">pistachio://shop/development/STRIPE_KEY</span></span><span class="ln r"><span class="key">OPENAI_API_KEY</span>=<span class="ref">pistachio://OPENAI_API_KEY</span></span><span class="ln kept"><span class="key">PORT</span>=<span class="lit">3000</span></span></pre>
           </div>
           <div class="lk-card" style="left:424px;top:24px;width:164px">
             <div class="head"><span class="mark"><img src="../logo.svg" alt=""></span><div><b>Pistachio</b><small>iCloud Keychain</small></div></div>

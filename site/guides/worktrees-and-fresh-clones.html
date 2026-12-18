@@ -221,11 +221,11 @@ pistachio project</code></pre></figure>
 <li>
 <h3>Write an env file of references</h3>
 <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio export shop/development --out .env.local</code></pre></figure>
-<p>The file holds <code>latchkey://</code> references and plain settings, sorted by name, and no values. If the file already exists, it is left alone and the variables that would change are named. <a href="merge-into-an-existing-env-file.html">Merge into an existing .env file</a> covers that case.</p>
+<p>The file holds <code>pistachio://</code> references and plain settings, sorted by name, and no values. If the file already exists, it is left alone and the variables that would change are named. <a href="merge-into-an-existing-env-file.html">Merge into an existing .env file</a> covers that case.</p>
 <figure class="code"><figcaption><span>.env.local, after</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="text"># Pistachio environment shop/development
-DATABASE_URL=latchkey://shop/development/DATABASE_URL
+DATABASE_URL=pistachio://shop/development/DATABASE_URL
 PORT=3000
-STRIPE_KEY=latchkey://shop/development/STRIPE_KEY</code></pre></figure>
+STRIPE_KEY=pistachio://shop/development/STRIPE_KEY</code></pre></figure>
 </li>
 <li>
 <h3>Or run without a file</h3>
