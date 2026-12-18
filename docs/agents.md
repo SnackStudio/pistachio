@@ -215,8 +215,8 @@ claude mcp add pistachio -- ~/.local/bin/pst mcp
 | `pistachio_sign_in_status` | Follows a sign-in that's still going or waiting on you | No |
 | `pistachio_accounts` | The logins that can sign in to a site: item ID, user name and sign-in page. Never values | No |
 
-The tools were named `latchkey_status`, `latchkey_run` and so on. The old names still work, listed beside the new ones,
-until the next release. The sign-in tools are new and have no old name.
+The tools were named `latchkey_status`, `latchkey_run` and so on. Since 0.7.1 only the new names are listed, but a call
+under an old name still works. The sign-in tools are new and have no old name.
 
 - **Output** is always masked, and only the last 64 KB of each stream is returned. Standard input is empty.
 - **Commands stop** after 10 minutes by default, at most 60. Use it for tests, builds and scripts; run dev servers in
