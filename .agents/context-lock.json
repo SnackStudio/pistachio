@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 471,
-    "includedBytes": 4629074,
+    "includedBytes": 4629942,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "effe114e88ff42675c9189be226454f9b14b6a77",
-        "branch": "appcast-0.7.1",
+        "commit": "2bca4b6375117cba6f692b03c1e8fb2b3538dab7",
+        "branch": "release-0.7.1-notes",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "c3033eab6ea4658b0e00f3e95311fdaacb56b425305b5e378cb53bd3d2bb9441",
+  "aggregateSourceDigest": "339d76babb67b377adc8c082a94fe8e9b6458e25b8a324be386c69157fb2d982",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1905,8 +1905,8 @@
     },
     {
       "path": "docs/releasing.md",
-      "bytes": 11416,
-      "sha256": "c1860ed625b8cfef6832bb38bc4ee0cac8c8389a6cdc3d4205e012b0c3a2577e"
+      "bytes": 12284,
+      "sha256": "d93e7e1af3b2ba564c30eafb188c0e6416d01e08d72251d0830ee550b56473fc"
     },
     {
       "path": "docs/remote.md",
