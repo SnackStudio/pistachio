@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 471,
-    "includedBytes": 4629913,
+    "includedBytes": 4630055,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "9bbca17bb0407d0ac46b62660d8f440759c1e802",
-        "branch": "vercel-acp-deploy",
+        "commit": "d32b1bbc34ba81ae7dcd048a0a533059f26c76dc",
+        "branch": "install-ours-check",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "af6113d6ccd15fd1a69e3f333e4456f4a594fc6894106aada199903540ff1175",
+  "aggregateSourceDigest": "91e9b94955e6706adb7461d1e1783f70e70031463e931f23bbe023d820eed743",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -2015,8 +2015,8 @@
     },
     {
       "path": "scripts/install.sh",
-      "bytes": 7050,
-      "sha256": "d0e138a037faa13fe6ca6fb08fe9cb5bd83b29f3280be9207ae03b3a72232105"
+      "bytes": 7192,
+      "sha256": "20b4beb5e855d637d4832a3431994daff3929a700d70aeb7311bae67e81a1b0c"
     },
     {
       "path": "scripts/og-image.html",
