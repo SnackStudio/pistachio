@@ -5,7 +5,6 @@
   "installCommand": "",
   "outputDirectory": "site",
   "git": { "deploymentEnabled": false },
-  "ignoreCommand": "exit 0",
   "rewrites": [
     { "source": "/:path((?:[^/.]+/)*[^/.]+)", "destination": "/:path.html" }
   ],
