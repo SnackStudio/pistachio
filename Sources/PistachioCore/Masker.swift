@@ -2,7 +2,7 @@ import Foundation
 
 /// Replaces secret values in a byte stream, including values split across two chunks.
 public struct Masker {
-    public static let replacement = Array("<concealed by latchkey>".utf8)
+    public static let replacement = Array("<concealed by pistachio>".utf8)
     /// Values shorter than this are not masked: they would match ordinary output.
     public static let minimumLength = 6
 

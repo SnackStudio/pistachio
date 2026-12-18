@@ -74,7 +74,7 @@ public final class KeychainStore: SecretStore, @unchecked Sendable {
         case thisMac
     }
 
-    public static let service = "latchkey"
+    public static let service = "pistachio"
     public let mode: Mode
     let service: String
     let synchronizable: Bool

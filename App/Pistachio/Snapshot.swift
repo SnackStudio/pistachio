@@ -94,9 +94,9 @@ enum Snapshot {
                 r.caller = "1@1"
                 return ApprovalTicket(r)
             }
-            let group = ApprovalGroup(ask(["site/development/DATABASE_URL"], "latchkey get site/development/DATABASE_URL"))
-            group.add(ask(["site/development/STRIPE_KEY", "site/development/STRIPE_WEBHOOK_SECRET"], "latchkey run -- npm test"))
-            group.add(ask(["site/development/RESEND_API_KEY"], "latchkey get site/development/RESEND_API_KEY"))
+            let group = ApprovalGroup(ask(["site/development/DATABASE_URL"], "pst get site/development/DATABASE_URL"))
+            group.add(ask(["site/development/STRIPE_KEY", "site/development/STRIPE_WEBHOOK_SECRET"], "pst run -- npm test"))
+            group.add(ask(["site/development/RESEND_API_KEY"], "pst get site/development/RESEND_API_KEY"))
             drawOffscreen(ApprovalView(group: group) { _ in }, to: path)
             return
         }

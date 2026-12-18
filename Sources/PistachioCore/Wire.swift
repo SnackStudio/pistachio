@@ -372,11 +372,18 @@ public enum Setting {
 }
 
 public enum Paths {
-    public static var supportDir: URL {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return base.appendingPathComponent("Latchkey", isDirectory: true)
-    }
+    static var applicationSupport: URL { FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0] }
+    public static var supportDir: URL { applicationSupport.appendingPathComponent("Pistachio", isDirectory: true) }
+    /// The folder's name before the rename; `adoptLegacySupportDir` leaves a link to the new one here.
+    public static var legacySupportDir: URL { applicationSupport.appendingPathComponent("Latchkey", isDirectory: true) }
+    /// Where the app listens.
     public static var socket: String { supportDir.appendingPathComponent("broker.sock").path }
+    /// Where the command-line tool looks for the app: the app's socket, or the one an app from before the rename
+    /// listens on while it's still running.
+    public static var directSocket: String {
+        let legacy = legacySupportDir.appendingPathComponent("broker.sock").path
+        return !FileManager.default.fileExists(atPath: socket) && FileManager.default.fileExists(atPath: legacy) ? legacy : socket
+    }
     /// Where the command-line tool connects: PISTACHIO_SOCKET or LATCHKEY_SOCKET (a socket forwarded over SSH from the Mac running the
     /// app), or the app's own socket.
     public static var clientSocket: String { forwardedSocket ?? socket }
@@ -396,6 +403,26 @@ public enum Paths {
     public static func browserSocket(group: String) -> String? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?
             .appendingPathComponent("browser.sock").path
+    }
+
+    /// Moves Latchkey's folder (the access log, the socket) to Pistachio's name and leaves a link under the old name,
+    /// so a command-line tool from an earlier version, and SSH forwarding set up with the old path, still reach the
+    /// app. Does nothing when there's no old folder or it's already a link. An empty new folder (made by a tool that
+    /// ran first) is replaced; a new folder with files in it is kept and the old one left alone. Call before serving.
+    public static func adoptLegacySupportDir(in base: URL? = nil) throws {
+        let fm = FileManager.default
+        let base = base ?? applicationSupport
+        let old = base.appendingPathComponent("Latchkey", isDirectory: true)
+        let new = base.appendingPathComponent("Pistachio", isDirectory: true)
+        guard (try? fm.destinationOfSymbolicLink(atPath: old.path)) == nil else { return }
+        var isDirectory: ObjCBool = false
+        guard fm.fileExists(atPath: old.path, isDirectory: &isDirectory), isDirectory.boolValue else { return }
+        if fm.fileExists(atPath: new.path) {
+            guard (try? fm.contentsOfDirectory(atPath: new.path))?.isEmpty == true else { return }
+            try fm.removeItem(at: new)
+        }
+        try fm.moveItem(at: old, to: new)
+        try fm.createSymbolicLink(atPath: old.path, withDestinationPath: "Pistachio")
     }
 
     public static func ensureSupportDir() throws {

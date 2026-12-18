@@ -49,7 +49,7 @@ final class EnvironmentRunTests: XCTestCase {
         XCTAssertTrue(broker.handle(Request(op: "environment-add", environments: plan.records), peer: peer).ok)
     }
 
-    let expected = ["DATABASE_URL": "latchkey://shop/development/DATABASE_URL", "OPENAI_API_KEY": "latchkey://OPENAI_API_KEY"]
+    let expected = ["DATABASE_URL": "pistachio://shop/development/DATABASE_URL", "OPENAI_API_KEY": "pistachio://OPENAI_API_KEY"]
 
     func testAMigratedRecordLoadsWhatThePathLookupDid() throws {
         let before = try planned()
@@ -68,7 +68,7 @@ final class EnvironmentRunTests: XCTestCase {
 
         records = MemoryEnvironmentStore()
         broker = Broker(store: store, approver: FixedApprover(true), logURL: nil, records: records)
-        XCTAssertEqual(try planned().env, ["DATABASE_URL": "latchkey://shop/development/DATABASE_URL"],
+        XCTAssertEqual(try planned().env, ["DATABASE_URL": "pistachio://shop/development/DATABASE_URL"],
                        "without a record, the path lookup drops the shared item: the failure records fix")
     }
 
@@ -92,7 +92,7 @@ final class EnvironmentRunTests: XCTestCase {
     func testTheCallersOwnVariablesStillWinOverSharedItems() throws {
         let fromShell = try planned(base: ["OPENAI_API_KEY": "from-the-shell"])
         XCTAssertEqual(fromShell.env["OPENAI_API_KEY"], "from-the-shell", "as before records: a shared item never replaces a set variable")
-        XCTAssertEqual(fromShell.env["DATABASE_URL"], "latchkey://shop/development/DATABASE_URL")
+        XCTAssertEqual(fromShell.env["DATABASE_URL"], "pistachio://shop/development/DATABASE_URL")
     }
 }
 
@@ -192,7 +192,7 @@ final class FreshCheckoutTests: XCTestCase {
 
         try lk(["export", "shop/development", "--out", ".env.local"], in: b)
         let refs = try String(contentsOf: b.appendingPathComponent(".env.local"), encoding: .utf8)
-        XCTAssertEqual(refs, "# Pistachio environment shop/development\nDATABASE_URL=latchkey://shop/development/DATABASE_URL\nOPENAI_API_KEY=latchkey://OPENAI_API_KEY\nPORT=3000\n")
+        XCTAssertEqual(refs, "# Pistachio environment shop/development\nDATABASE_URL=pistachio://shop/development/DATABASE_URL\nOPENAI_API_KEY=pistachio://OPENAI_API_KEY\nPORT=3000\n")
         XCTAssertFalse(refs.contains("fixture"))
         try lk(["export", "shop/development", "--out", ".env.local"], in: b, expect: 73)   // exists: left alone
 

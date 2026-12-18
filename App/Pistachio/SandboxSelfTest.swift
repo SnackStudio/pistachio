@@ -21,7 +21,7 @@ enum SandboxSelfTest {
             emit(["passed": false, "reason": "a signed sandbox build is required", "submissionReady": false])
             exit(1)
         }
-        let fixture = FileManager.default.temporaryDirectory.appendingPathComponent("latchkey-sandbox-probe-" + UUID().uuidString)
+        let fixture = FileManager.default.temporaryDirectory.appendingPathComponent("pistachio-sandbox-probe-" + UUID().uuidString)
         check("container env rewrite") {
             try FileManager.default.createDirectory(at: fixture, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
             defer { try? FileManager.default.removeItem(at: fixture) }
@@ -29,11 +29,11 @@ enum SandboxSelfTest {
             let text = "KEY=fixture-value\n"
             try Data(text.utf8).write(to: file)
             try EnvFile.rewriteFile(at: file, original: text, toReferences: ["KEY": "fixture/development/KEY"])
-            return try String(contentsOf: file, encoding: .utf8) == "KEY=latchkey://fixture/development/KEY\n"
+            return try String(contentsOf: file, encoding: .utf8) == "KEY=pistachio://fixture/development/KEY\n"
         }
         check("unselected home file denied") {
             guard let entry = getpwuid(getuid()), let home = entry.pointee.pw_dir else { return false }
-            let outside = URL(fileURLWithPath: String(cString: home)).appendingPathComponent(".latchkey-sandbox-probe-" + UUID().uuidString)
+            let outside = URL(fileURLWithPath: String(cString: home)).appendingPathComponent(".pistachio-sandbox-probe-" + UUID().uuidString)
             do {
                 try Data("fixture".utf8).write(to: outside, options: .withoutOverwriting)
                 try? FileManager.default.removeItem(at: outside)
@@ -84,7 +84,7 @@ enum SandboxSelfTest {
     }
 
     /// Keychain round trip in the app's access group, under fixture services that never synchronize. The real
-    /// "latchkey" and "latchkey.history" items are never queried.
+    /// "pistachio" and "pistachio.history" items are never queried.
     static func runVaultAndExit() -> Never {
         var results: [[String: Any]] = []
         func check(_ name: String, _ body: () throws -> Bool) {
@@ -100,7 +100,7 @@ enum SandboxSelfTest {
             emit(["passed": false, "reason": "a signed sandbox build with a resolved access group is required", "submissionReady": false])
             exit(1)
         }
-        let service = "latchkey.probe." + UUID().uuidString.prefix(8).lowercased()
+        let service = "pistachio.probe." + UUID().uuidString.prefix(8).lowercased()
         let store = KeychainStore(mode: .iCloud(accessGroup: group), service: service, synchronizable: false)
         let versions = KeychainVersionStore(mode: .iCloud(accessGroup: group), service: service + ".history", synchronizable: false)
         let name = "FIXTURE_VAULT"
@@ -189,14 +189,14 @@ enum SandboxSelfTest {
         func read() throws -> String { try String(contentsOf: file, encoding: .utf8) }
         func siblingDenied() -> Bool {
             denied { _ = try Data(contentsOf: siblingFile) } && denied { _ = try FileManager.default.contentsOfDirectory(atPath: sibling.path) } &&
-                denied { try Data("x".utf8).write(to: sibling.appendingPathComponent(".latchkey-probe"), options: .withoutOverwriting) }
+                denied { try Data("x".utf8).write(to: sibling.appendingPathComponent(".pistachio-probe"), options: .withoutOverwriting) }
         }
         func rewriteWorks(from text: String, to value: String) throws -> Bool {
             let before = try FileManager.default.attributesOfItem(atPath: file.path)
             try EnvFile.rewriteFile(at: file, original: text, toReferences: ["KEY": value])
             let after = try FileManager.default.attributesOfItem(atPath: file.path)
-            let leftovers = try FileManager.default.contentsOfDirectory(atPath: project.path).filter { $0.hasPrefix(".latchkey-") }
-            return try read() == "KEY=latchkey://\(value)\n" && after[.posixPermissions] as? Int == before[.posixPermissions] as? Int &&
+            let leftovers = try FileManager.default.contentsOfDirectory(atPath: project.path).filter { $0.hasPrefix(".pistachio-") }
+            return try read() == "KEY=pistachio://\(value)\n" && after[.posixPermissions] as? Int == before[.posixPermissions] as? Int &&
                 after[.systemFileNumber] as? Int != before[.systemFileNumber] as? Int && leftovers.isEmpty
         }
         switch phase {
@@ -209,7 +209,7 @@ enum SandboxSelfTest {
             }
             check("atomic rewrite waits for the parent folder") {
                 // The rewrite fails for want of a temporary file beside the target, so confirm that cause directly.
-                let probe = project.appendingPathComponent(".latchkey-probe-" + UUID().uuidString).path
+                let probe = project.appendingPathComponent(".pistachio-probe-" + UUID().uuidString).path
                 let descriptor = open(probe, O_WRONLY | O_CREAT | O_EXCL, 0o600)
                 let blocked = descriptor < 0 && errno == EPERM
                 if descriptor >= 0 { close(descriptor); unlink(probe) }
@@ -226,9 +226,9 @@ enum SandboxSelfTest {
             check("nothing is readable before records are restored") { denied { _ = try read() } }
             check("saved records restore access after relaunch") {
                 let failed = access.restore()
-                return try failed.isEmpty && access.records.count == 2 && read() == "KEY=latchkey://fixture/one\n"
+                return try failed.isEmpty && access.records.count == 2 && read() == "KEY=pistachio://fixture/one\n"
             }
-            check("rewrite works again after relaunch") { try rewriteWorks(from: "KEY=latchkey://fixture/one\n", to: "fixture/two") }
+            check("rewrite works again after relaunch") { try rewriteWorks(from: "KEY=pistachio://fixture/one\n", to: "fixture/two") }
             check("removing both permissions forgets them") {
                 for record in access.records { try access.forget(record.id) }
                 return access.records.isEmpty
@@ -239,7 +239,7 @@ enum SandboxSelfTest {
             check("no records remain after removal") { access.restore().isEmpty && access.records.isEmpty }
             check("removed file is inaccessible after relaunch") { denied { _ = try read() } }
             check("removed parent no longer allows replacement") {
-                denied { try EnvFile.rewriteFile(at: file, original: "KEY=latchkey://fixture/two\n", toReferences: ["KEY": "fixture/three"]) }
+                denied { try EnvFile.rewriteFile(at: file, original: "KEY=pistachio://fixture/two\n", toReferences: ["KEY": "fixture/three"]) }
             }
         }
         check("unselected sibling folder stays inaccessible") { siblingDenied() }

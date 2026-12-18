@@ -64,7 +64,7 @@ final class ExportMergeTests: XCTestCase {
         XCTAssertEqual(plan.updated, [])
         let result = try EnvExport.write(plan, record: record)
         XCTAssertEqual(result.added, ["DATABASE_URL"])
-        XCTAssertEqual(try read(file), "# mine\nPORT=3000\nOTHER=1\nDATABASE_URL=latchkey://shop/development/DATABASE_URL\n")
+        XCTAssertEqual(try read(file), "# mine\nPORT=3000\nOTHER=1\nDATABASE_URL=pistachio://shop/development/DATABASE_URL\n")
         XCTAssertEqual((try FileManager.default.attributesOfItem(atPath: file)[.posixPermissions] as? Int), 0o640)
 
         let again = try EnvExport.plan(path: file, record: record, values: false, mode: .merge)
@@ -117,7 +117,7 @@ final class ExportMergeTests: XCTestCase {
         XCTAssertThrowsError(try EnvExport.write(plan, record: record)) { XCTAssertTrue("\($0)".contains("changed") || $0.localizedDescription.contains("changed while waiting")) }
         XCTAssertEqual(try read(file), "A=2\nSOMEONE=else\n")
         XCTAssertEqual(try read(target), "keep\n")
-        let leftovers = try FileManager.default.contentsOfDirectory(atPath: root.path).filter { $0.hasPrefix(".latchkey-") }
+        let leftovers = try FileManager.default.contentsOfDirectory(atPath: root.path).filter { $0.hasPrefix(".pistachio-") }
         XCTAssertEqual(leftovers, [])
     }
 

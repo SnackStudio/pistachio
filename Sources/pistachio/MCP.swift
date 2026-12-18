@@ -258,13 +258,13 @@ final class MCPServer: @unchecked Sendable {
     /// then judges a real process in the real folder: its own signed tool, its own command line. `pst run`
     /// masks the command's output itself.
     private func latchkey(_ arguments: [String], in folder: String, timeout: TimeInterval, id: String?) throws -> ToolRun {
-        guard let me = Bundle.main.executablePath else { throw RunError.failed("can't find the latchkey tool") }
+        guard let me = Bundle.main.executablePath else { throw RunError.failed("can't find the pistachio tool") }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: me)
         process.arguments = arguments
         var env = ProcessInfo.processInfo.environment
         env["PISTACHIO_ORIGIN"] = "mcp"
-        env["LATCHKEY_ORIGIN"] = "mcp"
+        env["PISTACHIO_ORIGIN"] = "mcp"
         process.environment = env
         process.currentDirectoryURL = URL(fileURLWithPath: folder, isDirectory: true)
         process.standardInput = FileHandle.nullDevice
@@ -314,7 +314,7 @@ final class MCPServer: @unchecked Sendable {
             return missing.isEmpty ? .unreadable(text) : .missing(missing)
         case 69: return .unreachable(text)
         case 64: return .usage(text)
-        default: return .failed(text.isEmpty ? "latchkey exited with \(run.code)" : text)
+        default: return .failed(text.isEmpty ? "pistachio exited with \(run.code)" : text)
         }
     }
 
@@ -435,21 +435,12 @@ final class MCPServer: @unchecked Sendable {
 
     static let oldPrefix = "latchkey_"
 
-    /// A tool's current name: the old `latchkey_` names are aliases for one release.
+    /// A tool's current name. Calls under an old `latchkey_` name still work; those names are no longer listed.
     static func currentName(_ name: String) -> String {
         name.hasPrefix(oldPrefix) ? "pistachio_" + name.dropFirst(oldPrefix.count) : name
     }
 
-    /// The tools, then each under its old `latchkey_` name, kept for one release so configs and allow-lists that name
-    /// them keep working.
-    static let tools: [[String: Any]] = currentTools + currentTools.map { tool in
-        var old = tool
-        let name = tool["name"] as! String
-        old["name"] = oldPrefix + name.dropFirst("pistachio_".count)
-        old["title"] = (tool["title"] as! String) + " (old name)"
-        old["description"] = "Old name for \(name), which works the same; this name goes away in the next release. " + (tool["description"] as! String)
-        return old
-    }
+    static var tools: [[String: Any]] { currentTools }
 
     static let currentTools: [[String: Any]] = [
         [
@@ -483,7 +474,7 @@ final class MCPServer: @unchecked Sendable {
         [
             "name": "pistachio_run",
             "title": "Run with secrets",
-            "description": "Run a command with pistachio:// references in its environment filled in. Returns the exit code and the command's output, with secret values replaced by <concealed by latchkey> and only the last 64 KB of each stream kept. Items that aren't agent-safe or granted ask the owner first. For tests, builds and scripts that finish; not for dev servers. Standard input is empty.",
+            "description": "Run a command with pistachio:// references in its environment filled in. Returns the exit code and the command's output, with secret values replaced by <concealed by pistachio> and only the last 64 KB of each stream kept. Items that aren't agent-safe or granted ask the owner first. For tests, builds and scripts that finish; not for dev servers. Standard input is empty.",
             "inputSchema": ["type": "object", "required": ["command"], "properties": sourceProperties.merging([
                 "command": ["type": "array", "items": ["type": "string"], "minItems": 1,
                             "description": "The program and its arguments, such as [\"npm\", \"test\"]. Use [\"sh\", \"-c\", \"...\"] for pipes."],

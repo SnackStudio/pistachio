@@ -42,7 +42,7 @@ final class EnvironmentRecordTests: XCTestCase {
         ])
         let parsed = Dictionary(try EnvFile.parse(record.envFile()).map { ($0.key, $0.value) }) { _, b in b }
         XCTAssertEqual(parsed, ["PORT": "3000", "GREETING": "hello \"world\" #1\nline two",
-                                "DATABASE_URL": "latchkey://shop/development/DATABASE_URL"])
+                                "DATABASE_URL": "pistachio://shop/development/DATABASE_URL"])
         let withValues = Dictionary(try EnvFile.parse(record.envFile(values: ["shop/development/DATABASE_URL": "postgres://u:p w@h/db"])).map { ($0.key, $0.value) }) { _, b in b }
         XCTAssertEqual(withValues["DATABASE_URL"], "postgres://u:p w@h/db")
     }
@@ -302,7 +302,7 @@ final class EnvironmentRecordTests: XCTestCase {
         XCTAssertThrowsError(try EnvFile.writeAtomically("A=3\n", to: link, mode: 0o600, replace: true))
         XCTAssertEqual(try String(contentsOfFile: target, encoding: .utf8), "keep\n")
         XCTAssertThrowsError(try EnvFile.writeAtomically("A=3\n", to: root.path, mode: 0o600, replace: true), "a folder isn't a file")
-        let leftovers = try FileManager.default.contentsOfDirectory(atPath: root.path).filter { $0.hasPrefix(".latchkey-") }
+        let leftovers = try FileManager.default.contentsOfDirectory(atPath: root.path).filter { $0.hasPrefix(".pistachio-") }
         XCTAssertEqual(leftovers, [], "no temporary files left behind")
     }
 

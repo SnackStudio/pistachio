@@ -1,6 +1,33 @@
 # Changelog
 
-## Unreleased
+## 0.7.1 (2026-12-17)
+
+### Before you update
+
+- Latchkey is now Pistachio everywhere you'd see it. 0.7.0 was never offered as an update, so this update also brings
+  everything listed under 0.7.0 and 0.6.0.
+- Update Pistachio on every Mac you use, together. This version moves your items to Pistachio's names in iCloud
+  Keychain, and a Mac still on Latchkey 0.5.0 or Pistachio 0.7.0 shows no items until it updates. Nothing is lost:
+  an item saved on that Mac in the meantime moves over once it updates, and the newer copy wins.
+- Update `pst` too. Login and Note items are new since 0.5.0: an older `pst` can't read the list while they exist.
+
+### The old name is gone
+
+- The app renames itself from Latchkey.app to Pistachio.app the first time it opens, and starts again; the
+  `~/.local/bin` links to the command-line tool follow it. A copy installed with Homebrew is renamed by
+  `brew upgrade` instead.
+- Env files get `pistachio://` references (`pistachio-file://` for file references). `latchkey://`,
+  `latchkey-file://` and `pist://` still work, so files you already have keep working unchanged.
+- Keychain Access shows items as "Pistachio: NAME" under `pistachio` service names: items, earlier values, links,
+  grants, environments and the activity log's keys. Each is moved in place; values, dates and sync don't change.
+- The data folder is `~/Library/Application Support/Pistachio`. A `Latchkey` link to it keeps an older `pst`, and SSH
+  forwarding set up with the old path, working.
+- Masked output reads `<concealed by pistachio>`, approvals show `pistachio run`, the key proxy's placeholder key
+  starts `pst-proxy-`, AWS sessions are named `pistachio`, and the pre-commit hook says pistachio.
+- Agents see only the `pistachio_` tools; a call under an old `latchkey_` name still works.
+- `latchkey` and `lk` still run the command-line tool, as older names.
+
+### Fixed
 
 - The command-line tool's zip no longer holds `._` metadata files, which other unzip tools unpacked as stray
   files beside the tool.

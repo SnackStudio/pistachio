@@ -1,17 +1,17 @@
 import Darwin
 import Foundation
 
-/// `latchkey://NAME` or `latchkey://project/environment/NAME` inside an environment value stands for that item.
-/// `pistachio://` and `pist://` mean the same and always will: env files written before the rename keep working unchanged.
+/// `pistachio://NAME` or `pistachio://project/environment/NAME` inside an environment value stands for that item.
+/// `pist://` and `latchkey://` mean the same and always will: env files written before the rename keep working unchanged.
 public enum References {
-    /// The scheme Latchkey writes. It stays `latchkey://` until the tools that read env files outside this repository
-    /// (older Latchkey builds, the bootstrap harness, ACP, Hermit) accept `pistachio://` too.
-    public static let scheme = "latchkey://"
+    /// The scheme Pistachio writes. Every published build (Latchkey 0.5.0 on) and the tools that read env files outside
+    /// this repository (the bootstrap harness, ACP) read it.
+    public static let scheme = "pistachio://"
     /// Every scheme that's read as a reference.
-    public static let schemes = ["latchkey://", "pistachio://", "pist://"]
+    public static let schemes = ["pistachio://", "pist://", "latchkey://"]
 
     private static let pattern = try! NSRegularExpression(
-        pattern: "(latchkey://|pistachio://|pist://)((?:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/)?[A-Za-z0-9_.-]+)")
+        pattern: "(pistachio://|pist://|latchkey://)((?:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/)?[A-Za-z0-9_.-]+)")
 
     /// What follows the scheme when `value` starts with one, valid id or not.
     public static func referenceID(_ value: String) -> String? {
@@ -76,11 +76,11 @@ public enum References {
         return out + ns.substring(from: last)
     }
 
-    /// `latchkey-file://ID` as a whole value: the command gets the path of a temporary file holding the value,
+    /// `pistachio-file://ID` as a whole value: the command gets the path of a temporary file holding the value,
     /// for tools that want a file (a .p8 key, a service-account JSON).
-    /// `pistachio-file://ID` and `pist-file://ID` mean the same.
-    public static let fileScheme = "latchkey-file://"
-    public static let fileSchemes = ["latchkey-file://", "pistachio-file://", "pist-file://"]
+    /// `pist-file://ID` and `latchkey-file://ID` mean the same.
+    public static let fileScheme = "pistachio-file://"
+    public static let fileSchemes = ["pistachio-file://", "pist-file://", "latchkey-file://"]
 
     /// Variables whose whole value is a file reference → the item id.
     public static func fileReferences(in env: [String: String]) -> [String: String] {
@@ -173,7 +173,7 @@ public enum EnvFile {
         var isDir: ObjCBool = false
         guard FileManager.default.fileExists(atPath: folder, isDirectory: &isDir), isDir.boolValue else { throw ExportError.noFolder(folder) }
         if try existingFile(path) != nil, !replace { throw ExportError.exists(path) }
-        let temp = folder + "/.latchkey-" + UUID().uuidString
+        let temp = folder + "/.pistachio-" + UUID().uuidString
         let fd = open(temp, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0o600)
         guard fd >= 0 else { throw ExportError.write(path, errno) }
         defer { unlink(temp) }
@@ -318,7 +318,7 @@ public enum EnvFile {
         var info = stat()
         guard lstat(url.path, &info) == 0, info.st_mode & S_IFMT == S_IFREG else { throw CocoaError(.fileWriteUnknown) }
         let perms = NSNumber(value: info.st_mode & 0o7777)
-        let temp = url.deletingLastPathComponent().appendingPathComponent(".latchkey-" + UUID().uuidString)
+        let temp = url.deletingLastPathComponent().appendingPathComponent(".pistachio-" + UUID().uuidString)
         let fd = open(temp.path, O_WRONLY | O_CREAT | O_EXCL, 0o600)
         guard fd >= 0 else { throw CocoaError(.fileWriteUnknown) }
         defer { try? FileManager.default.removeItem(at: temp) }

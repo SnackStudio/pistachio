@@ -10,13 +10,13 @@
       "internalID" : "6746102345",
       "localizations" : [
         {
-          "description" : "One purchase, no subscription: Latchkey Pro features as they are added.",
-          "displayName" : "Latchkey Pro",
+          "description" : "One purchase, no subscription: Pistachio Pro features as they are added.",
+          "displayName" : "Pistachio Pro",
           "locale" : "en_US"
         }
       ],
       "productID" : "io.snackstud.latchkey.pro",
-      "referenceName" : "Latchkey Pro",
+      "referenceName" : "Pistachio Pro",
       "type" : "NonConsumable"
     }
   ],

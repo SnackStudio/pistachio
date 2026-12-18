@@ -490,7 +490,7 @@ public protocol RemoteStore: AnyObject, Sendable {
 }
 
 public final class KeychainRemoteStore: RemoteStore, @unchecked Sendable {
-    public static let service = "latchkey.remote"
+    public static let service = "pistachio.remote"
     let items: KeychainStore
 
     public init(mode: KeychainStore.Mode) { items = KeychainStore(mode: mode) }

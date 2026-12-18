@@ -90,13 +90,13 @@ final class ImportTests: XCTestCase {
         let out = try EnvFile.rewrite(text, toReferences: ["DB_PASS": "DB_PASS", "API_KEY": "site/development/API_KEY"])
         XCTAssertEqual(out, """
         # database
-        export DB_PASS=latchkey://DB_PASS
-          API_KEY=latchkey://site/development/API_KEY
+        export DB_PASS=pistachio://DB_PASS
+          API_KEY=pistachio://site/development/API_KEY
         KEEP=unchanged
         REF=latchkey://REF
 
         """)
-        XCTAssertEqual(try EnvFile.rewrite("A=1\r\nB=2\r\n", toReferences: ["A": "A"]), "A=latchkey://A\r\nB=2\r\n")
+        XCTAssertEqual(try EnvFile.rewrite("A=1\r\nB=2\r\n", toReferences: ["A": "A"]), "A=pistachio://A\r\nB=2\r\n")
     }
 }
 

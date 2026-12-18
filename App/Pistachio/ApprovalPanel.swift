@@ -605,7 +605,7 @@ struct ApprovalView: View {
 
     /// The command that receives what's allowed, in full.
     static func command(_ request: ApprovalRequest) -> String? {
-        if let run = request.runCommand { return "latchkey run -- " + run.joined(separator: " ") }
+        if let run = request.runCommand { return "pistachio run -- " + run.joined(separator: " ") }
         if let c = request.command, !c.isEmpty { return c }
         return nil
     }

@@ -127,7 +127,7 @@ public protocol GrantBacking: Sendable {
 /// Grants in one keychain item that only Latchkey can read or change, on this Mac only (not synced). A file would
 /// let any program running as you write itself a grant.
 public final class KeychainGrantBacking: GrantBacking, @unchecked Sendable {
-    public static let service = "latchkey.grants"
+    public static let service = "pistachio.grants"
     static let account = "grants"
     let items: KeychainStore
     let service: String

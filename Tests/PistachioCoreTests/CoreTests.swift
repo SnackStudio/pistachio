@@ -6,7 +6,7 @@ final class CoreTests: XCTestCase {
         var m = Masker(secrets: ["fixture-value-000000"])
         var out = m.feed(Data("out=fixture-value-000000 done\n".utf8))
         out.append(m.flush())
-        XCTAssertEqual(String(decoding: out, as: UTF8.self), "out=<concealed by latchkey> done\n")
+        XCTAssertEqual(String(decoding: out, as: UTF8.self), "out=<concealed by pistachio> done\n")
     }
 
     func testMaskerHandlesSplitAcrossChunks() {
@@ -19,7 +19,7 @@ final class CoreTests: XCTestCase {
             var out = m.feed(Data(bytes[..<at]))
             out.append(m.feed(Data(bytes[at...])))
             out.append(m.flush())
-            XCTAssertEqual(String(decoding: out, as: UTF8.self), "a <concealed by latchkey> b", "cut at \(cut)")
+            XCTAssertEqual(String(decoding: out, as: UTF8.self), "a <concealed by pistachio> b", "cut at \(cut)")
         }
     }
 
@@ -33,7 +33,7 @@ final class CoreTests: XCTestCase {
         var m = Masker(secrets: ["abc", "line-one-secret\nline-two-secret"])
         var out = m.feed(Data("abc line-two-secret".utf8))
         out.append(m.flush())
-        XCTAssertEqual(String(decoding: out, as: UTF8.self), "abc <concealed by latchkey>")
+        XCTAssertEqual(String(decoding: out, as: UTF8.self), "abc <concealed by pistachio>")
     }
 
     func testEnvFileParsing() throws {
@@ -96,10 +96,11 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(References.renaming(text, ["old": "new"]), "A=latchkey://new\nB=pistachio://new\nC=pistachio://other\n")
     }
 
-    func testReferencesAreStillWrittenInTheOldScheme() {
-        XCTAssertEqual(References.scheme, "latchkey://")
-        XCTAssertEqual(References.fileScheme, "latchkey-file://")
-        XCTAssertEqual(try EnvFile.rewrite("KEY=fixture\n", toReferences: ["KEY": "KEY"]), "KEY=latchkey://KEY\n")
+    func testReferencesAreWrittenInThePistachioScheme() {
+        XCTAssertEqual(References.scheme, "pistachio://")
+        XCTAssertEqual(References.fileScheme, "pistachio-file://")
+        XCTAssertEqual(try EnvFile.rewrite("KEY=fixture\n", toReferences: ["KEY": "KEY"]), "KEY=pistachio://KEY\n")
+        XCTAssertEqual(References.referenceID("latchkey://KEY"), "KEY", "files written before 0.7.1 still read")
     }
 
     func testNames() {

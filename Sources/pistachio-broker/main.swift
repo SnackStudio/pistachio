@@ -6,6 +6,8 @@ import PistachioCore
 
 let env = ProcessInfo.processInfo.environment
 let store = KeychainStore.automatic(accessGroup: Setting.value("ACCESS_GROUP", in: env))
+try? Paths.adoptLegacySupportDir()
+_ = StoreMigration.rename(in: store)
 let broker = Broker(store: store, approver: SystemApprover(), allowsPush: false)
 
 FileHandle.standardError.write(Data("""

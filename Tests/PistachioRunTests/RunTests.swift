@@ -44,7 +44,7 @@ final class RunTests: XCTestCase {
     func testProxyAcceptsTheNewSchemeAndStillRefusesASecondDelivery() throws {
         let values = ["KEY": "fixture-provider-key"]
         let run = try prepare(["OPENAI_API_KEY": "pistachio://KEY"], values: values, proxy: true)
-        XCTAssertTrue(run.environment["OPENAI_API_KEY"]?.hasPrefix("lk-proxy-") == true)
+        XCTAssertTrue(run.environment["OPENAI_API_KEY"]?.hasPrefix("pst-proxy-") == true)
         XCTAssertThrowsError(try prepare(["OPENAI_API_KEY": "pistachio://KEY", "ALIAS": "latchkey://KEY"], values: values, proxy: true))
         XCTAssertThrowsError(try prepare(["OPENAI_API_KEY": "latchkey://KEY", "KEY_FILE": "pistachio-file://KEY"], values: values, proxy: true))
     }
@@ -57,7 +57,7 @@ final class RunTests: XCTestCase {
         let key = "fixture-provider-key", values = ["KEY": "fixture-provider-key"]
         let base = ["OPENAI_API_KEY": "latchkey://KEY"]
         let run = try prepare(base, values: values, proxy: true)
-        XCTAssertTrue(run.environment["OPENAI_API_KEY"]?.hasPrefix("lk-proxy-") == true)
+        XCTAssertTrue(run.environment["OPENAI_API_KEY"]?.hasPrefix("pst-proxy-") == true)
         XCTAssertFalse(run.environment.values.contains { $0.contains(key) })
         XCTAssertEqual(run.proxies.count, 1)
         for extra in [["ALIAS": "latchkey://KEY"], ["URL": "prefix-latchkey://KEY"],
@@ -82,25 +82,17 @@ final class RunTests: XCTestCase {
     }
 }
 
-/// The MCP tools are named pistachio_, and their old latchkey_ names keep working for one release (#124).
+/// The MCP tools are named pistachio_. Their latchkey_ names (#124) are no longer listed, but a call under one still works.
 final class MCPToolNameTests: XCTestCase {
-    func testEveryToolIsListedUnderBothNamesWithTheSameSchema() throws {
-        let current = MCPServer.currentTools.map { $0["name"] as! String }
-        XCTAssertEqual(current.sorted(), ["pistachio_check", "pistachio_export_references", "pistachio_list", "pistachio_project",
-                                          "pistachio_request_grant", "pistachio_run", "pistachio_status"])
-        let byName = Dictionary(uniqueKeysWithValues: MCPServer.tools.map { ($0["name"] as! String, $0) })
-        XCTAssertEqual(byName.count, current.count * 2)
-        for name in current {
-            let old = "latchkey_" + name.dropFirst("pistachio_".count)
-            let alias = try XCTUnwrap(byName[old], old)
-            let tool = try XCTUnwrap(byName[name])
-            XCTAssertEqual(alias["inputSchema"] as? NSDictionary, tool["inputSchema"] as? NSDictionary, old)
-            XCTAssertEqual(alias["annotations"] as? NSDictionary, tool["annotations"] as? NSDictionary, old)
-            XCTAssertTrue((alias["description"] as! String).hasPrefix("Old name for \(name)"), old)
-            XCTAssertEqual(MCPServer.currentName(old), name)
+    func testOnlyTheCurrentNamesAreListedAndOldNamesStillResolve() throws {
+        let listed = MCPServer.tools.map { $0["name"] as! String }
+        XCTAssertEqual(listed.sorted(), ["pistachio_check", "pistachio_export_references", "pistachio_list", "pistachio_project",
+                                         "pistachio_request_grant", "pistachio_run", "pistachio_status"])
+        for name in listed {
+            XCTAssertEqual(MCPServer.currentName("latchkey_" + name.dropFirst("pistachio_".count)), name)
             XCTAssertEqual(MCPServer.currentName(name), name)
         }
-        XCTAssertEqual(MCPServer.currentName("other_tool"), "other_tool")
+        XCTAssertFalse(MCPServer.tools.contains { ($0["description"] as? String ?? "").contains("latchkey") })
     }
 }
 

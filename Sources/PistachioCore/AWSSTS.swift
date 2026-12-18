@@ -44,7 +44,7 @@ public enum AWSSTS {
 
     /// Asks STS for credentials, signing with the long-lived key. Times out after 20 seconds.
     public static func mint(accessKeyID: String, secret: String, role: String?, duration: TimeInterval,
-                            sessionName: String = "latchkey", now: Date = Date()) -> Result<Credentials, Failure> {
+                            sessionName: String = "pistachio", now: Date = Date()) -> Result<Credentials, Failure> {
         let form = body(role: role, duration: duration, sessionName: sessionName)
         var req = URLRequest(url: endpoint, timeoutInterval: 20)
         req.httpMethod = "POST"

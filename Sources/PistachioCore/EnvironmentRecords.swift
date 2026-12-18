@@ -248,8 +248,8 @@ public protocol EnvironmentStore: AnyObject, Sendable {
 }
 
 public final class KeychainEnvironmentStore: EnvironmentStore, @unchecked Sendable {
-    public static let environmentService = "latchkey.environment"
-    public static let projectService = "latchkey.project"
+    public static let environmentService = "pistachio.environment"
+    public static let projectService = "pistachio.project"
     let items: KeychainStore
 
     public init(mode: KeychainStore.Mode) { items = KeychainStore(mode: mode) }

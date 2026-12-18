@@ -122,7 +122,7 @@ public enum BrokerClient {
     public static func send(_ request: Request) throws -> Response {
         let endpoint = try BrokerEndpoint.select(environment: ProcessInfo.processInfo.environment,
             team: CodeIdentity.ownTeam, installedAppIsStore: false,
-            home: FileManager.default.homeDirectoryForCurrentUser, directPath: Paths.socket)
+            home: FileManager.default.homeDirectoryForCurrentUser, directPath: Paths.directSocket)
         return try send(request, endpoint: endpoint)
     }
 

@@ -49,6 +49,9 @@ struct PistachioApp: App {
         #else
         let snapshot = false
         #endif
+        #if !PISTACHIO_APP_STORE
+        if !snapshot { LegacyBundleName.moveIfNeeded() }
+        #endif
         if !snapshot, let other = SingleInstance.running(bundleIdentifier: Bundle.main.bundleIdentifier ?? "") {
             other.activate()
             exit(0)
@@ -584,6 +587,14 @@ final class AppModel {
                     + (r.skipped + r.failed.keys.sorted()).joined(separator: ", ")
             }
         }
+        // Latchkey's names, from before the rename: its data folder and keychain services. Both moves happen in place,
+        // before the broker opens the log or listens.
+        do { try Paths.adoptLegacySupportDir() } catch { problem = "Couldn't move Latchkey's data folder: \(error.localizedDescription)" }
+        if let failed = Self.renameKeychainItems(in: store) { problem = failed }
+        #if !PISTACHIO_APP_STORE
+        if let moved = LegacyBundleName.problem { notice = moved }
+        Self.repointToolLinks()
+        #endif
         #if PISTACHIO_APP_STORE
         let brokerPath = (Bundle.main.object(forInfoDictionaryKey: "LatchkeyAppGroup") as? String)
             .flatMap { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) }
@@ -659,6 +670,14 @@ final class AppModel {
 
     var synced: Bool { if case .iCloud = store.mode { true } else { false } }
 
+    /// Moves keychain items still under Latchkey's service names to Pistachio's. After the first launch there's
+    /// usually nothing to move; an item turns up again only when a Mac on an older version writes one.
+    static func renameKeychainItems(in store: KeychainStore) -> String? {
+        let r = StoreMigration.rename(in: store)
+        guard !r.failed.isEmpty else { return nil }
+        return "\(r.failed.count) keychain item(s) still have their Latchkey names: " + r.failed.keys.sorted().joined(separator: ", ")
+    }
+
     func refresh() {
         #if DEBUG
         if Snapshot.requested { return }
@@ -666,6 +685,7 @@ final class AppModel {
         #if DEBUG
         if Snapshot.usesSample { return }   // keep the example data; never load real items into a sample drawing
         #endif
+        if let failed = Self.renameKeychainItems(in: store) { problem = failed }
         do {
             let listed = try store.list()
             if listed != items { items = listed; projectIcons = [:] }   // unchanged: leave the list (and what's being edited) alone
@@ -931,6 +951,20 @@ final class AppModel {
 
     static var toolLinks: [URL] {
         ["pst", "pist", "pistachio", "lk", "latchkey"].map { URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".local/bin/\($0)") }
+    }
+
+    /// Links that point into an app bundle that's gone (Latchkey.app, before it was renamed Pistachio.app) now point at
+    /// this copy's tool. Links that still work, and files that aren't links, are left alone.
+    static func repointToolLinks() {
+        let fm = FileManager.default
+        let tool = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/pistachio")
+        guard fm.isExecutableFile(atPath: tool.path) else { return }
+        for link in toolLinks {
+            guard let dest = try? fm.destinationOfSymbolicLink(atPath: link.path), dest.contains(".app/Contents/Helpers/"),
+                  !fm.fileExists(atPath: link.path) else { continue }
+            try? fm.removeItem(at: link)
+            try? fm.createSymbolicLink(at: link, withDestinationURL: tool)
+        }
     }
 
     /// Links pst, pist, pistachio and compatibility aliases lk/latchkey in ~/.local/bin to the bundled tool, so they update

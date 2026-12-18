@@ -114,7 +114,7 @@ func prepareRun(_ spec: RunSpec, env planned: [String: String], masking: Bool, p
     var tempDir: URL?
     if !fileRefs.isEmpty {
         // A private folder of owner-only files, removed when the command ends.
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("latchkey-run-\(UUID().uuidString)")
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("pistachio-run-\(UUID().uuidString)")
         do {
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
             var filesByID: [String: URL] = [:]

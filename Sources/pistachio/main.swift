@@ -18,7 +18,7 @@ Files refer to them as pistachio://ID.
       path of a temporary file holding the value, readable only by you and deleted when COMMAND exits.
       Secret values printed by COMMAND are concealed unless --no-masking is given.
       --proxy keeps OPENAI_API_KEY and ANTHROPIC_API_KEY out of COMMAND: it gets a placeholder and a local
-      OPENAI_BASE_URL / ANTHROPIC_BASE_URL, and latchkey puts the real key on requests to the provider only, and
+      OPENAI_BASE_URL / ANTHROPIC_BASE_URL, and pistachio puts the real key on requests to the provider only, and
       only for requests made by COMMAND or what it starts. --proxy-models A,B refuses any request that doesn't name
       one of those models; --proxy-requests N stops after N requests.
       --aws-session (or --aws-role ARN) gives COMMAND short-lived AWS credentials from STS instead of the long-lived
@@ -185,14 +185,14 @@ func clientEndpoint() throws -> BrokerEndpoint {
         let home = FileManager.default.homeDirectoryForCurrentUser
         store = try BrokerEndpoint.installedKind(verified: verified) { kind in
             guard let endpoint = try? BrokerEndpoint.select(environment: [:], team: team, installedAppIsStore: kind == .store,
-                                                            home: home, directPath: Paths.socket),
+                                                            home: home, directPath: Paths.directSocket),
                   let fd = try? UnixSocket.connect(endpoint.path) else { return false }
             defer { close(fd) }
             return CodeIdentity.peer(fd, is: CodeIdentity.appIdentifier, team: team)
         } == .store
     }
     return try BrokerEndpoint.select(environment: environment, team: CodeIdentity.ownTeam,
-        installedAppIsStore: store, home: FileManager.default.homeDirectoryForCurrentUser, directPath: Paths.socket)
+        installedAppIsStore: store, home: FileManager.default.homeDirectoryForCurrentUser, directPath: Paths.directSocket)
 }
 
 func appAnswers(within seconds: Double) -> Bool {
@@ -1134,7 +1134,7 @@ func scanCommand(_ input: [String]) -> Never {
             fail("this repository's hooks folder is \(Broker.tilde(hooks)), outside its .git folder (core.hooksPath); install the hook there yourself: pst scan --staged in a pre-commit hook", code: 1)
         }
         let path = hooks + "/pre-commit"
-        if let existing = try? String(contentsOfFile: path, encoding: .utf8), !existing.contains(Scan.hookMarker), !force {
+        if let existing = try? String(contentsOfFile: path, encoding: .utf8), !Scan.hookMarkers.contains(where: existing.contains), !force {
             fail("\(Broker.tilde(path)) already exists and isn't Pistachio's; --force replaces it", code: 1)
         }
         do {

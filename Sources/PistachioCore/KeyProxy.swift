@@ -63,12 +63,12 @@ public func holdBackProxiedKeys(_ env: inout [String: String], values: [String: 
     let fileRefs = References.fileReferences(in: env)
     for p in ProxyProvider.all where env[p.keyVariable] != nil {
         guard let id = references[p.keyVariable], let key = values[id], !key.isEmpty else {
-            throw ProxyError.configuration("--proxy requires \(p.keyVariable) to be a whole latchkey:// reference")
+            throw ProxyError.configuration("--proxy requires \(p.keyVariable) to be a whole pistachio:// reference")
         }
         guard env[p.baseVariable] == nil else {
             throw ProxyError.configuration("--proxy cannot use an existing \(p.baseVariable); unset it before running")
         }
-        let placeholder = "lk-proxy-" + UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        let placeholder = "pst-proxy-" + UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
         routes.append(ProxyRoute(provider: p, placeholder: placeholder, key: key))
     }
     guard !routes.isEmpty else {
@@ -172,7 +172,7 @@ public final class KeyProxy: @unchecked Sendable {
     public let route: ProxyRoute
     public let limits: ProxyLimits
     private let listener: NWListener
-    private let queue = DispatchQueue(label: "latchkey.proxy")
+    private let queue = DispatchQueue(label: "pistachio.proxy")
     private let state = NSCondition()
     private var root: ProcessStamp?
     private var stopped = false
@@ -300,7 +300,7 @@ public final class KeyProxy: @unchecked Sendable {
     }
 
     private func reply(_ c: NWConnection, status: Int, message: String) {
-        let body = Data("{\"error\":{\"type\":\"latchkey_proxy\",\"message\":\"\(message)\"}}".utf8)
+        let body = Data("{\"error\":{\"type\":\"pistachio_proxy\",\"message\":\"\(message)\"}}".utf8)
         let head = "HTTP/1.1 \(status) \(HTTPURLResponse.localizedString(forStatusCode: status))\r\nContent-Type: application/json\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
         c.send(content: Data(head.utf8) + body, completion: .contentProcessed { _ in c.cancel() })
     }
@@ -346,7 +346,7 @@ final class ResponseStreamer: NSObject, URLSessionDataDelegate, @unchecked Senda
         if started {
             c.send(content: Data("0\r\n\r\n".utf8), completion: .contentProcessed { _ in c.cancel() })
         } else {
-            let body = Data("{\"error\":{\"type\":\"latchkey_proxy\",\"message\":\"couldn't reach the provider\"}}".utf8)
+            let body = Data("{\"error\":{\"type\":\"pistachio_proxy\",\"message\":\"couldn't reach the provider\"}}".utf8)
             let head = "HTTP/1.1 502 Bad Gateway\r\nContent-Type: application/json\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
             c.send(content: Data(head.utf8) + body, completion: .contentProcessed { _ in c.cancel() })
         }

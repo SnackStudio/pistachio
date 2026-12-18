@@ -622,7 +622,7 @@ public final class Broker: @unchecked Sendable {
                     guard Wire.isValidName(id) else { return "\(id) is not a valid item id" }
                 case .literal(let v):
                     if References.mentionsReference(v) {
-                        return "\(name): a plain value can't hold a latchkey reference; point it at the item instead"
+                        return "\(name): a plain value can't hold a pistachio:// reference; point it at the item instead"
                     }
                     if v.utf8.count > 4096 { return "\(name): plain values are limited to 4 KB" }
                     if !EnvironmentMigration.isPlainSetting(v) && EnvironmentRecord.mayBeSecret(name: name, value: v) {

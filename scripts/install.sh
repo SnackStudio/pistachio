@@ -116,6 +116,6 @@ for _ in {1..20}; do
 done
 
 echo
-echo "Installed /Applications/Pistachio.app and $BIN_DIR/latchkey"
-"$BIN_DIR/latchkey" status
+echo "Installed /Applications/Pistachio.app and $BIN_DIR/pistachio"
+"$BIN_DIR/pistachio" status
 case ":$PATH:" in *":$BIN_DIR:"*) ;; *) echo "note: $BIN_DIR is not on your PATH" ;; esac

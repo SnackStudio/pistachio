@@ -20,6 +20,7 @@ cask "pistachio" do
 
   # Items stay in iCloud Keychain; remove them in the app first if you want them gone.
   zap trash: [
+    "~/Library/Application Support/Pistachio",
     "~/Library/Application Support/Latchkey",
     "~/Library/Preferences/io.snackstud.latchkey.plist",
   ]

@@ -59,7 +59,9 @@ public enum Scan {
     }
 
     /// Marks a hook this tool wrote, so it can be rewritten without `--force`.
-    public static let hookMarker = "# installed by latchkey scan --install-hook"
+    public static let hookMarker = "# installed by pistachio scan --install-hook"
+    /// The marker this version writes and the one Latchkey wrote: a hook with either is ours to replace.
+    public static let hookMarkers = [hookMarker, "# installed by latchkey scan --install-hook"]
 
     /// The pre-commit hook: refuses a commit whose staged env files add plain values that equal stored items or look
     /// secret. Skip it for one commit with `git commit --no-verify`.

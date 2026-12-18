@@ -120,7 +120,7 @@ public enum Versions {
 /// Versions as keychain items under their own service, in the same keychain and access group as the items, so
 /// they sync (or stay on this Mac) the same way.
 public final class KeychainVersionStore: VersionStore, @unchecked Sendable {
-    public static let service = "latchkey.history"
+    public static let service = "pistachio.history"
     let items: KeychainStore
     let service: String
 

@@ -67,8 +67,8 @@ public enum LogChain {
 
 /// The key and head in two keychain items only Latchkey can read or change, on this Mac only.
 public final class KeychainLogKeyStore: LogKeyStore, @unchecked Sendable {
-    static let keyService = "latchkey.logkey"
-    static let headService = "latchkey.loghead"
+    static let keyService = "pistachio.logkey"
+    static let headService = "pistachio.loghead"
     let items: KeychainStore
     private let lock = NSLock()
     private var cached: SymmetricKey?

@@ -17,12 +17,12 @@ final class ProxyTests: XCTestCase {
         defer { upstream.stop() }
         let provider = ProxyProvider(name: "Test", keyVariable: "T_KEY", baseVariable: "T_BASE", basePath: "",
                                      upstream: "http://127.0.0.1:\(upstream.port)", header: "authorization", format: { "Bearer \($0)" })
-        let proxy = try KeyProxy(route: ProxyRoute(provider: provider, placeholder: "lk-proxy-abc", key: "real-key-123"))
+        let proxy = try KeyProxy(route: ProxyRoute(provider: provider, placeholder: "pst-proxy-abc", key: "real-key-123"))
         let port = try proxy.start()
         defer { proxy.stop() }
         proxy.bind(to: Self.thisProcess)
 
-        let ok = try send(port, auth: "Bearer lk-proxy-abc", body: "hello")
+        let ok = try send(port, auth: "Bearer pst-proxy-abc", body: "hello")
         XCTAssertEqual(ok.status, 200)
         XCTAssertEqual(ok.body, "auth=Bearer real-key-123;path=/v1/chat?x=1;body=hello")
 
@@ -44,7 +44,7 @@ final class ProxyTests: XCTestCase {
     func testRefusesConnectionsFromOutsideTheCommandsProcessTree() throws {
         let upstream = try EchoServer()
         defer { upstream.stop() }
-        let proxy = try KeyProxy(route: ProxyRoute(provider: provider(upstream), placeholder: "lk-proxy-abc", key: "real-key-123"))
+        let proxy = try KeyProxy(route: ProxyRoute(provider: provider(upstream), placeholder: "pst-proxy-abc", key: "real-key-123"))
         let port = try proxy.start()
         defer { proxy.stop() }
 
@@ -57,7 +57,7 @@ final class ProxyTests: XCTestCase {
         defer { sleeper.terminate(); sleeper.waitUntilExit() }
         proxy.bind(to: ProcessStamp(pid: sleeper.processIdentifier, started: PeerInfo.started(sleeper.processIdentifier) ?? 0))
 
-        let refused = try send(port, auth: "Bearer lk-proxy-abc", body: "hello")
+        let refused = try send(port, auth: "Bearer pst-proxy-abc", body: "hello")
         XCTAssertEqual(refused.status, 403)
         XCTAssertFalse(refused.body.contains("real-key-123"))
         XCTAssertEqual(upstream.requests, 0, "a request from outside the tree never reaches the provider")
@@ -66,14 +66,14 @@ final class ProxyTests: XCTestCase {
     func testServesDescendantsOfTheCommandAndNotAReusedProcessID() throws {
         let upstream = try EchoServer()
         defer { upstream.stop() }
-        let proxy = try KeyProxy(route: ProxyRoute(provider: provider(upstream), placeholder: "lk-proxy-abc", key: "real-key-123"))
+        let proxy = try KeyProxy(route: ProxyRoute(provider: provider(upstream), placeholder: "pst-proxy-abc", key: "real-key-123"))
         let port = try proxy.start()
         defer { proxy.stop() }
 
         // The command is a shell; its request comes from curl, a grandchild.
         let shell = Process()
         shell.executableURL = URL(fileURLWithPath: "/bin/sh")
-        shell.arguments = ["-c", "/usr/bin/curl -s -H 'Authorization: Bearer lk-proxy-abc' -d hello http://127.0.0.1:\(port)/v1/chat; true"]
+        shell.arguments = ["-c", "/usr/bin/curl -s -H 'Authorization: Bearer pst-proxy-abc' -d hello http://127.0.0.1:\(port)/v1/chat; true"]
         let out = Pipe()
         shell.standardOutput = out
         try shell.run()
@@ -92,13 +92,13 @@ final class ProxyTests: XCTestCase {
     func testStoppedProxyServesNothing() throws {
         let upstream = try EchoServer()
         defer { upstream.stop() }
-        let proxy = try KeyProxy(route: ProxyRoute(provider: provider(upstream), placeholder: "lk-proxy-abc", key: "real-key-123"))
+        let proxy = try KeyProxy(route: ProxyRoute(provider: provider(upstream), placeholder: "pst-proxy-abc", key: "real-key-123"))
         let port = try proxy.start()
         proxy.bind(to: Self.thisProcess)
-        XCTAssertEqual(try send(port, auth: "Bearer lk-proxy-abc", body: "hello").status, 200)
+        XCTAssertEqual(try send(port, auth: "Bearer pst-proxy-abc", body: "hello").status, 200)
         proxy.stop()
         XCTAssertEqual(upstream.requests, 1)
-        let after = try? send(port, auth: "Bearer lk-proxy-abc", body: "hello")
+        let after = try? send(port, auth: "Bearer pst-proxy-abc", body: "hello")
         XCTAssertNotEqual(after?.status, 200, "a stopped proxy serves nothing")
         XCTAssertEqual(upstream.requests, 1)
     }
@@ -107,15 +107,15 @@ final class ProxyTests: XCTestCase {
         let upstream = try EchoServer()
         defer { upstream.stop() }
         let limits = ProxyLimits(models: ["gpt-a", "gpt-b"])
-        let proxy = try KeyProxy(route: ProxyRoute(provider: provider(upstream), placeholder: "lk-proxy-abc", key: "real-key-123"), limits: limits)
+        let proxy = try KeyProxy(route: ProxyRoute(provider: provider(upstream), placeholder: "pst-proxy-abc", key: "real-key-123"), limits: limits)
         let port = try proxy.start()
         defer { proxy.stop() }
         proxy.bind(to: Self.thisProcess)
 
-        XCTAssertEqual(try send(port, auth: "Bearer lk-proxy-abc", body: #"{"model":"gpt-b","input":"x"}"#).status, 200)
+        XCTAssertEqual(try send(port, auth: "Bearer pst-proxy-abc", body: #"{"model":"gpt-b","input":"x"}"#).status, 200)
         for body in [#"{"model":"gpt-c"}"#, #"{"input":"x"}"#, "not json", #"{"model":["gpt-a"]}"#, "",
                      #"{"model":"gpt-a","model":"gpt-c"}"#, #"{"model":"gpt-c","mod\u0065l":"gpt-a"}"#] {
-            let r = try send(port, auth: "Bearer lk-proxy-abc", body: body)
+            let r = try send(port, auth: "Bearer pst-proxy-abc", body: body)
             XCTAssertEqual(r.status, 403, "body \(body) must be refused")
             XCTAssertFalse(r.body.contains("real-key-123"))
         }
@@ -125,16 +125,16 @@ final class ProxyTests: XCTestCase {
     func testRequestLimitCountsOnlyForwardedRequests() throws {
         let upstream = try EchoServer()
         defer { upstream.stop() }
-        let proxy = try KeyProxy(route: ProxyRoute(provider: provider(upstream), placeholder: "lk-proxy-abc", key: "real-key-123"),
+        let proxy = try KeyProxy(route: ProxyRoute(provider: provider(upstream), placeholder: "pst-proxy-abc", key: "real-key-123"),
                                  limits: ProxyLimits(requests: 2))
         let port = try proxy.start()
         defer { proxy.stop() }
         proxy.bind(to: Self.thisProcess)
 
         XCTAssertEqual(try send(port, auth: "Bearer wrong", body: "x").status, 401, "refused requests aren't counted")
-        XCTAssertEqual(try send(port, auth: "Bearer lk-proxy-abc", body: "1").status, 200)
-        XCTAssertEqual(try send(port, auth: "Bearer lk-proxy-abc", body: "2").status, 200)
-        XCTAssertEqual(try send(port, auth: "Bearer lk-proxy-abc", body: "3").status, 429)
+        XCTAssertEqual(try send(port, auth: "Bearer pst-proxy-abc", body: "1").status, 200)
+        XCTAssertEqual(try send(port, auth: "Bearer pst-proxy-abc", body: "2").status, 200)
+        XCTAssertEqual(try send(port, auth: "Bearer pst-proxy-abc", body: "3").status, 429)
         XCTAssertEqual(upstream.requests, 2)
     }
 
