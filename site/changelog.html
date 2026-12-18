@@ -157,7 +157,16 @@
     <article class="doc">
       <h1>Changelog</h1>
       <p class="lede">What changed in each version of Pistachio, newest first. The app shows the same notes once after it updates, and again from <b>What's New…</b> in the app menu.</p>
-      <p class="fine">Latest: <a href="#v0.7.0">0.7.0</a>, 17 December 2026. <a href="https://github.com/SnackStudio/pistachio/releases/latest">Download</a>.</p>
+      <p class="fine">Latest: <a href="#v0.7.1">0.7.1</a>, 17 December 2026. <a href="https://github.com/SnackStudio/pistachio/releases/latest">Download</a>.</p>
+
+      <h2 id="v0.7.1">0.7.1</h2>
+      <p class="fine">17 December 2026</p>
+<h3>Before you update</h3>
+<ul><li>Latchkey is now Pistachio everywhere you&#x27;d see it. 0.7.0 was never offered as an update, so this update also brings everything listed under 0.7.0 and 0.6.0.</li><li>Update Pistachio on every Mac you use, together. This version moves your items to Pistachio&#x27;s names in iCloud Keychain, and a Mac still on Latchkey 0.5.0 or Pistachio 0.7.0 shows no items until it updates. Nothing is lost: an item saved on that Mac in the meantime moves over once it updates, and the newer copy wins.</li><li>Update <code>pst</code> too. Login and Note items are new since 0.5.0: an older <code>pst</code> can&#x27;t read the list while they exist.</li></ul>
+<h3>The old name is gone</h3>
+<ul><li>The app renames itself from Latchkey.app to Pistachio.app the first time it opens, and starts again; the <code>~/.local/bin</code> links to the command-line tool follow it. A copy installed with Homebrew is renamed by <code>brew upgrade</code> instead.</li><li>Env files get <code>pistachio://</code> references (<code>pistachio-file://</code> for file references). <code>latchkey://</code>, <code>latchkey-file://</code> and <code>pist://</code> still work, so files you already have keep working unchanged.</li><li>Keychain Access shows items as &quot;Pistachio: NAME&quot; under <code>pistachio</code> service names: items, earlier values, links, grants, environments and the activity log&#x27;s keys. Each is moved in place; values, dates and sync don&#x27;t change.</li><li>The data folder is <code>~/Library/Application Support/Pistachio</code>. A <code>Latchkey</code> link to it keeps an older <code>pst</code>, and SSH forwarding set up with the old path, working.</li><li>Masked output reads <code>&lt;concealed by pistachio&gt;</code>, approvals show <code>pistachio run</code>, the key proxy&#x27;s placeholder key starts <code>pst-proxy-</code>, AWS sessions are named <code>pistachio</code>, and the pre-commit hook says pistachio.</li><li>Agents see only the <code>pistachio_</code> tools; a call under an old <code>latchkey_</code> name still works.</li><li><code>latchkey</code> and <code>lk</code> still run the command-line tool, as older names.</li></ul>
+<h3>Fixed</h3>
+<ul><li>The command-line tool&#x27;s zip no longer holds <code>._</code> metadata files, which other unzip tools unpacked as stray files beside the tool.</li></ul>
 
       <h2 id="v0.7.0">0.7.0</h2>
       <p class="fine">17 December 2026</p>

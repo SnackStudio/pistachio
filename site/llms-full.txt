@@ -736,7 +736,6 @@ URL: https://secretsinashell.com/developers/api.html
 The formats Pistachio reads and writes: references in your files, the protocol between the command-line tool and the app, and the files it keeps on disk.
 Use the command-line tool. pistachio is the supported interface, from any language. The socket protocol below is how it talks to the app; it changes only by adding optional fields, but scripts that speak it directly also take on its approval rules.
 ## References
-The importer writes pistachio://. The CLI also accepts pistachio:// and both pistachio-file:// and pistachio-file:// for file references.
 FormWhereBecomes
 pistachio://IDValues in env files and in the environment of pistachio runThe item’s value
 pistachio-file://IDValues in env files and in the environment of pistachio runThe path of a temporary file holding the value, mode 0600, deleted when the command exits

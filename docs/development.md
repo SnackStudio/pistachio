@@ -106,8 +106,10 @@ Signing identities, access groups, keychain services, container locations and pu
 contracts. The services are `pistachio` (items), `pistachio.history`, `pistachio.remote`, `pistachio.grants`,
 `pistachio.logkey` and `pistachio.loghead` (the activity log's key and chain head), `pistachio.environment` and
 `pistachio.project`; the access group and bundle ID keep `io.snackstud.latchkey`.
-Display-name changes must not change them: doing so can orphan existing items, grants, history,
-logs or purchases. The broker verifies callers against the same signed identities.
+Bundle IDs, access groups and purchase IDs never change. Changing a keychain service or the data folder orphans
+existing items, grants, history and logs unless the same release moves what earlier builds stored: 0.7.1 did, from
+the Latchkey names (`StoreMigration.rename`, `Paths.adoptLegacySupportDir`). The broker verifies callers against the
+same signed identities.
 
 The exact values are defined in the [project configuration](../App/project.yml),
 [stored-identifier checks](../Tests/PistachioCoreTests/StoredIdentifierTests.swift), and
