@@ -52,9 +52,9 @@ leave. With reduced motion they jump between steps; without scripts, static figu
 Links are relative and end in `.html`, so the folder works from any host or opened from disk. On Vercel a path without
 an extension also serves its page (`/privacy` serves `privacy.html`, by a rewrite in `vercel.json`, not a redirect), so a
 typed or shortened address works; canonical URLs stay the `.html` form. Fonts are the
-system's, so pages make no third-party requests.
-Every page ends with `<script defer src="/_vercel/insights/script.js"></script>`, Vercel Web Analytics: served from the
-site's own host, no cookies, and it only exists on Vercel (opened from disk it fails to load and nothing else changes).
+system's. The one third-party request is Google Analytics (GA4, `G-QLC3PS3HET`): every page's `<head>` carries an
+inline script that loads gtag only when `location.hostname` is `secretsinashell.com`, so previews, local serving and
+disk use send nothing. Vercel Web Analytics is off; do not add `/_vercel/insights`.
 
 ## Page rules
 
