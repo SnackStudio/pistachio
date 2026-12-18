@@ -148,7 +148,7 @@
   var REF = {
     "pistachio://": "A reference: Pistachio fills in this item's value when the command starts",
     "pistachio-file://": "A file reference: the command gets the path of a temporary file holding the item",
-    "lk-proxy-": "A placeholder key: the proxy swaps in the real one, and only for the provider's host",
+    "pst-proxy-": "A placeholder key: the proxy swaps in the real one, and only for the provider's host",
     "http://127.0.0.1": "Pistachio's local proxy, which forwards requests to the provider"
   };
   // Older files and pasted text still use the earlier scheme names.

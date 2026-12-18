@@ -638,7 +638,7 @@ pistachio import .env.local --rewrite --skip PORT</code></pre></figure>
       <div class="scene proxy" id="proxy-demo">
         <div class="proxy-demo-heading"><h3>Try a command</h3><span>Interactive example · no real keys</span></div>
         <div class="lanes">
-          <div class="lane"><p class="label">In the command's environment</p><pre>OPENAI_API_KEY=lk-proxy-3f9c…8e4a
+          <div class="lane"><p class="label">In the command's environment</p><pre>OPENAI_API_KEY=pst-proxy-3f9c…8e4a
 OPENAI_BASE_URL=http://127.0.0.1:52817/v1</pre></div>
           <div class="wire" aria-hidden="true"><span class="hop">pistachio run</span><i class="packet"></i></div>
           <div class="lane"><p class="label">Destination: <span id="proxy-host">api.openai.com</span></p><pre>POST /v1/chat/completions
@@ -1051,7 +1051,7 @@ pistachio run --aws-role arn:aws:iam::123456789012:role/dev -- terraform plan</c
     // ---- The key proxy
     var auth = $("proxy-auth"), host = $("proxy-host"), packet = document.querySelector("#proxy-demo .packet");
     var pout = $("proxy-out"), pstatus = $("proxy-status");
-    var PH = "lk-proxy-3f9c2a7e1b8d4c6f9a0e5d2b7c1f8e4a";
+    var PH = "pst-proxy-3f9c2a7e1b8d4c6f9a0e5d2b7c1f8e4a";
     var TRIES = {
       call: { cmd: "node chat.js", host: "api.openai.com", auth: "sk-proj-•••• (the real key, added by pistachio run)", real: true,
               out: "", status: "The request carried the placeholder to pistachio run, which put the real key on it for api.openai.com. The command never had it." },
