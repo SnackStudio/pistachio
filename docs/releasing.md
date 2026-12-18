@@ -90,21 +90,26 @@ Use the built app, with Pistachio quit first:
 
 ## Existing installs after the rename
 
-The bundle, Xcode project, target and scheme are Pistachio (the bundle IDs, keychain service and access group, App
-Group, support folder and URL schemes keep their Latchkey names, so items and settings carry over). Releases ship
-`Pistachio-VERSION.dmg` and `pistachio-cli-VERSION.zip`; earlier releases keep their Latchkey file names, and the
-Homebrew formulas keep their names.
+The bundle, Xcode project, target and scheme are Pistachio. The bundle IDs, access group and App Group keep their
+Latchkey names; since 0.7.1 the keychain services, the support folder and the written URL scheme are Pistachio's, moved
+in place on first launch (see [development.md](development.md)). Releases ship `Pistachio-VERSION.dmg` and
+`pistachio-cli-VERSION.zip`; earlier releases keep their Latchkey file names.
 
 - **Sparkle (direct download).** An installed `/Applications/Latchkey.app` finds the new app in the disk image by bundle
-  ID, and installs it at its own path: Sparkle 2.10.1 builds with `SPARKLE_NORMALIZE_INSTALLED_APPLICATION_NAME = 0`
-  (`Configurations/ConfigCommon.xcconfig` in its source), so it does not rename the bundle. Such a Mac ends up with
-  `/Applications/Latchkey.app` holding Pistachio, with executable `Pistachio`. Browser native-host manifests keep
-  working because the helper stays at that path. Running `scripts/install.sh` or dragging the disk image's
-  `Pistachio.app` into Applications moves it to the new name; the drag leaves the old copy behind, and two copies
-  compete for the socket (`LSMultipleInstancesProhibited` is per bundle path), so delete `Latchkey.app` after.
-  Not exercised end to end: this follows from Sparkle's source, not from an update run.
-- **Homebrew.** The cask now installs `Pistachio.app`; `brew upgrade` removes the old artifact under the previous
-  cask's definition first.
+  ID and installs it at its own path: Sparkle 2.10.1 builds with `SPARKLE_NORMALIZE_INSTALLED_APPLICATION_NAME = 0`
+  (`Configurations/ConfigCommon.xcconfig` in its source), so it does not rename the bundle. From 0.7.1 the app does:
+  launched as `Latchkey.app`, it moves itself to `Pistachio.app`, registers the new path with Launch Services, repoints
+  `~/.local/bin` links into the old bundle and starts again (`LegacyBundleName` in `App/Pistachio/Updater.swift`).
+  Observed on 2026-12-18 in a clean macOS 15.7 VM, updating Latchkey 0.5.0 with three imported items, a folder grant
+  and `latchkey://` references to the signed 0.7.1 through a local copy of the feed: the update installed,
+  `/Applications/Pistachio.app` (0.7.1) relaunched with no `Latchkey.app` left, the support folder moved with a
+  `Latchkey` link, the items and the grant appeared in 0.7.1 (which reads only the `pistachio` services), the granted
+  item was read through a `latchkey://` reference without a prompt, the Safari extension registered from the new
+  bundle, and the window, menu bar and What's New said Pistachio. Chrome and Firefox native-host manifests from
+  `scripts/setup-browser-connection.py` (developer setups only) still name the old path: run it again with `--refresh`.
+- **Homebrew.** The cask installs `Pistachio.app`; `brew upgrade` removes the old artifact under the previous cask's
+  definition first. A `Latchkey.app` that the old `latchkey` cask installed doesn't rename itself (the app checks for
+  its Caskroom folder); it says to run `brew upgrade`. Not observed in an upgrade run.
 - **`scripts/install.sh`.** Quits the app by bundle ID, waits for both process names, installs `Pistachio.app`, removes
   `/Applications/Latchkey.app` only when its bundle ID is `io.snackstud.latchkey`, re-registers with Launch Services and
   runs `scripts/setup-browser-connection.py --refresh` to point existing Chrome and Firefox manifests at the new helper.
@@ -118,14 +123,15 @@ settings (not keychain items). The download repository and homepage default to `
 https://secretsinashell.com/ (override with `PISTACHIO_RELEASES_REPO` and `PISTACHIO_HOMEPAGE`).
 
 After the GitHub release is published, copy it to the tap as `Casks/pistachio.rb`, add a row to the tap's README,
-commit and push. People install with `brew install --cask snackstudio/tap/pistachio`.
+commit and push. Copy `build/release/VERSION/pistachio-cli.rb` to the tap as `Formula/pistachio-cli.rb` too. People
+install with `brew install --cask snackstudio/tap/pistachio`.
 
 **Moving from the old tap (once, with the first release in `snackstudio/tap`).** Installs before 0.7.0 came from
 `zachshallbetter/latchkey` as the cask `latchkey` and the formula `latchkey-cli`. After `pistachio` and
 `pistachio-cli` are in `snackstudio/tap`, copy `packaging/homebrew/tap_migrations.json` to the root of
 [zachshallbetter/homebrew-latchkey](https://github.com/zachshallbetter/homebrew-latchkey) and push it: `brew update`
 then moves existing installs to the new tap and names. Push it only after the new tap has both, or `brew upgrade`
-finds nothing to move to. Keep the old tap repository; don't archive or delete it, since the migration file is read
+finds nothing to move to. Done with 0.7.1 (zachshallbetter/homebrew-latchkey#4). Keep the old tap repository; don't archive or delete it, since the migration file is read
 from it.
 
 The script also packages the command-line tool on its own for people who use the Mac App Store version, which can't

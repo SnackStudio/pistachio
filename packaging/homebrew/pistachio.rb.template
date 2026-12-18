@@ -6,8 +6,13 @@ cask "pistachio" do
 
   url "https://github.com/@RELEASES_REPO@/releases/download/v#{version}/Pistachio-#{version}.dmg"
   name "Pistachio"
-  desc "Secrets for your Mac and your coding agents"
+  desc "Development secrets for you and your coding agents"
   homepage "@HOMEPAGE@"
+
+  livecheck do
+    url "https://secretsinashell.com/appcast.xml"
+    strategy :sparkle, &:short_version
+  end
 
   depends_on macos: :sequoia
 
@@ -20,8 +25,8 @@ cask "pistachio" do
 
   # Items stay in iCloud Keychain; remove them in the app first if you want them gone.
   zap trash: [
-    "~/Library/Application Support/Pistachio",
     "~/Library/Application Support/Latchkey",
+    "~/Library/Application Support/Pistachio",
     "~/Library/Preferences/io.snackstud.latchkey.plist",
   ]
 end
