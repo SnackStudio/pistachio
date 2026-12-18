@@ -69,7 +69,8 @@ mkdir -p "$BIN_DIR"
 install -m 0755 .build/release/pistachio "$BIN_DIR/pistachio"
 # `pst` for short; keep `lk` and `latchkey` for existing scripts and agent settings. A `latchkey` left by an earlier
 # install is this tool (its signing identifier says so) and becomes a link too. Leave any other file alone.
-ours() { codesign -dv "$1" 2>&1 | grep -qE '^Identifier=(io\.snackstud\.latchkey\.cli|latchkey)$'; }
+# Read the whole signature first: with pipefail, `codesign | grep -q` fails when grep stops reading early.
+ours() { local sig; sig=$(codesign -dv "$1" 2>&1) || true; grep -qE '^Identifier=(io\.snackstud\.latchkey\.cli|latchkey)$' <<<"$sig"; }
 for name in pst pist lk latchkey; do
   target="$BIN_DIR/$name"
   if [[ -L "$target" || ! -e "$target" ]] || { [[ "$name" == latchkey && -f "$target" ]] && ours "$target"; }; then
