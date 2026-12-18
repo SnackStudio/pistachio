@@ -5,6 +5,21 @@
     <link>https://secretsinashell.com/</link>
     <description>Pistachio releases</description>
     <item>
+      <title>Pistachio 0.7.1</title>
+      <pubDate>Fri, 18 Dec 2026 01:27:57 GMT</pubDate>
+      <sparkle:version>12</sparkle:version>
+      <sparkle:shortVersionString>0.7.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <description>&lt;h3&gt;Before you update&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;Latchkey is now Pistachio everywhere you&amp;#x27;d see it. 0.7.0 was never offered as an update, so this update also brings everything listed under 0.7.0 and 0.6.0.&lt;/li&gt;&lt;li&gt;Update Pistachio on every Mac you use, together. This version moves your items to Pistachio&amp;#x27;s names in iCloud Keychain, and a Mac still on Latchkey 0.5.0 or Pistachio 0.7.0 shows no items until it updates. Nothing is lost: an item saved on that Mac in the meantime moves over once it updates, and the newer copy wins.&lt;/li&gt;&lt;li&gt;Update &lt;code&gt;pst&lt;/code&gt; too. Login and Note items are new since 0.5.0: an older &lt;code&gt;pst&lt;/code&gt; can&amp;#x27;t read the list while they exist.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;The old name is gone&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;The app renames itself from Latchkey.app to Pistachio.app the first time it opens, and starts again; the &lt;code&gt;~/.local/bin&lt;/code&gt; links to the command-line tool follow it. A copy installed with Homebrew is renamed by &lt;code&gt;brew upgrade&lt;/code&gt; instead.&lt;/li&gt;&lt;li&gt;Env files get &lt;code&gt;pistachio://&lt;/code&gt; references (&lt;code&gt;pistachio-file://&lt;/code&gt; for file references). &lt;code&gt;latchkey://&lt;/code&gt;, &lt;code&gt;latchkey-file://&lt;/code&gt; and &lt;code&gt;pist://&lt;/code&gt; still work, so files you already have keep working unchanged.&lt;/li&gt;&lt;li&gt;Keychain Access shows items as &amp;quot;Pistachio: NAME&amp;quot; under &lt;code&gt;pistachio&lt;/code&gt; service names: items, earlier values, links, grants, environments and the activity log&amp;#x27;s keys. Each is moved in place; values, dates and sync don&amp;#x27;t change.&lt;/li&gt;&lt;li&gt;The data folder is &lt;code&gt;~/Library/Application Support/Pistachio&lt;/code&gt;. A &lt;code&gt;Latchkey&lt;/code&gt; link to it keeps an older &lt;code&gt;pst&lt;/code&gt;, and SSH forwarding set up with the old path, working.&lt;/li&gt;&lt;li&gt;Masked output reads &lt;code&gt;&amp;lt;concealed by pistachio&amp;gt;&lt;/code&gt;, approvals show &lt;code&gt;pistachio run&lt;/code&gt;, the key proxy&amp;#x27;s placeholder key starts &lt;code&gt;pst-proxy-&lt;/code&gt;, AWS sessions are named &lt;code&gt;pistachio&lt;/code&gt;, and the pre-commit hook says pistachio.&lt;/li&gt;&lt;li&gt;Agents see only the &lt;code&gt;pistachio_&lt;/code&gt; tools; a call under an old &lt;code&gt;latchkey_&lt;/code&gt; name still works.&lt;/li&gt;&lt;li&gt;&lt;code&gt;latchkey&lt;/code&gt; and &lt;code&gt;lk&lt;/code&gt; still run the command-line tool, as older names.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;Fixed&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;The command-line tool&amp;#x27;s zip no longer holds &lt;code&gt;._&lt;/code&gt; metadata files, which other unzip tools unpacked as stray files beside the tool.&lt;/li&gt;&lt;/ul&gt;</description>
+      <sparkle:fullReleaseNotesLink>https://secretsinashell.com/changelog.html#v0.7.1</sparkle:fullReleaseNotesLink>
+      <enclosure url="https://github.com/SnackStudio/pistachio/releases/download/v0.7.1/Pistachio-0.7.1.dmg" length="16375839" type="application/octet-stream" sparkle:edSignature="rQ9V9nsHHDhPVyiSuHlhna2aC1c0DgMcmIja3bXbbFm2oSTrd8rGT44zzZL6C+tNmoyjXxm1eUCwMmCaX3L8Dg==" />
+    </item>
+    <item>
       <title>Latchkey 0.5.0</title>
       <pubDate>Tue, 24 Nov 2026 02:29:52 GMT</pubDate>
       <sparkle:version>8</sparkle:version>
