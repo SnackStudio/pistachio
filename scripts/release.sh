@@ -120,7 +120,8 @@ mkdir -p "$OUT/cli"
 ditto "$APP/Contents/Helpers/pistachio" "$OUT/cli/pistachio"
 # Archive all command names as relative links to the same signed executable.
 for name in pst pist lk latchkey; do ln -sf pistachio "$OUT/cli/$name"; done
-ditto -c -k "$OUT/cli" "$CLI_ZIP"
+# No AppleDouble (._) files: unzip tools outside macOS unpack them as stray files beside the tool.
+ditto -c -k --norsrc --noextattr "$OUT/cli" "$CLI_ZIP"
 (( NOTARIZE )) && notarize "$CLI_ZIP"
 (cd "${CLI_ZIP:h}" && shasum -a 256 "${CLI_ZIP:t}") | tee "$CLI_ZIP.sha256"
 

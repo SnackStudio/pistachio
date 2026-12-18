@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The command-line tool's zip no longer holds `._` metadata files, which other unzip tools unpacked as stray
+  files beside the tool.
+
 ## 0.7.0 (2026-12-17)
 
 ### Before you update
