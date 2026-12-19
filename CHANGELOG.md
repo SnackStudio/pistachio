@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Environments in the app
+
+- **Variables…** in an environment's menu shows what the environment contains and lets you add, change, remove and
+  confirm variables, saved with one approval. Until now only `pst env` could. **Link Checkout…** there ties a Git
+  checkout to its project.
+
 ### Checks before a command runs
 
 - Review has a separate finding for passwords, logins and production credentials that agents can read without asking,

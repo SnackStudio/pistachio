@@ -79,6 +79,7 @@ struct ItemDetail: View {
                 Button("Edit Details…") { editing = true }
                 Button("Move…") { model.moveRequest = MoveRequest(ids: [item.name]) }
                 if !item.ref.isShared {
+                    Button("Environment Variables…") { model.environmentRequest = EnvironmentRequest(scope: "\(item.ref.project)/\(item.ref.environment)") }
                     Button("Remote Locations…") { model.remoteRequest = RemoteRequest(scope: "\(item.ref.project)/\(item.ref.environment)") }
                     Button("Export Environment…") { model.exportRequest = ExportRequest(scope: "\(item.ref.project)/\(item.ref.environment)") }
                     Button("Copy Environment as .env…") { Task { await model.copyAsEnv("\(item.ref.project)/\(item.ref.environment)") } }

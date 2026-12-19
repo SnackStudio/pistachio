@@ -153,6 +153,16 @@ enum Snapshot {
             drawOffscreen(RemoteSheet(model: model, scope: arg("--scope") ?? "shop/production"), to: path)
             return
         }
+        if arg("--part") == "environment" {
+            let scope = arg("--scope") ?? "shop/development"
+            var variables = Dictionary(uniqueKeysWithValues: model.items.filter { $0.name.hasPrefix(scope + "/") }
+                .map { ($0.ref.name, EnvironmentEntry.credential($0.name)) })
+            variables["PORT"] = .literal("3000")
+            variables["REMOVED_KEY"] = .credential(scope + "/REMOVED_KEY")
+            model.records = [EnvironmentRecord(scope: scope, variables: variables, inferred: ["PORT"])]
+            drawOffscreen(EnvironmentSheet(model: model, scope: scope), to: path)
+            return
+        }
         if arg("--part") == "additem" {
             drawOffscreen(AddItemSheet(model: model), to: path)
             return

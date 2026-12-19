@@ -43,6 +43,12 @@ remote location, a crossed-out cloud when it hasn't been pushed there yet.
 Right-click a project in the sidebar to act on all its items: select all, require approval or let agents read, grant
 access, move, delete. An environment's **Remote Locations…** opens from the Remote card of any of its items.
 
+**Variables…** (an environment's menu in the list, **Environment Variables…** in an item's or a project's) shows what an
+environment contains: each variable and the item or plain value it's set to, with missing items and unconfirmed
+variables marked. Add, change, remove and confirm there, then **Save** asks once for all of it, as `pst env set`, `unset`
+and `confirm` do. **Forget Record…** is `pst env rm`. **Link Checkout…** remembers a checkout's Git remote for the
+project, as `pst project link` does.
+
 ### Review, Activity, Recently Deleted and Grants
 
 Each is a list with the selected entry's detail on the right.

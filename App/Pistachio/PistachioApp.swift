@@ -288,6 +288,12 @@ struct RemoteRequest: Identifiable {
     var scope: String
 }
 
+/// The environment whose Variables sheet is open.
+struct EnvironmentRequest: Identifiable {
+    let id = UUID()
+    var scope: String
+}
+
 /// The environment whose Export sheet is open.
 struct ExportRequest: Identifiable {
     let id = UUID()
@@ -396,6 +402,7 @@ final class AppModel {
     var grantRequest: GrantRequest?
     var remoteRequest: RemoteRequest?
     var exportRequest: ExportRequest?
+    var environmentRequest: EnvironmentRequest?
     var links: [RemoteLink] = []
     /// Each item's worst state across the links covering it; absent when nothing covers it.
     var remoteStates: [String: RemoteState] = [:]
@@ -709,6 +716,7 @@ final class AppModel {
         deleted = (try? broker.versions.deleted(existing: Set(items.map(\.name)))) ?? []
         links = (try? broker.remotes.all()) ?? []
         records = (try? broker.records.environments()) ?? []
+        projectRecords = (try? broker.records.projects()) ?? []
         remoteStates = computeRemoteStates()
         let names = Set(items.map(\.name))
         if !selection.isSubset(of: names) { selection = selection.intersection(names) }
@@ -761,6 +769,8 @@ final class AppModel {
 
     /// Environment records, for Review's unconfirmed variables.
     var records: [EnvironmentRecord] = []
+    /// Projects tied to Git remotes, for the Variables sheet.
+    var projectRecords: [ProjectRecord] = []
     /// What's selected in Review, Activity, Recently Deleted and Grants, for their detail panes.
     var selectedFinding: String?
     /// Groups of items holding the same value, from the last Find Duplicates. Only IDs: kept in memory, never saved,
@@ -771,6 +781,19 @@ final class AppModel {
     var selectedLog: String?
     var selectedVersion: String?
     var selectedGrant: String?
+
+    /// Saves the Variables sheet's edits with one approval. Returns an error, or nil when saved.
+    func saveEnvironment(_ draft: EnvironmentDraft) async -> String? {
+        let r = await send(draft.request)
+        if let m = r.missing, !m.isEmpty { return "Not in Pistachio: \(m.joined(separator: ", "))." }
+        return r.ok ? nil : (r.error ?? "The change wasn't approved.")
+    }
+
+    func forgetEnvironment(_ scope: String) async -> String? { await run(Request(op: "environment-remove", names: [scope])) }
+
+    func linkProject(_ project: String, origin: String) async -> String? {
+        await run(Request(op: "project-link", project: project, origins: [origin]))
+    }
 
     /// Confirms variables found through old file locations: one approval per environment.
     func confirmVariables(_ variables: [(scope: String, name: String)]) async {

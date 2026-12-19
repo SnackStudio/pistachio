@@ -63,10 +63,14 @@ struct GroupMenu: View {
         Button("Let Agents Read All Without Asking") { Task { await model.updateItems(ids, agentSafe: true) } }
         Button("Grant Access to \(title)…") { model.grantRequest = GrantRequest(pattern: pattern) }
         if !isProject {
+            Button("Variables…") { model.environmentRequest = EnvironmentRequest(scope: title) }
             Button("Remote Locations…") { model.remoteRequest = RemoteRequest(scope: title) }
             Button("Export…") { model.exportRequest = ExportRequest(scope: title) }
             Button("Copy as .env…") { Task { await model.copyAsEnv(title) } }
         } else if !model.environments(in: title).isEmpty {
+            Menu("Environment Variables") {
+                ForEach(model.environments(in: title), id: \.self) { e in Button("\(e)…") { model.environmentRequest = EnvironmentRequest(scope: "\(title)/\(e)") } }
+            }
             Menu("Export Environment") {
                 ForEach(model.environments(in: title), id: \.self) { e in Button("\(e)…") { model.exportRequest = ExportRequest(scope: "\(title)/\(e)") } }
             }

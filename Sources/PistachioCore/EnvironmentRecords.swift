@@ -367,6 +367,7 @@ public enum EnvironmentRecords {
         return vars.isEmpty ? nil : EnvironmentRecord(scope: scope, variables: vars)
     }
 
+    /// A record to start from when an environment has none: its own items, under their names.
     static func seeded(scope: String, items: [SecretInfo], now: Date) -> EnvironmentRecord {
         var vars: [String: EnvironmentEntry] = [:]
         for item in items where item.name.hasPrefix(scope + "/") { vars[item.ref.name] = .credential(item.name) }

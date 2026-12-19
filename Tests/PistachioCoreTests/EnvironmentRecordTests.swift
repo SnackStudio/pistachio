@@ -238,6 +238,62 @@ final class EnvironmentRecordTests: XCTestCase {
         XCTAssertFalse(b.handle(Request(op: "environment-set", names: ["shop/development"], unset: ["NOPE"]), peer: peer).ok)
     }
 
+    func testADraftSendsOnlyWhatChangedInOneRequest() throws {
+        let approver = RecordingApprover()
+        let (b, store, records) = try makeBroker(approver)
+        for name in ["shop/development/DB", "OPENAI"] { try store.save(name: name, value: "fixture", kind: .token, agentSafe: false, note: "") }
+        let before = EnvironmentRecord(scope: "shop/development",
+                                       variables: ["DB": .credential("shop/development/DB"), "PORT": .literal("3000"), "OLD": .literal("1"), "HOST": .literal("a")],
+                                       inferred: ["DB", "OLD", "PORT"])
+        try records.save(before)
+        var draft = EnvironmentDraft(scope: "shop/development", record: before, items: try store.list())
+        XCTAssertFalse(draft.hasChanges)
+        draft.set("OPENAI_API_KEY", .credential("OPENAI"))
+        draft.set("PORT", .literal("4000"))
+        draft.set("HOST", .literal("b")); draft.set("HOST", .literal("a"))   // changed and changed back
+        draft.remove("OLD")
+        draft.confirm(["DB"])
+        XCTAssertEqual(draft.set, ["OPENAI_API_KEY": .credential("OPENAI"), "PORT": .literal("4000")])
+        XCTAssertEqual(draft.unset, ["OLD"])
+        XCTAssertEqual(draft.confirmed, ["DB"])
+
+        // Changed elsewhere while the draft was open, and not edited here: kept.
+        var elsewhere = before
+        elsewhere.set("HOST", .literal("c"))
+        try records.save(elsewhere)
+        XCTAssertTrue(b.handle(draft.request, peer: peer).ok)
+        XCTAssertEqual(approver.requests.count, 1, "one approval for all of it")
+        let saved = try XCTUnwrap(records.environments().first)
+        XCTAssertEqual(saved.variables, ["DB": .credential("shop/development/DB"), "PORT": .literal("4000"), "HOST": .literal("c"),
+                                         "OPENAI_API_KEY": .credential("OPENAI")])
+        XCTAssertEqual(saved.inferred, [])
+    }
+
+    func testADraftWithoutARecordStartsFromTheEnvironmentsItems() throws {
+        let (b, store, records) = try makeBroker()
+        for name in ["shop/development/DB", "shop/production/DB", "OPENAI"] { try store.save(name: name, value: "fixture", kind: .token, agentSafe: false, note: "") }
+        var draft = EnvironmentDraft(scope: "shop/development", record: nil, items: try store.list())
+        XCTAssertFalse(draft.hasRecord)
+        XCTAssertFalse(draft.hasChanges, "opening it changes nothing")
+        XCTAssertEqual(draft.variables, ["DB": .credential("shop/development/DB")])
+        draft.set("PORT", .literal("3000"))
+        XCTAssertTrue(b.handle(draft.request, peer: peer).ok)
+        XCTAssertEqual(try records.environments().first?.variables, ["DB": .credential("shop/development/DB"), "PORT": .literal("3000")])
+    }
+
+    func testADraftSaysWhyAVariableCantBeSetWithoutRepeatingIt() {
+        func problem(_ name: String, _ entry: EnvironmentEntry) -> String? { EnvironmentDraft.problem(name: name, entry: entry, items: ["OPENAI"]) }
+        XCTAssertNil(problem("PORT", .literal("3000")))
+        XCTAssertNil(problem("OPENAI_API_KEY", .credential("OPENAI")))
+        XCTAssertNotNil(problem("2FA", .literal("1")))
+        XCTAssertNotNil(problem("KEY", .credential("")))
+        XCTAssertNotNil(problem("KEY", .credential("NOPE")))
+        XCTAssertNotNil(problem("X", .literal("pistachio://OPENAI")))
+        let typed = problem("API_TOKEN", .literal("fixture-typed-secret"))
+        XCTAssertNotNil(typed, "a secret belongs in an item")
+        XCTAssertFalse(typed?.contains("fixture-typed-secret") ?? true)
+    }
+
     func testExportAsksEveryTimeNamingTheFileAndAgentsCant() throws {
         let approver = RecordingApprover()
         let (b, store, _) = try makeBroker(approver)
