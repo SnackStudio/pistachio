@@ -53,7 +53,7 @@ struct RemoteSheet: View {
                     ForEach(links) { link in
                         LinkRow(link: link, status: statuses[link.id], results: results.filter { $0.link == link.id }) {
                             pushTo(link)
-                        } unlink: { unlinking = link } remove: { removing = link }
+                        } unlink: { unlinking = link } remove: { removing = link } variables: { on in setVariables(link, on) }
                     }
                 }
                 .frame(minHeight: 160)
@@ -97,6 +97,13 @@ struct RemoteSheet: View {
         }
     }
 
+    private func setVariables(_ link: RemoteLink, _ on: Bool) {
+        Task {
+            await model.sendPlainValuesAsVariables(link, on)
+            check()
+        }
+    }
+
     private func pushTo(_ link: RemoteLink?) {
         working = true
         Task {
@@ -114,6 +121,7 @@ private struct LinkRow: View {
     let push: () -> Void
     let unlink: () -> Void
     let remove: () -> Void
+    let variables: (Bool) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
@@ -127,20 +135,34 @@ private struct LinkRow: View {
                 Spacer()
                 Button("Push", action: push).buttonStyle(.borderless)
                 Menu {
+                    if link.target.service == .github {
+                        Toggle("Send Plain Values as Variables", isOn: Binding(get: { link.target.plainAsVariables == true }, set: { variables($0) }))
+                        Divider()
+                    }
                     Button("Unlink…", role: .destructive, action: unlink)
                 } label: { Image(systemName: "ellipsis.circle") }
                 .menuStyle(.borderlessButton).fixedSize()
             }
             Text(link.pushed.values.max().map { "Last pushed \($0.formatted(.relative(presentation: .named)))" } ?? "Never pushed")
                 .font(.caption).foregroundStyle(.secondary)
+            if link.target.plainAsVariables == true {
+                Text("Plain values go as variables (vars.NAME in workflows)").font(.caption).foregroundStyle(.secondary)
+            }
             if let s = status {
                 if let e = s.error {
                     Text("Couldn't check: \(e)").font(.caption).foregroundStyle(.red).lineLimit(3)
-                } else if s.missing.isEmpty && s.extra.isEmpty && s.outOfDate.isEmpty {
+                } else if s.missing.isEmpty && s.extra.isEmpty && s.outOfDate.isEmpty && s.misplaced == nil {
                     Label("In step", systemImage: "checkmark.circle").font(.caption).foregroundStyle(.green)
                 } else {
                     if !s.missing.isEmpty { line("Not there", s.missing, .orange) }
                     if !s.outOfDate.isEmpty { line("Changed since last push", s.outOfDate, .orange) }
+                    if let old = s.misplaced {
+                        HStack(alignment: .firstTextBaseline) {
+                            line("Old copy as a secret or variable", old, .secondary)
+                            Spacer()
+                            if s.extra.isEmpty { Button("Remove…", action: remove).buttonStyle(.borderless).font(.caption) }
+                        }
+                    }
                     if !s.extra.isEmpty {
                         HStack(alignment: .firstTextBaseline) {
                             line("Only there", s.extra, .secondary)
@@ -187,6 +209,7 @@ struct RemoveVariablesSheet: View {
     let link: RemoteLink
     let names: [String]
     let known: Set<String>
+    let old: Set<String>
     @Environment(\.dismiss) private var dismiss
     @State private var chosen: Set<String>
     @State private var working = false
@@ -195,7 +218,8 @@ struct RemoveVariablesSheet: View {
     init(model: AppModel, link: RemoteLink, status: RemoteStatus?) {
         self.model = model
         self.link = link
-        names = (status?.extra ?? []).filter(link.target.accepts)
+        old = Set(status?.misplaced ?? [])
+        names = ((status?.extra ?? []) + old.sorted()).filter(link.target.accepts)
         known = Set(status?.removable ?? [])
         _chosen = State(initialValue: Set(status?.removable ?? []))
     }
@@ -209,14 +233,14 @@ struct RemoveVariablesSheet: View {
                     Text(link.target.label).font(.callout).foregroundStyle(.secondary)
                 }
             }
-            Text("These are at \(link.target.service.label) but not in \(link.scope). The ones Pistachio pushed there before are ticked; check the others before you remove them, since something else may have set them.")
+            Text("These are at \(link.target.service.label) but not in \(link.scope). The ones Pistachio pushed there before are ticked; check the others before you remove them, since something else may have set them.\(old.isEmpty ? "" : " An old copy is a secret or variable you now send as the other: remove it once no workflow reads it.")")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             List(names, id: \.self) { n in
                 Toggle(isOn: Binding(get: { chosen.contains(n) }, set: { if $0 { chosen.insert(n) } else { chosen.remove(n) } })) {
                     HStack {
                         Text(n).font(.callout.monospaced()).lineLimit(1).truncationMode(.middle)
                         Spacer()
-                        Text(known.contains(n) ? "Pushed from here before" : "Not known to be from here").font(.caption).foregroundStyle(.secondary)
+                        Text(old.contains(n) ? "Old copy" : known.contains(n) ? "Pushed from here before" : "Not known to be from here").font(.caption).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -275,7 +299,7 @@ struct AddLocationSheet: View {
     let scope: String
     let itemCount: Int
     @Environment(\.dismiss) private var dismiss
-    @State private var service: RemoteTarget.Service = .vercel
+    @State private var service: RemoteTarget.Service
 
     /// The App Store build leaves out GitHub's sealed box, so it can't push to GitHub Actions, and runs no tools, so
     /// it can't use ssh.
@@ -303,12 +327,14 @@ struct AddLocationSheet: View {
     @State private var team = ""
     @State private var host = ""
     @State private var script = ""
+    @State private var variables = false
     @State private var error: String?
     @State private var working = false
     /// The service's tool: its version when installed, nil while checking, "" when it isn't installed.
     @State private var toolVersion: String?
 
-    init(model: AppModel, scope: String, itemCount: Int) {
+    init(model: AppModel, scope: String, itemCount: Int, service: RemoteTarget.Service = .vercel) {
+        _service = State(initialValue: service)
         self.model = model
         self.scope = scope
         self.itemCount = itemCount
@@ -328,7 +354,8 @@ struct AddLocationSheet: View {
         return RemoteTarget(service: service, project: v(project), environment: v(environment), repo: v(repo),
                             serviceName: v(serviceName), app: v(app), branch: v(branch), directory: v(directory),
                             tokenItem: service == .ssh ? nil : v(tokenItem), team: service == .vercel ? v(team) : nil,
-                            host: service == .ssh ? v(host) : nil, script: service == .ssh ? v(script) : nil)
+                            host: service == .ssh ? v(host) : nil, script: service == .ssh ? v(script) : nil,
+                            plainAsVariables: service == .github && variables ? true : nil)
     }
 
     /// What stops Add Location: with a token item the service's API needs more than a folder can give; the App Store
@@ -413,6 +440,16 @@ struct AddLocationSheet: View {
                 case .github:
                     field("Repository", $repo, "owner/repo", "The repository whose Actions secrets are set.")
                     field("Environment", $environment, "Optional", "A GitHub Actions environment. Leave blank for repository secrets.")
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text("Plain values").frame(width: 110, alignment: .leading)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Toggle("Send as variables", isOn: $variables)
+                            Text("GitHub shows variables' values and doesn't hide them in logs. Workflows read them as vars.NAME instead of secrets.NAME.")
+                                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .padding(.vertical, 10)
+                    Divider()
                     tokenField
                 case .railway:
                     field("Service", $serviceName, "api, web…", "The Railway service to set variables on.")

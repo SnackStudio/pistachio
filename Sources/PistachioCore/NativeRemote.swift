@@ -9,6 +9,7 @@ import Foundation
 //            https://vercel.com/docs/rest-api/reference/endpoints/projects/retrieve-the-environment-variables-of-a-project-by-id-or-name
 //            DELETE /v9/projects/{project}/env/{id}   https://openapi.vercel.sh (checked 2026-12-19)
 //   GitHub   https://docs.github.com/en/rest/actions/secrets
+//            https://docs.github.com/en/rest/actions/variables   (checked 2026-12-19)
 //            https://docs.github.com/en/rest/guides/encrypting-secrets-for-the-rest-api   (libsodium sealed box, base64)
 //   Railway  https://docs.railway.com/integrations/api/manage-variables
 //            https://docs.railway.com/integrations/api/manage-projects   (project → environments, services)
@@ -176,21 +177,23 @@ public struct NativeRemote: Sendable {
         }
     }
 
-    /// Names at the target. Values that come back with them are dropped here.
-    public func names(_ target: RemoteTarget, token rawToken: String) throws -> [String] {
+    /// Names at the target. Values that come back with them are dropped here. `variables`: GitHub's variables, not its
+    /// secrets.
+    public func names(_ target: RemoteTarget, token rawToken: String, variables: Bool = false) throws -> [String] {
         let token = try Self.checked(token: rawToken)
         try Self.check(target)
         switch target.service {
         case .vercel: return try namesVercel(target, token)
-        case .github: return try namesGitHub(target, token)
+        case .github: return try namesGitHub(target, token, variables ? "variables" : "secrets")
         case .railway: return try namesRailway(target, token)
         case .fly: return try namesFly(target, token)
         case .ssh: throw NativeRemoteError.invalidTarget("SSH has no API route")   // `check` already refuses it
         }
     }
 
-    /// Removes each name at the target, from its environment only. One result per name, in order.
-    public func remove(_ target: RemoteTarget, token rawToken: String, names: [String]) -> [Result<Void, NativeRemoteError>] {
+    /// Removes each name at the target, from its environment only. One result per name, in order. `variables`: GitHub's
+    /// variables of those names, not its secrets.
+    public func remove(_ target: RemoteTarget, token rawToken: String, names: [String], variables: Bool = false) -> [Result<Void, NativeRemoteError>] {
         func all(_ e: Error) -> [Result<Void, NativeRemoteError>] { names.map { _ in .failure(e as? NativeRemoteError ?? .network) } }
         do {
             let token = try Self.checked(token: rawToken)
@@ -199,7 +202,7 @@ public struct NativeRemote: Sendable {
             let removal: (String) throws -> Void
             switch target.service {
             case .vercel: removal = try removalVercel(target, token)
-            case .github: removal = try removalGitHub(target, token)
+            case .github: removal = try removalGitHub(target, token, variables ? "variables" : "secrets")
             case .railway: removal = try removalRailway(target, token)
             case .fly: removal = { try self.removeFly(target, token, $0) }
             case .ssh: throw NativeRemoteError.invalidTarget("SSH has no API route")   // `check` already refuses it
@@ -416,10 +419,33 @@ public struct NativeRemote: Sendable {
 
     private func pushGitHub(_ t: RemoteTarget, _ token: String, _ values: [NativeValue]) -> [Result<Void, NativeRemoteError>] {
         guard let seal else { return values.map { _ in .failure(.invalidTarget(Self.githubUnavailable)) } }
-        let base: [String], keyID: String, publicKey: [UInt8]
+        let base: [String]
         do {
             base = try githubBase(t)
             if let bad = values.first(where: { !Self.isGitHubSecretName($0.name) }) { throw NativeRemoteError.invalidName(bad.name) }
+        } catch { return values.map { _ in .failure(error as? NativeRemoteError ?? .network) } }
+        let secrets = values.filter { !t.sendsAsVariable(secret: $0.secret) }
+        var sealed = (secrets.isEmpty ? [] : pushGitHubSecrets(base, token, secrets, seal)).makeIterator()
+        return values.map { v in
+            t.sendsAsVariable(secret: v.secret) ? each([v]) { try setGitHubVariable(base, token, $0) }[0] : sealed.next()!
+        }
+    }
+
+    /// Updates a variable, or creates it when there's none: GitHub has no one call for both.
+    private func setGitHubVariable(_ base: [String], _ token: String, _ v: NativeValue) throws {
+        let body = try Self.jsonBody(["name": v.name, "value": v.value])
+        do {
+            let r = try call(.github, try url(.github, base + ["variables", v.name]), method: "PATCH", token: token, headers: Self.githubHeaders, body: body, sending: [v.value])
+            guard r.status == 204 else { throw NativeRemoteError.badResponse("HTTP \(r.status)") }
+        } catch NativeRemoteError.notFound {
+            let r = try call(.github, try url(.github, base + ["variables"]), method: "POST", token: token, headers: Self.githubHeaders, body: body, sending: [v.value])
+            guard r.status == 201 else { throw NativeRemoteError.badResponse("HTTP \(r.status)") }
+        }
+    }
+
+    private func pushGitHubSecrets(_ base: [String], _ token: String, _ values: [NativeValue], _ seal: Seal) -> [Result<Void, NativeRemoteError>] {
+        let keyID: String, publicKey: [UInt8]
+        do {
             let r = try call(.github, try url(.github, base + ["secrets", "public-key"]), method: "GET", token: token, headers: Self.githubHeaders)
             let json = try Self.object(r.body)
             guard let id = json["key_id"] as? String, !id.isEmpty, let key = json["key"] as? String,
@@ -436,22 +462,25 @@ public struct NativeRemote: Sendable {
         }
     }
 
-    private func removalGitHub(_ t: RemoteTarget, _ token: String) throws -> (String) throws -> Void {
+    /// `store`: `secrets` or `variables`.
+    private func removalGitHub(_ t: RemoteTarget, _ token: String, _ store: String) throws -> (String) throws -> Void {
         let base = try githubBase(t)
         return { name in
-            let r = try call(.github, try url(.github, base + ["secrets", name]), method: "DELETE", token: token, headers: Self.githubHeaders)
+            let r = try call(.github, try url(.github, base + [store, name]), method: "DELETE", token: token, headers: Self.githubHeaders)
             guard r.status == 204 else { throw NativeRemoteError.badResponse("HTTP \(r.status)") }
         }
     }
 
-    private func namesGitHub(_ t: RemoteTarget, _ token: String) throws -> [String] {
+    /// `store`: `secrets` or `variables`. A variable comes with its value, up to 48 KB, so those come ten at a time to
+    /// stay under the size cap. A repository holds at most 500.
+    private func namesGitHub(_ t: RemoteTarget, _ token: String, _ store: String) throws -> [String] {
         let base = try githubBase(t)
         var out: [String] = []
-        for page in 1...20 {
-            let r = try call(.github, try url(.github, base + ["secrets"], query: [("per_page", "100"), ("page", String(page))]),
+        for page in 1...(store == "variables" ? 60 : 20) {
+            let r = try call(.github, try url(.github, base + [store], query: [("per_page", store == "variables" ? "10" : "100"), ("page", String(page))]),
                              method: "GET", token: token, headers: Self.githubHeaders)
             let json = try Self.object(r.body)
-            guard let total = json["total_count"] as? Int, let rows = json["secrets"] as? [[String: Any]] else { throw NativeRemoteError.badResponse("no secrets list") }
+            guard let total = json["total_count"] as? Int, let rows = json[store] as? [[String: Any]] else { throw NativeRemoteError.badResponse("no \(store) list") }
             let names = try rows.map { row -> String in
                 guard let n = row["name"] as? String else { throw NativeRemoteError.badResponse("a secret without a name") }
                 return n
@@ -459,7 +488,7 @@ public struct NativeRemote: Sendable {
             out += names
             if out.count >= total || names.isEmpty { return Array(Set(out)).sorted() }
         }
-        throw NativeRemoteError.badResponse("more than 2000 secrets")
+        throw NativeRemoteError.badResponse("more \(store) than expected")
     }
 
     // MARK: Railway

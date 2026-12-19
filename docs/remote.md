@@ -24,6 +24,7 @@ Pistachio reaches each service one of two ways:
 ```bash
 pst remote link shop/vercel.preview vercel project=shop environment=preview
 pst remote link shop/production github repo=me/shop environment=production
+pst remote link shop/ci github repo=me/shop variables=yes
 pst remote link shop/railway.production railway environment=production service=api dir=~/Projects/shop
 pst remote link shop/production fly app=shop-api
 pst remote link distribution/production ssh host=titan script=/ai/projects/distribution-mcp/current/deploy/titan/add-credential.sh
@@ -40,6 +41,7 @@ pst remote link distribution/production ssh host=titan script=/ai/projects/distr
 | `dir` | Vercel, Railway | A folder linked with `vercel link` or `railway link`, instead of `project`. Tools only |
 | `token` | all | The item that holds the service's access token. Pushes and status then use the service's API |
 | `team` | Vercel, with `token` | The team's slug, or its ID (`team_…`), when the project belongs to a team |
+| `variables` | GitHub | `yes` sends plain values as Actions variables. See [GitHub variables](#github-variables) |
 | `host` | SSH | The host as named in your SSH config (letters, digits, `.`, `_`, `-`) |
 | `script` | SSH | The absolute path of the credential script on the host |
 
@@ -82,7 +84,7 @@ pst push shop/production --to <link> --only shop/production/DATABASE_URL
   | Service | Command |
   |---|---|
   | Vercel | `vercel env add NAME --environment ENV --force --yes` (secret kinds are stored as Sensitive outside development) |
-  | GitHub | `gh secret set NAME --repo OWNER/REPO [--env ENV]` |
+  | GitHub | `gh secret set NAME --repo OWNER/REPO [--env ENV]`, or `gh variable set …` for a [variable](#github-variables) |
   | Railway | `railway variable set NAME --stdin --skip-deploys` |
   | Fly | `flyctl secrets import --stage --app APP` (one line per value; multi-line values aren't supported) |
   | SSH | `ssh -T -o BatchMode=yes -- HOST sudo -n bash SCRIPT ADAPTER ACCOUNT --stdin` (see [SSH credential scripts](#ssh-credential-scripts)) |
@@ -144,7 +146,7 @@ so it uses only the system's encryption.
   | Service | Host | Request |
   |---|---|---|
   | Vercel | `api.vercel.com` | `POST /v10/projects/{project}/env?upsert=true` per variable, with the environment as `target` (and `gitBranch`); secret kinds are `sensitive` outside development. Status: `GET /v10/projects/{project}/env` |
-  | GitHub | `api.github.com` | `GET …/secrets/public-key`, then `PUT …/secrets/{NAME}` per secret, sealed to the key with libsodium's sealed box (`crypto_box_seal`), for the repository (`/repos/{owner}/{repo}/actions`) or the GitHub environment (`/repos/{owner}/{repo}/environments/{env}`). Status: `GET …/secrets` |
+  | GitHub | `api.github.com` | `GET …/secrets/public-key`, then `PUT …/secrets/{NAME}` per secret, sealed to the key with libsodium's sealed box (`crypto_box_seal`), for the repository (`/repos/{owner}/{repo}/actions`) or the GitHub environment (`/repos/{owner}/{repo}/environments/{env}`). Status: `GET …/secrets`. With `variables=yes`: `PATCH …/variables/{NAME}`, or `POST …/variables` when there's none, and `GET …/variables` |
   | Railway | `backboard.railway.com` | GraphQL: look up the project's environment and service IDs, then `variableUpsert` per variable with `skipDeploys: true`. Status: `variables`. Account or workspace tokens (not project tokens) |
   | Fly | `api.machines.dev` | `POST /v1/apps/{app}/secrets` with every value at once (staged: running Machines don't see them until your next deploy). Status: `GET /v1/apps/{app}/secrets` |
 
@@ -158,6 +160,32 @@ so it uses only the system's encryption.
   digits and underscores (GitHub also refuses `GITHUB_…`).
 - **Link records:** `token` and `team` are optional fields added to the link; links made before them are unchanged and
   keep using the tool.
+
+## GitHub variables
+
+GitHub keeps secrets, which nobody can read back, apart from Actions variables, which show in the repository's settings.
+Pistachio sends everything as a secret unless a link says otherwise:
+
+```bash
+pst remote link shop/ci github repo=me/shop variables=yes
+```
+
+In the app: **Plain values › Send as variables** when you add the location, or **Send Plain Values as Variables** in an
+existing link's menu. Linking the same place again with `variables=yes` or `variables=no` changes the link and keeps its
+history. Either way it asks first.
+
+- **Only plain values go as variables:** items of kind `value`, and plain settings in the environment's record. Every
+  other kind stays a secret, agent-safe or not.
+- **Variables aren't hidden.** GitHub shows their values and doesn't mask them in workflow logs. Each push approval
+  names the ones it sends this way.
+- **Workflows have to change:** they read a variable as `${{ vars.NAME }}`, not `${{ secrets.NAME }}`.
+- **Old copies stay.** A secret pushed before you switched is still there, and a workflow that still reads
+  `secrets.NAME` gets its old value. `pst remote status` lists these, and `pst push PROJECT/ENV --remove --only NAME`
+  (or **Remove…**) deletes one, after the new copy has been pushed. The same goes for a value whose kind you change: if
+  a plain value becomes a secret kind, push it, then remove the variable.
+- **After `variables=no`,** Pistachio stops checking variables, so remove any you don't want first.
+- With an [access token](#pushing-through-an-api), a fine-grained one needs write access to **Variables** too.
+- A Mac running an earlier Pistachio ignores this setting and pushes everything as secrets.
 
 ## Removing what you've deleted or renamed
 
@@ -189,7 +217,7 @@ In the app: **Remote Locations… › Check Status**, then **Remove…** beside 
 | Service | With its tool | With a token item |
 |---|---|---|
 | Vercel | `vercel env remove NAME --environment ENV --yes` | `DELETE /v9/projects/{project}/env/{id}`; a variable shared with another Vercel environment is refused, because deleting it would remove it from both |
-| GitHub | `gh secret delete NAME --repo OWNER/REPO [--env ENV]` | `DELETE …/secrets/{NAME}` |
+| GitHub | `gh secret delete NAME --repo OWNER/REPO [--env ENV]` (`gh variable delete` for a variable) | `DELETE …/secrets/{NAME}` or `…/variables/{NAME}` |
 | Railway | `railway variable delete NAME` | `variableDelete` |
 | Fly | `flyctl secrets unset NAME --stage --app APP` | `DELETE /v1/apps/{app}/secrets/{NAME}` |
 | SSH | not available: a credential script can't list or remove | |

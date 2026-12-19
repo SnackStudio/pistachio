@@ -151,6 +151,8 @@ command gets which value. This page says what it protects against, how, and wher
   in a URL, and the item can't be one of the values that link pushes. Responses are size-capped, checked, and never
   quoted in errors. Pistachio itself holds a token only as an ordinary item, so it has the item's protections and the
   token's reach: use one limited to the project you push.
+- **GitHub variables:** a link can send plain values as Actions variables, which GitHub shows and doesn't mask in logs.
+  It's off by default, turning it on asks, secret kinds never go that way, and each push approval names the ones that do.
 - **Remote removals** (`pst push --remove`) delete variables at a linked service, so they're limited: only names that
   are there and that neither this environment nor another linked to the same place sends. Each asks on its own, naming
   every variable and the place; no grant or recent Touch ID covers it, and production needs its own confirmation.

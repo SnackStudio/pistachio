@@ -1315,8 +1315,14 @@ public final class Broker: @unchecked Sendable {
         } else if nativeOnly {
             return Response(ok: false, error: "this build pushes through each service's API: name an item that holds the access token (token=ITEM)")
         }
-        if try remotes.all().contains(where: { $0.scope == scope && $0.target == target }) {
-            return Response(ok: false, error: "\(scope) is already linked to \(target.label)")
+        // The same place again is a change to how plain values are sent there, or nothing.
+        let variables = target.plainAsVariables == true
+        func place(_ t: RemoteTarget) -> RemoteTarget { var t = t; t.plainAsVariables = nil; return t }
+        if let existing = try remotes.all().first(where: { $0.scope == scope && place($0.target) == place(target) }) {
+            guard (existing.target.plainAsVariables == true) != variables else {
+                return Response(ok: false, error: "\(scope) is already linked to \(target.label)")
+            }
+            return try changeVariables(existing, to: variables, peer: peer, req)
         }
         guard try ask(.link, [scope], peer, req, "link \(scope) to \(target.approvalLabel)\(target.tokenItem.map { " using the token in \($0)" } ?? ""), asked by \(Self.who(peer))", targets: [target.approvalLabel + (target.tokenItem.map { " (token: \($0))" } ?? "")]).allowed else {
             log("link", [scope], "denied", peer, req)
@@ -1335,6 +1341,25 @@ public final class Broker: @unchecked Sendable {
         try remotes.remove(id)
         log("unlink", [link.scope], "unlinked \(link.target.label)", peer, req)
         return Response(ok: true)
+    }
+
+    /// Switches a link between sending plain values as GitHub variables and as secrets. Copies already there stay; status
+    /// reports them. Plain values count as not pushed until they're sent the new way.
+    private func changeVariables(_ link: RemoteLink, to variables: Bool, peer: PeerInfo, _ req: Request) throws -> Response {
+        var link = link
+        link.target.plainAsVariables = variables ? true : nil
+        let how = variables ? "send plain values as variables" : "send plain values as secrets"
+        var request = approvalRequest(.link, [link.scope], peer, req, "\(how) from \(link.scope) to \(link.target.label), asked by \(Self.who(peer))")
+        request.targets = [link.target.approvalLabel]
+        request.effect = variables ? RemoteTarget.variablesNote : "Variables already on GitHub stay there, and Pistachio stops checking them."
+        guard try decide(request).allowed else {
+            log("link", [link.scope], "denied", peer, req)
+            return Response(ok: false, error: "the change was not approved")
+        }
+        for e in try pushEntries(link.scope) where !e.secret { link.pushed[e.key] = nil }
+        try remotes.save(link)
+        log("link", [link.scope], "approved (\(link.target.label): \(how))", peer, req)
+        return Response(ok: true, links: [link])
     }
 
     /// When an item's current value was set: its newest version is the value it replaced.
@@ -1393,17 +1418,29 @@ public final class Broker: @unchecked Sendable {
         return out
     }
 
-    /// The names a link's service holds, or why they couldn't be read. Reads names only: with a token item, the token is
-    /// read for the request, and nothing the service returns is kept except names.
-    private func namesThere(_ link: RemoteLink) throws -> (names: [String], error: String?) {
+    /// What a link's service holds, or why it couldn't be read: names, and for a GitHub link that uses variables, whether
+    /// each is a secret or a variable. Such a link is asked for both, since a value sent the other way before is still there.
+    private func copiesThere(_ link: RemoteLink) throws -> (copies: Set<RemoteCopy>, error: String?) {
+        var out = Set<RemoteCopy>()
+        for variables in link.target.plainAsVariables == true ? [false, true] : [false] {
+            let there = try namesThere(link, variables: variables)
+            if let error = there.error { return ([], error) }
+            out.formUnion(there.names.map { RemoteCopy(name: link.target.canonical($0), variable: variables) })
+        }
+        return (out, nil)
+    }
+
+    /// Reads names only: with a token item, the token is read for the request, and nothing the service returns is kept
+    /// except names.
+    private func namesThere(_ link: RemoteLink, variables: Bool) throws -> (names: [String], error: String?) {
         if let route = nativeRoute(link) {
             if let problem = route.problem { return ([], problem) }
             guard let token = try store.values([route.item])[route.item] else { return ([], NativeRemoteError.badToken.message) }
-            do { return (try native.names(link.target, token: token), nil) } catch {
+            do { return (try native.names(link.target, token: token, variables: variables), nil) } catch {
                 return ([], Self.redact((error as? NativeRemoteError ?? .network).message, [token]))
             }
         }
-        let r = runner.run(link.target.listCommand, timeout: 60)
+        let r = runner.run(link.target.listCommand(variables: variables), timeout: 60)
         if r.status == 0, let names = link.target.names(fromListOutput: r.stdout) { return (names, nil) }
         // A list command's output can hold values (Railway's does), so its error never quotes standard output.
         return ([], r.status == 0 ? "\(link.target.service.tool): its list output wasn't in the expected form"
@@ -1419,27 +1456,41 @@ public final class Broker: @unchecked Sendable {
         var removable: [String]
         /// There, and sent by another environment linked to the same place.
         var elsewhere: [String]
+        /// There as what this environment sends it as, secret or variable, with a copy as the other that nothing sends.
+        var misplaced: [String]
+        /// What removing each name in `extra` or `misplaced` deletes.
+        var copies: [String: [RemoteCopy]]
     }
 
-    private func compare(_ link: RemoteLink, _ entries: [PushEntry], there: [String], links: [RemoteLink]) throws -> RemoteComparison {
+    /// Where each entry is held once sent.
+    private func copies(_ entries: [PushEntry], at t: RemoteTarget) -> Set<RemoteCopy> {
+        Set(entries.map { RemoteCopy(name: t.canonical($0.name), variable: t.sendsAsVariable(secret: $0.secret)) })
+    }
+
+    private func compare(_ link: RemoteLink, _ entries: [PushEntry], there held: Set<RemoteCopy>, links: [RemoteLink]) throws -> RemoteComparison {
         let t = link.target
-        let held = Set(there.map(t.canonical))
-        let sent = Set(entries.map { t.canonical($0.name) })
-        var others = Set<String>()
-        for scope in Set(links.filter { $0.scope != link.scope && $0.target.mayBeSamePlace(as: t) }.map(\.scope)) {
-            others.formUnion(try pushEntries(scope).map { t.canonical($0.name) })
+        let sent = copies(entries, at: t), sentNames = Set(sent.map(\.name))
+        var others = Set<RemoteCopy>()
+        for other in links where other.id != link.id && other.target.mayBeSamePlace(as: t) {
+            others.formUnion(copies(try pushEntries(other.scope), at: other.target))
         }
         // Railway lists its own variables with yours. Vercel doesn't, so one of its names there was set by someone.
-        let unsent = held.subtracting(sent).filter { t.service != .railway || !t.isProvided($0) }
+        let unsent = held.subtracting(sent).filter { t.service != .railway || !t.isProvided($0.name) }
         // A push is recorded under the item's ID. This environment's own items were sent under the ID's last part; a key
         // still being sent went under another name, and a shared item's name there isn't recorded, so neither is claimed.
         let sending = Set(entries.map(\.key)), prefix = link.scope + "/"
         let pushed = Set(link.pushed.keys.filter { $0.hasPrefix(prefix) && !sending.contains($0) }.map { t.canonical(String($0.dropFirst(prefix.count))) })
-        let extra = unsent.subtracting(others)
+        // A copy sent the other way before may be the only one until a push, so it isn't offered before then.
+        let replaced = Set(held.intersection(sent).map(\.name))
+        let stray = Dictionary(grouping: unsent.subtracting(others).filter { !sentNames.contains($0.name) || replaced.contains($0.name) }, by: \.name)
+            .mapValues { $0.sorted { !$0.variable && $1.variable } }
+        let extra = Set(stray.keys).subtracting(sentNames)
         // With no items at all here, they may just not have synced yet, so nothing is offered without being named.
-        return RemoteComparison(missing: entries.map(\.name).filter { !held.contains(t.canonical($0)) && !t.isProvided($0) }.sorted(), extra: extra.sorted(),
-                                removable: entries.isEmpty ? [] : extra.intersection(pushed).filter(t.accepts).sorted(),
-                                elsewhere: unsent.intersection(others).sorted())
+        return RemoteComparison(missing: entries.filter { held.isDisjoint(with: copies([$0], at: t)) && !t.isProvided($0.name) }.map(\.name).sorted(), extra: extra.sorted(),
+                                // Held both ways, only one copy can be from here, and which isn't recorded.
+                                removable: entries.isEmpty ? [] : extra.intersection(pushed).filter { t.accepts($0) && stray[$0]?.count == 1 }.sorted(),
+                                elsewhere: unsent.intersection(others).map(\.name).sorted(),
+                                misplaced: Set(stray.keys).intersection(sentNames).sorted(), copies: stray)
     }
 
     func remoteStatus(_ req: Request) throws -> Response {
@@ -1456,13 +1507,14 @@ public final class Broker: @unchecked Sendable {
                 out.append(RemoteStatus(link: link.id, label: link.target.label, missing: never, outOfDate: stale))
                 continue
             }
-            let there = try namesThere(link)
+            let there = try copiesThere(link)
             if let error = there.error {
                 out.append(RemoteStatus(link: link.id, label: link.target.label, error: error, outOfDate: stale))
                 continue
             }
-            let c = try compare(link, entries, there: there.names, links: links)
-            out.append(RemoteStatus(link: link.id, label: link.target.label, missing: c.missing, extra: c.extra, removable: c.removable, outOfDate: stale))
+            let c = try compare(link, entries, there: there.copies, links: links)
+            out.append(RemoteStatus(link: link.id, label: link.target.label, missing: c.missing, extra: c.extra, removable: c.removable,
+                                    misplaced: c.misplaced.isEmpty ? nil : c.misplaced, outOfDate: stale))
         }
         return Response(ok: true, remoteStatus: out)
     }
@@ -1486,16 +1538,18 @@ public final class Broker: @unchecked Sendable {
         if let route, try !store.list().contains(where: { $0.name == route.item }) {
             return refuse("the token item \(route.item) doesn't exist; create it, or link again with another item")
         }
-        let there = try namesThere(link)
+        let there = try copiesThere(link)
         if let error = there.error { return refuse("couldn't check what's there (\(error))") }
         let entries = try pushEntries(scope)
-        let c = try compare(link, entries, there: there.names, links: links)
+        let c = try compare(link, entries, there: there.copies, links: links)
         let names: [String]
         if let only = req.only {
             names = Array(Set(only.map(target.canonical))).sorted()
             let sent = Set(entries.map { target.canonical($0.name) })
-            for n in names where !c.extra.contains(n) || !target.accepts(n) {
-                return refuse(sent.contains(n) ? "\(n) is still in \(scope); remove it there first"
+            for n in names where c.copies[n] == nil || !target.accepts(n) {
+                let waiting = sent.contains(n) && there.copies.contains { $0.name == n } && c.missing.contains { target.canonical($0) == n }
+                return refuse(waiting ? "\(n) is there only the old way; push it first"
+                              : sent.contains(n) ? "\(n) is still in \(scope); remove it there first"
                               : c.elsewhere.contains(n) ? "another environment linked there sends \(n)"
                               : !target.accepts(n) || (target.service == .railway && target.isProvided(n)) ? "\(n.debugDescription) can't be removed from here" : "\(n) isn't there")
             }
@@ -1506,26 +1560,38 @@ public final class Broker: @unchecked Sendable {
         var request = approvalRequest(.removeRemote, names, peer, req, "remove \(names.joined(separator: ", ")) from \(label), asked by \(Self.who(peer))")
         request.targets = [label]
         request.production = target.isProduction
-        request.effect = target.removalEffect
+        let jobs = names.flatMap { c.copies[$0] ?? [] }
+        if target.plainAsVariables == true {
+            let parts = [("Secrets", false), ("Variables", true)].compactMap { label, variable -> String? in
+                let n = jobs.filter { $0.variable == variable }.map(\.name)
+                return n.isEmpty ? nil : "\(label) removed: \(n.joined(separator: ", "))."
+            }
+            request.effect = (parts + [target.removalEffect]).joined(separator: " ")
+        } else { request.effect = target.removalEffect }
         let logged = names.map { "\(scope)/\($0)" }
         guard try decide(request).allowed else {
             log("push-remove", logged, "denied", peer, req)
             return Response(ok: false, error: "the removal was not approved")
         }
 
-        var errors: [String?]
+        var failures: [String: String] = [:]
         if let route {
             let token = try store.values([route.item])[route.item] ?? ""
-            errors = native.remove(target, token: token, names: names).map {
-                if case .failure(let e) = $0 { return Self.redact(e.message, [token]) } else { return nil }
+            for variables in [false, true] {
+                let batch = jobs.filter { $0.variable == variables }.map(\.name)
+                if batch.isEmpty { continue }
+                for (name, result) in zip(batch, native.remove(target, token: token, names: batch, variables: variables)) {
+                    if case .failure(let e) = result { failures[name] = Self.redact(e.message, [token]) }
+                }
             }
         } else {
-            errors = names.map { n in
-                guard let command = target.removeCommand(n) else { return "can't be removed from here" }
+            for job in jobs {
+                guard let command = target.removeCommand(job.name, variable: job.variable) else { failures[job.name] = "can't be removed from here"; continue }
                 let r = runner.run(command, timeout: 120)
-                return r.status == 0 ? nil : Self.toolError(r, target, quotingOutput: false)
+                if r.status != 0 { failures[job.name] = Self.toolError(r, target, quotingOutput: false) }
             }
         }
+        let errors = names.map { failures[$0] }
         let gone = Set(zip(names, errors).filter { $0.1 == nil }.map(\.0)), sending = Set(entries.map(\.key))
         for key in link.pushed.keys where key.hasPrefix(scope + "/") && !sending.contains(key) {
             if gone.contains(target.canonical(String(key.dropFirst(scope.count + 1)))) { link.pushed[key] = nil }
@@ -1577,6 +1643,10 @@ public final class Broker: @unchecked Sendable {
                                       "push \(Self.count(names.map { ItemID($0)?.name ?? $0 })) to \(labels.joined(separator: ", ")), asked by \(Self.who(peer))")
         request.targets = labels
         request.production = links.contains { $0.target.isProduction }
+        let readable = links.contains { $0.target.plainAsVariables == true } ? entries.filter { !$0.secret }.map(\.name).sorted() : []
+        if !readable.isEmpty {
+            request.effect = "Sent to GitHub as variables: \(readable.joined(separator: ", ")). \(RemoteTarget.variablesNote) Nothing is deployed; new values apply on the next run or deploy."
+        }
         guard try decide(request).allowed else {
             log("push", names, "denied", peer, req)
             return Response(ok: false, error: "the push was not approved")

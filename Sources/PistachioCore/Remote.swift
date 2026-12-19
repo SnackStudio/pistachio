@@ -58,10 +58,13 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
     /// SSH: the absolute path of the script on the host that stores one credential. It's run as
     /// `sudo -n bash SCRIPT ADAPTER ACCOUNT --stdin` with the value on standard input. (Added with `.ssh`.)
     public var script: String?
+    /// GitHub: send plain values as Actions variables, which can be read there, instead of secrets. Nil means no.
+    /// (Added later; older links have none.)
+    public var plainAsVariables: Bool?
 
     public init(service: Service, project: String? = nil, environment: String? = nil, repo: String? = nil,
                 serviceName: String? = nil, app: String? = nil, branch: String? = nil, directory: String? = nil,
-                tokenItem: String? = nil, team: String? = nil, host: String? = nil, script: String? = nil) {
+                tokenItem: String? = nil, team: String? = nil, host: String? = nil, script: String? = nil, plainAsVariables: Bool? = nil) {
         self.service = service
         self.project = project
         self.environment = environment
@@ -74,6 +77,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         self.team = team
         self.host = host
         self.script = script
+        self.plainAsVariables = plainAsVariables
     }
 
     /// "Vercel shop · production", "GitHub Actions owner/repo", "Fly shop-api".
@@ -99,6 +103,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         if let d = directory, !d.isEmpty { extra.append("folder \(Broker.tilde(d))") }
         if let t = team, !t.isEmpty { extra.append("team \(t)") }
         if let s = script, !s.isEmpty { extra.append("script \(s)") }
+        if plainAsVariables == true { extra.append("plain values as variables") }
         return extra.isEmpty ? label : label + " (" + extra.joined(separator: ", ") + ")"
     }
 
@@ -143,6 +148,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
                 return "SSH takes only a host and a script"
             }
         }
+        if plainAsVariables == true && service != .github { return "Only GitHub takes plain values as variables" }
         if service != .ssh && (set(host) || set(script)) { return "A host and script only apply to SSH" }
         return nil
     }
@@ -208,7 +214,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         service == .ssh ? Self.credential(name) != nil : EnvironmentRecord.isValidVariable(name)
     }
 
-    /// How the service compares names: GitHub keeps secret names in capitals whatever was sent, so `api_key` there is
+    /// How the service compares names: GitHub keeps secret and variable names in capitals whatever was sent, so `api_key` there is
     /// `API_KEY`. Comparing them as typed would report a secret in use as one that's only there.
     public func canonical(_ name: String) -> String { service == .github ? name.uppercased() : name }
 
@@ -238,6 +244,12 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         if service != .railway, EnvImport.isPlatformReference(value) { return "not sent: its value is a Railway reference, which only Railway fills in" }
         return nil
     }
+
+    /// Whether a value goes here as a GitHub variable rather than a secret. Only plain values do, and only when asked.
+    public func sendsAsVariable(secret: Bool) -> Bool { service == .github && plainAsVariables == true && !secret }
+
+    /// What a variable is, for approvals.
+    public static let variablesNote = "GitHub shows variables' values and doesn't hide them in workflow logs."
 
     /// Whether two links could hold the same place's variables. A linked folder's project can't be read here, and a
     /// name can't be matched to an ID, so either counts as the same: it's used to avoid removing what another
@@ -314,7 +326,7 @@ extension RemoteTarget {
             }
         case .github:
             return values.map { v in
-                var a = ["secret", "set", v.name, "--repo", repo ?? ""]
+                var a = [sendsAsVariable(secret: v.secret) ? "variable" : "secret", "set", v.name, "--repo", repo ?? ""]
                 if let e = environment, !e.isEmpty { a += ["--env", e] }
                 return RemoteCommand(tool: service.tool, args: a, stdin: v.value, directory: directory)
             }
@@ -342,8 +354,8 @@ extension RemoteTarget {
     }
 
     /// The command that removes one variable here, and only from this environment. Only for a name `accepts` allows, so
-    /// one read from the service can't pass for an option.
-    public func removeCommand(_ name: String) -> RemoteCommand? {
+    /// one read from the service can't pass for an option. `variable`: GitHub's variable of that name, not its secret.
+    public func removeCommand(_ name: String, variable: Bool = false) -> RemoteCommand? {
         guard canList, accepts(name) else { return nil }
         var a: [String]
         switch service {
@@ -353,7 +365,7 @@ extension RemoteTarget {
             if let b = branch, !b.isEmpty { a += ["--git-branch", b] }
             a += vercelScope
         case .github:
-            a = ["secret", "delete", name, "--repo", repo ?? ""]
+            a = [variable ? "variable" : "secret", "delete", name, "--repo", repo ?? ""]
             if let e = environment, !e.isEmpty { a += ["--env", e] }
         case .railway: a = ["variable", "delete", name] + railwayScope
         case .fly: a = ["secrets", "unset", name, "--stage", "--app", app ?? ""]
@@ -363,14 +375,17 @@ extension RemoteTarget {
     }
 
     /// A command that lists what's there. Its output can include values (Railway's does); only names are kept.
-    public var listCommand: RemoteCommand {
+    public var listCommand: RemoteCommand { listCommand(variables: false) }
+
+    /// `variables`: GitHub's variables, not its secrets. `--json name` leaves their values out.
+    func listCommand(variables: Bool) -> RemoteCommand {
         switch service {
         case .vercel:
             var a = ["env", "ls", "--environment", environment ?? "", "--json"]
             if let b = branch, !b.isEmpty { a += ["--git-branch", b] }
             return RemoteCommand(tool: service.tool, args: a + vercelScope, stdin: nil, directory: directory)
         case .github:
-            var a = ["secret", "list", "--repo", repo ?? "", "--json", "name"]
+            var a = [variables ? "variable" : "secret", "list", "--repo", repo ?? "", "--json", "name"]
             if let e = environment, !e.isEmpty { a += ["--env", e] }
             return RemoteCommand(tool: service.tool, args: a, stdin: nil, directory: directory)
         case .railway:
@@ -411,6 +426,12 @@ extension RemoteTarget {
         }
         return Array(Set(out)).sorted()
     }
+}
+
+/// One name a service holds. GitHub keeps secrets and variables apart, so it can hold the same name as both.
+struct RemoteCopy: Hashable {
+    var name: String
+    var variable = false
 }
 
 /// An environment of a project linked to a remote target. Every item in the environment belongs to it,
@@ -469,17 +490,21 @@ public struct RemoteStatus: Codable, Sendable, Identifiable {
     public var extra: [String]
     /// The names in `extra` that Pistachio pushed there from this environment, since deleted or renamed here.
     public var removable: [String]?
+    /// GitHub, with plain values as variables: names this environment sends as one of secret and variable, whose copy
+    /// as the other is still there.
+    public var misplaced: [String]?
     /// There, but Latchkey's value changed since it was pushed.
     public var outOfDate: [String]
     public var id: String { link }
 
-    public init(link: String, label: String, error: String? = nil, missing: [String] = [], extra: [String] = [], removable: [String]? = nil, outOfDate: [String] = []) {
+    public init(link: String, label: String, error: String? = nil, missing: [String] = [], extra: [String] = [], removable: [String]? = nil, misplaced: [String]? = nil, outOfDate: [String] = []) {
         self.link = link
         self.label = label
         self.error = error
         self.missing = missing
         self.extra = extra
         self.removable = removable
+        self.misplaced = misplaced
         self.outOfDate = outOfDate
     }
 }

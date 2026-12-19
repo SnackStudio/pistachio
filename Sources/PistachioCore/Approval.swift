@@ -29,7 +29,8 @@ public struct ApprovalRequest: Sendable, Equatable {
     public var targets: [String] = []
     /// push, removeRemote: at least one target is production, which needs its own confirmation.
     public var production = false
-    /// removeRemote: what happens to what's running there, shown with the question.
+    /// removeRemote: what happens to what's running there. push, link: which values GitHub will show. Shown with the
+    /// question.
     public var effect: String?
     /// Asked through `pst mcp`, by an agent rather than a command.
     public var byAgent = false

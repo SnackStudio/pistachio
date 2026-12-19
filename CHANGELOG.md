@@ -16,6 +16,12 @@
 - `pst remote status` no longer calls a GitHub secret typed in lower case "only there" and "not there" at once, and
   leaves out the variables Railway sets itself and Vercel preview variables set for a single Git branch.
 
+### GitHub variables
+
+- A GitHub link can send plain values as Actions variables instead of secrets: `variables=yes` in `pst remote link`, or
+  **Send Plain Values as Variables** in the link's menu. It's off until you turn it on, because workflows then read
+  `vars.NAME` instead of `secrets.NAME`. Push approvals name the values GitHub will show.
+
 ### Values a platform owns
 
 - Import leaves out the names Railway sets itself and Railway references such as `${{Postgres.DATABASE_URL}}`, as it

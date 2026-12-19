@@ -20,7 +20,7 @@ enum Snapshot {
         #if PISTACHIO_APP_STORE
         RemoteTarget(service: .railway, project: "shop", environment: "production")
         #else
-        RemoteTarget(service: .github, environment: "production", repo: "me/shop")
+        RemoteTarget(service: .github, environment: "production", repo: "me/shop", plainAsVariables: true)
         #endif
     }
 
@@ -196,7 +196,8 @@ enum Snapshot {
             return
         }
         if arg("--part") == "addlocation" {
-            drawOffscreen(AddLocationSheet(model: model, scope: arg("--scope") ?? "shop/staging", itemCount: 3), to: path)
+            drawOffscreen(AddLocationSheet(model: model, scope: arg("--scope") ?? "shop/staging", itemCount: 3,
+                                             service: arg("--service").flatMap(RemoteTarget.Service.init) ?? .vercel), to: path)
             return
         }
         if arg("--part") == "removevariables", let link = model.links.first(where: { $0.target.isProduction }) {
@@ -214,10 +215,13 @@ enum Snapshot {
             return
         }
         if arg("--part") == "pushapproval" {
-            var r = ApprovalRequest(action: .push, names: ["shop/production/DATABASE_URL", "shop/production/STRIPE_SECRET_KEY"],
+            var r = ApprovalRequest(action: .push, names: ["shop/production/DATABASE_URL", "shop/production/API_HOST"],
                                     chain: ["the Pistachio app"], folder: "", reason: "push 2 items")
-            r.targets = ["Vercel shop · production", Self.secondTarget.label]
+            r.targets = ["Vercel shop · production", Self.secondTarget.approvalLabel]
             r.production = true
+            if Self.secondTarget.plainAsVariables == true {
+                r.effect = "Sent to GitHub as variables: API_HOST. \(RemoteTarget.variablesNote) Nothing is deployed; new values apply on the next run or deploy."
+            }
             drawOffscreen(ApprovalView(group: ApprovalGroup(ApprovalTicket(r))) { _ in }, to: path)
             return
         }

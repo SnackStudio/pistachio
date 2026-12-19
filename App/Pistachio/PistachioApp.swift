@@ -1070,6 +1070,14 @@ final class AppModel {
         return err
     }
 
+    /// Switches how a GitHub link sends plain values. The broker asks, and keeps the link and its history.
+    func sendPlainValuesAsVariables(_ link: RemoteLink, _ on: Bool) async {
+        var target = link.target
+        target.plainAsVariables = on ? true : nil
+        let err = await run(Request(op: "link", names: [link.scope], target: target))
+        notice = err ?? "Plain values go to \(target.label) as \(on ? "variables" : "secrets") from the next push."
+    }
+
     func unlink(_ link: RemoteLink) async {
         if let err = await run(Request(op: "unlink", names: [link.id])) { notice = err } else { notice = "Unlinked \(link.target.label)." }
     }

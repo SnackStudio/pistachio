@@ -252,7 +252,8 @@ struct ApprovalView: View {
         case .move: return "move \(items())"
         case .readVersion: return "see an earlier value of \(items())"
         case .restore: return "restore \(items())"
-        case .link: return "link \(items())"
+        // The broker words a change to a link it already has; a new link starts with "link".
+        case .link: return request.what?.hasPrefix("send plain values") == true ? "change how plain values are sent" : "link \(items())"
         case .push: return "push \(items("value"))"
         case .removeRemote: return "remove \(items("variable"))"
         case .compare: return "compare \(items()) to find duplicates"

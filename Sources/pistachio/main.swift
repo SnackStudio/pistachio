@@ -123,7 +123,8 @@ Files refer to them as pistachio://ID.
       Link an environment to a place that holds its values. Keys: project, environment, repo, service, app,
       branch, dir (a folder linked with `vercel link` or `railway link`), token (the item that holds the service's
       access token: pushes then go straight to the service's API, as the App Store build always does), team (Vercel
-      team, with a token). For example:
+      team, with a token), variables (GitHub: yes sends plain values as variables, which workflows read as vars.NAME,
+      instead of secrets; link the same place again to change it). For example:
         pst remote link shop/vercel.preview vercel project=shop environment=preview
         pst remote link shop/production github repo=me/shop environment=production
         pst remote link shop/railway.production railway environment=production service=api dir=~/Projects/shop
@@ -868,7 +869,7 @@ func printLinks(_ links: [RemoteLink]) {
     for l in links.sorted(by: { ($0.scope, $0.target.label) < ($1.scope, $1.target.label) }) {
         if l.scope != scope { if scope != nil { print("") }; print(l.scope); scope = l.scope }
         let last = l.pushed.values.max().map { "last pushed \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "never pushed"
-        print("  \(l.id)  \(l.target.label)\(l.target.isProduction ? "  [production]" : "")  (\(last))\(l.target.tokenItem.map { "  token: \($0)" } ?? "")")
+        print("  \(l.id)  \(l.target.label)\(l.target.isProduction ? "  [production]" : "")  (\(last))\(l.target.tokenItem.map { "  token: \($0)" } ?? "")\(l.target.plainAsVariables == true ? "  plain values as variables" : "")")
     }
 }
 
@@ -897,13 +898,19 @@ func remoteCommand(_ args: [String]) -> Never {
             case "team": t.team = value
             case "host": t.host = value
             case "script": t.script = value
+            case "variables":
+                guard ["yes", "no"].contains(value) else { fail("variables takes yes or no", code: 64) }
+                t.plainAsVariables = value == "yes" ? true : nil
             case "dir": t.directory = URL(fileURLWithPath: (value as NSString).expandingTildeInPath).standardizedFileURL.path
-            default: fail("unknown key \(key) (project, environment, repo, service, app, branch, dir, token, team, host, script)", code: 64)
+            default: fail("unknown key \(key) (project, environment, repo, service, app, branch, dir, token, team, host, script, variables)", code: 64)
             }
         }
         if let problem = t.problem { fail(problem, code: 64) }
         let r = send(Request(op: "link", names: [rest[0]], target: t))
-        if let l = r.links?.first { print("linked \(l.scope) → \(l.target.label) (\(l.id))") }
+        if let l = r.links?.first {
+            print("linked \(l.scope) → \(l.target.label) (\(l.id))")
+            if l.target.plainAsVariables == true { print("plain values go as variables: workflows read them as vars.NAME, and the rest as secrets.NAME") }
+        }
         // An SSH credential script takes its own names (ADAPTER.ACCOUNT), so a per-service environment doesn't apply.
         if t.service != .ssh, ItemID(rest[0] + "/X")?.environment.contains(".") == false, rest[0].split(separator: "/").last.map(String.init) != t.suggestedEnvironment {
             print("tip: values that differ by service can live in their own environment, e.g. \(rest[0].split(separator: "/")[0])/\(t.suggestedEnvironment)")
@@ -924,7 +931,8 @@ func remoteCommand(_ args: [String]) -> Never {
             if !s.outOfDate.isEmpty { print("  changed since last push: \(s.outOfDate.joined(separator: ", "))") }
             if !s.extra.isEmpty { print("  only there: \(s.extra.joined(separator: ", "))") }
             if let old = s.removable, !old.isEmpty { print("  pushed from here before, since deleted or renamed: \(old.joined(separator: ", "))  (pst push \(scope) --remove)") }
-            if s.error == nil && s.missing.isEmpty && s.outOfDate.isEmpty && s.extra.isEmpty { print("  in step") }
+            if let old = s.misplaced { print("  sent as a secret or variable, with an old copy as the other: \(old.joined(separator: ", "))  (pst push \(scope) --remove --only NAME, once workflows don't read it)") }
+            if s.error == nil && s.missing.isEmpty && s.outOfDate.isEmpty && s.extra.isEmpty && s.misplaced == nil { print("  in step") }
         }
     default:
         fail("unknown: remote \(sub)", code: 64)
@@ -945,7 +953,7 @@ func removeRemoteCommand(_ scope: String, link: String?, only: [String]?, dryRun
         print(heading)
         if let e = s.error { print("  couldn't check: \(e)"); failed = true; continue }
         let wanted = only.map { $0.map(l.target.canonical) }
-        let names = wanted.map { w in s.extra.filter(w.contains) } ?? s.removable ?? []
+        let names = wanted.map { w in (s.extra + (s.misplaced ?? [])).filter(w.contains) } ?? s.removable ?? []
         let others = s.extra.filter { !names.contains($0) }
         for n in names { print("  remove \(n)") }
         if names.isEmpty { print("  nothing to remove") }
@@ -963,7 +971,7 @@ func removeRemoteCommand(_ scope: String, link: String?, only: [String]?, dryRun
         if !r.ok { failed = true; if r.pushResults == nil { print("  \(r.error ?? "not removed")") } }
     }
     if let only {
-        let there = Set(statuses.filter { s in links.contains { $0.id == s.link } }.flatMap(\.extra).map { $0.uppercased() })
+        let there = Set(statuses.filter { s in links.contains { $0.id == s.link } }.flatMap { $0.extra + ($0.misplaced ?? []) }.map { $0.uppercased() })
         let absent = only.filter { !there.contains($0.uppercased()) }
         if !absent.isEmpty { fail("not only there, so not removed: \(absent.joined(separator: ", ")) (still in \(scope), sent by another environment, or not at the service)", code: 66) }
     }
@@ -998,7 +1006,7 @@ func pushCommand(_ args: [String]) -> Never {
         if links.isEmpty { fail("\(scope) isn't linked anywhere", code: 66) }
         for l in links {
             print("\(l.target.label)\(l.target.isProduction ? "  [production: confirm in the app]" : "")")
-            for i in items { print("  \(i.ref.name)") }
+            for i in items { print("  \(i.ref.name)\(l.target.sendsAsVariable(secret: i.kind.isSecret) ? "  (as a variable)" : "")") }
         }
         print("Nothing sent. Run without --dry-run to push; the app asks first.")
         exit(0)
