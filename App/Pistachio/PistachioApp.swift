@@ -172,6 +172,9 @@ private struct InstallsMenuBarItem: ViewModifier {
                 if AppModel.startedForRequest { model.quitWhenIdle() }
                 return
             }
+            #if !PISTACHIO_APP_STORE
+            MoveToApplications.offerIfNeeded()
+            #endif
             // The welcome on a new Mac, else What's New once after each update. A Mac with items already in Pistachio
             // was using an earlier version, even one that didn't record which. needsWelcome reads the recorded version,
             // so it goes first.

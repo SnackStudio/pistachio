@@ -106,7 +106,7 @@ enum LegacyBundleName {
                     problem = "There's another app at \(dest.path), so this copy keeps the name Latchkey.app."
                     return
                 }
-                if build(of: other) >= build(of: .main) {
+                if build(at: dest) >= build(at: bundle) {
                     // The copy already named Pistachio is as new: use it, and put this one away.
                     try fm.trashItem(at: bundle, resultingItemURL: nil)
                     relaunch(dest)
@@ -122,16 +122,18 @@ enum LegacyBundleName {
         relaunch(dest)
     }
 
-    private static func build(of bundle: Bundle) -> Int {
-        Int(bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? 0
+    /// The build number of the app at `url`, read from the file: Bundle keeps an older answer for a path it has seen.
+    static func build(at url: URL) -> Int {
+        let info = NSDictionary(contentsOf: url.appendingPathComponent("Contents/Info.plist"))
+        return Int(info?["CFBundleVersion"] as? String ?? "") ?? 0
     }
 
     /// Opens `app` once this process has exited (so the new copy doesn't find this one still running and hand over to
-    /// it), then exits.
-    private static func relaunch(_ app: URL) -> Never {
+    /// it), then exits. `ejecting` is the disk image this copy ran from; one that's in use stays mounted.
+    static func relaunch(_ app: URL, ejecting image: String? = nil) -> Never {
         let wait = Process()
         wait.executableURL = URL(fileURLWithPath: "/bin/sh")
-        wait.arguments = ["-c", "while /bin/kill -0 \(getpid()) 2>/dev/null; do /bin/sleep 0.2; done; /usr/bin/open \"$0\"", app.path]
+        wait.arguments = ["-c", "while /bin/kill -0 \(getpid()) 2>/dev/null; do /bin/sleep 0.2; done; /usr/bin/open \"$0\"; [ -z \"$1\" ] || /usr/bin/hdiutil detach -quiet \"$1\"", app.path, image ?? ""]
         try? wait.run()
         exit(0)
     }

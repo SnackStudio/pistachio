@@ -14,6 +14,7 @@ public struct AppPreferences {
         public static let lockAfterMinutes = "lockAfterMinutes"
         public static let lastSeenVersion = "lastSeenVersion"
         public static let welcomeDone = "welcomeDone"
+        public static let declinedMove = "declinedMoveToApplications"
         public static let healthUnusedDays = "healthUnusedDays"
         public static let healthOldMonths = "healthOldMonths"
         public static let healthOrphans = "healthOrphans"
@@ -124,6 +125,12 @@ public struct AppPreferences {
 
     /// Closing the welcome early counts too: everything it asks is in Settings.
     public func finishWelcome() { defaults.set(true, forKey: Key.welcomeDone) }
+
+    /// "Don't ask again" in the offer to move the app to Applications.
+    public var declinedMove: Bool {
+        get { defaults.bool(forKey: Key.declinedMove) }
+        nonmutating set { defaults.set(newValue, forKey: Key.declinedMove) }
+    }
 }
 
 /// What the approval panel pre-selects for Allow from this folder: whether it's ticked and for how long. It only sets

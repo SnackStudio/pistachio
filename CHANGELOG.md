@@ -8,6 +8,11 @@
   confirm variables, saved with one approval. Until now only `pst env` could. **Link Checkout…** there ties a Git
   checkout to its project.
 
+### Opening from the disk image
+
+- Pistachio opened from its disk image or Downloads offers to move itself to Applications, puts an older copy in the
+  Trash, opens again from there and ejects the image.
+
 ### Rotation
 
 - `pst rotate` lists the files the replaced items were exported to in plain text, with the date, because those files

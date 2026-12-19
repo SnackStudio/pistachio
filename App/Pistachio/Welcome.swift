@@ -213,8 +213,7 @@ private struct WelcomePage: View {
     }
 
     private var inApplications: Bool {
-        let path = Bundle.main.bundleURL.standardizedFileURL.path
-        return path.hasPrefix("/Applications/") || path.hasPrefix(NSHomeDirectory() + "/Applications/")
+        InstallLocation.isInApplications(Bundle.main.bundleURL.path, home: NSHomeDirectory())
     }
 
     var body: some View {
