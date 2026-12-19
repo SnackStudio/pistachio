@@ -143,6 +143,18 @@ group's container; that group needs no provisioning profile.
 
 ## What the script checks
 
+Before it builds anything (`scripts/release_checks.py`), each refusal saying what to run next:
+
+- The working tree has no uncommitted changes.
+- `HEAD` is the current `origin/main`, after a fetch.
+- No `vVERSION` tag, here or on origin, points at another commit.
+- `CHANGELOG.md` has a dated entry for the version and lists nothing under Unreleased.
+
+`scripts/release.sh --rehearse` skips these four, to try a build from a branch. It never changes `site/appcast.xml`, and
+what it makes is not for publishing.
+
+Then, as it goes:
+
 - A Developer ID Application certificate for `DEVELOPMENT_TEAM` exists.
 - The notary profile works (unless `--skip-notarize`).
 - The re-signed app still has its `keychain-access-groups` entitlement and passes `codesign --verify --deep
