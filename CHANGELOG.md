@@ -13,6 +13,10 @@
 - Pistachio opened from its disk image or Downloads offers to move itself to Applications, puts an older copy in the
   Trash, opens again from there and ejects the image.
 
+### The welcome in the Mac App Store version
+
+- It now offers to allow a project folder, and says what's free and what Pro is.
+
 ### Rotation
 
 - `pst rotate` lists the files the replaced items were exported to in plain text, with the date, because those files

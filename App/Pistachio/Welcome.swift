@@ -455,6 +455,9 @@ struct AgentsPage: View {
                               detail: "The guide shows how to add Pistachio’s skill and MCP server to Claude Code, Codex, Cursor and others.") {
                         Link("Setup Guide…", destination: Self.guide)
                     }
+                    OptionRow(symbol: "folder", title: "Project folders", detail: folderDetail) {
+                        Button("Allow a Folder…") { model.chooseProjectFolder() }
+                    }
                     #else
                     if found.isEmpty {
                         OptionRow(symbol: "sparkles", title: "No coding agents found",
@@ -485,6 +488,15 @@ struct AgentsPage: View {
         }
         .onAppear(perform: refresh)
     }
+
+    #if PISTACHIO_APP_STORE
+    private var folderDetail: String {
+        let count = model.authorizedResources.count
+        return count == 0
+            ? "Optional. Lets Pistachio read and update .env files there. It doesn’t approve releasing a secret."
+            : "\(count) allowed. Remove access in Settings."
+    }
+    #endif
 
     // MARK: command-line tool
 
@@ -660,6 +672,9 @@ private struct ReadyPage: View {
                     tip("terminal.fill", "Start commands with `pst run --` and their values are filled in.")
                     tip("touchid", "Pistachio asks before anything reads a value. Allow once, or a folder for a while.")
                     tip("gearshape.fill", "Change anything later in Pistachio ▸ Settings (⌘,).")
+                    #if PISTACHIO_APP_STORE
+                    tip("star.fill", "Everything here is free. Pro is an optional one-time purchase for later additions, in Settings.")
+                    #endif
                 }
                 #if !PISTACHIO_APP_STORE
                 if let updater = AppUpdater.shared.controller?.updater {
