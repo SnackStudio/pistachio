@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 497,
-    "includedBytes": 4995532,
+    "includedBytes": 4998817,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "f91bd42db1072ce3d54cecabc73451cd30a7e1a6",
-        "branch": "feat/rotation-impact",
+        "commit": "e7e9d8a59d057df40b55365b7c6e97fac032b943",
+        "branch": "fix/make-default-linked-rules",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "a3dc1080b5aab6490c2924ac3c2d4c3c120134d19eba9c4c8af7aab2ba1789f8",
+  "aggregateSourceDigest": "ea43b05eb74df92db8d05a295d62ed4282c0ac3e30430286939a1925b470a547",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1225,8 +1225,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 61042,
-      "sha256": "ebc26c9123446d992a489bab566b73be7c67ba4a06f7506bf71a3eb99c30e266"
+      "bytes": 61505,
+      "sha256": "8ef7ee7c7bbf0c0801b1b47121dc1fe0412fa8cc150bd9e2a0fae1a122fbd9b4"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -1270,8 +1270,8 @@
     },
     {
       "path": "Sources/PistachioCore/AgentSetup.swift",
-      "bytes": 14281,
-      "sha256": "a4c96dced52aa0f3dfb2be4c71aac8cf4ec2744fd3cf885dc226f0e82155557a"
+      "bytes": 14827,
+      "sha256": "49c43263efe3129eac44588a201384b03b4547ad441e2172c1e2a0ef2d1a4eeb"
     },
     {
       "path": "Sources/PistachioCore/AppPreferences.swift",
@@ -1550,8 +1550,8 @@
     },
     {
       "path": "Tests/PistachioCoreTests/AgentSetupTests.swift",
-      "bytes": 11063,
-      "sha256": "80dfa9e9650e8f0d5854d78956eaeb28893d86b952b41ec0ea80ea0b25218362"
+      "bytes": 13299,
+      "sha256": "9f759a9e55fb4c4951919fb07115916990b57f36efae04385d3ec9b9eb119370"
     },
     {
       "path": "Tests/PistachioCoreTests/AppPreferencesTests.swift",
@@ -1845,8 +1845,8 @@
     },
     {
       "path": "docs/agents.md",
-      "bytes": 15713,
-      "sha256": "f0e44dfae6e89b71a5fba5be2356a85dae57df38ec0d39e41a299ce16ac7b89a"
+      "bytes": 15753,
+      "sha256": "b335551599c511168addcc8fc45b6aac986afcaa008e8c7f4df6e45aa20d238b"
     },
     {
       "path": "docs/app-store.md",
