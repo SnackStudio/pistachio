@@ -238,6 +238,28 @@ final class EnvironmentRecordTests: XCTestCase {
         XCTAssertFalse(b.handle(Request(op: "environment-set", names: ["shop/development"], unset: ["NOPE"]), peer: peer).ok)
     }
 
+    func testRotationFindsTheFilesAnItemWasExportedTo() throws {
+        let log = root.appendingPathComponent("access.log")
+        let store = MemoryStore()
+        for name in ["shop/development/DB", "shop/development/KEY", "OTHER"] { try store.save(name: name, value: "fixture", kind: .token, agentSafe: false, note: "") }
+        func export(_ names: [String], to path: String, approved: Bool = true, clipboard: Bool = false) {
+            let b = Broker(store: store, approver: FixedApprover(approved), logURL: log)
+            _ = b.handle(Request(op: "export", names: names, project: "shop/development", destination: clipboard ? nil : path, clipboard: clipboard ? true : nil), peer: peer)
+        }
+        export(["shop/development/DB"], to: "/tmp/a (old)/.env")
+        export(["shop/development/DB", "shop/development/KEY", "OTHER"], to: "/tmp/a (old)/.env")
+        export(["shop/development/KEY"], to: "/tmp/refused/.env", approved: false)
+        export(["shop/development/KEY"], to: "", clipboard: true)
+        export(["OTHER"], to: "/tmp/other/.env")
+
+        let entries = Broker.readLog(limit: .max, from: log)
+        XCTAssertEqual(entries.count, 5)
+        let found = ExportedFile.holding(["shop/development/DB", "shop/development/KEY"], in: entries)
+        XCTAssertEqual(found.map(\.path), ["/tmp/a (old)/.env"])
+        XCTAssertEqual(found.first?.items, ["shop/development/DB", "shop/development/KEY"], "only the items asked about")
+        XCTAssertEqual(found.first?.last, entries.filter { $0.decision.hasPrefix("approved (plain") }[1].time)
+    }
+
     func testADraftSendsOnlyWhatChangedInOneRequest() throws {
         let approver = RecordingApprover()
         let (b, store, records) = try makeBroker(approver)

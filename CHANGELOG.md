@@ -8,6 +8,11 @@
   confirm variables, saved with one approval. Until now only `pst env` could. **Link Checkout…** there ties a Git
   checkout to its project.
 
+### Rotation
+
+- `pst rotate` lists the files the replaced items were exported to in plain text, with the date, because those files
+  still hold the old value.
+
 ### Checks before a command runs
 
 - Review has a separate finding for passwords, logins and production credentials that agents can read without asking,

@@ -1071,7 +1071,7 @@ public final class Broker: @unchecked Sendable {
             return Response(ok: false, error: "the export was not approved")
         }
         let values = try store.values(names)
-        log("export", names, clipboard ? "approved (copied to the clipboard)" : "approved (plain text to \(dest))", peer, req)
+        log("export", names, clipboard ? "approved (copied to the clipboard)" : ExportedFile.decision + dest + ")", peer, req)
         return Response(ok: true, values: values)
     }
 

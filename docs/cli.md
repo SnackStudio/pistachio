@@ -355,7 +355,7 @@ The approval panel offers the same: **until claude quits** in the list, and **On
 | Command | |
 |---|---|
 | `pst touched [--since 24h] [--by NAME] [--grant ID] [--json]` | Items Pistachio released in that time: to anything, to programs under NAME (such as `claude`), or under one grant. From the access log; never values. |
-| `pst rotate IDS\|PATTERN... \| --touched [...] [--generate] [--open] [--push]` | Replace items one by one: ends grants that cover them, shows where to make each new key (`--open` opens the page), asks for the new value (the old one stays in history), then pushes to linked environments with `--push`. `--generate` makes each new token or password at random instead of asking, for secrets you issue yourself. |
+| `pst rotate IDS\|PATTERN... \| --touched [...] [--generate] [--open] [--push]` | Replace items one by one: ends grants that cover them, shows where to make each new key (`--open` opens the page), asks for the new value (the old one stays in history), then lists the files the items were exported to in plain text, which still hold the old value, and pushes to linked environments with `--push`. `--generate` makes each new token or password at random instead of asking, for secrets you issue yourself. |
 
 After an agent session:
 

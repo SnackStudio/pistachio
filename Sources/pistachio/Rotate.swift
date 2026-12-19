@@ -131,6 +131,16 @@ func rotateCommand(_ input: [String]) -> Never {
     }
     guard !rotated.isEmpty else { exit(0) }
 
+    // Plain-text exports still hold the old values. One that isn't here was deleted, or written on another computer.
+    let exported = ExportedFile.holding(Set(rotated), in: Broker.readLog(limit: .max))
+    if !exported.isEmpty {
+        print("\nExported in plain text before this change; replace or delete any that still hold the old value:")
+        for f in exported {
+            let here = FileManager.default.fileExists(atPath: f.path)
+            print("  \(Broker.tilde(f.path))  \(f.last.formatted(date: .abbreviated, time: .omitted))  (\(f.items.joined(separator: ", ")))\(here ? "" : "  not on this Mac now")")
+        }
+    }
+
     // Environments with remote links that hold the rotated items.
     let byScope = Dictionary(grouping: rotated.filter { !(ItemID($0)?.isShared ?? true) }) { id -> String in
         let r = ItemID(id)!; return "\(r.project)/\(r.environment)"
