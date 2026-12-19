@@ -1,7 +1,7 @@
 {
   "format": "3",
   "bootstrap": "formal-project-bootstrap",
-  "bootstrapVersion": "0.8.10",
+  "bootstrapVersion": "0.8.11",
   "projectId": "latchkey",
   "projectName": "Latchkey",
   "mode": "existing",
@@ -10,7 +10,7 @@
   "source": "https://github.com/zachshallbetter/formal-project-bootstrap",
   "unresolvedBootstrapCollisions": [],
   "lastUpgrade": {
-    "fromVersion": "0.8.7",
-    "toVersion": "0.8.10"
+    "fromVersion": "0.8.10",
+    "toVersion": "0.8.11"
   }
 }

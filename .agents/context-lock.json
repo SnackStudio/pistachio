@@ -1,12 +1,12 @@
 {
   "format": "2",
-  "generatorVersion": "0.8.10",
+  "generatorVersion": "0.8.11",
   "root": ".",
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 479,
-    "includedBytes": 4807865,
+    "includedBytes": 4809206,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,19 +19,19 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "2247486d226ff0f225aab4b19f090a7cc044b63e",
-        "branch": "fix/release-guard-and-check",
+        "commit": "74dd6ec246deab6ff030f8834386d73fe479b026",
+        "branch": "chore/bootstrap-0.8.11-main",
         "dirty": true,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "e15476f54f20195eb1a2ccaf896027c08b74e43720eb1d847dd2c20414c6b375",
+  "aggregateSourceDigest": "a0be42f333b5c450c309d0883a8161c26cf08185822c33a19a37aaac493ed55c",
   "sources": [
     {
       "path": ".agents/acp/README.md",
-      "bytes": 47667,
-      "sha256": "8359af057d7288cc70b2e909f97f4fe630997e68722a4f2b77e84ceea13c691d"
+      "bytes": 47855,
+      "sha256": "320543460b24b92b99c32a3e8ab2dc162721623c2a9a6062309f31f8dfa0f308"
     },
     {
       "path": ".agents/acp/lib/acp-check.py",
@@ -45,8 +45,8 @@
     },
     {
       "path": ".agents/acp/lib/acp_commands.py",
-      "bytes": 115013,
-      "sha256": "118c562d18e5c213fcdaace75b675c6cf85f57cf4deab41e9b3f4da394c90cbf"
+      "bytes": 116165,
+      "sha256": "e777dec43bc52ca489b0c53693ac714e67824fc773f26fc6636a51e132691627"
     },
     {
       "path": ".agents/acp/lib/acp_endpoint_registry.py",
@@ -81,7 +81,7 @@
     {
       "path": ".agents/bootstrap/RELEASE.json",
       "bytes": 18153,
-      "sha256": "61363001ce36cde037c821b3b1de6ce36b8c9294aaa9dbce35c47a3837a58b2c"
+      "sha256": "16bd74858979e292dd467c1a8678e7cd61b4120301e13554715b58152548a1a3"
     },
     {
       "path": ".agents/bootstrap/docs/AGENT_CAPABILITIES.md",
@@ -480,8 +480,8 @@
     },
     {
       "path": ".agents/project/installation.json",
-      "bytes": 434,
-      "sha256": "0bff59604ba7a10e395601abecded1f83516e6d54b0800c893255ce445ea5ab0"
+      "bytes": 435,
+      "sha256": "1f9b02d26985807f7f8ab4ac1eb8e27a1f5a9ba02f9348f51b713a82b976bc9d"
     },
     {
       "path": ".agents/project/intent.md",

@@ -21,6 +21,7 @@ Everything ACP needs in a project lives in `.agents/acp/`, and one command runs 
 .agents/acp/acp deploy railway   # deploy the merged default branch once ACP finds its CI green
 .agents/acp/acp deploy vercel    # ACP builds the merged default branch on Vercel once its CI is green
 .agents/acp/acp deploy vercel --preview   # ACP builds a preview of this branch's pushed HEAD
+.agents/acp/acp deploy vercel --rebuild   # build the deployed commit again after an environment variable changed
 .agents/acp/acp ci               # the repository's workflows: what starts each, runners, inputs, cost
 .agents/acp/acp ci run verify -f tier=full   # start one by hand, through ACP
 .agents/acp/acp ci init                  # write .agents/project/ci.json from the template for this stack
@@ -226,7 +227,8 @@ checkout of exactly that commit (`railway up <checkout> --path-as-root --ci`, wi
 as a metered build, then builds that commit from GitHub with its own Vercel token, so no Vercel CLI or token
 is needed here. Production ships the default branch's merged commit with green CI and needs a coordinator;
 `--preview` ships the checked-out branch's HEAD once it is pushed, and a lane may ask for it. A live
-deployment of the same commit is returned instead of building again. This is how projects build once
+deployment of the same commit is returned instead of building again; `--rebuild` builds it again
+anyway, after an environment-variable change. This is how projects build once
 Git-triggered builds are off (`vercel.json` `{"git": {"deploymentEnabled": false}}`), so a push starts none.
 The push guard refuses a raw `railway up` or `vercel --prod` from a working tree with uncommitted changes
 and points to `acp deploy`. A Vercel production deploy must also not be behind what production runs
