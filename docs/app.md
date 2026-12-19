@@ -48,7 +48,8 @@ access, move, delete. An environment's **Remote Locations…** opens from the Re
 Each is a list with the selected entry's detail on the right.
 
 - **Review** lists findings, filtered by **Access**, **Duplicates**, **Changes**, **Environment**, **Grants** or **Health**: items
-  any program can read without approval, values changed since a push or not pushed yet, environment variables
+  any program can read without approval (passwords, logins and production credentials in a finding of their own, going by
+  an item's kind and environment, not its value), values changed since a push or not pushed yet, environment variables
   `pst env migrate` found that nobody has confirmed, and grants ending within a day. A finding's detail lists what it's
   about and the recommended action (**Require Approval…**, **Push…**, **Confirm All…**).
 - **Health** (Review) checks credentials on this Mac, from your items, environments and access log; nothing is sent

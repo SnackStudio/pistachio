@@ -43,10 +43,13 @@ two chunks of output; multi-line values are hidden line by line.
 
 COMMAND's exit status becomes `pst run`'s. If COMMAND is killed by a signal, the status is 128 plus the signal.
 
-### `pst check [--env-file FILE]... [--env PROJECT/ENV]... [--file NAME=ID]... [IDS] [--json]`
+### `pst check [--env-file FILE]... [--env PROJECT/ENV]... [--file NAME=ID]... [NAME=pistachio://ID]... [IDS] [--json]`
 
 What `pst run` with the same options would get without asking (agent-safe or covered by a grant), what would ask you, and what's missing. Asks nothing and releases nothing. Exits 66 if an
 item is missing, otherwise 0.
+
+References set in front of a command count too. Give them either way: `DB=pistachio://shop/development/DB pst check` or
+`pst check DB=pistachio://shop/development/DB`.
 
 ### `pst shell-hook zsh|bash`
 

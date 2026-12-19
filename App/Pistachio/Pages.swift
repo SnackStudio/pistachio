@@ -200,7 +200,16 @@ extension AppModel {
             return projects.prefix(3).joined(separator: ", ") + (projects.count > 3 ? ", …" : "")
         }
         func count(_ n: Int, _ word: String) -> String { "\(n) \(word)\(n == 1 ? "" : "s")" }
-        let open = items.filter(\.agentSafe)
+        let risky = CredentialHealth.riskyAgentSafe(items)
+        if !risky.isEmpty {
+            out.append(Finding(id: "access-risky", area: .access, symbol: "lock.open.trianglebadge.exclamationmark", tint: .red,
+                               title: "Passwords and production credentials available without approval",
+                               summary: "\(count(risky.count, "item")) · \(places(risky))",
+                               why: "Any program in your Mac account, agents included, can read these without asking, and they open a database, an account or a production service.",
+                               items: risky))
+        }
+        let riskyNames = Set(risky.map(\.name))
+        let open = items.filter { $0.agentSafe && !riskyNames.contains($0.name) }
         if !open.isEmpty {
             out.append(Finding(id: "access", area: .access, symbol: "lock.open", tint: .blue,
                                title: "Credentials available without approval",
@@ -461,7 +470,7 @@ struct FindingDetail: View {
                 Button { combining = true } label: { Label("Combine into Shared…", systemImage: "arrow.triangle.merge") }
                     .buttonStyle(.borderedProminent)
             }
-        case "access":
+        case "access", "access-risky":
             recommended("Require approval for these items, so agents need your permission to read their values.") {
                 Button { act { await model.updateItems(finding.items.map(\.name), agentSafe: false) } } label: {
                     Label("Require Approval…", systemImage: "checkmark.shield")

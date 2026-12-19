@@ -48,6 +48,17 @@ public enum CredentialHealth {
         return items.filter { $0.kind.isSecret && $0.updatedAt < cutoff }
     }
 
+    /// Agent-safe items that probably shouldn't be: secrets in a production environment, and passwords (which is how
+    /// import saves a connection string with a password in it) and logins anywhere. What a value points at isn't
+    /// checked, since nothing here reads values, so a development item holding a production URL isn't recognized as one.
+    public static func riskyAgentSafe(_ items: [SecretInfo]) -> [SecretInfo] {
+        items.filter { item in
+            guard item.agentSafe, item.kind.isSecret else { return false }
+            return item.kind == .password || item.kind == .login
+                || (!item.ref.isShared && Environments.isProduction(item.ref.environment))
+        }
+    }
+
     /// Items no environment record uses, and record variables whose item no longer exists.
     public static func orphans(_ items: [SecretInfo], records: [EnvironmentRecord])
         -> (unreferenced: [SecretInfo], missing: [(scope: String, name: String, item: String)]) {

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Checks before a command runs
+
+- Review has a separate finding for passwords, logins and production credentials that agents can read without asking,
+  with **Require Approval…** for all of them at once.
+- `pst check` takes the references you'd set in front of a command: `pst check DB=pistachio://shop/development/DB`.
+- When an env file can't be read, the error gives its full path.
+
 ### Sign-in forms fill themselves
 
 - Approving a login's fill from the extension's badge offers **Always fill on HOST**. With it ticked, a sign-in form on

@@ -11,6 +11,19 @@ final class CredentialHealthTests: XCTestCase {
         Broker.LogEntry(time: days(d), op: op, names: names, decision: decision, chain: ["zsh"], cwd: "/tmp")
     }
 
+    func testAgentSafeProductionItemsAndPasswordsAreRisky() {
+        func item(_ name: String, _ kind: ItemKind, safe: Bool = true) -> SecretInfo {
+            SecretInfo(name: name, kind: kind, agentSafe: safe, note: "", updatedAt: now)
+        }
+        let items = [item("shop/production/API_KEY", .token), item("shop/vercel.production/API_KEY", .token),
+                     item("shop/development/DATABASE_URL", .password), item("shop/development/SITE", .login),
+                     // Not risky: asks already, isn't a secret, or is a development token.
+                     item("shop/production/DATABASE_URL", .password, safe: false), item("shop/production/HOST", .value),
+                     item("shop/development/API_KEY", .token), item("SHARED_TOKEN", .token)]
+        XCTAssertEqual(CredentialHealth.riskyAgentSafe(items).map(\.name),
+                       ["shop/production/API_KEY", "shop/vercel.production/API_KEY", "shop/development/DATABASE_URL", "shop/development/SITE"])
+    }
+
     func testLastReleaseCountsOnlyValuesHandedOut() {
         let log = [entry("get", ["A"], "approved", at: 50), entry("get", ["A"], "denied", at: 10),
                    entry("list", ["A"], "allowed", at: 5), entry("fill", ["B"], "allowed (agent-safe)", at: 3),

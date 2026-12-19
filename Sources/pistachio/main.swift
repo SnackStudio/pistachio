@@ -23,7 +23,7 @@ Files refer to them as pistachio://ID.
       one of those models; --proxy-requests N stops after N requests.
       --aws-session (or --aws-role ARN) gives COMMAND short-lived AWS credentials from STS instead of the long-lived
       key; --aws-for sets how long they last (default 15m, at most 12h).
-  pst check [--env-file FILE]... [--env PROJECT/ENV]... [--file NAME=ID]... [ID,...] [--json] [-- COMMAND...]
+  pst check [--env-file FILE]... [--env PROJECT/ENV]... [--file NAME=ID]... [NAME=pistachio://ID]... [ID,...] [--json] [-- COMMAND...]
       What `pst run` with the same options would get without asking (agent-safe or granted), what would ask, and what's missing. Asks nothing and releases nothing. Give the COMMAND to
       count grants limited to it.
   pst shell-hook zsh|bash
@@ -476,7 +476,7 @@ func checkCommand(_ input: [String]) -> Never {
         case "--json": json = true
         default:
             if a.hasPrefix("-") { fail("unknown option \(a)", code: 64) }
-            ids += a.split(separator: ",").map(String.init)
+            do { ids += try checkedIDs(a) } catch { failRun(error) }
         }
     }
     let names: [String]
@@ -484,7 +484,7 @@ func checkCommand(_ input: [String]) -> Never {
         let planned = try plannedEnvironment(spec, base: ProcessInfo.processInfo.environment, call: call)
         names = Array(Set(referencedIDs(planned) + ids)).sorted()
     } catch { failRun(error) }
-    guard !names.isEmpty else { fail("nothing to check: give IDs, --env-file, --env or --file", code: 64) }
+    guard !names.isEmpty else { fail("nothing to check: give IDs, NAME=pistachio://ID, --env-file, --env or --file", code: 64) }
     let r = send(Request(op: "check", names: names, intended: intended))
     if json {
         let report = CheckReport(r)

@@ -69,6 +69,28 @@ final class RunTests: XCTestCase {
         XCTAssertThrowsError(try prepare([:], values: values, proxy: true))
     }
 
+    func testAMissingEnvFileIsNamedByItsFullPath() {
+        for path in [".env.local", "../other/.env.local", "/nowhere/.env.local"] {
+            let full = [".env.local": "/nowhere/here/.env.local", "../other/.env.local": "/nowhere/other/.env.local"][path] ?? path
+            XCTAssertThrowsError(try plannedEnvironment(RunSpec(envFiles: [path], cwd: "/nowhere/here"), base: [:]) { _ in Response(ok: true) }) {
+                guard case RunError.unreadable(let why) = $0 else { return XCTFail("\($0)") }
+                XCTAssertTrue(why.hasPrefix("cannot read \(full): "), why)
+            }
+        }
+    }
+
+    func testCheckTakesIDsAndInlineReferences() throws {
+        XCTAssertEqual(try checkedIDs("A,shop/development/B"), ["A", "shop/development/B"])
+        XCTAssertEqual(try checkedIDs("DB=pistachio://shop/development/DB"), ["shop/development/DB"])
+        XCTAssertEqual(try checkedIDs("DB=latchkey://DB"), ["DB"])
+        XCTAssertEqual(try checkedIDs("KEY=pistachio-file://gcp/production/KEYFILE"), ["gcp/production/KEYFILE"])
+        XCTAssertThrowsError(try checkedIDs("DB=fixture-typed-secret")) {
+            guard case RunError.usage(let why) = $0 else { return XCTFail("\($0)") }
+            XCTAssertTrue(why.hasPrefix("DB= takes a reference"), why)
+            XCTAssertFalse(why.contains("fixture-typed-secret"), "the typed value is never repeated")
+        }
+    }
+
     func testMalformedEnvFileStopsBeforeBrokerAccess() throws {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: file) }

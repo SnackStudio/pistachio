@@ -46,9 +46,9 @@ func plannedEnvironment(_ spec: RunSpec, base: [String: String], call: (Request)
                         notes: (String) -> Void = { FileHandle.standardError.write(Data(("pistachio: " + $0 + "\n").utf8)) }) throws -> [String: String] {
     var env = base
     for path in spec.envFiles {
-        let full = URL(fileURLWithPath: path, relativeTo: URL(fileURLWithPath: spec.cwd, isDirectory: true)).path
+        let full = URL(fileURLWithPath: path, relativeTo: URL(fileURLWithPath: spec.cwd, isDirectory: true)).standardizedFileURL.path
         do { for (k, v) in try EnvFile.load(full) { env[k] = v } }
-        catch { throw RunError.unreadable("cannot read \(path): \(error.localizedDescription)") }
+        catch { throw RunError.unreadable("cannot read \(full): \(error.localizedDescription)") }
     }
     if !spec.scopes.isEmpty {
         let listed = try call(Request(op: "list"))
@@ -87,6 +87,15 @@ func plannedEnvironment(_ spec: RunSpec, base: [String: String], call: (Request)
 /// The item IDs an environment refers to, as `pistachio://` or `pistachio-file://` references.
 func referencedIDs(_ env: [String: String]) -> [String] {
     Array(Set(References.names(in: env) + References.fileReferences(in: env).values)).sorted()
+}
+
+/// `pst check`'s other arguments: IDs separated by commas, or `NAME=pistachio://ID` written as for a command. The text
+/// after `=` may be a secret someone typed in place of a reference, so errors name the variable and nothing else.
+func checkedIDs(_ argument: String) throws -> [String] {
+    guard let eq = argument.firstIndex(of: "=") else { return argument.split(separator: ",").map(String.init) }
+    let name = String(argument[..<eq]), ids = referencedIDs([name: String(argument[argument.index(after: eq)...])])
+    guard !name.isEmpty, !ids.isEmpty else { throw RunError.usage("\(name)= takes a reference, such as \(name.isEmpty ? "NAME" : name)=pistachio://shop/development/KEY") }
+    return ids
 }
 
 /// Asks for every value `env` refers to and fills them in. Missing or refused items throw; nothing is filled in
