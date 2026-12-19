@@ -1,7 +1,7 @@
 import Foundation
 
 /// What a line of an env file is. Decided by `EnvImport.classify`, shown in reviews, and changeable before saving.
-/// Import-only: never sent to the broker or stored.
+/// Import-only: never sent to the broker. The ones you choose are kept for the project's next import (`ImportChoices`).
 public enum ImportClass: String, CaseIterable, Sendable {
     /// Saved masked, as a token, password or key file.
     case secret
@@ -38,6 +38,8 @@ public enum EnvImport {
         public var classes: [String: ImportClass] = [:]
         /// What each setting would be saved as if you changed its class, sorted by id.
         public var settings: [ImportItem] = []
+        /// Lines whose class is an earlier choice of yours, where the automatic one would differ.
+        public var remembered: Set<String> = []
     }
 
     /// Names whose values reach browsers or apps; their values are public by design.
@@ -67,8 +69,7 @@ public enum EnvImport {
     /// its name says.
     public static func classify(key: String, value: String, agentSafePatterns: [String] = []) -> ImportClass {
         if References.containsReference(value) { return .reference }
-        if guessKind(key, value) != nil { return .secret }
-        if let url = URL(string: value), url.host != nil, url.user != nil || url.password != nil { return .secret }
+        if guessKind(key, value) != nil || hasURLCredentials(value) { return .secret }
         let k = key.uppercased()
         if matches(key, agentSafePatterns) || publicPrefixes.contains(where: k.hasPrefix) { return .publicValue }
         if k.contains("PUBLISHABLE") || k.hasSuffix("PUBLIC_KEY") || value.hasPrefix("pk_live_") || value.hasPrefix("pk_test_") {
@@ -82,8 +83,21 @@ public enum EnvImport {
         return .secret
     }
 
+    private static func hasURLCredentials(_ value: String) -> Bool {
+        guard let url = URL(string: value), url.host != nil else { return false }
+        return url.user != nil || url.password != nil
+    }
+
+    /// Whether the value itself, whatever its name, is recognizably a credential. An earlier choice was made about
+    /// another value, so it can't make one of these plain.
+    public static func isCredential(_ value: String) -> Bool {
+        // Stripe's publishable and PostHog's project keys are made to be public.
+        if ["pk_live_", "pk_test_", "phc_"].contains(where: value.hasPrefix) { return false }
+        return value.contains("-----BEGIN ") || hasURLCredentials(value)
+            || Services.valuePrefixes.contains { value.hasPrefix($0.0) }
+    }
+
     /// `project` and `environment` place every item; both empty makes them shared items named after their keys.
-    /// `location` (the file's path) is recorded on each item as a place it's used.
     /// Names the platforms write into a file themselves (`vercel env pull`, `railway variable list --kv`). Vercel's
     /// tokens expire within hours, and Railway sets its own at each deploy, so saving them only stores stale values.
     public static let defaultSkip = ["VERCEL_OIDC_TOKEN", "VERCEL_*", "TURBO_*"] + RemoteTarget.railwayProvided
@@ -93,22 +107,27 @@ public enum EnvImport {
         patterns.contains { fnmatch($0, name, 0) == 0 }
     }
 
+    /// `location` (the file's path) is recorded on each item as a place it's used. `remembered` holds the project's
+    /// earlier choices: they change only the automatic class, so anything named in this import's options wins.
     public static func plan(_ text: String, source: String, location: String? = nil,
                             project: String = "", environment: String = "",
                             only: Set<String>? = nil, defaultKind: ItemKind = .token, kinds: [String: ItemKind] = [:],
                             agentSafe: Set<String> = [], allAgentSafe: Bool = false,
                             skip: [String] = defaultSkip, agentSafePatterns: [String] = [],
-                            classes overrides: [String: ImportClass] = [:]) throws -> Plan {
+                            classes overrides: [String: ImportClass] = [:],
+                            remembered: [String: ImportClass] = [:]) throws -> Plan {
         var items: [String: ImportItem] = [:]
         var settings: [String: ImportItem] = [:]
         var ignored: [String: String] = [:]
         var classes: [String: ImportClass] = [:]
+        var recalled = Set<String>()
         for (key, value) in try EnvFile.parse(text) {
             if let only, !only.contains(key) { continue }
             items[key] = nil
             settings[key] = nil
             ignored[key] = nil
             classes[key] = nil
+            recalled.remove(key)
             if matches(key, skip) { ignored[key] = "skipped: set by the platform, or excluded by --skip"; continue }
             if value.isEmpty { ignored[key] = "empty"; continue }
             if isPlatformReference(value), overrides[key] == nil, kinds[key] == nil {
@@ -120,7 +139,14 @@ public enum EnvImport {
             // A line you chose a class for, or named in --kind or --agent-safe, is what you said it is.
             if let chosen = overrides[key], chosen != .reference { cls = chosen }
             else if let kind = kinds[key] { cls = kind == .value ? .publicValue : .secret }
-            else if agentSafe.contains(key), cls == .setting { cls = .publicValue }
+            else {
+                if let earlier = remembered[key], earlier != cls,
+                   earlier == .secret || (!isCredential(value) && !matches(key, agentSafePatterns)) {
+                    cls = earlier
+                    recalled.insert(key)
+                }
+                if agentSafe.contains(key), cls == .setting { cls = .publicValue; recalled.remove(key) }
+            }
             classes[key] = cls
             let id = ItemID(project: project, environment: project.isEmpty ? "" : environment, name: key).string
             let isSecret = cls == .secret
@@ -131,7 +157,7 @@ public enum EnvImport {
                                   note: "imported from \(source)", usedIn: location.map { [$0] },
                                   service: Services.guess(key: key, value: value))
             if cls == .setting {
-                ignored[key] = "setting: left in the file"
+                ignored[key] = "setting: left in the file" + (recalled.contains(key) ? ", as you chose before" : "")
                 settings[key] = item
             } else {
                 items[key] = item
@@ -139,7 +165,7 @@ public enum EnvImport {
         }
         return Plan(items: items.values.sorted { $0.name < $1.name }, ignored: ignored,
                     references: items.mapValues(\.name), classes: classes,
-                    settings: settings.values.sorted { $0.name < $1.name })
+                    settings: settings.values.sorted { $0.name < $1.name }, remembered: recalled)
     }
 
     // MARK: several files
@@ -154,6 +180,8 @@ public enum EnvImport {
         public var ignored: [String: String]
         /// Each classified line's class, including settings and references.
         public var classes: [String: ImportClass] = [:]
+        /// As in `Plan`.
+        public var remembered: Set<String> = []
     }
 
     public struct BatchPlan: Sendable {
@@ -170,6 +198,7 @@ public enum EnvImport {
     /// Plans an import of several files at once. Each file is placed in its own project and environment (from its
     /// repository and name) unless `project` or `environment` is given; `shared` makes every item shared.
     /// `projectFor` names a file's project when its checkout is linked to one (see `ProjectMatching`).
+    /// `rememberedFor` gives a project's earlier choices.
     /// With `shareIdentical`, a name holding the same value in every file that has it becomes one shared item.
     public static func batch(_ files: [(url: URL, text: String)], project: String? = nil, environment: String? = nil,
                              shared allShared: Bool = false, shareIdentical: Bool = false,
@@ -177,7 +206,8 @@ public enum EnvImport {
                              agentSafe: Set<String> = [], allAgentSafe: Bool = false,
                              skip: [String] = defaultSkip, agentSafePatterns: [String] = [],
                              classes: [String: ImportClass] = [:],
-                             projectFor: (URL) -> String? = { _ in nil }) throws -> BatchPlan {
+                             projectFor: (URL) -> String? = { _ in nil },
+                             rememberedFor: (String) -> [String: ImportClass] = { _ in [:] }) throws -> BatchPlan {
         var filePlans: [FilePlan] = []
         var itemsByFile: [[String: ImportItem]] = []   // key → item, per file
         for f in files {
@@ -185,11 +215,12 @@ public enum EnvImport {
             let env = allShared ? "" : (environment ?? self.environment(forFile: f.url.lastPathComponent))
             let p = try plan(f.text, source: f.url.lastPathComponent, location: f.url.path, project: proj, environment: env,
                          defaultKind: defaultKind, kinds: kinds, agentSafe: agentSafe, allAgentSafe: allAgentSafe,
-                         skip: skip, agentSafePatterns: agentSafePatterns, classes: classes)
+                         skip: skip, agentSafePatterns: agentSafePatterns, classes: classes, remembered: rememberedFor(proj))
             var byKey: [String: ImportItem] = [:]
             for (key, id) in p.references { byKey[key] = p.items.first { $0.name == id } }
             itemsByFile.append(byKey)
-            filePlans.append(FilePlan(url: f.url, text: f.text, project: proj, environment: env, references: p.references, ignored: p.ignored, classes: p.classes))
+            filePlans.append(FilePlan(url: f.url, text: f.text, project: proj, environment: env, references: p.references, ignored: p.ignored, classes: p.classes,
+                                      remembered: p.remembered))
         }
 
         // Same value everywhere a name appears (two files or more): one shared item.

@@ -47,7 +47,7 @@ Files refer to them as pistachio://ID.
   pst import FILE... [--batch LIST] [--scan DIR] [--project P] [--env E | --shared] [--share-identical]
                   [--rewrite] [--replace] [--dry-run] [--only KEY,...] [--kind KIND | --kind KEY=KIND]...
                   [--agent-safe KEY,...|all] [--agent-safe-pattern PATTERN,...] [--skip PATTERN,...]
-                  [--no-default-skip] [--class KEY=secret|setting|public]...
+                  [--no-default-skip] [--class KEY=secret|setting|public|auto]...
       Add every KEY=VALUE in a .env file with one approval. Prints IDs, never values.
       The project defaults to the repository's folder name and the environment to what the file
       name says (.env and .env.local: development; .env.production: production). --shared
@@ -67,6 +67,8 @@ Files refer to them as pistachio://ID.
       Each line is classed as a secret (saved masked), a setting such as PORT or NODE_ENV (left in the file), a
       public value such as NEXT_PUBLIC_* (saved as a plain value) or an existing reference. --dry-run shows the
       class of every line; --class KEY=secret|setting|public changes one. Anything unclear is a secret.
+      --class choices are remembered for the project on this Mac (names and classes, never values) and used by its
+      later imports; --class KEY=auto forgets one.
   pst env [list] | env show PROJECT/ENV [--json] | env migrate [--dry-run]
   pst env set PROJECT/ENV NAME=pistachio://ID|NAME=VALUE... | env unset PROJECT/ENV NAME... | env confirm PROJECT/ENV [NAME...]
   pst env rm PROJECT/ENV     Forget an environment's record (its items stay).
@@ -544,6 +546,7 @@ func importCommand(_ input: [String]) -> Never {
     var defaultKind = ItemKind.token
     var kinds: [String: ItemKind] = [:]
     var classes: [String: ImportClass] = [:]
+    var forget: Set<String> = []
     var agentSafe: Set<String> = []
     var allAgentSafe = false
     var project: String?, environment: String?, shared = false
@@ -593,11 +596,18 @@ func importCommand(_ input: [String]) -> Never {
             let v = rest.removeFirst()
             if v == "all" { allAgentSafe = true } else { agentSafe.formUnion(names(v)) }
         case "--class":
-            guard !rest.isEmpty, let eq = rest[0].firstIndex(of: "="),
-                  let c = ImportClass(rawValue: String(rest[0][rest[0].index(after: eq)...])), ImportClass.choices.contains(c) else {
-                fail("--class takes NAME=secret, NAME=setting or NAME=public", code: 64)
+            let usage = "--class takes NAME=secret, NAME=setting, NAME=public or NAME=auto"
+            guard !rest.isEmpty, let eq = rest[0].firstIndex(of: "=") else { fail(usage, code: 64) }
+            let v = rest.removeFirst()
+            let name = String(v[..<eq]), choice = String(v[v.index(after: eq)...])
+            if choice == "auto" {
+                forget.insert(name)
+                classes[name] = nil
+            } else {
+                guard let c = ImportClass(rawValue: choice), ImportClass.choices.contains(c) else { fail(usage, code: 64) }
+                forget.remove(name)
+                classes[name] = c
             }
-            classes[String(rest.removeFirst()[..<eq])] = c
         case "--kind":
             guard !rest.isEmpty else { fail("--kind takes KIND or NAME=KIND", code: 64) }
             let v = rest.removeFirst()
@@ -620,7 +630,7 @@ func importCommand(_ input: [String]) -> Never {
     if files.count > 1 {
         batchImport(files, project: project, environment: environment, shared: shared, shareIdentical: shareIdentical,
                     defaultKind: defaultKind, kinds: kinds, agentSafe: agentSafe, allAgentSafe: allAgentSafe, skip: skip,
-                    agentSafePatterns: agentSafePatterns, classes: classes, only: only, rewrite: rewrite, replace: replace, dryRun: dryRun)
+                    agentSafePatterns: agentSafePatterns, classes: classes, forget: forget, only: only, rewrite: rewrite, replace: replace, dryRun: dryRun)
     }
     let file = files[0]
     let url = URL(fileURLWithPath: file).standardizedFileURL
@@ -635,7 +645,8 @@ func importCommand(_ input: [String]) -> Never {
     do { plan = try EnvImport.plan(text, source: url.lastPathComponent, location: url.path, project: placeProject,
                               environment: placeEnv, only: only, defaultKind: defaultKind,
                               kinds: kinds, agentSafe: agentSafe, allAgentSafe: allAgentSafe,
-                              skip: skip, agentSafePatterns: agentSafePatterns, classes: classes) }
+                              skip: skip, agentSafePatterns: agentSafePatterns, classes: classes,
+                              remembered: earlierChoices(placeProject, forget)) }
     catch { fail("cannot import \(url.lastPathComponent): \(error.localizedDescription)", code: 66) }
     let items = Dictionary(uniqueKeysWithValues: plan.items.map { ($0.name, $0) })
     let ignored = plan.ignored
@@ -643,17 +654,22 @@ func importCommand(_ input: [String]) -> Never {
         let unknown = only.subtracting(plan.references.keys).subtracting(ignored.keys)
         if !unknown.isEmpty { fail("not in \(file): \(unknown.sorted().joined(separator: ", "))", code: 66) }
     }
-    for key in Set(kinds.keys).union(agentSafe).union(classes.keys) where plan.references[key] == nil && ignored[key] == nil {
+    for key in Set(kinds.keys).union(agentSafe).union(classes.keys).union(forget) where plan.references[key] == nil && ignored[key] == nil {
         fail("\(key) is named in an option but is not in \(file)", code: 64)
     }
     print(placeProject.isEmpty ? "into shared items" : "into project \(placeProject), environment \(placeEnv)")
     for (key, why) in ignored.sorted(by: { $0.key < $1.key }) { print("ignore   \(key)  (\(why))") }
     let record = EnvironmentRecords.fromFile(text, references: plan.references,
                                              scope: placeProject.isEmpty ? fileScope(url, linked) : "\(placeProject)/\(placeEnv)")
-    guard !items.isEmpty || (record != nil && !dryRun) else { print("Nothing to import."); exit(0) }
+    guard !items.isEmpty || (record != nil && !dryRun) else {
+        print("Nothing to import.")
+        if !dryRun { saveChoices(classes, forget, in: [(placeProject, Set(plan.classes.keys))]) }
+        exit(0)
+    }
 
+    let recalled = Set(plan.remembered.compactMap { plan.references[$0] })
     func describe(_ i: ImportItem) -> String {
-        "\(i.name)  \(i.kind == .value ? "public" : "secret"), \(i.kind!.rawValue)\(i.agentSafe == true ? ", agent-safe" : "")"
+        "\(i.name)  \(i.kind == .value ? "public" : "secret"), \(i.kind!.rawValue)\(i.agentSafe == true ? ", agent-safe" : "")\(recalled.contains(i.name) ? ", as you chose before" : "")"
     }
 
     if dryRun {
@@ -671,6 +687,7 @@ func importCommand(_ input: [String]) -> Never {
     let r = send(Request(op: "import",
                          items: items.values.sorted { $0.name < $1.name }, replace: replace, source: url.path,
                          environments: record.map { [$0] }))
+    saveChoices(classes, forget, in: [(placeProject, Set(plan.classes.keys))])
     if let record { print("recorded \(record.scope): \(record.variables.keys.sorted().joined(separator: ", "))") }
     for n in r.added ?? [] { print("added    \(describe(items[n]!))") }
     for n in r.replaced ?? [] { print("replaced \(describe(items[n]!))") }
@@ -692,6 +709,31 @@ func importCommand(_ input: [String]) -> Never {
     exit(0)
 }
 
+/// The project's earlier choices, without the ones to forget. Unreadable ones only cost the reminder, so the import goes
+/// on with the automatic classes.
+func earlierChoices(_ project: String, _ forget: Set<String>) -> ImportChoices.Classes {
+    do { return try ImportChoices().classes(project: project).filter { !forget.contains($0.key) } }
+    catch { warnChoices("\(error.localizedDescription); using the automatic classes"); return [:] }
+}
+
+/// Remembers this import's --class choices in each project for the names its file has, and forgets the =auto ones.
+func saveChoices(_ classes: ImportChoices.Classes, _ forget: Set<String>, in files: [(project: String, names: Set<String>)]) {
+    let projects = Dictionary(files.filter { !$0.project.isEmpty }.map { ($0.project, $0.names) }, uniquingKeysWith: { $0.union($1) })
+    var remembered = Set<String>()
+    for (project, names) in projects {
+        var changes: [String: ImportClass?] = [:]
+        for name in names {
+            if let c = classes[name] { changes.updateValue(c, forKey: name); remembered.insert(name) }
+            else if forget.contains(name) { changes.updateValue(nil, forKey: name) }
+        }
+        do { try ImportChoices().save(changes, project: project) }
+        catch { warnChoices("couldn't remember your --class choices: \(error.localizedDescription)"); return }
+    }
+    if !remembered.isEmpty { print("remembered for later imports: \(remembered.sorted().joined(separator: ", "))") }
+}
+
+func warnChoices(_ message: String) { FileHandle.standardError.write(Data("pistachio: \(message)\n".utf8)) }
+
 /// "classes: 3 secret, 1 public, 2 setting (left in the file), 1 reference". Counts only.
 func classSummary(_ all: [ImportClass]) -> String {
     let parts = ImportClass.allCases.compactMap { c -> String? in
@@ -706,7 +748,7 @@ func classSummary(_ all: [ImportClass]) -> String {
 
 func batchImport(_ paths: [String], project: String?, environment: String?, shared: Bool, shareIdentical: Bool,
                  defaultKind: ItemKind, kinds: [String: ItemKind], agentSafe: Set<String>, allAgentSafe: Bool,
-                 skip: [String], agentSafePatterns: [String], classes: [String: ImportClass], only: Set<String>?,
+                 skip: [String], agentSafePatterns: [String], classes: [String: ImportClass], forget: Set<String>, only: Set<String>?,
                  rewrite: Bool, replace: Bool, dryRun: Bool) -> Never {
     if only != nil { fail("--only works with one file", code: 64) }
     var files: [(url: URL, text: String)] = []
@@ -722,7 +764,8 @@ func batchImport(_ paths: [String], project: String?, environment: String?, shar
     do { plan = try EnvImport.batch(files, project: project, environment: environment, shared: shared, shareIdentical: shareIdentical,
                                defaultKind: defaultKind, kinds: kinds, agentSafe: agentSafe, allAgentSafe: allAgentSafe,
                                skip: skip, agentSafePatterns: agentSafePatterns, classes: classes,
-                               projectFor: { linkedProject(for: $0, linked) }) }
+                               projectFor: { linkedProject(for: $0, linked) },
+                               rememberedFor: { earlierChoices($0, forget) }) }
     catch { fail("cannot import: \(error.localizedDescription)", code: 66) }
     let existing = Set((send(Request(op: "list")).secrets ?? []).map(\.name))
 
@@ -757,6 +800,9 @@ func batchImport(_ paths: [String], project: String?, environment: String?, shar
     if dryRun {
         print(classSummary(plan.files.flatMap { $0.classes.values }))
     }
+    let recalled = Set(plan.files.flatMap(\.remembered))
+    if !recalled.isEmpty { print("classed as you chose before: \(recalled.sorted().joined(separator: ", "))") }
+    let chosenIn = plan.files.map { ($0.project, Set($0.classes.keys)) }
 
     let toSend = replace ? plan.items : newItems
     let records = plan.files.compactMap { f in
@@ -767,10 +813,15 @@ func batchImport(_ paths: [String], project: String?, environment: String?, shar
         print(rewrite ? "Nothing sent. Without --dry-run: one approval, then each file's imported values become references." : "Nothing sent.")
         exit(0)
     }
-    guard !toSend.isEmpty || !records.isEmpty else { print("Nothing new to import."); exit(0) }
+    guard !toSend.isEmpty || !records.isEmpty else {
+        print("Nothing new to import.")
+        saveChoices(classes, forget, in: chosenIn)
+        exit(0)
+    }
 
     let r = send(Request(op: "import",
                          items: toSend, replace: replace, source: "\(plan.files.count) files", environments: records))
+    saveChoices(classes, forget, in: chosenIn)
     if !records.isEmpty { print("recorded \(Set(records.map(\.scope)).sorted().joined(separator: ", "))") }
     let saved = Set((r.added ?? []) + (r.replaced ?? []))
     print("imported \(r.added?.count ?? 0) new\((r.replaced?.count ?? 0) > 0 ? ", replaced \(r.replaced!.count)" : "")\((r.skipped?.count ?? 0) > 0 ? ", left \(r.skipped!.count) that already existed" : "")")

@@ -340,17 +340,23 @@ struct ImportDraft: Identifiable {
         /// The .env key; the item id comes from the draft's project and environment.
         let key: String
         var item: ImportItem
-        /// What the line is. Settings stay in the file, so they start unchecked.
-        var cls: ImportClass
-        var include = true
+        /// What saving the line makes it.
+        let cls: ImportClass
+        /// The class with no earlier choice; decides what the preview may show.
+        let automatic: ImportClass
+        /// Whether the action comes from a choice in an earlier import of this project.
+        let remembered: Bool
+        /// What the row would start as, and did start as: one that already exists starts as Keep in file.
+        let planned: Bool
+        let start: Bool
+        var include: Bool
         var id: String { key }
 
-        /// Changes the class and the kind and checkbox that go with it: secrets are masked, anything else is a plain
-        /// value, and a setting is left in the file.
-        mutating func setClass(_ c: ImportClass) {
-            cls = c
-            item.kind = c == .secret ? .token : .value
-            include = c != .setting
+        var changed: Bool { include != start }
+        /// The class to remember for this project: only when you changed the action to something new.
+        var choice: ImportClass? {
+            guard changed, include != planned else { return nil }
+            return !include ? .setting : cls == .setting ? .publicValue : cls
         }
     }
     let id = UUID()
@@ -1404,6 +1410,39 @@ final class AppModel {
         beginImport(url)
     }
 
+    private var importChoices: ImportChoices {
+        #if DEBUG
+        if Snapshot.requested { return ImportChoices(url: Snapshot.importChoices) }
+        #endif
+        return ImportChoices()
+    }
+
+    /// The draft's rows for its project: secrets start as Save to Keychain, settings and public values as Keep in file,
+    /// and anything you chose in an earlier import of the project as you left it. Rows you've changed keep your action.
+    func importRows(_ draft: ImportDraft) throws -> (rows: [ImportDraft.Row], ignored: [String: String]) {
+        let earlier = (try? importChoices.classes(project: draft.shared ? "" : draft.project)) ?? [:]
+        // Plan as shared so each item's name is its key; the sheet places them. An earlier "setting" only means Keep in
+        // file here, so the row still knows what saving it would make it.
+        let plan = try EnvImport.plan(draft.text, source: draft.url.lastPathComponent, location: draft.url.path,
+                                      remembered: earlier.filter { $0.value != .setting })
+        let kept = Set(draft.rows.filter(\.changed).map(\.key)), actions = Dictionary(uniqueKeysWithValues: draft.rows.map { ($0.key, $0.include) })
+        let existing = Set(items.map(\.name))
+        let rows = (plan.items + plan.settings).sorted { $0.name < $1.name }.map { item -> ImportDraft.Row in
+            let key = item.name, cls = plan.classes[key] ?? .secret
+            let usual = cls == .secret
+            let planned = switch earlier[key] {
+            case .setting: usual && EnvImport.isCredential(item.value)
+            case .publicValue: cls == .publicValue || usual
+            default: usual
+            }
+            let start = planned && !existing.contains(draft.itemID(key))
+            return ImportDraft.Row(key: key, item: item, cls: cls, automatic: EnvImport.classify(key: key, value: item.value),
+                                   remembered: plan.remembered.contains(key) || planned != usual,
+                                   planned: planned, start: start, include: kept.contains(key) ? actions[key]! : start)
+        }
+        return (rows, plan.ignored.filter { plan.classes[$0.key] != .setting })
+    }
+
     func beginImport(_ url: URL) {
         do { try rememberSelectedURL(url, isDirectory: false) }
         catch { notice = error.localizedDescription; return }
@@ -1412,21 +1451,13 @@ final class AppModel {
             return
         }
         let project = EnvImport.project(forFile: url), environment = EnvImport.environment(forFile: url.lastPathComponent)
-        // Plan as shared so each item's name is its key; the sheet places them.
-        let plan: EnvImport.Plan
-        do { plan = try EnvImport.plan(text, source: url.lastPathComponent, location: url.path) }
+        var draft = ImportDraft(url: url, text: text, rows: [], ignored: [:], project: project, environment: environment)
+        do { (draft.rows, draft.ignored) = try importRows(draft) }
         catch { notice = "Could not import \(url.lastPathComponent): \(error.localizedDescription)"; return }
-        guard !plan.items.isEmpty || !plan.settings.isEmpty else {
+        guard !draft.rows.isEmpty else {
             notice = "Nothing to import in \(url.lastPathComponent)."
             return
         }
-        let rows = (plan.items + plan.settings).sorted { $0.name < $1.name }
-            .map { ImportDraft.Row(key: $0.name, item: $0, cls: plan.classes[$0.name] ?? .secret) }
-        var draft = ImportDraft(url: url, text: text, rows: rows,
-                                ignored: plan.ignored.filter { plan.classes[$0.key] != .setting },
-                                project: project, environment: environment)
-        let existing = Set(items.map(\.name))
-        for i in draft.rows.indices { draft.rows[i].include = draft.rows[i].cls != .setting && !existing.contains(draft.itemID(draft.rows[i].key)) }
         importDraft = draft
     }
 
@@ -1445,6 +1476,9 @@ final class AppModel {
         guard r.ok else { return r.error ?? "Import failed." }
         let saved = Set((r.added ?? []) + (r.replaced ?? []))
         var parts = ["Imported \(saved.count) item\(saved.count == 1 ? "" : "s")"]
+        let choices = Dictionary(uniqueKeysWithValues: draft.rows.compactMap { row in row.choice.map { (row.key, Optional($0)) } })
+        do { try importChoices.save(choices, project: draft.shared ? "" : draft.project) }
+        catch { parts.append("couldn't remember your choices for next time (\(error.localizedDescription))") }
         if let s = r.skipped, !s.isEmpty { parts.append("skipped \(s.count) that already existed") }
         if rewrite, !saved.isEmpty {
             do {

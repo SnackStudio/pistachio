@@ -24,6 +24,9 @@ enum Snapshot {
         #endif
     }
 
+    /// Sample imports never read or change your own saved choices.
+    static var importChoices: URL { URL(fileURLWithPath: NSTemporaryDirectory() + "pistachio-sample-choices.json") }
+
     private static var started = false
 
     /// Off-screen parts don't need the window, so they start from launch rather than wait for it to appear.
@@ -112,6 +115,15 @@ enum Snapshot {
             return
         }
         if let f = arg("--import") { model.beginImport(URL(fileURLWithPath: f)) }
+        if arg("--part") == "importchoices" {
+            try? FileManager.default.removeItem(at: importChoices)
+            try? ImportChoices(url: importChoices).save(["BUILD_TAG": .setting, "PORT": .publicValue], project: "website")
+            var draft = ImportDraft(url: URL(fileURLWithPath: "/tmp/website/.env"), text: "PORT=3000\nLOG_LEVEL=info\nBUILD_TAG=a1b2c3d4e5f6a1b2c3d4e5f6\nAPI_TOKEN=sample\n",
+                                    rows: [], ignored: [:], project: "website", environment: "development")
+            if let r = try? model.importRows(draft) { (draft.rows, draft.ignored) = r }
+            drawOffscreen(ImportSheet(model: model, draft: draft), to: path)
+            return
+        }
         if arg("--part") == "import", let draft = model.importDraft {
             drawOffscreen(ImportSheet(model: model, draft: draft), to: path)
             return

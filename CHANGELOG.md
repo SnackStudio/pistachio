@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Remembered import choices
+
+- When you change how import classes a variable, such as leaving one in the file that Pistachio took for a secret, the
+  project's later imports start from your choice. Names and choices are kept on this Mac, never values, and a
+  recognizable credential is still imported as a secret. `--class KEY=auto` forgets a choice.
+
 ### Environments in the app
 
 - **Variables…** in an environment's menu shows what the environment contains and lets you add, change, remove and

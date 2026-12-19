@@ -336,6 +336,7 @@ After changing the environment, run the export again with `--merge`.
 | `--dry-run` | Show what would happen; send nothing. |
 | `--only KEY,...` | Import only these keys (one file only). |
 | `--kind KIND`, `--kind KEY=KIND` | Kind for all keys, or one. |
+| `--class KEY=secret\|setting\|public\|auto` | Class one line. [Remembered](import.md#remembered-choices) for the project's later imports; `auto` forgets the choice. |
 | `--agent-safe KEY,...` or `all` | Mark keys agent-safe. |
 | `--agent-safe-pattern PATTERN,...` | Import matching names as agent-safe plain values. |
 | `--skip PATTERN,...` | Leave matching names alone. |

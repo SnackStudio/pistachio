@@ -261,13 +261,16 @@ struct ImportSheet: View {
 
     init(model: AppModel, draft: ImportDraft) {
         self.model = model
-        var draft = draft
-        // Only secrets are saved to the keychain by default; settings and public values stay in the file.
-        for i in draft.rows.indices { draft.rows[i].include = draft.rows[i].include && draft.rows[i].cls == .secret }
         _draft = State(initialValue: draft)
     }
 
     func exists(_ row: ImportDraft.Row) -> Bool { model.item(draft.itemID(row.key)) != nil }
+
+    /// Another project has its own earlier choices.
+    private func replan() {
+        guard let r = try? model.importRows(draft) else { return }
+        (draft.rows, draft.ignored) = r
+    }
 
     var chosen: Int { draft.rows.filter { $0.include && (!exists($0) || replace) }.count }
 
@@ -276,7 +279,7 @@ struct ImportSheet: View {
     var preview: [String]? {
         let saved = draft.rows.filter { $0.include && (!exists($0) || replace) }
         let refs = rewrite ? Dictionary(uniqueKeysWithValues: saved.map { ($0.key, draft.itemID($0.key)) }) : [:]
-        let shown = Set(draft.rows.filter { $0.cls == .setting || $0.cls == .publicValue }.map(\.key))
+        let shown = Set(draft.rows.filter { $0.automatic != .secret }.map(\.key))
         guard let text = try? EnvFile.rewrite(draft.text, toReferences: refs),
               let entries = try? EnvFile.located(text) else { return nil }
         var masks: [String: String] = [:]
@@ -323,6 +326,9 @@ struct ImportSheet: View {
                             Text("exists").font(.caption2.weight(.semibold)).padding(.horizontal, 5).padding(.vertical, 1)
                                 .background(Capsule().fill(.yellow.opacity(0.3)))
                         }
+                        if row.remembered && !row.changed && !exists(row) {
+                            Text("as you chose before").font(.caption).foregroundStyle(.secondary)
+                        }
                     }
                 }
                 TableColumn("Action") { $row in
@@ -336,6 +342,7 @@ struct ImportSheet: View {
                 .width(150)
             }
             .frame(minHeight: 180)
+            .onChange(of: [draft.project, draft.shared ? "shared" : ""]) { replan() }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(".env after import").font(.caption.weight(.semibold)).foregroundStyle(.secondary)

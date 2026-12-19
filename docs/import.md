@@ -61,8 +61,24 @@ Each line is classed before anything is saved:
 A value that carries credentials (a key block, a URL with a user or password) is a secret whatever its name says,
 and anything unclear is a secret. `--dry-run` prints a count per class and each setting it would leave. Change a line
 with `--class KEY=secret|setting|public` (or `--kind KEY=...`, which also decides the class); in the app, each line's Action
-(Save to Keychain or Keep in file) does the same: secrets start as Save to Keychain, settings and public values as Keep in file. Settings stay in the file, so `--rewrite` doesn't touch them. Classes
-aren't remembered between imports yet.
+(Save to Keychain or Keep in file) does the same: secrets start as Save to Keychain, settings and public values as Keep in file. Settings stay in the file, so `--rewrite` doesn't touch them.
+
+### Remembered choices
+
+When you change a line's class, Pistachio remembers it for that project and starts the project's later imports from it,
+in any of its environments. The review marks those lines "as you chose before".
+
+- **What counts:** `--class KEY=secret|setting|public`, and in the app, changing a line's Action. They're saved once the
+  import goes through, not on a dry run. `--kind` and the agent-safe options apply to one import only, and win over an
+  earlier choice.
+- **What's saved:** the project, the variable's name and its class, never a value, in
+  `~/Library/Application Support/Pistachio/import-choices.json` on this Mac. It doesn't sync.
+- **Recognizable credentials stay secrets.** If you marked `API_KEY` as public and the next file holds a Stripe secret key
+  there, it's imported as a secret. This covers key blocks, web addresses with credentials and known token prefixes;
+  a password with no such mark follows your earlier choice, so check the review.
+- **To change one,** choose again. To forget one, import with `--class KEY=auto`; to forget them all, delete the file.
+- Shared items have no project, so nothing is remembered for them. A renamed project starts without choices.
+- The App Store edition keeps its own file, inside its sandbox.
 
 ## Kinds, services and agent-safe
 

@@ -76,6 +76,7 @@ pistachio (CLI) ──JSON over a Unix socket──► Broker (in the app) ─�
   signed by the same team. `pst status` shows what each side saw. Requests carry no folder or command of their
   own; the broker never trusts what a request says about its caller.
 - **`EnvFile`**, **`References`**, **`EnvImport`** parse, resolve, rewrite and plan imports.
+- **`ImportChoices`** keeps the classes you chose when importing, per project, in a file on this Mac. Names only.
 - **`Masker`** replaces values in streamed output, holding back a partial match across chunk boundaries.
 - **`Repo`** finds a folder's repository by reading git's files (worktrees share a common `.git`).
 

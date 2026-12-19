@@ -142,7 +142,8 @@ clipboard", never the values. Agents can't do this.
 - **File › Import .env File…** (⇧⌘I), or drop a file on the window. The sheet proposes the project and environment,
   lists each variable with an Action (Save to Keychain or Keep in file), marks keys that already exist, previews the file after import, and lists lines it leaves alone
   (empty, already references, or expiring Vercel and Turbo tokens). Import asks once. **Replace values in the file
-  with pistachio:// references** rewrites the file afterwards.
+  with pistachio:// references** rewrites the file afterwards. Actions you change are remembered for the project's next import and marked **as you chose
+  before** (see [Remembered choices](import.md#remembered-choices)).
 
 ### Moving
 
