@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 485,
-    "includedBytes": 4845737,
+    "includedBytes": 4846661,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "e9ae57b7352ee811f22bdda3fb462548032917aa",
-        "branch": "feat/app-store-welcome",
+        "commit": "fb52a62792c51551ae48bb46cb868e9440ec7d4a",
+        "branch": "docs/committed-references",
         "dirty": true,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "66e5bd04950ce0c85e7a20d9bfda309d4e942d27b00e901dbbf6ab771f076e18",
+  "aggregateSourceDigest": "06ac456d8a41a5ab1a15ca8c954ae44659792d482ddfe303b357aaa1b7b6c15f",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1225,8 +1225,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 57997,
-      "sha256": "744db18ab13e60df9c5bd42b0adff209d20c080c311c067baf18cd7135337edd"
+      "bytes": 58115,
+      "sha256": "ee42c5efd7fb37e6367c17521de20a2d9a10455f2935dceacadda18da6757712"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -1870,8 +1870,8 @@
     },
     {
       "path": "docs/cli.md",
-      "bytes": 29064,
-      "sha256": "2fac5aa8a6bef53669eb81fa6b775b1570bc6658f0415c06fef2be57ce1f4c07"
+      "bytes": 29870,
+      "sha256": "c8c247697eacfdb0a2fef166eee80b10016fade0cd25432243525325d550061a"
     },
     {
       "path": "docs/concepts.md",
