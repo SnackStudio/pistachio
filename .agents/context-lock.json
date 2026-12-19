@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 497,
-    "includedBytes": 4995345,
+    "includedBytes": 4995532,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "14ce5d6e9bcd2acccc673df52720829a59c61c73",
+        "commit": "f91bd42db1072ce3d54cecabc73451cd30a7e1a6",
         "branch": "feat/rotation-impact",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "f8317ae8d2252a13a22b20f04b373903cd3c8532f33d7194c0fd2b3bcb6ced73",
+  "aggregateSourceDigest": "a3dc1080b5aab6490c2924ac3c2d4c3c120134d19eba9c4c8af7aab2ba1789f8",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1115,8 +1115,8 @@
     },
     {
       "path": "App/Pistachio/Sheets.swift",
-      "bytes": 29414,
-      "sha256": "2e34ed29d56005a6375d24fc722d85f5d574359724012a26ccfdb6ec5ee89ce1"
+      "bytes": 29601,
+      "sha256": "a2a57d0653b1fe9bdafd6bfe130bc603d09415c8465f1955c1f1866bf2f542ad"
     },
     {
       "path": "App/Pistachio/SignInNotifier.swift",
