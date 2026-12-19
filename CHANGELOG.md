@@ -17,6 +17,10 @@
 
 - It now offers to allow a project folder, and says what's free and what Pro is.
 
+### Documentation
+
+- How to commit a references-only `.env.pistachio`, so a fresh clone runs without an export step.
+
 ### Rotation
 
 - `pst rotate` lists the files the replaced items were exported to in plain text, with the date, because those files

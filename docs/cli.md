@@ -285,6 +285,24 @@ matches exactly one, so a clone under another folder name keeps its project. A m
 never releases a value or widens a grant. A match through a remote other than `origin`, as a fork has, is flagged
 and never taken as the project.
 
+### A references file for fresh clones
+
+An env file of references holds no secrets, so it can be committed. Name it `.env.pistachio`, so it isn't confused with
+the gitignored `.env.local`:
+
+```bash
+pst export shop/development --out .env.pistachio
+pst run --env-file .env.pistachio -- npm run dev
+```
+
+A new clone then runs without an export step, on any Mac that has the items, and each value is still approved there.
+After changing the environment, run the export again with `--merge`.
+
+- Export without `--values`; a file with values must not be committed. `pst scan` finds one.
+- The file shows the item IDs and the environment's plain settings, such as `PORT`. Leave it out of a public repository
+  if those names say too much.
+- If `.gitignore` covers `.env*`, add `!.env.pistachio` after that line.
+
 ## Importing
 
 ### `pst import FILE... [options]`
