@@ -187,7 +187,7 @@ enum Snapshot {
             drawOffscreen(EditItemSheet(model: model, item: item), to: path)
             return
         }
-        if arg("--part") == "findingdetail", let f = model.findings.first {
+        if arg("--part") == "findingdetail", let f = arg("--finding").map({ id in model.findings.first { $0.id == id } }) ?? model.findings.first {
             drawOffscreen(FindingDetail(model: model, finding: f).frame(width: 560, height: 700), to: path)
             return
         }
@@ -294,9 +294,10 @@ enum Snapshot {
 
     static var sampleItems: [SecretInfo] {
         let now = Date()
-        func i(_ id: String, _ kind: ItemKind, _ service: String?, safe: Bool = false, used: [String]? = nil) -> SecretInfo {
+        func i(_ id: String, _ kind: ItemKind, _ service: String?, safe: Bool = false, used: [String]? = nil, expires: Double? = nil) -> SecretInfo {
             SecretInfo(name: id, kind: kind, agentSafe: safe, note: used == nil ? "" : "imported from .env.local",
-                       updatedAt: now, usedIn: used, service: service)
+                       updatedAt: now, usedIn: used, service: service,
+                       expires: expires.map { ItemExpiry.string(now.addingTimeInterval($0 * 86400)) })
         }
         let shopDev = [NSHomeDirectory() + "/Projects/shop/.env.local"]
         return [
@@ -304,9 +305,9 @@ enum Snapshot {
             i("shop/development/PGHOST", .value, "Neon", safe: true, used: shopDev),
             i("shop/development/API_TOKEN", .token, nil, used: shopDev),
             i("shop/production/DATABASE_URL", .password, "Neon"),
-            i("shop/production/STRIPE_SECRET_KEY", .token, "Stripe"),
+            i("shop/production/STRIPE_SECRET_KEY", .token, "Stripe", expires: 9),
             i("shop/preview/DATABASE_URL", .password, "Neon"),
-            i("site/production/RESEND_API_KEY", .token, "Resend"),
+            i("site/production/RESEND_API_KEY", .token, "Resend", expires: -3),
             i("site/development/NEXT_PUBLIC_API_HOST", .value, nil, safe: true),
             i("GEMINI_API_KEY", .token, "Google"),
             i("GITHUB_TOKEN", .token, "GitHub"),

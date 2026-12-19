@@ -34,7 +34,7 @@ Files refer to them as pistachio://ID.
   pst list [--project P] [--json]   IDs, kinds and whether agents may read them. Never values.
   pst get ID [--username|--url]  Print one value, or a login's user name or URL (not secret; no approval).
   pst set ID [--kind token|password|key|value|login|note] [--username NAME] [--url URL] [--generate [--length N]]
-             [--agent-safe] [--note TEXT] [--service NAME]
+             [--agent-safe] [--note TEXT] [--service NAME] [--expires YYYY-MM-DD]
       Value is read from standard input, or prompted for when run in a terminal. --generate makes a random one
       instead and doesn't print it: a 24-character password, or with --kind token a 43-character token.
       A login keeps a user name and sign-in URL with its password (--username, --url; either one makes a new item a
@@ -43,7 +43,9 @@ Files refer to them as pistachio://ID.
       Delete items with one approval. PATTERN is PROJECT/* or PROJECT/ENV/*.
   pst update ID[,ID...]|PATTERN... [--agent-safe yes|no] [--kind KIND] [--service NAME] [--note TEXT]
                                           [--username NAME] [--url URL] [--fill-sites HOST,HOST... | --fill-sites ""]
-      Change settings on many items with one approval. Values are untouched.
+                                          [--expires YYYY-MM-DD | --expires ""]
+      Change settings on many items with one approval. Values are untouched. --expires records the last day a value
+      works; Review warns before it passes. Saving a new value clears the date.
   pst import FILE... [--batch LIST] [--scan DIR] [--project P] [--env E | --shared] [--share-identical]
                   [--rewrite] [--replace] [--dry-run] [--only KEY,...] [--kind KIND | --kind KEY=KIND]...
                   [--agent-safe KEY,...|all] [--agent-safe-pattern PATTERN,...] [--skip PATTERN,...]
@@ -1400,7 +1402,8 @@ case "list":
             let name = i.ref.name.padding(toLength: width, withPad: " ", startingAt: 0)
             let kind = i.kind.rawValue.padding(toLength: 8, withPad: " ", startingAt: 0)
             let svc = (i.service ?? "").padding(toLength: 12, withPad: " ", startingAt: 0)
-            print("  \(name)  \(kind)  \(svc)  \(i.agentSafe ? "agents: yes" : "agents: no ")  \(i.note)")
+            let expiry = i.expires.map { "\(ItemExpiry.daysLeft($0).map { $0 < 0 } ?? false ? "expired" : "expires") \($0)  " } ?? ""
+            print("  \(name)  \(kind)  \(svc)  \(i.agentSafe ? "agents: yes" : "agents: no ")  \(expiry)\(i.note)")
         }
     }
 
@@ -1424,7 +1427,7 @@ case "get":
 
 case "set":
     guard let name = args.first, Wire.isValidName(name) else {
-        fail("usage: pst set NAME [--kind KIND] [--username NAME] [--url URL] [--generate [--length N]] [--agent-safe] [--note TEXT]   (letters, digits, _ - . only)", code: 64)
+        fail("usage: pst set NAME [--kind KIND] [--username NAME] [--url URL] [--generate [--length N]] [--agent-safe] [--note TEXT] [--expires YYYY-MM-DD]   (letters, digits, _ - . only)", code: 64)
     }
     var kind: ItemKind? = nil
     var agentSafe: Bool? = nil
@@ -1434,6 +1437,7 @@ case "set":
     var length: Int? = nil
     var username: String? = nil
     var url: String? = nil
+    var expires: String? = nil
     var i = 1
     while i < args.count {
         switch args[i] {
@@ -1459,6 +1463,9 @@ case "set":
             i += 1
             guard i < args.count else { fail("--service takes a name, such as Stripe", code: 64) }
             service = args[i]
+        case "--expires":
+            i += 1
+            expires = expiryArgument(i < args.count ? args[i] : nil)
         default: fail("unknown option \(args[i])", code: 64)
         }
         i += 1
@@ -1482,9 +1489,11 @@ case "set":
     } else if (username != nil || url != nil) && kind != .login {
         fail("--username and --url are for logins; use --kind login", code: 64)
     }
+    let hadExpiry = expires == nil && expiryDate(of: name) != nil
     _ = send(Request(op: "set", names: [name], value: value, kind: kind, agentSafe: agentSafe, note: note,
-                     service: service, username: username, url: url))
+                     service: service, username: username, url: url, expires: expires))
     print(generate ? "saved \(name) with a generated value (not shown; pst get \(name) reads it)" : "saved \(name)")
+    if hadExpiry, expiryDate(of: name) == nil { print(expiryCleared(name)) }
     print("next: put \(ItemID(name)?.name ?? name)=pistachio://\(name) in your env file, then run your command through Pistachio:")
     print("  pst run --env-file .env -- <your command>")
 
@@ -1497,7 +1506,7 @@ case "rm":
 case "update":
     var targets: [String] = []
     var agentSafe: Bool?, kind: ItemKind?, service: String?, note: String?, fillSites: [String]?
-    var username: String?, url: String?
+    var username: String?, url: String?, expires: String?
     var rest = args
     while !rest.isEmpty {
         let a = rest.removeFirst()
@@ -1517,6 +1526,8 @@ case "update":
         case "--username", "--url":
             guard !rest.isEmpty else { fail("\(a) takes text (\"\" clears it)", code: 64) }
             if a == "--username" { username = rest.removeFirst() } else { url = rest.removeFirst() }
+        case "--expires":
+            expires = expiryArgument(rest.isEmpty ? nil : rest.removeFirst())
         case "--fill-sites":
             guard !rest.isEmpty else { fail("--fill-sites takes host names separated by commas (\"\" goes back to the default)", code: 64) }
             fillSites = rest.removeFirst().split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
@@ -1527,7 +1538,7 @@ case "update":
     }
     let ids = expandIDs(targets)
     let r = send(Request(op: "update", names: ids, kind: kind, agentSafe: agentSafe, note: note,
-                         service: service, fillSites: fillSites, username: username, url: url))
+                         service: service, fillSites: fillSites, username: username, url: url, expires: expires))
     if let m = r.missing, !m.isEmpty { fail("no item named \(m.joined(separator: ", "))", code: 66) }
     print("updated \(ids.count) item\(ids.count == 1 ? "" : "s")")
 

@@ -304,18 +304,22 @@ public final class Broker: @unchecked Sendable {
     func set(_ req: Request, peer: PeerInfo) throws -> Response {
         guard let name = req.names?.first, req.names?.count == 1 else { return Response(ok: false, error: "set takes one name") }
         guard Wire.isValidName(name) else { throw StoreError.badName(name) }
-        if let e = Services.loginURLProblem(req.url) { return Response(ok: false, error: e) }
+        if let e = Services.loginURLProblem(req.url) ?? ItemExpiry.problem(req.expires) { return Response(ok: false, error: e) }
         let current = try store.info(name)
         let isNew = current == nil
         var what = isNew ? "add \(name)" : req.value == nil ? "change the settings of \(name)" : "change \(name)"
         what += Self.settingChanges(agentSafe: req.agentSafe, kind: req.kind, from: current)
+        if let day = req.expires.flatMap(ItemExpiry.normalize), day != (current?.expires ?? "") {
+            what += day.isEmpty ? " and clear its expiry date" : " and set it to expire on \(day)"
+        }
         guard try ask(isNew ? .add : .change, [name], peer, req, "\(what), asked by \(Self.describe(peer, req))").allowed else {
             log("set", [name], "denied", peer, req)
             return Response(ok: false, error: "change to \(name) was not approved")
         }
+        let expires = try expiry(of: name, with: req.value, given: req.expires)
         if !isNew, let value = req.value { try keepCurrent(name, reason: .changed, by: Self.who(peer), unlessEqualTo: value) }
         try store.save(name: name, value: req.value, kind: req.kind, agentSafe: req.agentSafe, note: req.note, usedIn: nil,
-                       service: req.service, fillSites: nil, username: req.username, url: req.url)
+                       service: req.service, fillSites: nil, username: req.username, url: req.url, expires: expires)
         if isNew { try addToOwnEnvironment([name]) }
         pruneVersions()
         log("set", [name], "approved", peer, req)
@@ -662,15 +666,15 @@ public final class Broker: @unchecked Sendable {
         return parts.isEmpty ? "" : " and " + parts.joined(separator: " and ")
     }
 
-    /// Changes agent-safe, kind, service, note or fill sites on many items with one approval. Values are untouched.
+    /// Changes agent-safe, kind, service, note, fill sites or expiry date on many items with one approval. Values are untouched.
     func update(_ req: Request, peer: PeerInfo) throws -> Response {
         let names = Array(Set(req.names ?? [])).sorted()
         guard !names.isEmpty else { return Response(ok: false, error: "no names given") }
         guard req.agentSafe != nil || req.kind != nil || req.service != nil || req.note != nil || req.fillSites != nil
-                || req.username != nil || req.url != nil else {
-            return Response(ok: false, error: "nothing to change: give agent-safe, kind, service, note, fill sites, user name or URL")
+                || req.username != nil || req.url != nil || req.expires != nil else {
+            return Response(ok: false, error: "nothing to change: give agent-safe, kind, service, note, fill sites, user name, URL or expiry date")
         }
-        if let e = Services.loginURLProblem(req.url) { return Response(ok: false, error: e) }
+        if let e = Services.loginURLProblem(req.url) ?? ItemExpiry.problem(req.expires) { return Response(ok: false, error: e) }
         var sites: [String]?
         if let given = req.fillSites {
             switch Services.fillSites(given) {
@@ -688,6 +692,8 @@ public final class Broker: @unchecked Sendable {
         if req.note != nil { changes.append("change the note of") }
         if let u = req.username { changes.append(u.isEmpty ? "clear the user name of" : "set the user name to \(u) for") }
         if let u = req.url { changes.append(u.isEmpty ? "clear the URL of" : "set the URL to \(u) for") }
+        let expires = req.expires.flatMap(ItemExpiry.normalize)
+        if let d = expires { changes.append(d.isEmpty ? "clear the expiry date of" : "set the expiry date to \(d) for") }
         if let s = sites { changes.append(s.isEmpty ? "let Safari fill on the default sites" : "let Safari fill only on \(s.joined(separator: ", "))") }
         let reason = "\(changes.joined(separator: " and ")) \(names.count == 1 ? names[0] : Self.count(names)), asked by \(Self.who(peer))"
         guard try ask(.change, names, peer, req, reason).allowed else {
@@ -696,7 +702,7 @@ public final class Broker: @unchecked Sendable {
         }
         for name in names {
             try store.save(name: name, value: nil, kind: req.kind, agentSafe: req.agentSafe, note: req.note, usedIn: nil,
-                           service: req.service, fillSites: sites, username: req.username, url: req.url)
+                           service: req.service, fillSites: sites, username: req.username, url: req.url, expires: expires)
         }
         log("update", names, sites.map { "approved (fill sites: \($0.isEmpty ? "default" : $0.joined(separator: ", ")))" } ?? "approved", peer, req)
         return Response(ok: true)
@@ -751,9 +757,10 @@ public final class Broker: @unchecked Sendable {
         for name in writing {
             let i = byName[name]!
             do {
+                let expires = try expiry(of: name, with: i.value, given: nil)
                 if toReplace.contains(name) { try keepCurrent(name, reason: .changed, by: Self.who(peer), unlessEqualTo: i.value) }
                 try store.save(name: name, value: i.value, kind: i.kind, agentSafe: i.agentSafe, note: i.note, usedIn: i.usedIn,
-                               service: i.service)
+                               service: i.service, fillSites: nil, username: nil, url: nil, expires: expires)
                 done.append(name)
             } catch {
                 log("import", done, "approved (stopped at \(name))", peer, req)
@@ -857,7 +864,7 @@ public final class Broker: @unchecked Sendable {
                 guard let value = values[id] else { throw StoreError.notFound(id) }
                 try store.save(name: to, value: value, kind: info.kind, agentSafe: info.agentSafe, note: info.note,
                                usedIn: info.usedIn, service: info.service ?? "", fillSites: info.fillSites ?? [],
-                               username: info.username ?? "", url: info.url ?? "")
+                               username: info.username ?? "", url: info.url ?? "", expires: info.expires ?? "")
                 _ = try store.remove(id)
                 try versions.rename(from: id, to: to)
                 done[id] = to
@@ -1203,7 +1210,9 @@ public final class Broker: @unchecked Sendable {
             let services = Set(parts.compactMap(\.service))
             try store.save(name: into, value: value, kind: kind, agentSafe: parts.allSatisfy(\.agentSafe),
                            note: "combined from \(ids.joined(separator: ", "))", usedIn: parts.flatMap { $0.usedIn ?? [] },
-                           service: services.count == 1 ? services.first! : "")
+                           service: services.count == 1 ? services.first! : "", fillSites: nil, username: nil, url: nil,
+                           // One value, so one expiry: the earliest anyone entered.
+                           expires: parts.compactMap(\.expires).min())
         } else {
             try store.save(name: into, value: nil, kind: nil, agentSafe: nil, note: nil, usedIn: sources.compactMap { infos[$0]?.usedIn }.flatMap { $0 })
         }
@@ -1226,6 +1235,14 @@ public final class Broker: @unchecked Sendable {
     private func keepCurrent(_ name: String, reason: Version.Reason, by: String, unlessEqualTo new: String? = nil) throws {
         guard let info = try store.info(name), let current = try store.values([name])[name], current != new else { return }
         try versions.record(info, value: current, reason: reason, by: by)
+    }
+
+    /// The expiry date to save with a new value: the one given, else none when the value really changes, since the
+    /// stored date was the old value's. Nil keeps what's stored.
+    private func expiry(of name: String, with value: String?, given: String?) throws -> String? {
+        if let given { return ItemExpiry.normalize(given) }
+        guard let value, let current = try store.values([name])[name], current != value else { return nil }
+        return ""
     }
 
     /// Prunes old versions. Never fails a request: history is a safety net, not the record.
@@ -1256,8 +1273,8 @@ public final class Broker: @unchecked Sendable {
         return Response(ok: true, values: [v.id: try versions.value(v.id) ?? ""])
     }
 
-    /// Puts a version back. If the item exists, its current value becomes a version first and only the value changes:
-    /// its settings stay as they are now, so a restore can't quietly undo a later tightening. If it was deleted, it
+    /// Puts a version back. If the item exists, its current value becomes a version first and only the value changes
+    /// (with the expiry date that belongs to it): its settings stay as they are now, so a restore can't quietly undo a later tightening. If it was deleted, it
     /// comes back with the settings it had, which the approval names when they let agents read it.
     func restore(_ req: Request, peer: PeerInfo) throws -> Response {
         guard let v = try version(req), let value = try versions.value(v.id) else { return Response(ok: false, error: "no such version") }
@@ -1271,11 +1288,14 @@ public final class Broker: @unchecked Sendable {
             return Response(ok: false, error: "the restore was not approved")
         }
         if exists {
+            let expires = try expiry(of: v.item, with: value, given: nil).map { _ in v.expires ?? "" }
             try keepCurrent(v.item, reason: .restored, by: Self.who(peer), unlessEqualTo: value)
-            try store.save(name: v.item, value: value, kind: nil, agentSafe: nil, note: nil, usedIn: nil, service: nil, fillSites: nil)
+            try store.save(name: v.item, value: value, kind: nil, agentSafe: nil, note: nil, usedIn: nil, service: nil, fillSites: nil,
+                           username: nil, url: nil, expires: expires)
         } else {
             try store.save(name: v.item, value: value, kind: v.kind, agentSafe: v.agentSafe, note: v.note, usedIn: v.usedIn,
-                           service: v.service ?? "", fillSites: v.fillSites ?? [], username: v.username ?? "", url: v.url ?? "")
+                           service: v.service ?? "", fillSites: v.fillSites ?? [], username: v.username ?? "", url: v.url ?? "",
+                           expires: v.expires ?? "")
         }
         log("restore", [v.item], "approved (value from \(when))", peer, req)
         pruneVersions()

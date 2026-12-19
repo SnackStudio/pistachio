@@ -11,6 +11,7 @@ struct AddItemSheet: View {
     @State private var note = ""
     @State private var username = ""
     @State private var url = ""
+    @State private var expires = ""
     @State private var error: String?
     @State private var saving = false
 
@@ -59,6 +60,7 @@ struct AddItemSheet: View {
                 FieldRow(label: "Note") {
                     TextField("Note", text: $note, prompt: Text("Optional"))
                 }
+                FieldRow(label: "Expires") { ExpiryField(day: $expires) }
                 FieldRow(label: "Access", last: true) {
                     Picker("Access", selection: $agentSafe) {
                         Text("Ask first").tag(false)
@@ -76,7 +78,8 @@ struct AddItemSheet: View {
                     Task {
                         error = await model.save(name: name, value: value, kind: kind, agentSafe: agentSafe, note: note,
                                                  username: kind == .login && !username.isEmpty ? username : nil,
-                                                 url: kind == .login && !url.isEmpty ? url : nil)
+                                                 url: kind == .login && !url.isEmpty ? url : nil,
+                                                 expires: expires.isEmpty ? nil : expires)
                         saving = false
                         if error == nil {
                             model.filter = .all
@@ -107,13 +110,14 @@ struct ChangeValueSheet: View {
     let item: SecretInfo
     @Environment(\.dismiss) private var dismiss
     @State private var value = ""
+    @State private var expires = ""
     @State private var error: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             SheetHeader(symbol: ItemType(item).symbol, tint: ItemType(item).tint, title: "New Value", subtitle: "for \(item.name)")
             Card {
-                FieldRow(label: item.kind == .login ? "Password" : "Value", last: true) {
+                FieldRow(label: item.kind == .login ? "Password" : "Value") {
                     if item.kind.isMultiline || item.kind == .value {
                         TextField("Value", text: $value, prompt: Text("Paste the new value"), axis: .vertical).lineLimit(3...10).font(.body.monospaced())
                     } else {
@@ -121,15 +125,17 @@ struct ChangeValueSheet: View {
                         GenerateButton(kind: item.kind, value: $value, error: $error)
                     }
                 }
+                FieldRow(label: "Expires", last: true) { ExpiryField(day: $expires) }
             }
-            Text("Commands pick up the new value the next time they start. The current one is kept in History.")
+            Text("Commands pick up the new value the next time they start. The current one is kept in History\(item.expires == nil ? "." : ", with its expiry date.")")
                 .font(.callout).foregroundStyle(.secondary)
             if let error { Text(error).font(.callout).foregroundStyle(.red) }
             SheetFooter(note: "Saving asks for Touch ID.", noteSymbol: "touchid") {
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Save") {
                     Task {
-                        error = await model.save(name: item.name, value: value, kind: nil, agentSafe: nil, note: nil)
+                        error = await model.save(name: item.name, value: value, kind: nil, agentSafe: nil, note: nil,
+                                                 expires: expires.isEmpty ? nil : expires)
                         if error == nil {
                             model.revealed[item.name] = nil
                             model.notice = "Changed \(item.name)."
@@ -142,6 +148,26 @@ struct ChangeValueSheet: View {
         }
         .padding(24)
         .frame(width: 520)
+    }
+}
+
+/// The day a value expires, or none: the item's stored `YYYY-MM-DD`, empty for no date.
+struct ExpiryField: View {
+    @Binding var day: String
+
+    var body: some View {
+        Toggle("Expires", isOn: Binding(get: { !day.isEmpty }, set: { on in
+            day = on ? ItemExpiry.string(Calendar.current.date(byAdding: .day, value: 90, to: Date()) ?? Date()) : ""
+        }))
+        .labelsHidden()
+        if day.isEmpty {
+            Text("No date").foregroundStyle(.secondary)
+        } else {
+            DatePicker("Expires", selection: Binding(get: { ItemExpiry.date(day) ?? Date() }, set: { day = ItemExpiry.string($0) }),
+                       displayedComponents: .date)
+                .labelsHidden().fixedSize()
+        }
+        Spacer()
     }
 }
 
@@ -174,6 +200,7 @@ struct EditItemSheet: View {
     @State private var fillSites = ""
     @State private var username = ""
     @State private var url = ""
+    @State private var expires = ""
     @State private var error: String?
     @State private var saving = false
 
@@ -184,6 +211,7 @@ struct EditItemSheet: View {
     private var changed: Bool {
         kind != item.kind || agentSafe != item.agentSafe || service != (item.service ?? "") || note != item.note
             || sites != (item.fillSites ?? []) || username != (item.username ?? "") || url != (item.url ?? "")
+            || expires != (item.expires ?? "")
     }
 
     var body: some View {
@@ -210,6 +238,7 @@ struct EditItemSheet: View {
                     FieldRow(label: "Sign-in URL") { TextField("Sign-in URL", text: $url, prompt: Text(verbatim: "https://example.com/login")) }
                 }
                 FieldRow(label: "Service") { TextField("Service", text: $service, prompt: Text("Stripe, Neon, GitHub…")) }
+                FieldRow(label: "Expires") { ExpiryField(day: $expires) }
                 FieldRow(label: "Note") { TextField("Note", text: $note, prompt: Text("What it's for, where it came from")) }
                 FieldRow(label: "Fill in Safari on", last: true) {
                     TextField("Sites", text: $fillSites, prompt: Text(kind == .login ? "Its sign-in URL's site" : "Its service's site and deployment platforms"))
@@ -232,7 +261,8 @@ struct EditItemSheet: View {
                                                           note: note == item.note ? nil : note,
                                                           fillSites: sites == (item.fillSites ?? []) ? nil : sites,
                                                           username: username == (item.username ?? "") ? nil : username,
-                                                          url: url == (item.url ?? "") ? nil : url)
+                                                          url: url == (item.url ?? "") ? nil : url,
+                                                          expires: expires == (item.expires ?? "") ? nil : expires)
                         saving = false
                         if error == nil { dismiss() }
                     }
@@ -245,7 +275,7 @@ struct EditItemSheet: View {
         .onAppear {
             kind = item.kind; agentSafe = item.agentSafe; service = item.service ?? ""; note = item.note
             fillSites = (item.fillSites ?? []).joined(separator: ", ")
-            username = item.username ?? ""; url = item.url ?? ""
+            username = item.username ?? ""; url = item.url ?? ""; expires = item.expires ?? ""
         }
     }
 }

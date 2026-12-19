@@ -24,7 +24,8 @@ public enum StoreMigration {
                     continue
                 }
                 try new.save(name: info.name, value: value, kind: info.kind, agentSafe: info.agentSafe, note: info.note,
-                             usedIn: info.usedIn, service: info.service, fillSites: info.fillSites)
+                             usedIn: info.usedIn, service: info.service, fillSites: info.fillSites, username: info.username, url: info.url,
+                             expires: info.expires)
                 guard try new.values([info.name])[info.name] == value else {
                     result.failed[info.name] = "the copy didn't read back"
                     continue

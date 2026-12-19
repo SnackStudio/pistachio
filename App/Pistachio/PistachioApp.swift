@@ -1182,10 +1182,11 @@ final class AppModel {
 
     /// Several settings of one item in one request, so one approval: only the ones given change.
     func updateDetails(_ name: String, kind: ItemKind?, agentSafe: Bool?, service: String?, note: String?, fillSites: [String]?,
-                       username: String? = nil, url: String? = nil) async -> String? {
-        guard kind != nil || agentSafe != nil || service != nil || note != nil || fillSites != nil || username != nil || url != nil else { return nil }
+                       username: String? = nil, url: String? = nil, expires: String? = nil) async -> String? {
+        guard kind != nil || agentSafe != nil || service != nil || note != nil || fillSites != nil || username != nil || url != nil
+                || expires != nil else { return nil }
         return await run(Request(op: "update", names: [name], kind: kind, agentSafe: agentSafe, note: note, service: service,
-                                 fillSites: fillSites, username: username, url: url))
+                                 fillSites: fillSites, username: username, url: url, expires: expires))
     }
 
     func setService(_ name: String, _ service: String) async -> String? {
@@ -1275,9 +1276,9 @@ final class AppModel {
     // MARK: actions (all through the broker: same approval, same log)
 
     func save(name: String, value: String?, kind: ItemKind?, agentSafe: Bool?, note: String?,
-              username: String? = nil, url: String? = nil) async -> String? {
+              username: String? = nil, url: String? = nil, expires: String? = nil) async -> String? {
         await run(Request(op: "set", names: [name], value: value, kind: kind, agentSafe: agentSafe, note: note,
-                          username: username, url: url))
+                          username: username, url: url, expires: expires))
     }
 
     func remove(_ name: String) async -> String? {

@@ -18,6 +18,7 @@ public struct AppPreferences {
         public static let healthUnusedDays = "healthUnusedDays"
         public static let healthOldMonths = "healthOldMonths"
         public static let healthOrphans = "healthOrphans"
+        public static let healthExpiryDays = "healthExpiryDays"
         public static let touchIDReuseMinutes = "touchIDReuseMinutes"
         public static let grantDefaults = "grantDefaults"
     }
@@ -70,11 +71,13 @@ public struct AppPreferences {
         let value = defaults.integer(forKey: Key.revealSeconds)
         return Self.revealChoices.contains(value) ? value : Self.defaultRevealSeconds
     }
-    /// Review's credential checks (CredentialHealth). 0 turns the unused or old check off.
+    /// Review's credential checks (CredentialHealth). 0 turns the unused, old or expiry check off.
     public static let unusedChoices = [0, 30, 90, 180]
     public static let oldChoices = [0, 6, 12, 24]
+    public static let expiryChoices = [0, 7, 14, 30, 60]
     public var healthUnusedDays: Int { defaults.object(forKey: Key.healthUnusedDays) as? Int ?? 90 }
     public var healthOldMonths: Int { defaults.object(forKey: Key.healthOldMonths) as? Int ?? 12 }
+    public var healthExpiryDays: Int { defaults.object(forKey: Key.healthExpiryDays) as? Int ?? 14 }
     public var healthOrphans: Bool { defaults.object(forKey: Key.healthOrphans) as? Bool ?? true }
 
     public var hideOnDeactivate: Bool { defaults.object(forKey: Key.hideOnDeactivate) as? Bool ?? true }

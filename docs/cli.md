@@ -134,10 +134,10 @@ user name or sign-in URL instead; they aren't secret, so they come from the item
 
 ### `pst list [--project P] [--json]`
 
-IDs grouped by project and environment, with kind, service, whether agents may read them, and the note. `--json` prints
+IDs grouped by project and environment, with kind, service, whether agents may read them, the expiry date if it has one, and the note. `--json` prints
 the same as JSON. Never values.
 
-### `pst set ID [--kind KIND] [--username NAME] [--url URL] [--generate [--length N]] [--agent-safe] [--note TEXT] [--service NAME]`
+### `pst set ID [--kind KIND] [--username NAME] [--url URL] [--generate [--length N]] [--agent-safe] [--note TEXT] [--service NAME] [--expires YYYY-MM-DD]`
 
 Adds or changes an item. The value is read from standard input, or prompted for (hidden) in a terminal. Kinds:
 `token`, `password`, `key`, `value`, `login`, `note`. Asks for approval. Replacing a value keeps the old one as a
@@ -160,13 +160,19 @@ is 24 characters (a login's too) with at least one upper-case letter, lower-case
 would need quoted, so a generated password can go into a connection string as is. Keys, notes and plain values can't be
 generated. A new item is a password unless `--kind` says otherwise; an existing one keeps its kind.
 
-### `pst update IDS|PATTERN... [--agent-safe yes|no] [--kind KIND] [--service NAME] [--note TEXT] [--username NAME] [--url URL] [--fill-sites HOSTS]`
+### `pst update IDS|PATTERN... [--agent-safe yes|no] [--kind KIND] [--service NAME] [--note TEXT] [--username NAME] [--url URL] [--fill-sites HOSTS] [--expires YYYY-MM-DD]`
 
 Changes settings on many items with one approval. Values are untouched. `--service ""` clears the service; so do
 `--username ""` and `--url ""` for a login's user name and sign-in URL.
 `--fill-sites vercel.com,app.netlify.com` sets the only sites Pistachio for Safari may fill the items on (each covers
 its subdomains; up to 20); `--fill-sites ""` goes back to the default: for a login, its sign-in URL's host; otherwise
 the item's service's own key page host and the deployment platforms' dashboards.
+
+`--expires 2027-01-31` records the last day the value works, as the service that issued it says; `--expires ""` clears
+it. Pistachio doesn't look it up. Review warns before the date and after it passes, `pst list` shows it, and the item is
+still released either way. The date belongs to the value, so saving a different value clears it (give the new one's with
+`pst set ID --expires`), and restoring an earlier value brings its date back. The date
+syncs with the item; a Mac running a Pistachio from before expiry dates drops it when it changes that item.
 
 ### `pst rm IDS|PATTERN...`
 

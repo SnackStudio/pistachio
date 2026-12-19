@@ -78,6 +78,22 @@ func touchedCommand(_ input: [String]) -> Never {
 /// Guided rotation: for each item, where to make a new key, then the new value saved (the old one stays in history),
 /// then the environments it's linked to pushed if asked. Grants that cover the items are ended first, so nothing
 /// keeps reading the old value without asking.
+/// A date given with --expires, checked here so a bad one fails before a value is asked for.
+func expiryArgument(_ text: String?) -> String {
+    guard let text, let day = ItemExpiry.normalize(text) else {
+        fail("--expires takes a day, such as 2027-01-31 (\"\" clears it)", code: 64)
+    }
+    return day
+}
+
+func expiryDate(of id: String) -> String? {
+    (send(Request(op: "list")).secrets ?? []).first { $0.name == id }?.expires
+}
+
+func expiryCleared(_ id: String) -> String {
+    "its expiry date was the old value's and was cleared; if the new one expires: pst update \(id) --expires YYYY-MM-DD"
+}
+
 func rotateCommand(_ input: [String]) -> Never {
     var rest = input
     var open = false, push = false, fromTouched = false, generate = false
@@ -115,6 +131,7 @@ func rotateCommand(_ input: [String]) -> Never {
             _ = send(Request(op: "set", names: [id], value: value))
             rotated.append(id)
             print("  saved a generated value; the old value is in its history. Give the new one to whatever checks it.")
+            if info.expires != nil { print("  \(expiryCleared(id))") }
             continue
         }
         if let page = info.service.flatMap({ Services.keyPages[$0] }) {
@@ -128,6 +145,7 @@ func rotateCommand(_ input: [String]) -> Never {
         _ = send(Request(op: "set", names: [id], value: value))
         rotated.append(id)
         print("  saved; the old value is in its history")
+        if info.expires != nil, expiryDate(of: id) == nil { print("  \(expiryCleared(id))") }
     }
     guard !rotated.isEmpty else { exit(0) }
 

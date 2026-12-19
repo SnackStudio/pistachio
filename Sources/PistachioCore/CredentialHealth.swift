@@ -7,6 +7,7 @@ import Foundation
 ///   the access log reaches back that far; otherwise the log can't tell.
 /// - **Old:** not changed for `oldMonths`, so a candidate to rotate. "Changed" is the keychain's modification date, which
 ///   a settings change also moves.
+/// - **Expiring:** past the expiry date entered for it, or within the chosen number of days of it.
 /// - **Orphaned:** in no environment record, though its environment has one (or, for a shared item, records exist),
 ///   so nothing is set up to use it; and records that name an item that no longer exists.
 ///
@@ -46,6 +47,16 @@ public enum CredentialHealth {
         guard months > 0 else { return [] }
         let cutoff = now.addingTimeInterval(-Double(months) * 30 * 86400)
         return items.filter { $0.kind.isSecret && $0.updatedAt < cutoff }
+    }
+
+    /// Items past their expiry date, and items within `days` of it (the day itself included), soonest first. Any kind
+    /// counts: a date is only there because someone entered it.
+    public static func expiring(_ items: [SecretInfo], days: Int, now: Date = Date(), in zone: TimeZone = .current)
+        -> (expired: [SecretInfo], soon: [SecretInfo]) {
+        guard days > 0 else { return ([], []) }
+        let dated = items.compactMap { item in item.expires.flatMap { ItemExpiry.daysLeft($0, now: now, in: zone) }.map { (item, $0) } }
+            .sorted { ($0.1, $0.0.name) < ($1.1, $1.0.name) }
+        return (dated.filter { $0.1 < 0 }.map(\.0), dated.filter { (0...days).contains($0.1) }.map(\.0))
     }
 
     /// Agent-safe items that probably shouldn't be: secrets in a production environment, and passwords (which is how

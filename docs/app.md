@@ -58,9 +58,9 @@ Each is a list with the selected entry's detail on the right.
   an item's kind and environment, not its value), values changed since a push or not pushed yet, environment variables
   `pst env migrate` found that nobody has confirmed, and grants ending within a day. A finding's detail lists what it's
   about and the recommended action (**Require Approval…**, **Push…**, **Confirm All…**).
-- **Health** (Review) checks credentials on this Mac, from your items, environments and access log; nothing is sent
+- **Health** (Review) checks credentials on this Mac, from your items, their expiry dates, environments and access log; nothing is sent
   anywhere. It flags secrets nothing has read, filled, exported or pushed in 90 days (only once the access log goes
-  back that far), secrets unchanged for 12 months, items no environment uses (where environments are set up), and
+  back that far), items past the expiry date you entered or within 14 days of it, secrets unchanged for 12 months, items no environment uses (where environments are set up), and
   environments that name items that no longer exist. **Settings › Privacy › Review** changes the periods or turns each
   check off.
 - **Find Duplicates…** (Review) compares every secret's value inside Pistachio, with one Touch ID, and adds a finding
@@ -107,11 +107,11 @@ Deleting always asks first. Kind has no shortcut; it's in both menus.
 - **Reference**: the `pistachio://` text to paste into a file.
 - The header shows the item's name, its type (Database URL, API Key…) underneath, and its project, environment and
   service. **Edit** offers **Change Value…**, **Edit
-  Details…** (kind, access, service, note and Safari fill sites, saved together with one Touch ID), **Move…**,
+  Details…** (kind, access, service, expiry date, note and Safari fill sites, saved together with one Touch ID), **Move…**,
   **Remote Locations…**, **Export Environment…**, **Copy Environment as .env…**, **Copy Reference** and **Delete…**
   (the item moves to Recently Deleted for 30 days).
 - **Type** (hover for how it's stored and whether it's masked), **Access** (a menu: **Ask first**, or **No approval** to let any
-  program read it without approval), **Service** (with a link to make a new key there), **Project**, **Environment**, **Note**, and
+  program read it without approval), **Service** (with a link to make a new key there), **Expires** when it has a date, **Project**, **Environment**, **Note**, and
   **Location**: the files it was imported from; click to list them. Under them, **Storage** says
   **iCloud Keychain** or **This Mac only**, as the sidebar does.
 - Grants that cover it, with **Revoke**.

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Expiry dates
+
+- An item can have an expiry date: **Expires** when you add it, change its value or edit its details, or `--expires
+  YYYY-MM-DD` in `pst set` and `pst update`. Review's Health warns 14 days before the date and after it passes;
+  **Settings › Privacy › Review** changes the period or turns it off. Pistachio still releases an item past its date.
+- The date belongs to the value: saving a new value clears it, and restoring an earlier value brings that value's date
+  back.
+- Moving items from a Mac's login keychain to iCloud Keychain now keeps a login's user name and sign-in URL.
+
 ### Remembered import choices
 
 - When you change how import classes a variable, such as leaving one in the file that Pistachio took for a secret, the

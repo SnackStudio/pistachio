@@ -126,7 +126,7 @@ NAME=ID` (or `NAME=pistachio-file://ID` in an env file) writes the value to a te
 | What | Where |
 |---|---|
 | Values, versions, links | iCloud Keychain (in Pistachio's own access group), synced to your Macs |
-| Kind, agent-safe, service, note, the files an item was imported from | With the item, synced |
+| Kind, agent-safe, service, expiry date, note, the files an item was imported from | With the item, synced |
 | Grants | A keychain item only Pistachio can change ("Pistachio grants"), this Mac only |
 | Activity log (never values) | `~/Library/Application Support/Pistachio/access.jsonl`, this Mac only |
 | Classes you chose when importing (names, never values) | `~/Library/Application Support/Pistachio/import-choices.json`, this Mac only |

@@ -268,6 +268,22 @@ extension AppModel {
                                why: "Nothing has read, filled, exported or pushed these in \(prefs.healthUnusedDays) days, going by the access log. A credential nobody uses is still one that can leak.",
                                items: unused))
         }
+        func day(_ item: SecretInfo) -> String { item.expires.flatMap { ItemExpiry.date($0) }?.formatted(date: .abbreviated, time: .omitted) ?? "" }
+        let expiring = CredentialHealth.expiring(items, days: prefs.healthExpiryDays)
+        if let first = expiring.expired.first {
+            out.append(Finding(id: "expired", area: .health, symbol: "calendar.badge.exclamationmark", tint: .red,
+                               title: "Past their expiry date",
+                               summary: "\(count(expiring.expired.count, "item")) · \(places(expiring.expired)) · \(expiring.expired.count == 1 ? "" : "from ")\(day(first))",
+                               why: "The expiry date entered for these has passed. Pistachio still releases them, but their service has probably stopped accepting them.",
+                               items: expiring.expired))
+        }
+        if let first = expiring.soon.first {
+            out.append(Finding(id: "expiring", area: .health, symbol: "calendar.badge.clock", tint: .orange,
+                               title: "Expiring soon",
+                               summary: "\(count(expiring.soon.count, "item")) · \(places(expiring.soon)) · \(expiring.soon.count == 1 ? "" : "from ")\(day(first))",
+                               why: "These reach the expiry date entered for them within \(prefs.healthExpiryDays) days. Anything that uses them stops working then.",
+                               items: expiring.soon))
+        }
         let old = CredentialHealth.old(items, months: prefs.healthOldMonths)
         if !old.isEmpty {
             out.append(Finding(id: "old", area: .health, symbol: "hourglass", tint: .orange,
@@ -493,6 +509,13 @@ struct FindingDetail: View {
         case "unused":
             recommended("Revoke the ones you no longer need at the service that issued them, then delete them here.") {
                 Button("View Items") { model.filter = .all }.buttonStyle(.borderedProminent)
+            }
+        case "expired", "expiring":
+            recommended("Make a new value at each service and save it with Change Value, with its own expiry date. If a date is wrong, correct it in Edit Details.") {
+                Button { model.filter = .all; model.selection = Set(finding.items.map(\.name)) } label: {
+                    Label("Show Items", systemImage: "arrow.right.circle")
+                }
+                .buttonStyle(.borderedProminent)
             }
         case "old":
             recommended("Make a new value at each service and save it with Change Value; pst rotate walks through several at once.") {
@@ -822,7 +845,7 @@ struct DeletedList: View {
 
 extension Version {
     /// The deleted item as the list shows items.
-    var info: SecretInfo { SecretInfo(name: item, kind: kind, agentSafe: agentSafe, note: note, updatedAt: savedAt, usedIn: usedIn, service: service) }
+    var info: SecretInfo { SecretInfo(name: item, kind: kind, agentSafe: agentSafe, note: note, updatedAt: savedAt, usedIn: usedIn, service: service, expires: expires) }
 }
 
 struct DeletedDetail: View {

@@ -26,10 +26,11 @@ public struct Version: Codable, Identifiable, Hashable, Sendable {
     public var fillSites: [String]?
     public var username: String?
     public var url: String?
+    public var expires: String?
 
     public init(id: String, item: String, savedAt: Date, reason: Reason, by: String, kind: ItemKind, agentSafe: Bool,
                 note: String, service: String?, usedIn: [String]?, fillSites: [String]? = nil,
-                username: String? = nil, url: String? = nil) {
+                username: String? = nil, url: String? = nil, expires: String? = nil) {
         self.id = id
         self.item = item
         self.savedAt = savedAt
@@ -43,6 +44,7 @@ public struct Version: Codable, Identifiable, Hashable, Sendable {
         self.fillSites = fillSites
         self.username = username
         self.url = url
+        self.expires = expires
     }
 
     static func makeID(item: String, at date: Date) -> String {
@@ -70,7 +72,7 @@ extension VersionStore {
         }
         let v = Version(id: Version.makeID(item: info.name, at: at), item: info.name, savedAt: at, reason: reason, by: by,
                         kind: info.kind, agentSafe: info.agentSafe, note: info.note, service: info.service, usedIn: info.usedIn,
-                        fillSites: info.fillSites, username: info.username, url: info.url)
+                        fillSites: info.fillSites, username: info.username, url: info.url, expires: info.expires)
         try add(v, value: value)
         return v
     }

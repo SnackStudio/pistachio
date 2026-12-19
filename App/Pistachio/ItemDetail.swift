@@ -169,6 +169,15 @@ struct ItemDetail: View {
                             .help("Make a new key at \(service). To rotate: make one there, revoke the old one, then Change Value here.")
                     }
                 }
+                if let day = item.expires {
+                    CardRow(label: "Expires") {
+                        let left = ItemExpiry.daysLeft(day) ?? 0
+                        let lead = AppPreferences().healthExpiryDays
+                        Text(ItemExpiry.date(day)?.formatted(date: .abbreviated, time: .omitted) ?? day)
+                            .foregroundStyle(left < 0 ? .red : left <= lead ? .orange : .secondary)
+                            .help(ItemExpiry.summary(day) ?? "")
+                    }
+                }
                 if !item.ref.isShared {
                     CardRow(label: "Project") { Label(item.ref.project, systemImage: "folder").foregroundStyle(.secondary) }
                     CardRow(label: "Environment") { EnvBadge(environment: item.ref.environment, compact: true).fixedSize() }

@@ -110,11 +110,13 @@ public struct SecretInfo: Codable, Identifiable, Hashable, Sendable {
     /// A login's user name and sign-in page. Not secret: they're listed without approval, like the note.
     public var username: String?
     public var url: String?
+    /// The day its value expires, as `YYYY-MM-DD`, entered by hand (`ItemExpiry`).
+    public var expires: String?
     public var id: String { name }
 
     public init(name: String, kind: ItemKind = .token, agentSafe: Bool, note: String, updatedAt: Date,
                 usedIn: [String]? = nil, service: String? = nil, fillSites: [String]? = nil,
-                username: String? = nil, url: String? = nil) {
+                username: String? = nil, url: String? = nil, expires: String? = nil) {
         self.name = name
         self.kind = kind
         self.agentSafe = agentSafe
@@ -125,6 +127,7 @@ public struct SecretInfo: Codable, Identifiable, Hashable, Sendable {
         self.fillSites = fillSites
         self.username = username
         self.url = url
+        self.expires = expires
     }
 
     public var ref: ItemID { ItemID(name) ?? ItemID(name: name) }
@@ -191,6 +194,7 @@ public struct Request: Codable, Sendable {
     public var fillSites: [String]?  // update: the only sites an item may be filled on; [] goes back to the default
     public var username: String?     // set, update: a login's user name ("" clears it)
     public var url: String?          // set, update: a login's sign-in page ("" clears it)
+    public var expires: String?      // set, update: the day the value expires, YYYY-MM-DD ("" clears it)
     public var environments: [EnvironmentRecord]? // import, environment-set: variables to set; environment-add:
                                      // variables to add where missing
     public var unset: [String]?      // environment-set: variables to remove
@@ -214,9 +218,10 @@ public struct Request: Codable, Sendable {
                 uses: Int? = nil, intended: [String]? = nil, remote: RemoteClaim? = nil, page: String? = nil,
                 fillSites: [String]? = nil, environments: [EnvironmentRecord]? = nil, unset: [String]? = nil,
                 confirm: [String]? = nil, destination: String? = nil, clipboard: Bool? = nil, clearAfter: Int? = nil, origins: [String]? = nil, logLimit: Int? = nil, into: String? = nil,
-                username: String? = nil, url: String? = nil, signIn: SignInMessage? = nil) {
+                username: String? = nil, url: String? = nil, signIn: SignInMessage? = nil, expires: String? = nil) {
         self.into = into
         self.signIn = signIn
+        self.expires = expires
         self.username = username
         self.url = url
         self.logLimit = logLimit

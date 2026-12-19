@@ -154,7 +154,7 @@ final class MCPServer: @unchecked Sendable {
             (project == nil || i.ref.project == project) && (environment == nil || i.ref.environment == environment)
         }
         let lines = items.map { i in
-            "\(i.name)  \(i.kind.rawValue)\(i.agentSafe ? ", agent-safe" : "")\(i.service.map { "  \($0)" } ?? "")"
+            "\(i.name)  \(i.kind.rawValue)\(i.agentSafe ? ", agent-safe" : "")\(i.service.map { "  \($0)" } ?? "")\(i.expires.map { "  expires \($0)" } ?? "")"
         }
         return Self.toolResult(lines.isEmpty ? "No items." : lines.joined(separator: "\n"), ["items": Self.json(items)])
     }
