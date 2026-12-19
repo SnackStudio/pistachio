@@ -5,8 +5,8 @@
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 481,
-    "includedBytes": 4829099,
+    "includedCount": 482,
+    "includedBytes": 4832864,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "3e32d3472e7923bf3d032ebedef47632426cb8bf",
-        "branch": "feat/environment-editor",
+        "commit": "118e07198c70303aadc3cd54e05083d7c6642ab3",
+        "branch": "feat/rotate-lists-exports",
         "dirty": true,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "b35d85ea9cfcb1a2124306d719663c38874620de54d59edc4022fee5424453d1",
+  "aggregateSourceDigest": "fcb664f5af953b802d3a33c178542825bf3733445f39ce00d4709729fd813c66",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1220,8 +1220,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 57504,
-      "sha256": "1009c8e34e5f036867a7125722edfc4be96eaaae45a46738c3caba9c67b17ddd"
+      "bytes": 57664,
+      "sha256": "bdb52e4147c89fc80b5cdd63102373dc288b8b2d292920f412db0ab8f637423b"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -1286,7 +1286,7 @@
     {
       "path": "Sources/PistachioCore/Broker.swift",
       "bytes": 121497,
-      "sha256": "bb7d9d95bfc65dd9aea368c43a67e53f16da72b315947ba2cc4326fd251a5439"
+      "sha256": "8a3e77a2cd886a91b8dd2ee77a0c8f742e894b01d7cc0ab9beb04c39d27bc786"
     },
     {
       "path": "Sources/PistachioCore/BrokerEndpoint.swift",
@@ -1342,6 +1342,11 @@
       "path": "Sources/PistachioCore/EnvironmentRecords.swift",
       "bytes": 27017,
       "sha256": "d5887eb33f647283d5a4550562869cbfc41ea1ce097bd441c7501c19b8719e8e"
+    },
+    {
+      "path": "Sources/PistachioCore/ExportedFiles.swift",
+      "bytes": 1290,
+      "sha256": "0aa585954da23f7802fc14c8c448bcf359482a214f260e047432f90899eec088"
     },
     {
       "path": "Sources/PistachioCore/Generate.swift",
@@ -1490,8 +1495,8 @@
     },
     {
       "path": "Sources/pistachio/Rotate.swift",
-      "bytes": 7579,
-      "sha256": "e97e63134aa4fe04c157598a4ed538c191437b744ad8e5ba6b005c00d6ec75c4"
+      "bytes": 8221,
+      "sha256": "281cef4cdd1e09f751e2a21347b70e5560fd53a8da6e8ab77913774ad598337a"
     },
     {
       "path": "Sources/pistachio/Run.swift",
@@ -1605,8 +1610,8 @@
     },
     {
       "path": "Tests/PistachioCoreTests/EnvironmentRecordTests.swift",
-      "bytes": 25697,
-      "sha256": "80224c745a0108e97fea2e80e7ba7d5f149c1e90b1e814f962e34da60b33b648"
+      "bytes": 27276,
+      "sha256": "2b032c8a596f36043e6f03a07eeb827e67b5272c3259b7d3c417707404969348"
     },
     {
       "path": "Tests/PistachioCoreTests/ExportMergeTests.swift",
@@ -1850,8 +1855,8 @@
     },
     {
       "path": "docs/cli.md",
-      "bytes": 28970,
-      "sha256": "4d4d3cd6eefa09a1d0b41d7de8518bfda275df79841741714d099ab67be05d00"
+      "bytes": 29064,
+      "sha256": "2fac5aa8a6bef53669eb81fa6b775b1570bc6658f0415c06fef2be57ce1f4c07"
     },
     {
       "path": "docs/concepts.md",
