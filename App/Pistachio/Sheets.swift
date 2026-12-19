@@ -170,7 +170,8 @@ struct ImpactCard: View {
             ("Linked to", r.link.target.label, !r.sends ? "No longer sent there, so it keeps the old value" : r.pushed == nil ? "Not pushed yet" : "Push after saving")
         }
         out += impact.exports.map { ("Exported to", Broker.tilde($0.path), "Keeps the old value") }
-        return out
+        // A sheet can't grow past the window; the command lists everything.
+        return out.count <= 6 ? out : out.prefix(5) + [("And \(out.count - 5) more", "pst rotate \(impact.item) --dry-run", "")]
     }
 
     var body: some View {
