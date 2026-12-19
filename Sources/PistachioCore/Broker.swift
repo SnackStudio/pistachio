@@ -191,6 +191,7 @@ public final class Broker: @unchecked Sendable {
             case "unlink": return try unlink(req, peer: peer)
             case "remote-status": return try remoteStatus(req)
             case "push": return try push(req, peer: peer)
+            case "push-remove": return try removeRemote(req, peer: peer)
             case "environments":
                 let scopes = Set(req.names ?? [])
                 return Response(ok: true, environments: try records.environments().filter { scopes.isEmpty || scopes.contains($0.scope) })
@@ -1352,7 +1353,6 @@ public final class Broker: @unchecked Sendable {
         return nil
     }
 
-    /// Compares names with each link's target. Reads names only; never sends or keeps a value.
     /// One variable an environment sends to its links: an item (wherever it lives) under the variable's name, or a plain
     /// setting. `key` is what a link records the push under: the item's ID, or `project/environment/NAME` for a setting.
     struct PushEntry {
@@ -1393,12 +1393,60 @@ public final class Broker: @unchecked Sendable {
         return out
     }
 
+    /// The names a link's service holds, or why they couldn't be read. Reads names only: with a token item, the token is
+    /// read for the request, and nothing the service returns is kept except names.
+    private func namesThere(_ link: RemoteLink) throws -> (names: [String], error: String?) {
+        if let route = nativeRoute(link) {
+            if let problem = route.problem { return ([], problem) }
+            guard let token = try store.values([route.item])[route.item] else { return ([], NativeRemoteError.badToken.message) }
+            do { return (try native.names(link.target, token: token), nil) } catch {
+                return ([], Self.redact((error as? NativeRemoteError ?? .network).message, [token]))
+            }
+        }
+        let r = runner.run(link.target.listCommand, timeout: 60)
+        if r.status == 0, let names = link.target.names(fromListOutput: r.stdout) { return (names, nil) }
+        // A list command's output can hold values (Railway's does), so its error never quotes standard output.
+        return ([], r.status == 0 ? "\(link.target.service.tool): its list output wasn't in the expected form"
+                    : Self.toolError(r, link.target, quotingOutput: false))
+    }
+
+    /// How a link's service stands against what its environment sends.
+    private struct RemoteComparison {
+        var missing: [String]
+        /// There, and sent by neither this environment nor another linked to the same place.
+        var extra: [String]
+        /// Of `extra`, what this environment pushed there before.
+        var removable: [String]
+        /// There, and sent by another environment linked to the same place.
+        var elsewhere: [String]
+    }
+
+    private func compare(_ link: RemoteLink, _ entries: [PushEntry], there: [String], links: [RemoteLink]) throws -> RemoteComparison {
+        let t = link.target
+        let held = Set(there.map(t.canonical))
+        let sent = Set(entries.map { t.canonical($0.name) })
+        var others = Set<String>()
+        for scope in Set(links.filter { $0.scope != link.scope && $0.target.mayBeSamePlace(as: t) }.map(\.scope)) {
+            others.formUnion(try pushEntries(scope).map { t.canonical($0.name) })
+        }
+        let unsent = held.subtracting(sent).filter { !t.isProvided($0) }
+        // A push is recorded under the item's ID. This environment's own items were sent under the ID's last part; a key
+        // still being sent went under another name, and a shared item's name there isn't recorded, so neither is claimed.
+        let sending = Set(entries.map(\.key)), prefix = link.scope + "/"
+        let pushed = Set(link.pushed.keys.filter { $0.hasPrefix(prefix) && !sending.contains($0) }.map { t.canonical(String($0.dropFirst(prefix.count))) })
+        let extra = unsent.subtracting(others)
+        // With no items at all here, they may just not have synced yet, so nothing is offered without being named.
+        return RemoteComparison(missing: entries.map(\.name).filter { !held.contains(t.canonical($0)) }.sorted(), extra: extra.sorted(),
+                                removable: entries.isEmpty ? [] : extra.intersection(pushed).filter(t.accepts).sorted(),
+                                elsewhere: unsent.intersection(others).sorted())
+    }
+
     func remoteStatus(_ req: Request) throws -> Response {
         guard let scope = req.names?.first, RemoteLink.isValidScope(scope) else { return Response(ok: false, error: "status takes a project/environment") }
         let entries = try pushEntries(scope)
-        let expected = Set(entries.map(\.name))
+        let links = try remotes.all()
         var out: [RemoteStatus] = []
-        for link in try remotes.all() where link.scope == scope {
+        for link in links where link.scope == scope {
             let stale = entries.filter { e in e.item.map { link.state(of: $0, valueChangedAt: valueChangedAt($0)) == .outOfDate } ?? false }
                 .map(\.name).sorted()
             if !link.target.canList {
@@ -1407,35 +1455,85 @@ public final class Broker: @unchecked Sendable {
                 out.append(RemoteStatus(link: link.id, label: link.target.label, missing: never, outOfDate: stale))
                 continue
             }
-            if let route = nativeRoute(link) {
-                // Names only: the token is read for the request and nothing it returns is kept except names.
-                let listed: Result<[String], NativeRemoteError>
-                if let problem = route.problem { listed = .failure(.invalidTarget(problem)) }
-                else if let token = try store.values([route.item])[route.item] {
-                    do { listed = .success(try native.names(link.target, token: token)) } catch { listed = .failure(error as? NativeRemoteError ?? .network) }
-                } else { listed = .failure(.badToken) }
-                switch listed {
-                case .failure(let e): out.append(RemoteStatus(link: link.id, label: link.target.label, error: Self.redact(e.message, [route.item]), outOfDate: stale))
-                case .success(let names):
-                    let there = Set(names)
-                    out.append(RemoteStatus(link: link.id, label: link.target.label, missing: expected.subtracting(there).sorted(),
-                                            extra: there.subtracting(expected).sorted(), outOfDate: stale))
-                }
-                continue
-            }
-            let r = runner.run(link.target.listCommand, timeout: 60)
-            guard r.status == 0, let names = link.target.names(fromListOutput: r.stdout) else {
-                // A list command's output can hold values (Railway's does), so its error never quotes standard output.
-                let error = r.status == 0 ? "\(link.target.service.tool): its list output wasn't in the expected form"
-                    : Self.toolError(r, link.target, quotingOutput: false)
+            let there = try namesThere(link)
+            if let error = there.error {
                 out.append(RemoteStatus(link: link.id, label: link.target.label, error: error, outOfDate: stale))
                 continue
             }
-            let there = Set(names)
-            out.append(RemoteStatus(link: link.id, label: link.target.label, missing: expected.subtracting(there).sorted(),
-                                    extra: there.subtracting(expected).sorted(), outOfDate: stale))
+            let c = try compare(link, entries, there: there.names, links: links)
+            out.append(RemoteStatus(link: link.id, label: link.target.label, missing: c.missing, extra: c.extra, removable: c.removable, outOfDate: stale))
         }
         return Response(ok: true, remoteStatus: out)
+    }
+
+    /// Deletes variables at one link's service that this environment no longer sends: the ones named, or else the ones
+    /// it pushed there before. The service is asked what it holds on every pass, so what's approved is what's there.
+    /// Like a push, it always asks, no grant covers it, production needs its own confirmation, and only the app does it.
+    func removeRemote(_ req: Request, peer: PeerInfo) throws -> Response {
+        guard allowsPush else { return Response(ok: false, error: "removals run in the Pistachio app, where production can be confirmed; open it and try again") }
+        guard let scope = req.names?.first, RemoteLink.isValidScope(scope) else { return Response(ok: false, error: "push-remove takes a project/environment") }
+        let links = try remotes.all()
+        guard let id = req.link, var link = links.first(where: { $0.id == id && $0.scope == scope }) else {
+            return Response(ok: false, error: "no such link for \(scope)")
+        }
+        let target = link.target
+        func refuse(_ why: String) -> Response { Response(ok: false, error: "\(target.label): \(why); nothing was removed") }
+        // A link synced from another Mac is only checked where it was made, so it's checked again before it's used.
+        if let problem = target.problem ?? nativeRoute(link)?.problem { return refuse(problem) }
+        guard target.canList else { return refuse("it can't list what it holds, so remove it on the host") }
+        let route = nativeRoute(link)
+        if let route, try !store.list().contains(where: { $0.name == route.item }) {
+            return refuse("the token item \(route.item) doesn't exist; create it, or link again with another item")
+        }
+        let there = try namesThere(link)
+        if let error = there.error { return refuse("couldn't check what's there (\(error))") }
+        let entries = try pushEntries(scope)
+        let c = try compare(link, entries, there: there.names, links: links)
+        let names: [String]
+        if let only = req.only {
+            names = Array(Set(only.map(target.canonical))).sorted()
+            let sent = Set(entries.map { target.canonical($0.name) })
+            for n in names where !c.extra.contains(n) || !target.accepts(n) {
+                return refuse(sent.contains(n) ? "\(n) is still in \(scope); remove it there first"
+                              : c.elsewhere.contains(n) ? "another environment linked there sends \(n)"
+                              : !target.accepts(n) || target.isProvided(n) ? "\(n.debugDescription) can't be removed from here" : "\(n) isn't there")
+            }
+        } else { names = c.removable }
+        guard !names.isEmpty else { return refuse(c.extra.isEmpty ? "nothing is left over there" : "nothing there is known to be from \(scope); name what to remove") }
+
+        let label = target.approvalLabel + (route.map { " (token: \($0.item))" } ?? "")
+        var request = approvalRequest(.removeRemote, names, peer, req, "remove \(names.joined(separator: ", ")) from \(label), asked by \(Self.who(peer))")
+        request.targets = [label]
+        request.production = target.isProduction
+        request.effect = target.removalEffect
+        let logged = names.map { "\(scope)/\($0)" }
+        guard try decide(request).allowed else {
+            log("push-remove", logged, "denied", peer, req)
+            return Response(ok: false, error: "the removal was not approved")
+        }
+
+        var errors: [String?]
+        if let route {
+            let token = try store.values([route.item])[route.item] ?? ""
+            errors = native.remove(target, token: token, names: names).map {
+                if case .failure(let e) = $0 { return Self.redact(e.message, [token]) } else { return nil }
+            }
+        } else {
+            errors = names.map { n in
+                guard let command = target.removeCommand(n) else { return "can't be removed from here" }
+                let r = runner.run(command, timeout: 120)
+                return r.status == 0 ? nil : Self.toolError(r, target, quotingOutput: false)
+            }
+        }
+        let gone = Set(zip(names, errors).filter { $0.1 == nil }.map(\.0)), sending = Set(entries.map(\.key))
+        for key in link.pushed.keys where key.hasPrefix(scope + "/") && !sending.contains(key) {
+            if gone.contains(target.canonical(String(key.dropFirst(scope.count + 1)))) { link.pushed[key] = nil }
+        }
+        try remotes.save(link)
+        let failed = names.count - gone.count
+        log("push-remove", logged, "approved (\(target.label)\(route.map { ", token \($0.item)" } ?? ""): \(gone.count) removed\(failed > 0 ? ", \(failed) failed" : ""))", peer, req)
+        return Response(ok: failed == 0, error: failed == 0 ? nil : "some variables weren't removed",
+                        pushResults: zip(logged, errors).map { PushResult(link: link.id, item: $0, ok: $1 == nil, error: $1) })
     }
 
     /// Sends an environment's values to its links with the services' own tools. Always asks, every time: no
@@ -1859,7 +1957,7 @@ public final class Broker: @unchecked Sendable {
         /// accept a client's claimed cwd, argv or ancestry in place of the kernel-derived PeerInfo.
         public static let commandLineTool = Gate(identifier: CodeIdentity.toolIdentifier, ops: [
             "status", "list", "check", "verify-log", "log", "get", "set", "rm", "import", "grants", "grant", "revoke",
-            "move", "update", "history", "deleted", "version", "restore", "forget", "links", "link", "unlink", "remote-status", "push",
+            "move", "update", "history", "deleted", "version", "restore", "forget", "links", "link", "unlink", "remote-status", "push", "push-remove",
             "environments", "environment-add", "environment-set", "environment-remove", "export", "projects", "project-link", "project-unlink",
             "duplicates", "combine", "scan", "sign-in", "sign-in-status", "accounts"
         ])

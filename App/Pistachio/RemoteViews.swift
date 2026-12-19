@@ -13,6 +13,7 @@ struct RemoteSheet: View {
     @State private var working = false
     @State private var adding = false
     @State private var unlinking: RemoteLink?
+    @State private var removing: RemoteLink?
 
     var links: [RemoteLink] { model.links(for: scope) }
     var itemCount: Int { model.items.filter { $0.name.hasPrefix(scope + "/") }.count }
@@ -52,7 +53,7 @@ struct RemoteSheet: View {
                     ForEach(links) { link in
                         LinkRow(link: link, status: statuses[link.id], results: results.filter { $0.link == link.id }) {
                             pushTo(link)
-                        } unlink: { unlinking = link }
+                        } unlink: { unlinking = link } remove: { removing = link }
                     }
                 }
                 .frame(minHeight: 160)
@@ -75,6 +76,9 @@ struct RemoteSheet: View {
         }
         .padding(24)
         .frame(width: 620, height: 520)
+        .sheet(item: $removing, onDismiss: check) { link in
+            RemoveVariablesSheet(model: model, link: link, status: statuses[link.id])
+        }
         .sheet(isPresented: $adding) { AddLocationSheet(model: model, scope: scope, itemCount: itemCount) }
         .confirmationDialog("Unlink \(unlinking?.target.label ?? "")?", isPresented: Binding(get: { unlinking != nil }, set: { if !$0 { unlinking = nil } }),
                             presenting: unlinking) { link in
@@ -109,6 +113,7 @@ private struct LinkRow: View {
     let results: [PushResult]
     let push: () -> Void
     let unlink: () -> Void
+    let remove: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
@@ -136,7 +141,13 @@ private struct LinkRow: View {
                 } else {
                     if !s.missing.isEmpty { line("Not there", s.missing, .orange) }
                     if !s.outOfDate.isEmpty { line("Changed since last push", s.outOfDate, .orange) }
-                    if !s.extra.isEmpty { line("Only there", s.extra, .secondary) }
+                    if !s.extra.isEmpty {
+                        HStack(alignment: .firstTextBaseline) {
+                            line("Only there", s.extra, .secondary)
+                            Spacer()
+                            Button("Remove…", action: remove).buttonStyle(.borderless).font(.caption)
+                        }
+                    }
                 }
             }
             let failed = results.filter { !$0.ok }
@@ -163,6 +174,68 @@ private struct LinkRow: View {
     private func line(_ title: String, _ names: [String], _ color: Color) -> some View {
         Text("\(title): \(names.prefix(8).joined(separator: ", "))\(names.count > 8 ? " +\(names.count - 8)" : "")")
             .font(.caption).foregroundStyle(color).lineLimit(2)
+    }
+}
+
+/// Variables that are only at a link's service, with the ones pushed from here before already ticked. Removing asks in
+/// the approval panel, which names each one.
+struct RemoveVariablesSheet: View {
+    let model: AppModel
+    let link: RemoteLink
+    let names: [String]
+    let known: Set<String>
+    @Environment(\.dismiss) private var dismiss
+    @State private var chosen: Set<String>
+    @State private var working = false
+    @State private var error: String?
+
+    init(model: AppModel, link: RemoteLink, status: RemoteStatus?) {
+        self.model = model
+        self.link = link
+        names = (status?.extra ?? []).filter(link.target.accepts)
+        known = Set(status?.removable ?? [])
+        _chosen = State(initialValue: Set(status?.removable ?? []))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 14) {
+                IconTile(symbol: "icloud.slash", tint: .orange, size: 48)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Remove Variables").font(.title2.weight(.semibold))
+                    Text(link.target.label).font(.callout).foregroundStyle(.secondary)
+                }
+            }
+            Text("These are at \(link.target.service.label) but not in \(link.scope). The ones Pistachio pushed there before are ticked; check the others before you remove them, since something else may have set them.")
+                .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            List(names, id: \.self) { n in
+                Toggle(isOn: Binding(get: { chosen.contains(n) }, set: { if $0 { chosen.insert(n) } else { chosen.remove(n) } })) {
+                    HStack {
+                        Text(n).font(.callout.monospaced()).lineLimit(1).truncationMode(.middle)
+                        Spacer()
+                        Text(known.contains(n) ? "Pushed from here before" : "Not known to be from here").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .frame(minHeight: 160)
+            if let error {
+                Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red).font(.callout).fixedSize(horizontal: false, vertical: true)
+            }
+            SheetFooter(note: link.target.removalEffect) {
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(working ? "Removing…" : "Remove \(chosen.count)…", role: .destructive) {
+                    working = true
+                    Task {
+                        error = await model.removeRemote(link, names: chosen.sorted())
+                        working = false
+                        if error == nil { dismiss() }
+                    }
+                }
+                .disabled(working || chosen.isEmpty)
+            }
+        }
+        .padding(24)
+        .frame(width: 560, height: 460)
     }
 }
 

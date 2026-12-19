@@ -58,7 +58,8 @@ When a service needs different values from your laptop, give it its own environm
 pst remote status shop/production
 ```
 
-For each link: names missing there, names only there, and items whose value changed since they were last pushed.
+For each link: names missing there, names only there (leaving out any another environment linked to the same place
+sends, and Railway's own `RAILWAY_…`), the ones of those pushed from here before, and items whose value changed since they were last pushed.
 Status reads names only. (Railway's listing includes values; Pistachio keeps the names and discards the rest.) An SSH
 credential script can't list what it holds, so its status comes from Pistachio's own record: items never pushed there,
 and items changed since they were.
@@ -153,6 +154,43 @@ so it uses only the system's encryption.
 - **Link records:** `token` and `team` are optional fields added to the link; links made before them are unchanged and
   keep using the tool.
 
+## Removing what you've deleted or renamed
+
+A push only adds and updates. A variable you delete in Pistachio, or the old name after a rename, stays at the service
+until you remove it:
+
+```bash
+pst push shop/production --remove --dry-run
+pst push shop/production --remove
+pst push shop/production --remove --to <link> --only OLD_KEY,OTHER_KEY
+```
+
+In the app: **Remote Locations… › Check Status**, then **Remove…** beside "Only there".
+
+- **What's offered:** variables that are at the service, were pushed there from this environment, and are no longer in
+  it. Anything else that's only there (set in the service's dashboard, say) is listed and kept unless you name it. So is
+  the old name of a shared item, or of an item a record sends under another name, because Pistachio's push record
+  doesn't hold the name it was sent as.
+- **What's refused:** a variable still in the environment, or one that another environment linked to the same place
+  sends. If any name is refused, nothing is removed.
+- **It asks for itself,** once per link, naming every variable and the place. No grant covers it, a recent Touch ID
+  doesn't stand for it, and production needs **I mean to remove from production** ticked. Like pushes, it runs only in
+  the app. The service is asked again what it holds after you approve, and a change means a new question.
+- **Pistachio can't undo it.** It has no copy of a value it didn't store. An item you deleted is in Recently Deleted
+  for 30 days, and restoring and pushing it puts the variable back.
+- **Vercel, GitHub and Fly don't deploy.** What's running keeps the variable until the next deploy. **Railway may
+  redeploy the service at once:** its delete has no way to skip that, and the approval says so.
+
+| Service | With its tool | With a token item |
+|---|---|---|
+| Vercel | `vercel env remove NAME --environment ENV --yes` | `DELETE /v9/projects/{project}/env/{id}`; a variable shared with another Vercel environment is refused, because deleting it would remove it from both |
+| GitHub | `gh secret delete NAME --repo OWNER/REPO [--env ENV]` | `DELETE …/secrets/{NAME}` |
+| Railway | `railway variable delete NAME` | `variableDelete` |
+| Fly | `flyctl secrets unset NAME --stage --app APP` | `DELETE /v1/apps/{app}/secrets/{NAME}` |
+| SSH | not available: a credential script can't list or remove | |
+
+## After a push
+
 After a push, Pistachio records when each item was pushed to each link. An item changed since then shows an orange badge
 in the list and "Changed since last push" in its detail.
 
@@ -162,4 +200,5 @@ in the list and "Changed since last push" in its detail.
 pst remote unlink <link>
 ```
 
-Values already at the service stay there; Pistachio stops tracking and pushing. Unlinking doesn't ask.
+Values already at the service stay there; Pistachio stops tracking and pushing. To clear them too, remove them before
+you unlink. Unlinking doesn't ask.

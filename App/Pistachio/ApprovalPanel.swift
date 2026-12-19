@@ -52,7 +52,7 @@ final class ApprovalTicket: @unchecked Sendable {
 
     /// Questions with the same key may share a panel: same caller, same folder. Nil for one that's always asked alone.
     var groupKey: String? {
-        guard !request.caller.isEmpty, !request.production, request.action != .push else { return nil }
+        guard !request.caller.isEmpty, !request.production, request.action != .push, request.action != .removeRemote else { return nil }
         return [request.caller, request.folder, request.program ?? "", request.fromApp ? "app" : ""].joined(separator: "\n")
     }
 }
@@ -254,6 +254,7 @@ struct ApprovalView: View {
         case .restore: return "restore \(items())"
         case .link: return "link \(items())"
         case .push: return "push \(items("value"))"
+        case .removeRemote: return "remove \(items("variable"))"
         case .compare: return "compare \(items()) to find duplicates"
         case .scan: return "compare values found in files with \(items())"
         case .signIn: return "sign in to \(request.page.flatMap { URL(string: $0)?.host } ?? "a site") as \(items())"
@@ -309,7 +310,7 @@ struct ApprovalView: View {
                 if [.add, .change, .importItems, .restore].contains(request.action), !request.summary.isEmpty, request.summary != Self.what(request) {
                     covered(request.summary.prefix(1).uppercased() + request.summary.dropFirst())
                 }
-                if !request.targets.isEmpty { covered((request.action == .push ? "To " : "Target: ") + request.targets.joined(separator: ", ")) }
+                if !request.targets.isEmpty { covered((request.action == .push ? "To " : request.action == .removeRemote ? "From " : "Target: ") + request.targets.joined(separator: ", ")) }
             }
             DisclosureGroup(isExpanded: $showDetails) {
                 Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 8) {
@@ -340,12 +341,15 @@ struct ApprovalView: View {
             }
             // Not the panel's first focus: the ring drew around Details as if it were the thing to press.
             .focusEffectDisabled()
+            if let effect = request.effect, !request.production {
+                Text(effect).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
             if request.production {
                 VStack(alignment: .leading, spacing: 6) {
-                    Label("This sends values to production.", systemImage: "exclamationmark.triangle.fill")
+                    Label(request.action == .removeRemote ? "This removes variables from production." : "This sends values to production.", systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange).font(.callout.weight(.semibold))
-                    Toggle("I mean to change production", isOn: $confirmedProduction)
-                    Text("Nothing is deployed; the new values apply on the next deploy.").font(.caption).foregroundStyle(.secondary)
+                    Toggle(request.action == .removeRemote ? "I mean to remove from production" : "I mean to change production", isOn: $confirmedProduction)
+                    Text(request.effect ?? "Nothing is deployed; the new values apply on the next deploy.").font(.caption).foregroundStyle(.secondary)
                 }
                 .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -620,6 +624,7 @@ struct ApprovalView: View {
         if group.tickets.contains(where: { $0.request.action != request.action }) { return "Allow" }
         switch request.action {
         case .push: return "Push"
+        case .removeRemote: return "Remove"
         case .compare, .scan: return "Compare"
         case .read where choice.grant, .signIn where choice.grant: return "Allow from Folder"
         case .signIn: return "Sign In Once"

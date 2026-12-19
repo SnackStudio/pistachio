@@ -151,6 +151,10 @@ command gets which value. This page says what it protects against, how, and wher
   in a URL, and the item can't be one of the values that link pushes. Responses are size-capped, checked, and never
   quoted in errors. Pistachio itself holds a token only as an ordinary item, so it has the item's protections and the
   token's reach: use one limited to the project you push.
+- **Remote removals** (`pst push --remove`) delete variables at a linked service, so they're limited: only names that
+  are there and that neither this environment nor another linked to the same place sends. Each asks on its own, naming
+  every variable and the place; no grant or recent Touch ID covers it, and production needs its own confirmation.
+  Names the service returns reach its tool only if they're valid variable names, so none can pass for an option.
 - **Logs and errors** avoid recording values from the store. Tool errors are shortened and have any value replaced. Command lines in
   the log and the system sheet have likely secrets replaced with `<redacted>` (values after
   `--token` and similar, `NAME=VALUE` where the name says it's secret, Authorization headers, known token prefixes,

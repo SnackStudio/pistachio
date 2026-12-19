@@ -7,6 +7,7 @@ import Foundation
 // APIs relied on (checked 2026-11-13):
 //   Vercel   https://vercel.com/docs/rest-api/reference/endpoints/projects/create-one-or-more-environment-variables
 //            https://vercel.com/docs/rest-api/reference/endpoints/projects/retrieve-the-environment-variables-of-a-project-by-id-or-name
+//            DELETE /v9/projects/{project}/env/{id}   https://openapi.vercel.sh (checked 2026-12-19)
 //   GitHub   https://docs.github.com/en/rest/actions/secrets
 //            https://docs.github.com/en/rest/guides/encrypting-secrets-for-the-rest-api   (libsodium sealed box, base64)
 //   Railway  https://docs.railway.com/integrations/api/manage-variables
@@ -188,6 +189,27 @@ public struct NativeRemote: Sendable {
         }
     }
 
+    /// Removes each name at the target, from its environment only. One result per name, in order.
+    public func remove(_ target: RemoteTarget, token rawToken: String, names: [String]) -> [Result<Void, NativeRemoteError>] {
+        func all(_ e: Error) -> [Result<Void, NativeRemoteError>] { names.map { _ in .failure(e as? NativeRemoteError ?? .network) } }
+        do {
+            let token = try Self.checked(token: rawToken)
+            try Self.check(target)
+            if let bad = names.first(where: { !Self.isVariableName($0) }) { throw NativeRemoteError.invalidName(bad) }
+            let removal: (String) throws -> Void
+            switch target.service {
+            case .vercel: removal = try removalVercel(target, token)
+            case .github: removal = try removalGitHub(target, token)
+            case .railway: removal = try removalRailway(target, token)
+            case .fly: removal = { try self.removeFly(target, token, $0) }
+            case .ssh: throw NativeRemoteError.invalidTarget("SSH has no API route")   // `check` already refuses it
+            }
+            return names.map { n in
+                do { try removal(n); return .success(()) } catch { return .failure(error as? NativeRemoteError ?? .network) }
+            }
+        } catch { return all(error) }
+    }
+
     // MARK: checks
 
     /// Each service's API host. Nothing else is contacted, whatever a link says.
@@ -329,6 +351,28 @@ public struct NativeRemote: Sendable {
     }
 
     private func namesVercel(_ t: RemoteTarget, _ token: String) throws -> [String] {
+        Array(Set(try entriesVercel(t, token).map(\.key))).sorted()
+    }
+
+    /// Deleting a variable's record removes it from every environment it covers, so one that also covers another is
+    /// left for its owner to split.
+    private func removalVercel(_ t: RemoteTarget, _ token: String) throws -> (String) throws -> Void {
+        let entries = try entriesVercel(t, token)
+        return { name in
+            let found = entries.filter { $0.key == name }
+            guard let entry = found.first else { throw NativeRemoteError.notFound }
+            guard found.count == 1, let id = entry.id, !id.isEmpty else { throw NativeRemoteError.badResponse("no single variable with that name") }
+            guard entry.others.isEmpty else {
+                throw NativeRemoteError.invalidTarget("on Vercel it's one variable shared with \(entry.others.joined(separator: ", ")); change it there")
+            }
+            let r = try call(.vercel, try url(.vercel, ["v9", "projects", t.project ?? "", "env", id], query: vercelQuery(t, upsert: false)),
+                             method: "DELETE", token: token)
+            guard r.status == 200 else { throw NativeRemoteError.badResponse("HTTP \(r.status)") }
+        }
+    }
+
+    /// The variables of the link's environment and branch, with the other environments each one covers.
+    private func entriesVercel(_ t: RemoteTarget, _ token: String) throws -> [(key: String, id: String?, others: [String])] {
         var q = vercelQuery(t, upsert: false)
         if let b = t.branch, !b.isEmpty { q.append(("gitBranch", b)) }
         let r = try call(.vercel, try url(.vercel, ["v10", "projects", t.project ?? "", "env"], query: q), method: "GET", token: token)
@@ -336,15 +380,20 @@ public struct NativeRemote: Sendable {
         guard let envs = json["envs"] as? [[String: Any]] else { throw NativeRemoteError.badResponse("no envs list") }
         if let next = (json["pagination"] as? [String: Any])?["next"], !(next is NSNull) { throw NativeRemoteError.badResponse("more than one page of variables") }
         let env = t.environment ?? ""
-        var out: [String] = []
+        var out: [(key: String, id: String?, others: [String])] = []
         for e in envs {
             guard let key = e["key"] as? String else { throw NativeRemoteError.badResponse("a variable without a key") }
             let targets = (e["target"] as? [String]) ?? (e["target"] as? String).map { [$0] } ?? []
             guard targets.contains(env) else { continue }
             // A branch link sees that branch's variables; without one, the ones that apply to every branch.
-            if ((e["gitBranch"] as? String) ?? "") == (t.branch ?? "") { out.append(key) }
+            if ((e["gitBranch"] as? String) ?? "") == (t.branch ?? "") {
+                let custom = (e["customEnvironmentIds"] as? [String]) ?? []
+                let known = ["development", "preview", "production"]
+                out.append((key, e["id"] as? String, targets.filter { $0 != env }.map { known.contains($0) ? $0 : "another environment" }
+                    + (custom.isEmpty ? [] : ["a custom environment"])))
+            }
         }
-        return Array(Set(out)).sorted()
+        return out
     }
 
     // MARK: GitHub Actions
@@ -384,6 +433,14 @@ public struct NativeRemote: Sendable {
             let body = try Self.jsonBody(["encrypted_value": Data(sealed).base64EncodedString(), "key_id": keyID])
             let r = try call(.github, try url(.github, base + ["secrets", v.name]), method: "PUT", token: token, headers: Self.githubHeaders, body: body, sending: [v.value])
             guard r.status == 201 || r.status == 204 else { throw NativeRemoteError.badResponse("HTTP \(r.status)") }
+        }
+    }
+
+    private func removalGitHub(_ t: RemoteTarget, _ token: String) throws -> (String) throws -> Void {
+        let base = try githubBase(t)
+        return { name in
+            let r = try call(.github, try url(.github, base + ["secrets", name]), method: "DELETE", token: token, headers: Self.githubHeaders)
+            guard r.status == 204 else { throw NativeRemoteError.badResponse("HTTP \(r.status)") }
         }
     }
 
@@ -459,6 +516,16 @@ public struct NativeRemote: Sendable {
         }
     }
 
+    /// `VariableDeleteInput` has no `skipDeploys`, so Railway may redeploy (`RemoteTarget.removalEffect`).
+    private func removalRailway(_ t: RemoteTarget, _ token: String) throws -> (String) throws -> Void {
+        let ids = try railwayIDs(t, token, needService: true)
+        return { name in
+            let input: [String: Any] = ["projectId": ids.project, "environmentId": ids.environment, "serviceId": ids.service ?? "", "name": name]
+            let data = try graphQL(token, "mutation variableDelete($input: VariableDeleteInput!) { variableDelete(input: $input) }", ["input": input])
+            guard let ok = data["variableDelete"] as? Bool, ok else { throw NativeRemoteError.badResponse("variableDelete wasn't true") }
+        }
+    }
+
     private func namesRailway(_ t: RemoteTarget, _ token: String) throws -> [String] {
         let ids = try railwayIDs(t, token, needService: true)
         let data = try graphQL(token, """
@@ -486,6 +553,11 @@ public struct NativeRemote: Sendable {
             guard Set(map.keys).isSubset(of: names) else { throw NativeRemoteError.badResponse("not every secret was set") }
             return values.map { _ in .success(()) }
         } catch { return fail(error) }
+    }
+
+    private func removeFly(_ t: RemoteTarget, _ token: String, _ name: String) throws {
+        let r = try call(.fly, try url(.fly, ["v1", "apps", t.app ?? "", "secrets", name]), method: "DELETE", token: token)
+        guard r.status == 200, try Self.object(r.body)["version"] is NSNumber else { throw NativeRemoteError.badResponse("no version") }
     }
 
     private func namesFly(_ t: RemoteTarget, _ token: String) throws -> [String] {

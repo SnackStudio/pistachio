@@ -208,6 +208,38 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         service == .ssh ? Self.credential(name) != nil : EnvironmentRecord.isValidVariable(name)
     }
 
+    /// How the service compares names: GitHub keeps secret names in capitals whatever was sent, so `api_key` there is
+    /// `API_KEY`. Comparing them as typed would report a secret in use as one that's only there.
+    public func canonical(_ name: String) -> String { service == .github ? name.uppercased() : name }
+
+    /// Names the service makes itself, which nobody set and nobody can remove.
+    public func isProvided(_ name: String) -> Bool { service == .railway && name.hasPrefix("RAILWAY_") }
+
+    /// Whether two links could hold the same place's variables. A linked folder's project can't be read here, and a
+    /// name can't be matched to an ID, so either counts as the same: it's used to avoid removing what another
+    /// environment sends.
+    public func mayBeSamePlace(as other: RemoteTarget) -> Bool {
+        func isID(_ s: String) -> Bool { s.hasPrefix("prj_") || UUID(uuidString: s) != nil }
+        func same(_ a: String?, _ b: String?) -> Bool {
+            guard let a, let b, !a.isEmpty, !b.isEmpty else { return true }
+            return a.lowercased() == b.lowercased() || isID(a) != isID(b)
+        }
+        guard service == other.service else { return false }
+        switch service {
+        case .vercel: return environment == other.environment && (branch ?? "") == (other.branch ?? "") && same(project, other.project)
+        case .github: return repo?.lowercased() == other.repo?.lowercased() && (environment ?? "").lowercased() == (other.environment ?? "").lowercased()
+        case .railway: return same(project, other.project) && same(environment, other.environment) && same(serviceName, other.serviceName)
+        case .fly: return app?.lowercased() == other.app?.lowercased()
+        case .ssh: return host == other.host && script == other.script
+        }
+    }
+
+    /// What a removal does to what's running, for the approval. Railway's delete has no way to skip the deploy.
+    public var removalEffect: String {
+        service == .railway ? "Railway may redeploy the service as soon as a variable is removed."
+            : "Nothing is deployed; what's running keeps them until the next deploy."
+    }
+
     /// Whether a push command that exited 0 did what was asked. A credential script says `stored NAME`; the services'
     /// tools are taken at their exit status.
     public func confirms(_ stdout: String, storing names: [String]) -> Bool {
@@ -285,6 +317,27 @@ extension RemoteTarget {
         }
     }
 
+    /// The command that removes one variable here, and only from this environment. Only for a name `accepts` allows, so
+    /// one read from the service can't pass for an option.
+    public func removeCommand(_ name: String) -> RemoteCommand? {
+        guard canList, accepts(name) else { return nil }
+        var a: [String]
+        switch service {
+        case .vercel:
+            // Without --environment, Vercel removes it from every environment.
+            a = ["env", "remove", name, "--environment", environment ?? "", "--yes"]
+            if let b = branch, !b.isEmpty { a += ["--git-branch", b] }
+            a += vercelScope
+        case .github:
+            a = ["secret", "delete", name, "--repo", repo ?? ""]
+            if let e = environment, !e.isEmpty { a += ["--env", e] }
+        case .railway: a = ["variable", "delete", name] + railwayScope
+        case .fly: a = ["secrets", "unset", name, "--stage", "--app", app ?? ""]
+        case .ssh: return nil
+        }
+        return RemoteCommand(tool: service.tool, args: a, stdin: nil, directory: directory)
+    }
+
     /// A command that lists what's there. Its output can include values (Railway's does); only names are kept.
     public var listCommand: RemoteCommand {
         switch service {
@@ -319,7 +372,9 @@ extension RemoteTarget {
             // Objects with a "key" field, wherever they are in the response.
             func walk(_ x: Any) {
                 if let d = x as? [String: Any] {
-                    if let k = d["key"] as? String { out.append(k) }
+                    // One Git branch's variable isn't the whole of preview's.
+                    let otherBranch = (d["gitBranch"] as? String).map { !$0.isEmpty && $0 != branch } ?? false
+                    if let k = d["key"] as? String, !otherBranch { out.append(k) }
                     d.values.forEach(walk)
                 } else if let a = x as? [Any] { a.forEach(walk) }
             }
@@ -386,23 +441,27 @@ public struct RemoteStatus: Codable, Sendable, Identifiable {
     public var error: String?
     /// In Latchkey but not there.
     public var missing: [String]
-    /// There but not in Latchkey.
+    /// There but not in Pistachio: neither this environment nor another linked to the same place sends it.
     public var extra: [String]
+    /// The names in `extra` that Pistachio pushed there from this environment, since deleted or renamed here.
+    public var removable: [String]?
     /// There, but Latchkey's value changed since it was pushed.
     public var outOfDate: [String]
     public var id: String { link }
 
-    public init(link: String, label: String, error: String? = nil, missing: [String] = [], extra: [String] = [], outOfDate: [String] = []) {
+    public init(link: String, label: String, error: String? = nil, missing: [String] = [], extra: [String] = [], removable: [String]? = nil, outOfDate: [String] = []) {
         self.link = link
         self.label = label
         self.error = error
         self.missing = missing
         self.extra = extra
+        self.removable = removable
         self.outOfDate = outOfDate
     }
 }
 
-/// The outcome of pushing one item to one link.
+/// The outcome of pushing one item to one link, or of removing one variable there (`item` is then
+/// `project/environment/NAME`).
 public struct PushResult: Codable, Sendable, Hashable {
     public var link: String
     public var item: String

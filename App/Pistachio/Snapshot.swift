@@ -199,6 +199,20 @@ enum Snapshot {
             drawOffscreen(AddLocationSheet(model: model, scope: arg("--scope") ?? "shop/staging", itemCount: 3), to: path)
             return
         }
+        if arg("--part") == "removevariables", let link = model.links.first(where: { $0.target.isProduction }) {
+            drawOffscreen(RemoveVariablesSheet(model: model, link: link, status: RemoteStatus(link: link.id, label: link.target.label,
+                extra: ["LEGACY_API_KEY", "OLD_DATABASE_URL", "SENTRY_DSN"], removable: ["LEGACY_API_KEY", "OLD_DATABASE_URL"])), to: path)
+            return
+        }
+        if arg("--part") == "removeapproval" {
+            var r = ApprovalRequest(action: .removeRemote, names: ["LEGACY_API_KEY", "OLD_DATABASE_URL"],
+                                    chain: ["the Pistachio app"], folder: "", reason: "remove 2 variables")
+            r.targets = ["Vercel shop · production"]
+            r.production = true
+            r.effect = RemoteTarget(service: .vercel, project: "shop", environment: "production").removalEffect
+            drawOffscreen(ApprovalView(group: ApprovalGroup(ApprovalTicket(r))) { _ in }, to: path)
+            return
+        }
         if arg("--part") == "pushapproval" {
             var r = ApprovalRequest(action: .push, names: ["shop/production/DATABASE_URL", "shop/production/STRIPE_SECRET_KEY"],
                                     chain: ["the Pistachio app"], folder: "", reason: "push 2 items")

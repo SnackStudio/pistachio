@@ -8,6 +8,14 @@
   confirm variables, saved with one approval. Until now only `pst env` could. **Link Checkout…** there ties a Git
   checkout to its project.
 
+### Removing variables from linked services
+
+- `pst push PROJECT/ENV --remove`, or **Remove…** in Remote Locations, removes variables you've deleted or renamed from
+  Vercel, GitHub, Railway and Fly. It lists them first, asks for each link, and asks again for production. Variables
+  Pistachio didn't push are kept unless you name them.
+- `pst remote status` no longer calls a GitHub secret typed in lower case "only there" and "not there" at once, and
+  leaves out Railway's own variables and Vercel preview variables set for a single Git branch.
+
 ### Opening from the disk image
 
 - Pistachio opened from its disk image or Downloads offers to move itself to Applications, puts an older copy in the

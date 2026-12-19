@@ -31,6 +31,7 @@ extension Broker.LogEntry {
         case "fill": return "Filled"
         case "export": return "Exported"
         case "push": return "Pushed"
+        case "push-remove": return "Removed remotely"
         case "link": return "Linked"
         case "unlink": return "Unlinked"
         case "environment-add", "environment-set", "environment-remove": return "Updated the record of"
@@ -52,7 +53,7 @@ extension Broker.LogEntry {
         case "grant": return "checkmark.shield"
         case "revoke": return "nosign"
         case "restore": return "arrow.uturn.backward"
-        case "push", "link", "unlink": return "icloud"
+        case "push", "push-remove", "link", "unlink": return "icloud"
         default: return "circle"
         }
     }
@@ -588,7 +589,7 @@ struct ActivityList: View {
 
     private static let actions: [(String, [String])] = [
         ("Reads", ["get", "version", "fill", "export"]), ("Changes", ["set", "update", "import", "move", "restore"]),
-        ("Deletions", ["rm", "forget"]), ("Grants", ["grant", "revoke"]), ("Remote", ["push", "link", "unlink"]),
+        ("Deletions", ["rm", "forget"]), ("Grants", ["grant", "revoke"]), ("Remote", ["push", "push-remove", "link", "unlink"]),
     ]
 
     var body: some View {

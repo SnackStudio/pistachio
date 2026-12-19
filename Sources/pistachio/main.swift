@@ -134,6 +134,9 @@ Files refer to them as pistachio://ID.
       Send the environment's values to its links with each service's own tool, signed in as you (or, for a link
       with a token item, through the service's API). Asks every time; production needs its own confirmation in the app. Nothing is deployed: Railway and Fly changes are
       staged until your next deploy.
+  pst push PROJECT/ENV --remove [--to LINK] [--only NAME,...] [--dry-run]
+      Remove variables you've deleted or renamed here from its links. Lists them first; each link asks on its own, and
+      production needs its own confirmation in the app. --only names others that are only there. Railway may redeploy.
   pst grant ID[,ID...] [--folder DIR] [--for 2h] [--session] [--command CMD]... [--once]
       Let commands run from DIR (default: here) and the folders inside it read these items
       without asking, until the time is up (30m, 2h, 1d; at most 7d). Asks for approval once.
@@ -919,6 +922,7 @@ func remoteCommand(_ args: [String]) -> Never {
             if !s.missing.isEmpty { print("  not there:  \(s.missing.joined(separator: ", "))") }
             if !s.outOfDate.isEmpty { print("  changed since last push: \(s.outOfDate.joined(separator: ", "))") }
             if !s.extra.isEmpty { print("  only there: \(s.extra.joined(separator: ", "))") }
+            if let old = s.removable, !old.isEmpty { print("  pushed from here before, since deleted or renamed: \(old.joined(separator: ", "))  (pst push \(scope) --remove)") }
             if s.error == nil && s.missing.isEmpty && s.outOfDate.isEmpty && s.extra.isEmpty { print("  in step") }
         }
     default:
@@ -927,19 +931,66 @@ func remoteCommand(_ args: [String]) -> Never {
     exit(0)
 }
 
+/// `pst push --remove`: lists what each link still holds from before, then asks once per link.
+func removeRemoteCommand(_ scope: String, link: String?, only: [String]?, dryRun: Bool) -> Never {
+    let links = (send(Request(op: "links", names: [scope])).links ?? []).filter { link == nil || $0.id == link }
+    if links.isEmpty { fail(link == nil ? "\(scope) isn't linked anywhere" : "no such link for \(scope)", code: 66) }
+    let statuses = send(Request(op: "remote-status", names: [scope])).remoteStatus ?? []
+    var failed = false, offered = false
+    for l in links {
+        let heading = l.target.label + (l.target.isProduction ? "  [production: confirm in the app]" : "")
+        guard l.target.canList else { print("\(heading)\n  can't list what it holds; remove credentials on the host"); continue }
+        guard let s = statuses.first(where: { $0.link == l.id }) else { continue }
+        print(heading)
+        if let e = s.error { print("  couldn't check: \(e)"); failed = true; continue }
+        let wanted = only.map { $0.map(l.target.canonical) }
+        let names = wanted.map { w in s.extra.filter(w.contains) } ?? s.removable ?? []
+        let others = s.extra.filter { !names.contains($0) }
+        for n in names { print("  remove \(n)") }
+        if names.isEmpty { print("  nothing to remove") }
+        if !others.isEmpty { print("  also only there, kept: \(others.joined(separator: ", "))  (--only NAME removes one)") }
+        if names.isEmpty { continue }
+        offered = true
+        print("  \(l.target.removalEffect)")
+        if dryRun { continue }
+        let r: Response
+        do { r = try BrokerClient.send(Request(op: "push-remove", names: [scope], link: l.id, only: names), endpoint: clientEndpoint()) }
+        catch { fail("cannot reach the Pistachio app (\(error))", code: 69) }
+        for p in r.pushResults ?? [] {
+            print("  \(p.ok ? "removed" : "FAILED ") \(ItemID(p.item)?.name ?? p.item)\(p.error.map { "  \($0)" } ?? "")")
+        }
+        if !r.ok { failed = true; if r.pushResults == nil { print("  \(r.error ?? "not removed")") } }
+    }
+    if let only {
+        let there = Set(statuses.filter { s in links.contains { $0.id == s.link } }.flatMap(\.extra).map { $0.uppercased() })
+        let absent = only.filter { !there.contains($0.uppercased()) }
+        if !absent.isEmpty { fail("not only there, so not removed: \(absent.joined(separator: ", ")) (still in \(scope), sent by another environment, or not at the service)", code: 66) }
+    }
+    if dryRun && offered { print("Nothing removed. Run without --dry-run to remove; the app asks first.") }
+    if failed { fail("not everything was removed") }
+    exit(0)
+}
+
 func pushCommand(_ args: [String]) -> Never {
-    guard let scope = args.first, RemoteLink.isValidScope(scope) else { fail("usage: pst push PROJECT/ENV [--to LINK] [--only ID,...] [--dry-run]", code: 64) }
-    var link: String?, only: [String]?, dryRun = false
+    guard let scope = args.first, RemoteLink.isValidScope(scope) else { fail("usage: pst push PROJECT/ENV [--remove] [--to LINK] [--only ID,...] [--dry-run]", code: 64) }
+    var link: String?, names: String?, dryRun = false, removing = false
     var rest = Array(args.dropFirst())
     while !rest.isEmpty {
         let a = rest.removeFirst()
         switch a {
         case "--to": guard !rest.isEmpty else { fail("--to takes a link id", code: 64) }; link = rest.removeFirst()
-        case "--only": guard !rest.isEmpty else { fail("--only takes item IDs", code: 64) }; only = expandIDs([rest.removeFirst()])
+        case "--only": guard !rest.isEmpty else { fail("--only takes item IDs, or variable names with --remove", code: 64) }; names = rest.removeFirst()
         case "--dry-run": dryRun = true
+        case "--remove": removing = true
         default: fail("unknown option \(a)", code: 64)
         }
     }
+    if removing {
+        let only = names.map { $0.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) } }
+        if let only, only.isEmpty || !only.allSatisfy(EnvironmentRecord.isValidVariable) { fail("--only takes variable names with --remove, such as OLD_KEY,OTHER_KEY", code: 64) }
+        removeRemoteCommand(scope, link: link, only: only, dryRun: dryRun)
+    }
+    let only = names.map { expandIDs([$0]) }
     if dryRun {
         let links = (send(Request(op: "links", names: [scope])).links ?? []).filter { link == nil || $0.id == link }
         let items = (send(Request(op: "list")).secrets ?? []).filter { $0.name.hasPrefix(scope + "/") && (only == nil || only!.contains($0.name)) }

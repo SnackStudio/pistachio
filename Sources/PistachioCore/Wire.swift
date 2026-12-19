@@ -156,7 +156,7 @@ public struct ImportItem: Codable, Sendable, Hashable {
 public struct Request: Codable, Sendable {
     public var op: String            // status | list | check | get | set | rm | import | grants | grant | revoke | move | update
                                      // | history | deleted | version | restore | forget
-                                     // | links | link | unlink | remote-status | push
+                                     // | links | link | unlink | remote-status | push | push-remove
                                      // | environments | environment-add | environment-set | environment-remove | export
                                      // | projects | project-link | project-unlink | log | duplicates | combine | scan
     public var names: [String]?
@@ -174,8 +174,8 @@ public struct Request: Codable, Sendable {
     public var service: String?      // set: the issuing service ("" clears it)
     public var version: String?      // restore, version: a version id
     public var target: RemoteTarget? // link: where the environment's values go
-    public var link: String?         // push: only this link
-    public var only: [String]?       // push: only these item ids
+    public var link: String?         // push: only this link; push-remove: the link to remove from
+    public var only: [String]?       // push: only these item ids; push-remove: these variable names
     public var origin: String?       // "mcp" when an agent asks through `latchkey mcp`: shown in approvals, and
                                      // grants it asks for are limited (see Broker.grant)
     public var session: Bool?        // grant: only while the caller's agent runs

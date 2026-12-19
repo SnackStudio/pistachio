@@ -1087,6 +1087,15 @@ final class AppModel {
         return results
     }
 
+    /// Removes variables at one link's service. Returns what went wrong, or nil.
+    func removeRemote(_ link: RemoteLink, names: [String]) async -> String? {
+        let r = await send(Request(op: "push-remove", names: [link.scope], link: link.id, only: names))
+        let failed = (r.pushResults ?? []).filter { !$0.ok }
+        if r.ok { notice = "Removed \(names.count) variable\(names.count == 1 ? "" : "s") from \(link.target.label)."; return nil }
+        guard !failed.isEmpty else { return r.error ?? "Nothing was removed." }
+        return failed.map { "\(ItemID($0.item)?.name ?? $0.item): \($0.error ?? "failed")" }.joined(separator: "\n")
+    }
+
     // MARK: history
 
     /// Earlier values of an item, newest first. Records only; values need approval.

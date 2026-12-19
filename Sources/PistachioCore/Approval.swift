@@ -5,6 +5,8 @@ import LocalAuthentication
 public struct ApprovalRequest: Sendable, Equatable {
     public enum Action: String, Sendable {
         case read, add, change, delete, importItems, grant, move, readVersion, restore, link, push
+        /// Delete variables at a linked service that Pistachio no longer sends there.
+        case removeRemote
         /// Compare values inside Latchkey without releasing them (finding duplicates).
         case compare
         /// Compare values found in files with stored values, without releasing them (pst scan).
@@ -23,10 +25,12 @@ public struct ApprovalRequest: Sendable, Equatable {
     public var duration: TimeInterval?
     /// Completes the system sentence "<App> is trying to …".
     public var reason: String
-    /// push, link: where values are going, as labels.
+    /// push, link: where values are going, as labels. removeRemote: where variables are removed.
     public var targets: [String] = []
-    /// push: at least one target is production, which needs its own confirmation.
+    /// push, removeRemote: at least one target is production, which needs its own confirmation.
     public var production = false
+    /// removeRemote: what happens to what's running there, shown with the question.
+    public var effect: String?
     /// Asked through `pst mcp`, by an agent rather than a command.
     public var byAgent = false
     /// The asking program's path when it isn't Latchkey's own signed command-line tool.
@@ -92,9 +96,9 @@ public struct ApprovalRequest: Sendable, Equatable {
     }
 
     /// Whether a recent Touch ID or Mac password can stand for this approval, so it needs only a click
-    /// (`AppPreferences.touchIDReuseMinutes`). Never for production, a push, a program that isn't Pistachio's own tool,
+    /// (`AppPreferences.touchIDReuseMinutes`). Never for production, a push or removal at a service, a program that isn't Pistachio's own tool,
     /// or a request from another computer: those always ask again.
-    public var canReuseTouchID: Bool { !production && action != .push && program == nil && !overSSH }
+    public var canReuseTouchID: Bool { !production && action != .push && action != .removeRemote && program == nil && !overSSH }
 
     /// Reads from a folder can be turned into a grant from the approval itself.
     public var canGrant: Bool {

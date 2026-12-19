@@ -92,7 +92,7 @@ keys). `op` is one of:
 | `set`, `update`, `rm`, `move`, `import` | Changes; each asks once |
 | `history`, `deleted`, `version`, `restore`, `forget` | Version history |
 | `grants`, `grant`, `revoke` | Grants |
-| `links`, `link`, `unlink`, `remote-status`, `push` | Remote locations |
+| `links`, `link`, `unlink`, `remote-status`, `push`, `push-remove` | Remote locations |
 
 New fields are optional so older CLIs keep working. Unknown `op` values are refused. `origin: "mcp"` marks requests
 from `pst mcp`: approval panels say an agent asked, and grants it asks for are limited (`Broker.grant`).

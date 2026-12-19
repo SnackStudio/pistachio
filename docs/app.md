@@ -161,7 +161,8 @@ Items deleted in the last 30 days, with how long each has left. **Restore** brin
 
 ### Remote Locations
 
-Right-click an environment › **Remote Locations…**: its links, **Check Status** (names only), **Push** to one or all,
+Right-click an environment › **Remote Locations…**: its links, **Check Status** (names only; **Remove…** beside "Only there" deletes
+variables left at the service), **Push** to one or all,
 and **Add a Location…**. See [Remote locations](remote.md).
 
 ## The approval panel
@@ -187,7 +188,7 @@ Pistachio's tool still ask for Touch ID.
   join it as rows, titled like "Claude is asking for 3 things", so one touch answers them all. Each row names every
   item it covers (its command is under **Details**), and its ⓧ denies that one alone. A request joining starts Touch
   ID over, so a touch can't allow one that just appeared. Requests from anyone else wait for the next panel.
-- **Asked on their own:** pushes, where production needs **I mean to change production** ticked first; requests
+- **Asked on their own:** pushes and removals at a linked service, where production needs its box ticked first; requests
   from another computer over SSH, from a program that isn't Pistachio's command-line tool (both with a warning), and
   from Pistachio for Safari.
 - A request that waits two minutes without an answer, on the panel or behind another, is denied. A request whose
