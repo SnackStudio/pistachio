@@ -112,6 +112,8 @@ struct ChangeValueSheet: View {
     @State private var value = ""
     @State private var expires = ""
     @State private var error: String?
+    /// The log's exports, read once the sheet is up: the whole log can be long.
+    @State private var exports: [Broker.LogEntry] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -129,6 +131,7 @@ struct ChangeValueSheet: View {
             }
             Text("Commands pick up the new value the next time they start. The current one is kept in History\(item.expires == nil ? "." : ", with its expiry date.")")
                 .font(.callout).foregroundStyle(.secondary)
+            ImpactCard(impact: RotationImpact(of: item, records: model.records, links: model.links, log: exports))
             if let error { Text(error).font(.callout).foregroundStyle(.red) }
             SheetFooter(note: "Saving asks for Touch ID.", noteSymbol: "touchid") {
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
@@ -148,6 +151,43 @@ struct ChangeValueSheet: View {
         }
         .padding(24)
         .frame(width: 520)
+        .task {
+            exports = await Task.detached { Broker.readLog(limit: .max).filter { $0.op == "export" } }.value
+        }
+    }
+}
+
+/// Where a new value has to reach, or an old one stays: the environments that use the item, the services it's pushed to
+/// and the files it was exported to. Nothing when none of them is recorded.
+struct ImpactCard: View {
+    let impact: RotationImpact
+
+    private var rows: [(label: String, text: String, detail: String)] {
+        var out: [(label: String, text: String, detail: String)] = []
+        let scopes = Array(Set(impact.uses.map(\.scope))).sorted()
+        if !scopes.isEmpty { out.append(("Used by", scopes.joined(separator: ", "), "")) }
+        out += impact.remotes.map { r in
+            ("Linked to", r.link.target.label, !r.sends ? "No longer sent there, so it keeps the old value" : r.pushed == nil ? "Not pushed yet" : "Push after saving")
+        }
+        out += impact.exports.map { ("Exported to", Broker.tilde($0.path), "Keeps the old value") }
+        return out
+    }
+
+    var body: some View {
+        let rows = rows
+        if !rows.isEmpty {
+            Card {
+                ForEach(Array(rows.enumerated()), id: \.offset) { i, row in
+                    CardRow(label: row.label, last: i == rows.count - 1) {
+                        VStack(alignment: .trailing, spacing: 1) {
+                            Text(row.text).lineLimit(row.detail.isEmpty ? 3 : 1).truncationMode(.middle).multilineTextAlignment(.trailing)
+                            if !row.detail.isEmpty { Text(row.detail).font(.caption) }
+                        }
+                        .foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
     }
 }
 

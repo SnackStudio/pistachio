@@ -397,7 +397,7 @@ The approval panel offers the same: **until claude quits** in the list, and **On
 | Command | |
 |---|---|
 | `pst touched [--since 24h] [--by NAME] [--grant ID] [--json]` | Items Pistachio released in that time: to anything, to programs under NAME (such as `claude`), or under one grant. From the access log; never values. |
-| `pst rotate IDS\|PATTERN... \| --touched [...] [--generate] [--open] [--push]` | Replace items one by one: ends grants that cover them, shows where to make each new key (`--open` opens the page), asks for the new value (the old one stays in history), then lists the files the items were exported to in plain text, which still hold the old value, and pushes to linked environments with `--push`. `--generate` makes each new token or password at random instead of asking, for secrets you issue yourself. |
+| `pst rotate IDS\|PATTERN... \| --touched [...] [--generate] [--open] [--push] [--dry-run]` | Replace items one by one: ends grants that cover them, shows where to make each new key (`--open` opens the page), asks for the new value (the old one stays in history), then lists the files the items were exported to in plain text, which still hold the old value, and pushes to every linked environment that uses them, shared items included, with `--push`. `--generate` makes each new token or password at random instead of asking, for secrets you issue yourself. `--dry-run` changes nothing and lists what each item reaches. |
 
 After an agent session:
 
@@ -405,6 +405,17 @@ After an agent session:
 pst touched --since 4h --by claude
 pst rotate --touched --since 4h --by claude --open --push
 ```
+
+To see what a new value has to reach before you replace it:
+
+```bash
+pst rotate shop/production/STRIPE_SECRET_KEY --dry-run
+```
+
+It lists the environments that use the item and under which variable, the linked services and when each was last pushed,
+the files it was exported to in plain text, the files that reference it (these need no change) and the grants that
+release it. This comes from what Pistachio has recorded. It can't see copies made elsewhere, and other items holding the
+same value are found by `pst duplicates`.
 
 Pistachio can't make the new key for you: Stripe, GitHub, OpenAI and most services only issue keys in their
 dashboards. It takes you to the page, saves what you paste, and puts it everywhere it's linked.

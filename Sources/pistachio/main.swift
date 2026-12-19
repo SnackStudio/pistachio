@@ -157,9 +157,11 @@ Files refer to them as pistachio://ID.
       Items Pistachio released in that time (to anything, to programs under NAME such as claude, or under a grant),
       with how often and to whom, from the access log.
   pst rotate IDS|PATTERN... | --touched [--since 24h] [--by NAME] [--grant ID]  [--generate] [--open] [--push]
+                                  [--dry-run]
       Replace items: ends grants that cover them, shows where to make each new key (--open opens it), asks for the
       new value (the old one stays in history), then pushes to linked environments with --push. --generate makes
-      each new token or password at random instead of asking, for secrets you issue yourself.
+      each new token or password at random instead of asking, for secrets you issue yourself. --dry-run changes nothing and lists what uses
+      each item: environments, linked services, plain-text exports, files and grants.
   pst sign-in SITE|URL [--account ID] [--browser safari|chrome|firefox] [--no-submit] [--wait SECONDS] [--json]
       Sign in to a site in your browser with a login saved in Pistachio, through its browser extension. Asks you
       first (or uses a sign-in grant). Never prints a value. `pst sign-in --help` lists its exit codes.

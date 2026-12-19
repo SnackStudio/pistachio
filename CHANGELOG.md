@@ -11,6 +11,14 @@
   back.
 - Moving items from a Mac's login keychain to iCloud Keychain now keeps a login's user name and sign-in URL.
 
+### What a rotation reaches
+
+- `pst rotate IDS --dry-run` lists what uses each item before you replace it: environments, linked services, plain-text
+  exports, files that reference it and grants. It changes nothing. **Change Value** in the app shows the environments,
+  services and exports too. It's what Pistachio has recorded, so copies made elsewhere aren't listed.
+- `pst rotate` now pushes, or tells you to push, a shared item to every linked environment that uses it. It skipped
+  shared items before, so a linked service could keep the old value without a word.
+
 ### Remembered import choices
 
 - When you change how import classes a variable, such as leaving one in the file that Pistachio took for a secret, the

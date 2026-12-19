@@ -75,6 +75,36 @@ func touchedCommand(_ input: [String]) -> Never {
     exit(0)
 }
 
+/// What replacing these items reaches. Asks for nothing but names: none of these requests needs approval.
+func impacts(_ items: [SecretInfo], grants: [Grant] = [], log: [Broker.LogEntry]) -> [RotationImpact] {
+    let records = send(Request(op: "environments")).environments ?? [], links = send(Request(op: "links")).links ?? []
+    return items.map { RotationImpact(of: $0, records: records, links: links, grants: grants, log: log) }
+}
+
+/// `pst rotate --dry-run`: the report, and nothing changed.
+func showImpact(_ items: [SecretInfo]) -> Never {
+    func day(_ date: Date) -> String { date.formatted(date: .abbreviated, time: .omitted) }
+    for impact in impacts(items, grants: send(Request(op: "grants")).grants ?? [], log: Broker.readLog(limit: .max)) {
+        var rows: [(String, String)] = impact.uses.map { ("used by", "\($0.scope) as \($0.variable)\($0.unconfirmed ? "  (unconfirmed, not pushed)" : "")") }
+        rows += impact.remotes.map { r in
+            let state = !r.sends ? "pushed \(day(r.pushed!)); no longer sent, so it keeps the old value"
+                : r.pushed.map { "pushed \(day($0)); needs a push" } ?? "not pushed yet"
+            return ("linked to", "\(r.link.target.label), from \(r.link.scope)  (\(state))")
+        }
+        rows += impact.exports.map { f in
+            ("plain text in", "\(Broker.tilde(f.path))  (\(day(f.last)); keeps the old value\(FileManager.default.fileExists(atPath: f.path) ? "" : "; not on this Mac now"))")
+        }
+        rows += impact.references.map { ("reference in", "\(Broker.tilde($0))  (no change needed)") }
+        rows += impact.grants.map { ("grant", "\($0.id) in \($0.place)  (\($0.whenItEnds()); rotating ends it)") }
+        print(impact.item)
+        if rows.isEmpty { print("  nothing recorded uses it") }
+        for (label, text) in rows { print("  \(label.padding(toLength: 13, withPad: " ", startingAt: 0))  \(text)") }
+        print("")
+    }
+    print("Nothing was changed. This is what Pistachio has recorded: it can't see copies made elsewhere, and other items with the same value are in pst duplicates.")
+    exit(0)
+}
+
 /// Guided rotation: for each item, where to make a new key, then the new value saved (the old one stays in history),
 /// then the environments it's linked to pushed if asked. Grants that cover the items are ended first, so nothing
 /// keeps reading the old value without asking.
@@ -96,7 +126,7 @@ func expiryCleared(_ id: String) -> String {
 
 func rotateCommand(_ input: [String]) -> Never {
     var rest = input
-    var open = false, push = false, fromTouched = false, generate = false
+    var open = false, push = false, fromTouched = false, generate = false, dryRun = false
     let f = touchedFilter(&rest)
     var words: [String] = []
     for a in rest {
@@ -105,6 +135,7 @@ func rotateCommand(_ input: [String]) -> Never {
         case "--push": push = true
         case "--touched": fromTouched = true
         case "--generate": generate = true
+        case "--dry-run": dryRun = true
         default:
             if a.hasPrefix("-") { fail("unknown option \(a)", code: 64) }
             words.append(a)
@@ -114,7 +145,8 @@ func rotateCommand(_ input: [String]) -> Never {
     if fromTouched { ids += touchedItems(since: f.since, by: f.by, grant: f.grant).map(\.id) }
     let all = Dictionary(uniqueKeysWithValues: (send(Request(op: "list")).secrets ?? []).map { ($0.name, $0) })
     ids = Array(Set(ids)).filter { all[$0] != nil }.sorted()
-    guard !ids.isEmpty else { fail(fromTouched ? "nothing was released in that time" : "usage: pst rotate IDS|PATTERN... | --touched [--since 24h] [--by NAME] [--grant ID] [--generate] [--open] [--push]", code: fromTouched ? 0 : 64) }
+    guard !ids.isEmpty else { fail(fromTouched ? "nothing was released in that time" : "usage: pst rotate IDS|PATTERN... | --touched [--since 24h] [--by NAME] [--grant ID] [--generate] [--open] [--push] [--dry-run]", code: fromTouched ? 0 : 64) }
+    if dryRun { showImpact(ids.map { all[$0]! }) }
     if !generate && isatty(STDIN_FILENO) != 1 && ids.count > 1 { fail("rotating several items needs a terminal, to ask for each new value", code: 64) }
 
     // End grants that would keep handing out these items.
@@ -159,12 +191,8 @@ func rotateCommand(_ input: [String]) -> Never {
         }
     }
 
-    // Environments with remote links that hold the rotated items.
-    let byScope = Dictionary(grouping: rotated.filter { !(ItemID($0)?.isShared ?? true) }) { id -> String in
-        let r = ItemID(id)!; return "\(r.project)/\(r.environment)"
-    }
-    for (scope, items) in byScope.sorted(by: { $0.key < $1.key }) {
-        guard !(send(Request(op: "links", names: [scope])).links ?? []).isEmpty else { continue }
+    // Linked environments that use the rotated items, shared items included.
+    for (scope, items) in RotationImpact.pushes(impacts(rotated.map { all[$0]! }, log: [])) {
         if push {
             let r: Response
             do { r = try call(Request(op: "push", names: [scope], only: items)) } catch { failRun(error) }

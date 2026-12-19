@@ -110,6 +110,8 @@ Deleting always asks first. Kind has no shortcut; it's in both menus.
   Details…** (kind, access, service, expiry date, note and Safari fill sites, saved together with one Touch ID), **Move…**,
   **Remote Locations…**, **Export Environment…**, **Copy Environment as .env…**, **Copy Reference** and **Delete…**
   (the item moves to Recently Deleted for 30 days).
+- **Change Value…** shows what a new value has to reach: the environments that use the item, the services it's linked to,
+  and the files it was exported to in plain text, which keep the old value.
 - **Type** (hover for how it's stored and whether it's masked), **Access** (a menu: **Ask first**, or **No approval** to let any
   program read it without approval), **Service** (with a link to make a new key there), **Expires** when it has a date, **Project**, **Environment**, **Note**, and
   **Location**: the files it was imported from; click to list them. Under them, **Storage** says
