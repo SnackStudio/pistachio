@@ -5,8 +5,8 @@
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 482,
-    "includedBytes": 4832864,
+    "includedCount": 485,
+    "includedBytes": 4844858,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "118e07198c70303aadc3cd54e05083d7c6642ab3",
-        "branch": "feat/rotate-lists-exports",
+        "commit": "a6f48e576a823a13e6bfd18a701d32530bb88bee",
+        "branch": "feat/move-to-applications",
         "dirty": true,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "fcb664f5af953b802d3a33c178542825bf3733445f39ce00d4709729fd813c66",
+  "aggregateSourceDigest": "e6f5b157b9ed02d728746da533defacde7f0d57afa945a2634e71887f7f2b483",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1074,14 +1074,19 @@
       "sha256": "fffe2511db65d47e3c3e72c3806faceb709cb3233e3e1002d58c55e941ddbad5"
     },
     {
+      "path": "App/Pistachio/MoveToApplications.swift",
+      "bytes": 3005,
+      "sha256": "f6c4f3f0ca3a7b9e276ed9f2002adc3298882fa4453567dfa74f1592139514aa"
+    },
+    {
       "path": "App/Pistachio/Pages.swift",
       "bytes": 55904,
       "sha256": "b528587b044677800ea282f8fc25e33184642156280344281c83f5939248074c"
     },
     {
       "path": "App/Pistachio/PistachioApp.swift",
-      "bytes": 79947,
-      "sha256": "1683b8c1ad893653351d78241702273f4aa7c752dc045cedeb9dc34743d85ff4"
+      "bytes": 80050,
+      "sha256": "c5e2e4df5d0dc84cb16c071cecdd51081f8488df79211c625f9a67912ce89f0e"
     },
     {
       "path": "App/Pistachio/ProEntitlement.swift",
@@ -1135,13 +1140,13 @@
     },
     {
       "path": "App/Pistachio/Updater.swift",
-      "bytes": 7072,
-      "sha256": "d0ecaecde43044b1f381ffcd6dbdb7f9defd1ffcd5497115a113f1d8193cfac6"
+      "bytes": 7423,
+      "sha256": "29c75a093e234bc8cdc0601ac7a880c562dc03317d149f808d672002bf1eb9b9"
     },
     {
       "path": "App/Pistachio/Welcome.swift",
-      "bytes": 34526,
-      "sha256": "200a550fb9017e40547ffd38b4e9a8c6a5ed08d5b288208d539cdec71b7c2bd7"
+      "bytes": 34450,
+      "sha256": "41ec58d1186df9b46e78dcd01274eac984e61be5664bcfea249513b592a9f308"
     },
     {
       "path": "App/Pistachio/WhatsNew.swift",
@@ -1220,8 +1225,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 57664,
-      "sha256": "bdb52e4147c89fc80b5cdd63102373dc288b8b2d292920f412db0ab8f637423b"
+      "bytes": 57869,
+      "sha256": "ecf866c50c85e89a34fc5e8a05443bb7fb8b3e4d89daa5567507eedba9b6c61c"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -1270,8 +1275,8 @@
     },
     {
       "path": "Sources/PistachioCore/AppPreferences.swift",
-      "bytes": 10072,
-      "sha256": "9d42e889340067412aeeb99796686551a3841be80cdc044995330c447c263f59"
+      "bytes": 10390,
+      "sha256": "4eb6cecad26cd685d7580652d7a1c35660741706f46bf723d24e94238d94aed7"
     },
     {
       "path": "Sources/PistachioCore/Approval.swift",
@@ -1357,6 +1362,11 @@
       "path": "Sources/PistachioCore/Grants.swift",
       "bytes": 17904,
       "sha256": "5cdcc19c5a0d3b7de7918c82da1a7bf6b880ef230b4336124805e73b708f3a7e"
+    },
+    {
+      "path": "Sources/PistachioCore/InstallLocation.swift",
+      "bytes": 3351,
+      "sha256": "b23103babc460dd1cb1261bade71e7ee3c4603a695ddc53aab0565278e23d601"
     },
     {
       "path": "Sources/PistachioCore/KeyProxy.swift",
@@ -1637,6 +1647,11 @@
       "path": "Tests/PistachioCoreTests/ImportTests.swift",
       "bytes": 11320,
       "sha256": "0c9199facc6f0a3fb0d3eec02be1696a6ea67d9d2f9fd28286cdba9be9089e1b"
+    },
+    {
+      "path": "Tests/PistachioCoreTests/InstallLocationTests.swift",
+      "bytes": 4737,
+      "sha256": "dcf006c140aca81a485f45a511ae953a547bb06101b0c559e46d24f6d4345302"
     },
     {
       "path": "Tests/PistachioCoreTests/KeychainConcurrencyTests.swift",
