@@ -2,11 +2,11 @@ import Foundation
 import Security
 
 /// A place outside this Mac that holds an environment's values: a Vercel project's environment, a GitHub
-/// repository's (or GitHub environment's) Actions secrets, a Railway service, a Fly app, or a credential script on a
-/// Linux host reached over ssh.
+/// repository's (or GitHub environment's) Actions secrets, a Railway service, a Fly app, a Cloudflare Worker, or a
+/// credential script on a Linux host reached over ssh.
 public struct RemoteTarget: Codable, Hashable, Sendable {
     public enum Service: String, Codable, CaseIterable, Sendable {
-        case vercel, github, railway, fly, ssh
+        case vercel, github, railway, fly, cloudflare, ssh
 
         public var label: String {
             switch self {
@@ -14,6 +14,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
             case .github: return "GitHub Actions"
             case .railway: return "Railway"
             case .fly: return "Fly"
+            case .cloudflare: return "Cloudflare"
             case .ssh: return "SSH"
             }
         }
@@ -25,9 +26,14 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
             case .github: return "gh"
             case .railway: return "railway"
             case .fly: return "flyctl"
+            case .cloudflare: return "wrangler"   // never run: `needsToken`
             case .ssh: return "ssh"
             }
         }
+
+        /// Reached only through its API, so a link has to name a token item. `wrangler` isn't used: to
+        /// list an undeployed version's secrets it reads bindings that the API reference doesn't promise (4.176.0).
+        public var needsToken: Bool { self == .cloudflare }
     }
 
     public var service: Service
@@ -40,7 +46,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
     public var repo: String?
     /// Railway: the service.
     public var serviceName: String?
-    /// Fly: the app.
+    /// Fly: the app. Cloudflare: the Worker.
     public var app: String?
     /// Vercel preview: one Git branch.
     public var branch: String?
@@ -61,10 +67,12 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
     /// GitHub: send plain values as Actions variables, which can be read there, instead of secrets. Nil means no.
     /// (Added later; older links have none.)
     public var plainAsVariables: Bool?
+    /// Cloudflare: the ID of the account that has the Worker. (Added with `.cloudflare`; older links have none.)
+    public var account: String?
 
     public init(service: Service, project: String? = nil, environment: String? = nil, repo: String? = nil,
                 serviceName: String? = nil, app: String? = nil, branch: String? = nil, directory: String? = nil,
-                tokenItem: String? = nil, team: String? = nil, host: String? = nil, script: String? = nil, plainAsVariables: Bool? = nil) {
+                tokenItem: String? = nil, team: String? = nil, host: String? = nil, script: String? = nil, plainAsVariables: Bool? = nil, account: String? = nil) {
         self.service = service
         self.project = project
         self.environment = environment
@@ -78,6 +86,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         self.host = host
         self.script = script
         self.plainAsVariables = plainAsVariables
+        self.account = account
     }
 
     /// "Vercel shop · production", "GitHub Actions owner/repo", "Fly shop-api".
@@ -87,7 +96,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         case .vercel: parts = [project ?? directory.map { ($0 as NSString).lastPathComponent } ?? "linked project", environment ?? ""]
         case .github: parts = [repo ?? "", environment.map { "environment \($0)" } ?? ""]
         case .railway: parts = [serviceName ?? project ?? "linked project", environment ?? ""]
-        case .fly: parts = [app ?? ""]
+        case .fly, .cloudflare: parts = [app ?? ""]
         case .ssh: parts = [host ?? ""]
         }
         if let b = branch, !b.isEmpty { parts.append("branch \(b)") }
@@ -102,20 +111,21 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         if service == .railway, serviceName != nil, let p = project, !p.isEmpty { extra.append("project \(p)") }
         if let d = directory, !d.isEmpty { extra.append("folder \(Broker.tilde(d))") }
         if let t = team, !t.isEmpty { extra.append("team \(t)") }
+        if let a = account, !a.isEmpty { extra.append("account \(a)") }
         if let s = script, !s.isEmpty { extra.append("script \(s)") }
         if plainAsVariables == true { extra.append("plain values as variables") }
         return extra.isEmpty ? label : label + " (" + extra.joined(separator: ", ") + ")"
     }
 
     /// Production gets an extra confirmation on every push. Fly secrets apply to the running app, so a Fly app
-    /// counts as production unless its name says otherwise. An SSH credential script restarts the service that
-    /// reads it, so it always counts.
+    /// counts as production unless its name says otherwise, and so does a Cloudflare Worker. An SSH credential script
+    /// restarts the service that reads it, so it always counts.
     public var isProduction: Bool {
         let env = (environment ?? "").lowercased()
         switch service {
         case .vercel: return env == "production"
         case .github, .railway: return env.contains("prod")
-        case .fly:
+        case .fly, .cloudflare:
             let a = (app ?? "").lowercased()
             return !(a.contains("staging") || a.contains("preview") || a.contains("dev"))
         case .ssh: return true
@@ -140,6 +150,13 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
             if !set(serviceName) { return "Railway needs a service" }
         case .fly:
             if !set(app) { return "Fly needs an app" }
+        case .cloudflare:
+            guard let w = app, Self.isValidWorker(w) else { return "Cloudflare needs a Worker's name (letters, digits, - and _)" }
+            guard let a = account, Self.isValidAccount(a) else { return "Cloudflare needs the account ID (32 letters and digits, in the dashboard under Workers)" }
+            if !set(tokenItem) { return "Cloudflare needs an item that holds an API token" }
+            if set(directory) || set(project) || set(environment) || set(repo) || set(serviceName) || set(branch) {
+                return "Cloudflare takes only a Worker, an account and a token (a Wrangler environment is its own Worker, such as shop-staging)"
+            }
         case .ssh:
             guard let h = host, Self.isValidHost(h) else { return "SSH needs a host from your SSH config (letters, digits, ., _ and -)" }
             guard let s = script, Self.isValidScript(s) else { return "SSH needs the script's absolute path on the host (letters, digits, ., _, - and /)" }
@@ -149,6 +166,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
             }
         }
         if plainAsVariables == true && service != .github { return "Only GitHub takes plain values as variables" }
+        if service != .cloudflare && set(account) { return "An account only applies to Cloudflare" }
         if service != .ssh && (set(host) || set(script)) { return "A host and script only apply to SSH" }
         return nil
     }
@@ -160,7 +178,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         switch service {
         case .vercel: if !set(project) { return "Vercel needs a project name or ID to push with a token (a linked folder can't be read)" }
         case .railway: if !set(project) { return "Railway needs a project ID to push with a token (a linked folder can't be read)" }
-        case .github, .fly: break
+        case .github, .fly, .cloudflare: break
         case .ssh: return "An access token doesn't apply to SSH; it uses your SSH keys"
         }
         if set(team) && service != .vercel { return "A team only applies to Vercel" }
@@ -170,12 +188,23 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
     /// The environment name Latchkey suggests for values that go here: `vercel.preview`, `railway.production`.
     public var suggestedEnvironment: String {
         switch service {
-        case .fly: return "fly"
-        case .ssh: return "ssh"
+        case .fly, .cloudflare, .ssh: return service.rawValue
         case .github: return environment.map { "github.\($0)" } ?? "github"
         default: return "\(service.rawValue).\(environment ?? "")"
         }
     }
+
+    // MARK: Cloudflare
+
+    /// The most one Worker variable holds. https://developers.cloudflare.com/workers/platform/limits/ (checked 2026-12-19)
+    public static let workerValueLimit = 5 * 1024
+
+    public static func isValidWorker(_ s: String) -> Bool {
+        guard let first = s.unicodeScalars.first, s.utf8.count <= 255, alnum(first) else { return false }
+        return s.unicodeScalars.allSatisfy { alnum($0) || "-_".unicodeScalars.contains($0) }
+    }
+
+    public static func isValidAccount(_ s: String) -> Bool { s.utf8.count == 32 && s.unicodeScalars.allSatisfy(alnum) }
 
     // MARK: SSH credential scripts
 
@@ -234,7 +263,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         switch service {
         case .railway: return EnvImport.matches(name, Self.railwayProvided)
         case .vercel: return EnvImport.matches(name, Self.vercelProvided)
-        case .github, .fly, .ssh: return false
+        case .github, .fly, .cloudflare, .ssh: return false
         }
     }
 
@@ -265,7 +294,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         case .vercel: return environment == other.environment && (branch ?? "") == (other.branch ?? "") && same(project, other.project)
         case .github: return repo?.lowercased() == other.repo?.lowercased() && (environment ?? "").lowercased() == (other.environment ?? "").lowercased()
         case .railway: return same(project, other.project) && same(environment, other.environment) && same(serviceName, other.serviceName)
-        case .fly: return app?.lowercased() == other.app?.lowercased()
+        case .fly, .cloudflare: return app?.lowercased() == other.app?.lowercased() && account?.lowercased() == other.account?.lowercased()
         case .ssh: return host == other.host && script == other.script
         }
     }
@@ -339,6 +368,7 @@ extension RemoteTarget {
         case .fly:
             let lines = values.map { "\($0.name)=\($0.value)" }.joined(separator: "\n") + "\n"
             return [RemoteCommand(tool: service.tool, args: ["secrets", "import", "--stage", "--app", app ?? ""], stdin: lines, directory: directory)]
+        case .cloudflare: return []   // `needsToken`: pushes go through NativeRemote
         case .ssh:
             // ssh joins everything after the host into one remote command line; every part is checked to hold
             // nothing a shell would read (`problem`, `credential`). The script strips one trailing newline, so one is
@@ -369,7 +399,7 @@ extension RemoteTarget {
             if let e = environment, !e.isEmpty { a += ["--env", e] }
         case .railway: a = ["variable", "delete", name] + railwayScope
         case .fly: a = ["secrets", "unset", name, "--stage", "--app", app ?? ""]
-        case .ssh: return nil
+        case .cloudflare, .ssh: return nil
         }
         return RemoteCommand(tool: service.tool, args: a, stdin: nil, directory: directory)
     }
@@ -392,8 +422,9 @@ extension RemoteTarget {
             return RemoteCommand(tool: service.tool, args: ["variable", "list", "--json"] + railwayScope, stdin: nil, directory: directory)
         case .fly:
             return RemoteCommand(tool: service.tool, args: ["secrets", "list", "--app", app ?? "", "--json"], stdin: nil, directory: directory)
-        case .ssh:
-            // Never run: `canList` is false, and status reports from Latchkey's own push record instead.
+        case .cloudflare, .ssh:
+            // Never run: Cloudflare is asked through NativeRemote, and for SSH `canList` is false, so status reports from
+            // Latchkey's own push record instead.
             return RemoteCommand(tool: service.tool, args: [], stdin: nil, directory: nil)
         }
     }
@@ -418,7 +449,7 @@ extension RemoteTarget {
                 } else if let a = x as? [Any] { a.forEach(walk) }
             }
             walk(json)
-        case .ssh:
+        case .cloudflare, .ssh:
             return nil
         case .github, .fly:
             guard let rows = json as? [[String: Any]] else { return nil }

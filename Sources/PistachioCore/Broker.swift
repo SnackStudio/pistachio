@@ -15,7 +15,7 @@ public final class Broker: @unchecked Sendable {
     /// Earlier values: kept when a value is replaced or an item deleted, pruned to `Versions.keep` per item and
     /// `Versions.deletedFor` after a delete.
     public let versions: VersionStore
-    /// Environments linked to Vercel, GitHub Actions, Railway or Fly.
+    /// Environments linked to Vercel, GitHub Actions, Railway, Fly or Cloudflare.
     public let remotes: RemoteStore
     /// Environment and project records: which variables each environment has, and which remotes each project's
     /// checkouts use.
@@ -1394,6 +1394,7 @@ public final class Broker: @unchecked Sendable {
 
     func nativeRoute(_ link: RemoteLink) -> NativeRoute? {
         if let item = link.target.tokenItem { return NativeRoute(item: item, problem: link.target.nativeProblem) }
+        if link.target.service.needsToken { return NativeRoute(item: "", problem: link.target.problem) }
         if nativeOnly { return NativeRoute(item: "", problem: "this build pushes through the service's API: link it again with a token item (token=ITEM)") }
         return nil
     }
@@ -1664,9 +1665,9 @@ public final class Broker: @unchecked Sendable {
         request.targets = labels
         request.production = links.contains { $0.target.isProduction }
         let readable = links.contains { $0.target.plainAsVariables == true } ? entries.filter { !$0.secret }.map(\.name).sorted() : []
-        if !readable.isEmpty {
-            request.effect = "Sent to GitHub as variables: \(readable.joined(separator: ", ")). \(RemoteTarget.variablesNote) Nothing is deployed; new values apply on the next run or deploy."
-        }
+        var notes = readable.isEmpty ? [] : ["Sent to GitHub as variables: \(readable.joined(separator: ", ")). \(RemoteTarget.variablesNote)"]
+        if links.contains(where: { $0.target.service == .cloudflare }) { notes.append("Cloudflare adds a new version of the Worker, made from its latest upload.") }
+        if !notes.isEmpty { request.effect = (notes + ["Nothing is deployed; new values apply on the next run or deploy."]).joined(separator: " ") }
         guard try decide(request).allowed else {
             log("push", names, "denied", peer, req)
             return Response(ok: false, error: "the push was not approved")
@@ -1696,6 +1697,10 @@ public final class Broker: @unchecked Sendable {
                 if link.target.service == .ssh && (value.isEmpty || value.utf8.count + 1 > RemoteTarget.sshValueLimit) {
                     results.append(PushResult(link: link.id, item: e.key, ok: false,
                                               error: value.isEmpty ? "an empty value isn't sent" : "longer than the script reads (64 KiB)"))
+                    continue
+                }
+                if link.target.service == .cloudflare && value.utf8.count > RemoteTarget.workerValueLimit {
+                    results.append(PushResult(link: link.id, item: e.key, ok: false, error: "longer than a Worker variable can be (5 KB)"))
                     continue
                 }
                 batch.append((e.name, value, e.secret))

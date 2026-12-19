@@ -192,6 +192,7 @@ private struct LinkRow: View {
         case .github: return "chevron.left.forwardslash.chevron.right"
         case .railway: return "tram.fill"
         case .fly: return "paperplane.fill"
+        case .cloudflare: return "cloud.fill"
         case .ssh: return "terminal.fill"
         }
     }
@@ -275,6 +276,7 @@ extension RemoteTarget.Service {
         case .github: return "chevron.left.forwardslash.chevron.right"
         case .railway: return "tram.fill"
         case .fly: return "paperplane.fill"
+        case .cloudflare: return "cloud.fill"
         case .ssh: return "terminal.fill"
         }
     }
@@ -286,13 +288,14 @@ extension RemoteTarget.Service {
         case .github: return URL(string: "https://cli.github.com")!
         case .railway: return URL(string: "https://docs.railway.com/guides/cli")!
         case .fly: return URL(string: "https://fly.io/docs/flyctl/install/")!
+        case .cloudflare: return URL(string: "https://developers.cloudflare.com/workers/wrangler/")!
         case .ssh: return URL(string: "https://www.openssh.com/manual.html")!
         }
     }
 }
 
-/// Links an environment to Vercel, GitHub Actions, Railway or Fly. Nothing here signs in or stores a token. Pushes run
-/// each service's own tool, signed in as you (so the sheet checks it's installed), or, with a token item chosen, go to
+/// Links an environment to Vercel, GitHub Actions, Railway, Fly or Cloudflare. Nothing here signs in or stores a token.
+/// Pushes run each service's own tool, signed in as you (so the sheet checks it's installed), or, with a token item chosen, go to
 /// the service's API with the token in that item. The App Store build only does the second.
 struct AddLocationSheet: View {
     let model: AppModel
@@ -325,6 +328,7 @@ struct AddLocationSheet: View {
     @State private var directory = ""
     @State private var tokenItem = ""
     @State private var team = ""
+    @State private var account = ""
     @State private var host = ""
     @State private var script = ""
     @State private var variables = false
@@ -351,6 +355,7 @@ struct AddLocationSheet: View {
 
     var target: RemoteTarget {
         func v(_ s: String) -> String? { let t = s.trimmingCharacters(in: .whitespaces); return t.isEmpty ? nil : t }
+        if service == .cloudflare { return RemoteTarget(service: service, app: v(app), tokenItem: v(tokenItem), account: v(account)) }
         return RemoteTarget(service: service, project: v(project), environment: v(environment), repo: v(repo),
                             serviceName: v(serviceName), app: v(app), branch: v(branch), directory: v(directory),
                             tokenItem: service == .ssh ? nil : v(tokenItem), team: service == .vercel ? v(team) : nil,
@@ -379,7 +384,7 @@ struct AddLocationSheet: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Picker("", selection: $tokenItem) {
                         #if !PISTACHIO_APP_STORE
-                        Text("None (use \(service.tool))").tag("")
+                        Text(service.needsToken ? "Choose an item…" : "None (use \(service.tool))").tag("")
                         #else
                         Text("Choose an item…").tag("")
                         #endif
@@ -394,6 +399,7 @@ struct AddLocationSheet: View {
     }
 
     private var tokenCaption: String {
+        if service == .cloudflare { return "A shared item that holds a Cloudflare API token with the Workers Scripts: Edit permission. Pistachio sends it only to Cloudflare, and the push approval names it." }
         #if PISTACHIO_APP_STORE
         return "A shared item that holds your \(service.label) access token. Pistachio sends it only to \(service.label), and the push approval names it."
         #else
@@ -462,6 +468,10 @@ struct AddLocationSheet: View {
                 case .fly:
                     field("App", $app, "your-app", "The Fly app whose secrets are set. Changes are staged until your next deploy.")
                     tokenField
+                case .cloudflare:
+                    field("Worker", $app, "your-worker", "The Worker whose secrets are set. A Wrangler environment is its own Worker, such as your-worker-staging.")
+                    field("Account ID", $account, "32 letters and digits", "In the Cloudflare dashboard, under Workers.")
+                    tokenField
                 case .ssh:
                     field("Host", $host, "titan", "The host as named in your SSH config. Your SSH keys are used; Pistachio stores none.")
                     field("Script", $script, "/path/to/add-credential.sh", "Run on the host as sudo -n bash SCRIPT ADAPTER ACCOUNT --stdin, once per item, with the value on standard input. Items are named ADAPTER.ACCOUNT.")
@@ -475,7 +485,7 @@ struct AddLocationSheet: View {
                         .foregroundStyle(.secondary).font(.callout)
                 }
                 #else
-                if target.tokenItem == nil { toolStatus }
+                if target.tokenItem == nil && !service.needsToken { toolStatus }
                 #endif
                 if let p = blocker {
                     Label(p, systemImage: "exclamationmark.circle.fill").foregroundStyle(.red).font(.callout)
@@ -488,6 +498,7 @@ struct AddLocationSheet: View {
             }
 
             SheetFooter(note: service == .ssh ? "Values go over ssh to the script on \(target.host ?? "the host"), which restarts the service that reads them."
+                        : service == .cloudflare ? "Values go to Cloudflare's API, in a new version of the Worker. Nothing is deployed."
                         : target.tokenItem == nil ? "Values go through \(service.label)'s own tool, signed in as you. Nothing is deployed."
                                                        : "Values go to \(service.label)'s API with the token in \(target.tokenItem ?? ""). Nothing is deployed.") {
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
@@ -500,14 +511,14 @@ struct AddLocationSheet: View {
                     }
                 }
                 .keyboardShortcut(.defaultAction)
-                .disabled(blocker != nil || working || (target.tokenItem == nil && toolVersion == ""))
+                .disabled(blocker != nil || working || (target.tokenItem == nil && !service.needsToken && toolVersion == ""))
             }
         }
         .padding(24)
         .frame(width: 620)
         .task(id: service) {
             #if !PISTACHIO_APP_STORE
-            await checkTool()
+            if !service.needsToken { await checkTool() }
             #endif
         }
         .onChange(of: service) { _, s in

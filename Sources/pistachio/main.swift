@@ -123,23 +123,24 @@ Files refer to them as pistachio://ID.
   pst deleted                Items deleted in the last 30 days, which restore can bring back.
   pst forget ID[,ID...]      Delete the earlier values of items for good. Asks for approval.
   pst remote list [PROJECT/ENV]
-  pst remote link PROJECT/ENV vercel|github|railway|fly KEY=VALUE...
+  pst remote link PROJECT/ENV vercel|github|railway|fly|cloudflare KEY=VALUE...
       Link an environment to a place that holds its values. Keys: project, environment, repo, service, app,
       branch, dir (a folder linked with `vercel link` or `railway link`), token (the item that holds the service's
       access token: pushes then go straight to the service's API, as the App Store build always does), team (Vercel
-      team, with a token), variables (GitHub: yes sends plain values as variables, which workflows read as vars.NAME,
+      team, with a token), worker and account (Cloudflare, always with a token), variables (GitHub: yes sends plain values as variables, which workflows read as vars.NAME,
       instead of secrets; link the same place again to change it). For example:
         pst remote link shop/vercel.preview vercel project=shop environment=preview
         pst remote link shop/production github repo=me/shop environment=production
         pst remote link shop/railway.production railway environment=production service=api dir=~/Projects/shop
         pst remote link shop/production fly app=shop-api
+        pst remote link shop/production cloudflare worker=shop-api account=ACCOUNT_ID token=CLOUDFLARE_TOKEN
         pst remote link shop/vercel.preview vercel project=shop environment=preview token=VERCEL_TOKEN
   pst remote unlink LINK
   pst remote status PROJECT/ENV   Names missing on each side and values changed since the last push.
   pst push PROJECT/ENV [--to LINK] [--only ID,...] [--dry-run]
       Send the environment's values to its links with each service's own tool, signed in as you (or, for a link
-      with a token item, through the service's API). Asks every time; production needs its own confirmation in the app. Nothing is deployed: Railway and Fly changes are
-      staged until your next deploy.
+      with a token item, through the service's API). Asks every time; production needs its own confirmation in the app. Nothing is deployed: Railway, Fly
+      and Cloudflare changes wait for your next deploy.
   pst push PROJECT/ENV --remove [--to LINK] [--only NAME,...] [--dry-run]
       Remove variables you've deleted or renamed here from its links. Lists them first; each link asks on its own, and
       production needs its own confirmation in the app. --only names others that are only there. Railway may redeploy.
@@ -936,7 +937,7 @@ func remoteCommand(_ args: [String]) -> Never {
         printLinks(send(Request(op: "links", names: rest.first.map { [$0] })).links ?? [])
     case "link":
         guard rest.count >= 2, RemoteLink.isValidScope(rest[0]), let service = RemoteTarget.Service(rawValue: rest[1]) else {
-            fail("usage: pst remote link PROJECT/ENV vercel|github|railway|fly|ssh KEY=VALUE...", code: 64)
+            fail("usage: pst remote link PROJECT/ENV vercel|github|railway|fly|cloudflare|ssh KEY=VALUE...", code: 64)
         }
         var t = RemoteTarget(service: service)
         for pair in rest.dropFirst(2) {
@@ -947,7 +948,8 @@ func remoteCommand(_ args: [String]) -> Never {
             case "environment", "env": t.environment = value
             case "repo": t.repo = value
             case "service": t.serviceName = value
-            case "app": t.app = value
+            case "app", "worker": t.app = value
+            case "account": t.account = value
             case "branch": t.branch = value
             case "token": t.tokenItem = value
             case "team": t.team = value
@@ -957,7 +959,7 @@ func remoteCommand(_ args: [String]) -> Never {
                 guard ["yes", "no"].contains(value) else { fail("variables takes yes or no", code: 64) }
                 t.plainAsVariables = value == "yes" ? true : nil
             case "dir": t.directory = URL(fileURLWithPath: (value as NSString).expandingTildeInPath).standardizedFileURL.path
-            default: fail("unknown key \(key) (project, environment, repo, service, app, branch, dir, token, team, host, script, variables)", code: 64)
+            default: fail("unknown key \(key) (project, environment, repo, service, app, worker, account, branch, dir, token, team, host, script, variables)", code: 64)
             }
         }
         if let problem = t.problem { fail(problem, code: 64) }

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Cloudflare Workers
+
+- Link an environment to a Cloudflare Worker and push its values there as secrets. A push adds a new version of the
+  Worker and doesn't deploy it: the values take effect with your next deploy. Pushes go straight to Cloudflare's API with
+  a token you keep as an item, in both the direct download and the App Store version. Status and removal work too.
+- A Mac running an earlier Pistachio doesn't show these links, and leaves them alone.
+
 ### Linked instructions files
 
 - Making Pistachio the default for an agent whose instructions file is a link keeps the copy of the original beside the

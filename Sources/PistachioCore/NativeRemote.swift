@@ -15,6 +15,8 @@ import Foundation
 //            https://docs.railway.com/integrations/api/manage-projects   (project → environments, services)
 //            https://docs.railway.com/reference/public-api               (endpoint, Bearer token)
 //   Fly      https://docs.fly.io/api/machines/openapi.json   (Machines API: /v1/apps/{app}/secrets)
+//   Cloudflare  https://developers.cloudflare.com/api/resources/workers/   (checked 2026-12-19)
+//            GET, PATCH /client/v4/accounts/{account}/workers/workers/{worker}/versions/latest
 
 /// Why a native request didn't succeed. Messages never contain a token, a value or a response body.
 public enum NativeRemoteError: Error, Equatable, Sendable {
@@ -173,6 +175,7 @@ public struct NativeRemote: Sendable {
         case .github: return pushGitHub(target, token, values)
         case .railway: return pushRailway(target, token, values)
         case .fly: return pushFly(target, token, values)
+        case .cloudflare: return pushCloudflare(target, token, values)
         case .ssh: return all(.invalidTarget("SSH has no API route"))   // `check` already refuses it
         }
     }
@@ -187,6 +190,7 @@ public struct NativeRemote: Sendable {
         case .github: return try namesGitHub(target, token, variables ? "variables" : "secrets")
         case .railway: return try namesRailway(target, token)
         case .fly: return try namesFly(target, token)
+        case .cloudflare: return try namesCloudflare(target, token)
         case .ssh: throw NativeRemoteError.invalidTarget("SSH has no API route")   // `check` already refuses it
         }
     }
@@ -205,6 +209,10 @@ public struct NativeRemote: Sendable {
             case .github: removal = try removalGitHub(target, token, variables ? "variables" : "secrets")
             case .railway: removal = try removalRailway(target, token)
             case .fly: removal = { try self.removeFly(target, token, $0) }
+            case .cloudflare:
+                // One request, so one new version, whatever the number of names.
+                try patchCloudflare(target, token, Dictionary(names.map { ($0, nil) }, uniquingKeysWith: { a, _ in a }))
+                return names.map { _ in .success(()) }
             case .ssh: throw NativeRemoteError.invalidTarget("SSH has no API route")   // `check` already refuses it
             }
             return names.map { n in
@@ -222,6 +230,7 @@ public struct NativeRemote: Sendable {
         case .github: return "api.github.com"
         case .railway: return "backboard.railway.com"
         case .fly: return "api.machines.dev"
+        case .cloudflare: return "api.cloudflare.com"
         // No API: a reserved name that never resolves, so nothing could be contacted even if a request were built.
         case .ssh: return "invalid.invalid"
         }
@@ -295,11 +304,12 @@ public struct NativeRemote: Sendable {
         }
     }
 
-    /// The service's short error code (Vercel's `error.code`), only when it looks like one and isn't something that was
+    /// The service's short error code (Vercel's `error.code`, the number in Cloudflare's `errors`), only when it looks like one and isn't something that was
     /// sent (a service could echo a value as its "code"). Messages are never kept: they can echo what was sent.
     static func errorCode(_ body: Data, excluding sent: [String]) -> String? {
         guard let json = try? JSONSerialization.jsonObject(with: body) as? [String: Any] else { return nil }
-        return ((json["error"] as? [String: Any])?["code"] as? String).flatMap { safeCode($0, excluding: sent) }
+        let number = ((json["errors"] as? [[String: Any]])?.first?["code"] as? Int).map(String.init)
+        return ((json["error"] as? [String: Any])?["code"] as? String ?? number).flatMap { safeCode($0, excluding: sent) }
     }
 
     static func safeCode(_ code: String, excluding sent: [String]) -> String? {
@@ -596,5 +606,52 @@ public struct NativeRemote: Sendable {
             guard let n = row["name"] as? String else { throw NativeRemoteError.badResponse("a secret without a name") }
             return n
         }.sorted()
+    }
+
+    // MARK: Cloudflare
+
+    private func latestCloudflare(_ t: RemoteTarget) throws -> URL {
+        try url(.cloudflare, ["client", "v4", "accounts", t.account ?? "", "workers", "workers", t.app ?? "", "versions", "latest"])
+    }
+
+    /// The names of a version's secrets. It also lists the Worker's other bindings, some with values, which are dropped.
+    private func secretsCloudflare(_ response: NativeResponse) throws -> Set<String> {
+        let json = try Self.object(response.body)
+        guard json["success"] as? Bool == true, let version = json["result"] as? [String: Any], version["id"] is String,
+              let bindings = version["bindings"] as? [[String: Any]] else { throw NativeRemoteError.badResponse("no version and bindings") }
+        return Set(try bindings.filter { $0["type"] as? String == "secret_text" }.map { b in
+            guard let n = b["name"] as? String else { throw NativeRemoteError.badResponse("a secret without a name") }
+            return n
+        })
+    }
+
+    /// Sets these secrets, or removes the ones with no value, in one new version made from the Worker's latest. Without
+    /// `deploy=true` the version isn't deployed. (`/secrets`, the older endpoint, deploys at once.)
+    private func patchCloudflare(_ t: RemoteTarget, _ token: String, _ values: [String: String?]) throws {
+        let env = values.mapValues { v -> Any in v.map { ["type": "secret_text", "text": $0] } ?? NSNull() }
+        let r: NativeResponse
+        do {
+            r = try call(.cloudflare, try latestCloudflare(t), method: "PATCH", token: token, headers: ["Content-Type": "application/merge-patch+json"],
+                         body: try Self.jsonBody(["env": env]), sending: values.values.compactMap { $0 })
+        } catch NativeRemoteError.rejected(_, "10222") {
+            throw NativeRemoteError.invalidTarget("the Worker has no uploaded version yet; deploy it once first")
+        }
+        guard r.status == 200 else { throw NativeRemoteError.badResponse("HTTP \(r.status)") }
+        let there = try secretsCloudflare(r)
+        guard values.allSatisfy({ there.contains($0.key) == ($0.value != nil) }) else { throw NativeRemoteError.badResponse("the new version doesn't have every change") }
+    }
+
+    /// Everything goes as a secret, plain settings too: a deploy from a Wrangler config replaces plain variables with
+    /// the config's own, and keeps secrets.
+    private func pushCloudflare(_ t: RemoteTarget, _ token: String, _ values: [NativeValue]) -> [Result<Void, NativeRemoteError>] {
+        guard !values.isEmpty else { return [] }
+        do {
+            try patchCloudflare(t, token, Dictionary(values.map { ($0.name, $0.value) }, uniquingKeysWith: { _, b in b }))
+            return values.map { _ in .success(()) }
+        } catch { return values.map { _ in .failure(error as? NativeRemoteError ?? .network) } }
+    }
+
+    private func namesCloudflare(_ t: RemoteTarget, _ token: String) throws -> [String] {
+        try secretsCloudflare(try call(.cloudflare, try latestCloudflare(t), method: "GET", token: token)).sorted()
     }
 }
