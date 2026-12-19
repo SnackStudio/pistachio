@@ -5,8 +5,8 @@
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 477,
-    "includedBytes": 4794654,
+    "includedCount": 479,
+    "includedBytes": 4802465,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "f5ca29eef327441cc1c53918e2789805ccdce9e0",
-        "branch": "feat/fill-grants-land",
-        "dirty": true,
+        "commit": "a3de7b078ac9a9cc9fef0898b77b6446da3bbf33",
+        "branch": "chore/release-guard",
+        "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "4a2c39164256910dd51e2cc4a73ef9cae86233d96aa846a2e2fac85bb245b0a8",
+  "aggregateSourceDigest": "0e05e336789f05060832a63a1911683dc9ab3ca27011fdc967d1ed72a5b9702a",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1935,8 +1935,8 @@
     },
     {
       "path": "docs/releasing.md",
-      "bytes": 12284,
-      "sha256": "d93e7e1af3b2ba564c30eafb188c0e6416d01e08d72251d0830ee550b56473fc"
+      "bytes": 12813,
+      "sha256": "f77e0af11f8007bc2c994455062a7824d6e4ed21f81ad4f148d4b945812a143b"
     },
     {
       "path": "docs/remote.md",
@@ -2060,8 +2060,13 @@
     },
     {
       "path": "scripts/release.sh",
-      "bytes": 11328,
-      "sha256": "4d3d0b09824c3a9d0eac39b1403926a4825dcfadda7857bb1be43bfbea476f23"
+      "bytes": 12072,
+      "sha256": "f3063e924725199e975267903028c9760166d36ab9c512d14096b21c2ceb17c9"
+    },
+    {
+      "path": "scripts/release_checks.py",
+      "bytes": 2961,
+      "sha256": "160eda16b8bec877790a61b4fd0a16c4fb1c4788576035cfc34bac4d3b2a1c6f"
     },
     {
       "path": "scripts/release_notes.py",
@@ -2107,6 +2112,11 @@
       "path": "scripts/tests/test_browser_extensions.py",
       "bytes": 5475,
       "sha256": "f3813bc90aa9f0102b845074986af7d58632d1cd2b3cdafb321b9460fa3fceb2"
+    },
+    {
+      "path": "scripts/tests/test_release_checks.py",
+      "bytes": 3577,
+      "sha256": "f6d405aa9c26258fe98b610241354324b2ce6c3abb27162b5d900ac020044995"
     },
     {
       "path": "scripts/tests/test_release_notes.py",
