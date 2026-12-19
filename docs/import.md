@@ -41,6 +41,10 @@ new edits are preserved; review and import the file again.
 - Empty values, and values that are already `pistachio://` references.
 - `VERCEL_OIDC_TOKEN`, `VERCEL_*` and `TURBO_*`, which `vercel env pull` writes and which expire. `--no-default-skip`
   imports them; `--skip PATTERN,...` adds your own patterns.
+- The names Railway sets itself (`RAILWAY_PROJECT_ID`, `RAILWAY_PRIVATE_DOMAIN`, `RAILWAY_GIT_…` and so on), also
+  turned back on by `--no-default-skip`. Railway settings you make, such as `RAILWAY_RUN_UID`, are imported.
+- Values that are Railway references, such as `${{Postgres.DATABASE_URL}}`: Railway fills them in when it deploys.
+  `--kind KEY=...` or `--class KEY=...` imports one anyway.
 - Items that already exist, unless you pass `--replace` (the old value is kept as a version).
 
 ## Classes

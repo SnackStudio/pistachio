@@ -42,6 +42,22 @@ public enum EnvImport {
 
     /// Names whose values reach browsers or apps; their values are public by design.
     public static let publicPrefixes = ["NEXT_PUBLIC_", "NUXT_PUBLIC_", "VITE_", "PUBLIC_", "EXPO_PUBLIC_", "REACT_APP_"]
+    /// Names among these that a build copies into what it makes, so a new value needs a new build.
+    public static func readAtBuild(_ names: [String]) -> [String] {
+        Array(Set(names.filter { n in publicPrefixes.contains(where: n.uppercased().hasPrefix) })).sorted()
+    }
+
+    /// What to say after pushing them, or nil.
+    public static func buildNote(_ names: [String]) -> String? {
+        let n = readAtBuild(names)
+        return n.isEmpty ? nil : "\(n.joined(separator: ", ")) \(n.count == 1 ? "is" : "are") read when the site is built: redeploy with a new build to use the new value\(n.count == 1 ? "" : "s")."
+    }
+
+    /// A template the platform fills in when it deploys (`${{Postgres.DATABASE_URL}}`), not a value.
+    public static func isPlatformReference(_ value: String) -> Bool {
+        value.range(of: #"\$\{\{\s*[A-Za-z0-9_. -]+\s*\}\}"#, options: .regularExpression) != nil
+    }
+
     static let settingNames: Set<String> = ["PORT", "HOST", "HOSTNAME", "NODE_ENV", "APP_ENV", "ENV", "ENVIRONMENT", "LOG_LEVEL",
                                             "LOG_FORMAT", "DEBUG", "TZ", "LANG", "CI", "TIMEOUT", "WORKERS", "VERBOSE"]
     static let settingSuffixes = ["_PORT", "_ENABLED", "_DISABLED", "_LEVEL", "_TIMEOUT", "_TIMEOUT_MS", "_MODE", "_ENV", "_DEBUG", "_VERBOSE"]
@@ -68,8 +84,9 @@ public enum EnvImport {
 
     /// `project` and `environment` place every item; both empty makes them shared items named after their keys.
     /// `location` (the file's path) is recorded on each item as a place it's used.
-    /// Names `vercel env pull` writes that expire within hours. Importing them would only store stale tokens.
-    public static let defaultSkip = ["VERCEL_OIDC_TOKEN", "VERCEL_*", "TURBO_*"]
+    /// Names the platforms write into a file themselves (`vercel env pull`, `railway variable list --kv`). Vercel's
+    /// tokens expire within hours, and Railway sets its own at each deploy, so saving them only stores stale values.
+    public static let defaultSkip = ["VERCEL_OIDC_TOKEN", "VERCEL_*", "TURBO_*"] + RemoteTarget.railwayProvided
 
     /// Shell-style patterns: `*` matches any run of characters, everything else matches itself.
     public static func matches(_ name: String, _ patterns: [String]) -> Bool {
@@ -92,8 +109,12 @@ public enum EnvImport {
             settings[key] = nil
             ignored[key] = nil
             classes[key] = nil
-            if matches(key, skip) { ignored[key] = "skipped: expires, or excluded by --skip"; continue }
+            if matches(key, skip) { ignored[key] = "skipped: set by the platform, or excluded by --skip"; continue }
             if value.isEmpty { ignored[key] = "empty"; continue }
+            if isPlatformReference(value), overrides[key] == nil, kinds[key] == nil {
+                ignored[key] = "skipped: a reference the platform fills in"
+                continue
+            }
             var cls = classify(key: key, value: value, agentSafePatterns: agentSafePatterns)
             if cls == .reference { classes[key] = cls; ignored[key] = "already a reference"; continue }
             // A line you chose a class for, or named in --kind or --agent-safe, is what you said it is.

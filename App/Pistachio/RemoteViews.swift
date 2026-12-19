@@ -153,6 +153,9 @@ private struct LinkRow: View {
             let failed = results.filter { !$0.ok }
             if !results.isEmpty {
                 Text("Pushed \(results.count - failed.count) of \(results.count)").font(.caption).foregroundStyle(failed.isEmpty ? .green : .orange)
+                if let note = EnvImport.buildNote(results.filter(\.ok).map { ItemID($0.item)?.name ?? $0.item }) {
+                    Label(note, systemImage: "hammer").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
                 ForEach(failed, id: \.item) { f in
                     Text("\(ItemID(f.item)?.name ?? f.item): \(f.error ?? "failed")").font(.caption.monospaced()).foregroundStyle(.red).lineLimit(2)
                 }

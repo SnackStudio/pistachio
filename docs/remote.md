@@ -59,7 +59,7 @@ pst remote status shop/production
 ```
 
 For each link: names missing there, names only there (leaving out any another environment linked to the same place
-sends, and Railway's own `RAILWAY_…`), the ones of those pushed from here before, and items whose value changed since they were last pushed.
+sends, and the names Railway sets itself), the ones of those pushed from here before, and items whose value changed since they were last pushed.
 Status reads names only. (Railway's listing includes values; Pistachio keeps the names and discards the rest.) An SSH
 credential script can't list what it holds, so its status comes from Pistachio's own record: items never pushed there,
 and items changed since they were.
@@ -95,6 +95,11 @@ pst push shop/production --to <link> --only shop/production/DATABASE_URL
   not sent until `pst env confirm`. Until `env migrate` has checked the environment, its own items the record doesn't
   name yet are sent too. Without a record, the environment's own items are sent, each named after the last part of
   its ID (`shop/production/DATABASE_URL` is pushed as `DATABASE_URL`). `remote status` compares the same list.
+- **What isn't sent:** names the service sets itself (`VERCEL_ENV`, `VERCEL_OIDC_TOKEN`, `RAILWAY_PROJECT_ID` and so on),
+  which are reported so you can take them out of the environment; and a Railway reference such as
+  `${{Postgres.DATABASE_URL}}` to anywhere but Railway.
+- **Values read at build time** (`NEXT_PUBLIC_*`, `VITE_*` and similar) are copied into the site when it's built, so
+  after pushing one, Pistachio reminds you to redeploy with a new build.
 - Error messages from the tools are shortened, and any value in them is replaced with `<value>`.
 
 ### SSH credential scripts

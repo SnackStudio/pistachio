@@ -60,8 +60,9 @@ Files refer to them as pistachio://ID.
       project and environment. --share-identical makes a name that holds the same value in every file that
       has it one shared item, so rotating it is one change. Two files giving one ID different values is a
       conflict: neither is imported and both lines stay as they are.
-      Skipped by default: VERCEL_OIDC_TOKEN, VERCEL_* and TURBO_* (vercel env pull writes them; they expire);
-      --no-default-skip turns that off, --skip adds patterns. --agent-safe-pattern 'NEXT_PUBLIC_*,VITE_*'
+      Skipped by default: VERCEL_OIDC_TOKEN, VERCEL_* and TURBO_* (vercel env pull writes them; they expire),
+      the RAILWAY_* names Railway sets, and values that are Railway references (${{Postgres.DATABASE_URL}});
+      --no-default-skip imports those names too, --skip adds patterns. --agent-safe-pattern 'NEXT_PUBLIC_*,VITE_*'
       imports matching names as plain values agents may read (they ship to browsers anyway).
       Each line is classed as a secret (saved masked), a setting such as PORT or NODE_ENV (left in the file), a
       public value such as NEXT_PUBLIC_* (saved as a plain value) or an existing reference. --dry-run shows the
@@ -1008,6 +1009,7 @@ func pushCommand(_ args: [String]) -> Never {
     for p in (r.pushResults ?? []).sorted(by: { ($0.link, $0.item) < ($1.link, $1.item) }) {
         print("\(p.ok ? "pushed " : "FAILED ") \(ItemID(p.item)?.name ?? p.item)  → \(p.link)\(p.error.map { "  \($0)" } ?? "")")
     }
+    if let note = EnvImport.buildNote((r.pushResults ?? []).filter(\.ok).map { ItemID($0.item)?.name ?? $0.item }) { print(note) }
     if !r.ok { fail(r.error ?? "push failed") }
     exit(0)
 }

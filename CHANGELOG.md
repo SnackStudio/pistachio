@@ -14,7 +14,14 @@
   Vercel, GitHub, Railway and Fly. It lists them first, asks for each link, and asks again for production. Variables
   Pistachio didn't push are kept unless you name them.
 - `pst remote status` no longer calls a GitHub secret typed in lower case "only there" and "not there" at once, and
-  leaves out Railway's own variables and Vercel preview variables set for a single Git branch.
+  leaves out the variables Railway sets itself and Vercel preview variables set for a single Git branch.
+
+### Values a platform owns
+
+- Import leaves out the names Railway sets itself and Railway references such as `${{Postgres.DATABASE_URL}}`, as it
+  did Vercel's. A push doesn't send a name the service sets itself, or a Railway reference to another service.
+- After pushing a variable that's read when a site is built, such as `NEXT_PUBLIC_*` or `VITE_*`, Pistachio says it
+  needs a new build.
 
 ### Opening from the disk image
 
@@ -27,6 +34,7 @@
 
 ### Documentation
 
+- How to run Docker Compose with `pst run`, and why not to use `env_file:` with references.
 - How to commit a references-only `.env.pistachio`, so a fresh clone runs without an export step.
 
 ### Rotation

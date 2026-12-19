@@ -212,8 +212,32 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
     /// `API_KEY`. Comparing them as typed would report a secret in use as one that's only there.
     public func canonical(_ name: String) -> String { service == .github ? name.uppercased() : name }
 
-    /// Names the service makes itself, which nobody set and nobody can remove.
-    public func isProvided(_ name: String) -> Bool { service == .railway && name.hasPrefix("RAILWAY_") }
+    /// Names each service sets itself, as patterns. Railway also has `RAILWAY_…` settings you make, such as
+    /// `RAILWAY_RUN_UID`, so these are listed one by one.
+    /// https://docs.railway.com/variables/reference, https://vercel.com/docs/environment-variables/system-environment-variables
+    /// (checked 2026-12-19)
+    static let railwayProvided = ["ENVIRONMENT", "ENVIRONMENT_ID", "ENVIRONMENT_NAME", "PROJECT_ID", "PROJECT_NAME", "SERVICE_ID", "SERVICE_NAME",
+                                  "SERVICE_*_URL", "DEPLOYMENT_ID", "REPLICA_ID", "REPLICA_REGION", "SNAPSHOT_ID", "PUBLIC_DOMAIN", "PRIVATE_DOMAIN",
+                                  "STATIC_URL", "TCP_PROXY_DOMAIN", "TCP_PROXY_PORT", "TCP_APPLICATION_PORT", "VOLUME_NAME", "VOLUME_MOUNT_PATH",
+                                  "GIT_*"].map { "RAILWAY_" + $0 }
+    static let vercelProvided = ["VERCEL"] + ["ENV", "TARGET_ENV", "URL", "BRANCH_URL", "PROJECT_PRODUCTION_URL", "REGION", "DEPLOYMENT_ID",
+                                              "PROJECT_ID", "SKEW_PROTECTION_ENABLED", "AUTOMATION_BYPASS_SECRET", "OIDC_TOKEN", "GIT_*"].map { "VERCEL_" + $0 }
+
+    /// Whether the service sets this name itself, so a value sent under it would fight with its own.
+    public func isProvided(_ name: String) -> Bool {
+        switch service {
+        case .railway: return EnvImport.matches(name, Self.railwayProvided)
+        case .vercel: return EnvImport.matches(name, Self.vercelProvided)
+        case .github, .fly, .ssh: return false
+        }
+    }
+
+    /// Why a value isn't sent here, or nil. `${{Postgres.DATABASE_URL}}` means something only on Railway.
+    func refusal(_ name: String, value: String) -> String? {
+        if isProvided(name) { return "not sent: \(service.label) sets this itself; take it out of the environment" }
+        if service != .railway, EnvImport.isPlatformReference(value) { return "not sent: its value is a Railway reference, which only Railway fills in" }
+        return nil
+    }
 
     /// Whether two links could hold the same place's variables. A linked folder's project can't be read here, and a
     /// name can't be matched to an ID, so either counts as the same: it's used to avoid removing what another

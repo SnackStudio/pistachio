@@ -43,6 +43,23 @@ two chunks of output; multi-line values are hidden line by line.
 
 COMMAND's exit status becomes `pst run`'s. If COMMAND is killed by a signal, the status is 128 plus the signal.
 
+### Docker Compose
+
+`pst run --env-file .env -- docker compose up` gives the values to Compose, not to your containers. Compose passes on
+only what its file names:
+
+```yaml
+services:
+  api:
+    environment:
+      DATABASE_URL:                        # no value: taken from the environment Compose runs in
+      API_URL: https://${API_HOST}/v1      # filled in from the same place
+```
+
+Don't list a file of references under `env_file:`. Compose reads that file from disk itself, so the container gets the
+text `pistachio://shop/development/DATABASE_URL` instead of the value. Name each variable under `environment:` as above.
+A value given to a container is visible to anyone who can run `docker inspect` on it.
+
 ### `pst check [--env-file FILE]... [--env PROJECT/ENV]... [--file NAME=ID]... [NAME=pistachio://ID]... [IDS] [--json]`
 
 What `pst run` with the same options would get without asking (agent-safe or covered by a grant), what would ask you, and what's missing. Asks nothing and releases nothing. Exits 66 if an
@@ -322,7 +339,7 @@ After changing the environment, run the export again with `--merge`.
 | `--agent-safe KEY,...` or `all` | Mark keys agent-safe. |
 | `--agent-safe-pattern PATTERN,...` | Import matching names as agent-safe plain values. |
 | `--skip PATTERN,...` | Leave matching names alone. |
-| `--no-default-skip` | Import `VERCEL_OIDC_TOKEN`, `VERCEL_*` and `TURBO_*` too. |
+| `--no-default-skip` | Import `VERCEL_OIDC_TOKEN`, `VERCEL_*`, `TURBO_*` and the names Railway sets itself too. |
 
 See [Importing](import.md) for how projects and environments are chosen, and how conflicts are handled.
 

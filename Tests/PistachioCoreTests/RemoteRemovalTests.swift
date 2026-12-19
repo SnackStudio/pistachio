@@ -153,14 +153,15 @@ final class RemoteRemovalTests: XCTestCase {
 
     func testAFailureIsReportedAndStaysOnRecordAndRailwaysOwnVariablesAreLeft() throws {
         let railway = RemoteTarget(service: .railway, project: "p", environment: "staging", serviceName: "api")
-        let (b, runner, approver, link) = try make(target: railway, list: #"{"DB":"db-secret","OLD":"old-value","RAILWAY_PROJECT_ID":"p"}"#)
+        let (b, runner, approver, link) = try make(target: railway, list: #"{"DB":"db-secret","OLD":"old-value","RAILWAY_PROJECT_ID":"p","RAILWAY_RUN_UID":"0"}"#)
         runner.failNames = ["OLD"]
         let r = remove(b, link)
         XCTAssertFalse(r.ok)
         XCTAssertEqual(approver.requests.last?.effect?.contains("may redeploy"), true)
         XCTAssertEqual(r.pushResults?.map(\.ok), [false])
         XCTAssertNotNil(try b.remotes.all().first?.pushed["\(scope)/OLD"])
-        XCTAssertEqual(b.handle(Request(op: "remote-status", names: [scope]), peer: peer).remoteStatus?.first?.extra, ["OLD"])
+        XCTAssertEqual(b.handle(Request(op: "remote-status", names: [scope]), peer: peer).remoteStatus?.first?.extra, ["OLD", "RAILWAY_RUN_UID"],
+                       "a Railway setting you make isn't Railway's own")
         XCTAssertFalse(remove(b, link, only: ["RAILWAY_PROJECT_ID"]).ok)
     }
 }

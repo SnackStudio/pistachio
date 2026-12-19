@@ -1429,14 +1429,15 @@ public final class Broker: @unchecked Sendable {
         for scope in Set(links.filter { $0.scope != link.scope && $0.target.mayBeSamePlace(as: t) }.map(\.scope)) {
             others.formUnion(try pushEntries(scope).map { t.canonical($0.name) })
         }
-        let unsent = held.subtracting(sent).filter { !t.isProvided($0) }
+        // Railway lists its own variables with yours. Vercel doesn't, so one of its names there was set by someone.
+        let unsent = held.subtracting(sent).filter { t.service != .railway || !t.isProvided($0) }
         // A push is recorded under the item's ID. This environment's own items were sent under the ID's last part; a key
         // still being sent went under another name, and a shared item's name there isn't recorded, so neither is claimed.
         let sending = Set(entries.map(\.key)), prefix = link.scope + "/"
         let pushed = Set(link.pushed.keys.filter { $0.hasPrefix(prefix) && !sending.contains($0) }.map { t.canonical(String($0.dropFirst(prefix.count))) })
         let extra = unsent.subtracting(others)
         // With no items at all here, they may just not have synced yet, so nothing is offered without being named.
-        return RemoteComparison(missing: entries.map(\.name).filter { !held.contains(t.canonical($0)) }.sorted(), extra: extra.sorted(),
+        return RemoteComparison(missing: entries.map(\.name).filter { !held.contains(t.canonical($0)) && !t.isProvided($0) }.sorted(), extra: extra.sorted(),
                                 removable: entries.isEmpty ? [] : extra.intersection(pushed).filter(t.accepts).sorted(),
                                 elsewhere: unsent.intersection(others).sorted())
     }
@@ -1496,7 +1497,7 @@ public final class Broker: @unchecked Sendable {
             for n in names where !c.extra.contains(n) || !target.accepts(n) {
                 return refuse(sent.contains(n) ? "\(n) is still in \(scope); remove it there first"
                               : c.elsewhere.contains(n) ? "another environment linked there sends \(n)"
-                              : !target.accepts(n) || target.isProvided(n) ? "\(n.debugDescription) can't be removed from here" : "\(n) isn't there")
+                              : !target.accepts(n) || (target.service == .railway && target.isProvided(n)) ? "\(n.debugDescription) can't be removed from here" : "\(n) isn't there")
             }
         } else { names = c.removable }
         guard !names.isEmpty else { return refuse(c.extra.isEmpty ? "nothing is left over there" : "nothing there is known to be from \(scope); name what to remove") }
@@ -1594,6 +1595,10 @@ public final class Broker: @unchecked Sendable {
             }
             for e in entries {
                 guard let value = values[e.key] else { results.append(PushResult(link: link.id, item: e.key, ok: false, error: "no value")); continue }
+                if let why = link.target.refusal(e.name, value: value) {
+                    results.append(PushResult(link: link.id, item: e.key, ok: false, error: why))
+                    continue
+                }
                 if link.target.service == .fly && nativeRoute(link) == nil && value.contains("\n") {
                     results.append(PushResult(link: link.id, item: e.key, ok: false, error: "Fly secrets import takes one line per value"))
                     continue
