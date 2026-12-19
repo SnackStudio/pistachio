@@ -4,6 +4,8 @@
 #
 #   scripts/release.sh                  build, sign, notarize, staple → build/release/<version>/Pistachio-<version>.dmg
 #   scripts/release.sh --skip-notarize  build and sign only (to check signing without submitting to Apple)
+#   scripts/release.sh --rehearse       build from any checkout, such as a branch; never changes site/appcast.xml.
+#                                       Goes with --skip-notarize too. Never publish what it makes.
 #
 # Needs, once per Mac:
 #   - A "Developer ID Application" certificate for DEVELOPMENT_TEAM (App/project.yml), in your login keychain.
@@ -18,7 +20,14 @@ set -euo pipefail
 cd "${0:A:h}/.."
 
 NOTARIZE=1
-[[ "${1:-}" == "--skip-notarize" ]] && NOTARIZE=0
+REHEARSE=0
+for arg in "$@"; do
+  case "$arg" in
+    --skip-notarize) NOTARIZE=0 ;;
+    --rehearse) REHEARSE=1 ;;
+    *) print -u2 "release: unknown option $arg (--skip-notarize, --rehearse)"; exit 64 ;;
+  esac
+done
 PROFILE="${PISTACHIO_NOTARY_PROFILE:-${LATCHKEY_NOTARY_PROFILE:-latchkey-notary}}"
 TEAM=$(sed -n 's/^ *DEVELOPMENT_TEAM: *"\{0,1\}\([A-Z0-9]*\)"\{0,1\} *$/\1/p' App/project.yml | head -1)
 VERSION=$(sed -n 's/^ *MARKETING_VERSION: *"\{0,1\}\([0-9][0-9.]*\)"\{0,1\} *$/\1/p' App/project.yml | head -1)
@@ -33,6 +42,11 @@ die() { print -u2 "release: $1"; exit 1 }
 [[ -n "$VERSION" ]] || die "set MARKETING_VERSION in App/project.yml"
 SAFARI_VERSION=$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' App/Safari/Resources/manifest.json | head -1)
 [[ "$SAFARI_VERSION" == "$VERSION" ]] || die "App/Safari/Resources/manifest.json says $SAFARI_VERSION; set it to $VERSION"
+if (( REHEARSE )); then
+  step "Rehearsal from $(git rev-parse --short HEAD): not for publishing, and site/appcast.xml stays as it is"
+else
+  python3 scripts/release_checks.py "$VERSION" || die "nothing was built. To try a build from this checkout anyway: scripts/release.sh --rehearse"
+fi
 IDENTITY=$(security find-identity -v -p codesigning | awk -v t="($TEAM)\"" '/"Developer ID Application:/ && index($0, t) {print $2; exit}')
 [[ -n "$IDENTITY" ]] || die "no Developer ID Application certificate for team $TEAM in your keychain (see the top of this script)"
 if (( NOTARIZE )); then
@@ -153,7 +167,9 @@ for candidate in "${SPARKLE_BIN:+$SPARKLE_BIN/sign_update}" \
     ~/Library/Developer/Xcode/DerivedData/Pistachio-*/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update(N); do
   [[ -n "$candidate" && -x "$candidate" ]] && { SIGN_UPDATE="$candidate"; break; }
 done
-if [[ -z "$SIGN_UPDATE" ]]; then
+if (( REHEARSE )); then
+  print "    (no appcast: this is a rehearsal)"
+elif [[ -z "$SIGN_UPDATE" ]]; then
   print "    (no appcast: sign_update not found. Set SPARKLE_BIN to Sparkle's bin folder, or build the app once so Xcode resolves the package)"
 elif [[ -z "$BUILD" || -z "$MIN_OS" ]]; then
   print "    (no appcast: couldn't read CURRENT_PROJECT_VERSION and the deployment target from App/project.yml)"
