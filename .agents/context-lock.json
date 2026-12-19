@@ -5,8 +5,8 @@
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 494,
-    "includedBytes": 4977122,
+    "includedCount": 497,
+    "includedBytes": 4995345,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "c0cbe6b19356c9da7c0540c7ca177fde8e6cf34a",
-        "branch": "feat/item-expiry",
+        "commit": "14ce5d6e9bcd2acccc673df52720829a59c61c73",
+        "branch": "feat/rotation-impact",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "2c9a696e9b064bd5d8a37ff4be028cea3089e111b7b43f87776933e0f048ce76",
+  "aggregateSourceDigest": "f8317ae8d2252a13a22b20f04b373903cd3c8532f33d7194c0fd2b3bcb6ced73",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1115,8 +1115,8 @@
     },
     {
       "path": "App/Pistachio/Sheets.swift",
-      "bytes": 27435,
-      "sha256": "eea0d1557ab9da552285f086f970b0046c0eab2c7c415df522d22cb9b60a288b"
+      "bytes": 29414,
+      "sha256": "2e34ed29d56005a6375d24fc722d85f5d574359724012a26ccfdb6ec5ee89ce1"
     },
     {
       "path": "App/Pistachio/SignInNotifier.swift",
@@ -1225,8 +1225,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 60471,
-      "sha256": "f4795e1c7b39386ce4722227eb0da237ffa211ba40e53d67cb216f82211ea563"
+      "bytes": 61042,
+      "sha256": "ebc26c9123446d992a489bab566b73be7c67ba4a06f7506bf71a3eb99c30e266"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -1454,6 +1454,11 @@
       "sha256": "a83c280646a0d2af3b017bf5676498c86d1735734581679845f7bc98dce2a3e7"
     },
     {
+      "path": "Sources/PistachioCore/RotationImpact.swift",
+      "bytes": 3834,
+      "sha256": "e1d192f501a1a564214a375cc21b359354d9aa082721450c30cb497cf8d0c7e8"
+    },
+    {
       "path": "Sources/PistachioCore/Scan.swift",
       "bytes": 4105,
       "sha256": "8b62a87bb377334e1e84335b905add9e25bb986a7e4aed3f786e9f410adc214e"
@@ -1515,8 +1520,8 @@
     },
     {
       "path": "Sources/pistachio/Rotate.swift",
-      "bytes": 8997,
-      "sha256": "1851739ead7efe72bf417560aabc99f2e96447895dd75d8047935672a6e22c68"
+      "bytes": 10989,
+      "sha256": "a868fa2b3374b0c3eac1a63d7c95b2871a78fd5bf26ac469688c9ff67be6e27f"
     },
     {
       "path": "Sources/pistachio/Run.swift",
@@ -1535,8 +1540,8 @@
     },
     {
       "path": "Sources/pistachio/main.swift",
-      "bytes": 95381,
-      "sha256": "d333e8e071323834a33e547d4812b9729412f41459dae637eb0021688b81f309"
+      "bytes": 95559,
+      "sha256": "0874dc0c522debd06a1f8a95c2d0e28a2b43af1414e6f3faf6420c10ebaeb2b5"
     },
     {
       "path": "Tests/PistachioCoreTests/AWSTests.swift",
@@ -1744,6 +1749,11 @@
       "sha256": "bb2d770d130c34bde79dc322c2f365f33af18e8eb1039223e89e540d87ce4be4"
     },
     {
+      "path": "Tests/PistachioCoreTests/RotationImpactTests.swift",
+      "bytes": 5073,
+      "sha256": "a7c1a5351aa90adade4fed4e1a37b5c8e0ad2c6ca0e55ca138d5a888fbb8b049"
+    },
+    {
       "path": "Tests/PistachioCoreTests/SSHRemoteTests.swift",
       "bytes": 8982,
       "sha256": "8288000976a5e2881ee1a7c4fe9647d3dfda1cc94b968056a836e406bd1d66b1"
@@ -1814,6 +1824,11 @@
       "sha256": "f76573077c80a1fd4f76bcf5333bac94ca29c43bc521535c1c118e1b87287252"
     },
     {
+      "path": "Tests/PistachioRunTests/RotateCommandTests.swift",
+      "bytes": 3749,
+      "sha256": "5b7b93bd0abdd31204bd5951f99bac839c10e1081b2fd96a722d1be1d7e2a141"
+    },
+    {
       "path": "Tests/PistachioRunTests/RunTests.swift",
       "bytes": 9422,
       "sha256": "568c2a4b8f1439dc86dce52a0a7aa8326d449d5a15e44def6a93fe0b48af6394"
@@ -1840,8 +1855,8 @@
     },
     {
       "path": "docs/app.md",
-      "bytes": 28575,
-      "sha256": "62a1bc10bc03c5c9cf971f12223236be78c2778ff7941580e84d7309e6f205f4"
+      "bytes": 28775,
+      "sha256": "a432e134d7fc0092e971c0a2ec9e30a46b73c9984e796febd8071b9a685f67b6"
     },
     {
       "path": "docs/apple-passwords-and-passkeys.md",
@@ -1915,8 +1930,8 @@
     },
     {
       "path": "docs/cli.md",
-      "bytes": 31632,
-      "sha256": "02bf8b8d15201adeb3374758dfa0f653e696cd0a92fd2186e0336988eeff931a"
+      "bytes": 32279,
+      "sha256": "ffe936b45b31d849784665ffaa74741ba028c989e6d919100eb4788c09890625"
     },
     {
       "path": "docs/concepts.md",
