@@ -68,7 +68,7 @@ local checkout (`/plugin marketplace add /path/to/pistachio`).
 Pistachio can write these for you: **Make Default** on the agents page of Welcome, or **Make Pistachio the default for
 secrets** in Settings › Developer, adds a marked block to `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and
 `~/.gemini/GEMINI.md` for the agents found on your Mac. It goes after anything already there, the original is kept as
-`<file>.before-pistachio`, and turning the setting off (or Remove Pistachio's Files) takes the block out again. Claude
+`<file>.before-pistachio` (beside the link, when the file is one), and turning the setting off (or Remove Pistachio's Files) takes the block out again. Claude
 Desktop and Cursor keep their instructions in the app, so paste the text there yourself.
 
 Without the skill or the setting, put something like this in your agent instructions (`CLAUDE.md`, `AGENTS.md` or similar):

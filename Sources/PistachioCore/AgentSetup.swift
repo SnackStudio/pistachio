@@ -11,7 +11,8 @@ import Foundation
 ///
 /// Separately, `makeDefault` tells an agent, in the instructions file it reads in every project, that Pistachio is the
 /// way secrets are handled on this Mac. The text sits between two marker lines, so it can be refreshed or taken out
-/// again without touching the rest of the file, and a file that is a link is changed where the link points.
+/// again without touching the rest of the file, and a file that is a link is changed where the link points. The copy of
+/// the original stays beside the link: the folder it points into may belong to another tool that reads every file there.
 public enum AgentSetup {
     public static let serverName = "pistachio"
     public static let skillName = "pistachio"
@@ -208,7 +209,8 @@ public enum AgentSetup {
         if let data = try? Data(contentsOf: file) {
             guard let existing = String(data: data, encoding: .utf8) else { throw SetupError.unreadable(link.path) }
             text = existing
-            try keepOriginal(file)
+            // With the block already there (added through another agent's link to the same file), it isn't the original.
+            if defaultRange(in: text) == nil { try keepOriginal(link) }
         }
         if let range = defaultRange(in: text) {
             text.replaceSubrange(range, with: defaultBlock)
@@ -221,7 +223,7 @@ public enum AgentSetup {
     }
 
     /// Takes Pistachio's instructions out again, with the blank line put before them. A file Pistachio created and
-    /// that holds nothing else is removed.
+    /// that holds nothing else is removed, unless it's reached through a link: then it's left empty.
     public static func removeDefault(_ agent: Agent, home: URL) throws {
         if let link = agent.instructionsFile(home) { try removeDefault(file: link) }
     }
@@ -238,8 +240,10 @@ public enum AgentSetup {
             if newline > text.startIndex, text[text.index(before: newline)] == "\n" { lower = newline }
         }
         text.removeSubrange(lower..<upper)
-        let created = !FileManager.default.fileExists(atPath: file.appendingPathExtension("before-pistachio").path)
-        if text.isEmpty, created { try FileManager.default.removeItem(at: file); return }
+        let fm = FileManager.default
+        let created = !fm.fileExists(atPath: link.appendingPathExtension("before-pistachio").path)
+        let linked = (try? fm.destinationOfSymbolicLink(atPath: link.path)) != nil
+        if text.isEmpty, created, !linked { try FileManager.default.removeItem(at: file); return }
         try Data(text.utf8).write(to: file, options: .atomic)
     }
 
@@ -250,10 +254,10 @@ public enum AgentSetup {
         return start.lowerBound..<end.upperBound
     }
 
-    /// The file as it was before Pistachio first changed it.
+    /// The file as it was before Pistachio first changed it, beside `file` even when that's a link to somewhere else.
     static func keepOriginal(_ file: URL) throws {
         let copy = file.appendingPathExtension("before-pistachio")
         guard !FileManager.default.fileExists(atPath: copy.path) else { return }
-        try FileManager.default.copyItem(at: file, to: copy)
+        try FileManager.default.copyItem(at: file.resolvingSymlinksInPath(), to: copy)
     }
 }

@@ -180,6 +180,43 @@ final class AgentSetupTests: XCTestCase {
         XCTAssertTrue(AgentSetup.isDefault(agent, home: home))
     }
 
+    /// Claude Code and Codex both linked to one file in a folder another tool owns, which may refuse files it doesn't know.
+    func testLinkedInstructionsLeaveNothingBesideTheirTarget() throws {
+        let fm = FileManager.default
+        let store = home.appendingPathComponent("store/rules"), target = store.appendingPathComponent("AGENTS.md")
+        try fm.createDirectory(at: store, withIntermediateDirectories: true)
+        for before in ["Mine\n", ""] {
+            try Data(before.utf8).write(to: target)
+            let agents = [AgentSetup.Agent.claudeCode, .codex]
+            for agent in agents {
+                try make(agent)
+                let link = try XCTUnwrap(agent.instructionsFile(home))
+                try? fm.removeItem(at: link)
+                try? fm.removeItem(at: link.appendingPathExtension("before-pistachio"))
+                try fm.createSymbolicLink(at: link, withDestinationURL: target)
+                try AgentSetup.makeDefault(agent, home: home)
+            }
+            XCTAssertEqual(try fm.contentsOfDirectory(atPath: store.path), ["AGENTS.md"])
+            let copies = try agents.map { try XCTUnwrap($0.instructionsFile(home)).appendingPathExtension("before-pistachio") }
+            XCTAssertEqual(try String(contentsOf: copies[0], encoding: .utf8), before)
+            XCTAssertNil(try? fm.destinationOfSymbolicLink(atPath: copies[0].path), "a copy, not another link")
+            XCTAssertFalse(fm.fileExists(atPath: copies[1].path), "the file already held Pistachio's text")
+
+            try AgentSetup.removeDefault(.codex, home: home)
+            XCTAssertEqual(try String(contentsOf: target, encoding: .utf8), before, "even an empty file stays")
+            XCTAssertEqual(try fm.contentsOfDirectory(atPath: store.path), ["AGENTS.md"])
+        }
+    }
+
+    func testADefaultFileItCreatedAndRefreshedIsStillRemoved() throws {
+        let agent = AgentSetup.Agent.gemini
+        try make(agent)
+        try AgentSetup.makeDefault(agent, home: home)
+        try AgentSetup.makeDefault(agent, home: home)
+        try AgentSetup.removeDefault(agent, home: home)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: try XCTUnwrap(agent.instructionsFile(home)).path))
+    }
+
     func testAgentsWithoutAnInstructionsFileAreLeftAlone() throws {
         for agent in [AgentSetup.Agent.claudeDesktop, .cursor] {
             try make(agent)

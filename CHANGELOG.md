@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Linked instructions files
+
+- Making Pistachio the default for an agent whose instructions file is a link keeps the copy of the original beside the
+  link, not where it points. The copy could stop a tool that manages that folder, such as Bento, from opening it. If an
+  earlier version left an `AGENTS.md.before-pistachio` there, move it out of the folder.
+- Turning the setting off no longer deletes an empty instructions file that's reached through a link.
+
 ### Expiry dates
 
 - An item can have an expiry date: **Expires** when you add it, change its value or edit its details, or `--expires
