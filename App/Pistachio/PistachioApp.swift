@@ -385,7 +385,7 @@ final class AppModel {
         Task.detached { [weak self] in
             let entries = Broker.readLog(limit: .max)
             let last = CredentialHealth.lastReleases(entries), start = entries.first?.time
-            await MainActor.run { self?.lastReleases = last; self?.logStart = start }
+            await MainActor.run { [weak self] in self?.lastReleases = last; self?.logStart = start }
         }
     }
     var grants: [Grant] = []

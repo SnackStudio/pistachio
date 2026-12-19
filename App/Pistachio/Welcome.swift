@@ -570,7 +570,7 @@ struct AgentsPage: View {
             } catch {
                 failure = AgentSetup.message(for: error)
             }
-            await MainActor.run {
+            await MainActor.run { [failure] in
                 working.remove(agent)
                 errors[agent] = failure
                 refresh()

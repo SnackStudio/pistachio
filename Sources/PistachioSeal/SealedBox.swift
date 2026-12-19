@@ -13,7 +13,7 @@ import CryptoKit
 public enum SealedBox {
     enum Failure: Error { case badPublicKey }
 
-    public static func seal(_ message: [UInt8], recipient: [UInt8]) throws -> [UInt8] {
+    @Sendable public static func seal(_ message: [UInt8], recipient: [UInt8]) throws -> [UInt8] {
         try seal(message, recipient: recipient, ephemeral: Curve25519.KeyAgreement.PrivateKey())
     }
 
