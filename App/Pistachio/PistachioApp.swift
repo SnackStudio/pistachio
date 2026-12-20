@@ -684,10 +684,8 @@ final class AppModel {
             Thread.detachNewThread { try? broker.serve(socketPath: path, gate: .safariExtension) }
             // An agent's sign-in waiting for a browser wakes Pistachio for Safari, which then asks for it on its socket.
             // The message carries nothing; Chrome and Firefox hear through their native helper instead.
-            broker.signIns.onPending = { _ in
-                SFSafariApplication.dispatchMessage(withName: "sign-in", toExtensionWithIdentifier: CodeIdentity.safariExtensionIdentifier,
-                                                    userInfo: nil) { _ in }
-            }
+            let signIns = broker.signIns
+            signIns.onPending = { SignInNotifier.wakeSafari(for: $0.id, in: signIns) }
         }
         if let group = Bundle.main.object(forInfoDictionaryKey: "LatchkeyAppGroup") as? String,
            let path = Paths.browserSocket(group: group) {

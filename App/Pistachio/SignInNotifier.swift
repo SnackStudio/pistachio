@@ -59,6 +59,23 @@ final class SignInNotifier: NSObject, UNUserNotificationCenterDelegate, @uncheck
         done([.banner, .sound])
     }
 
+    /// Tells Pistachio for Safari that a sign-in is waiting. Safari opens for the message, but often doesn't pass it on
+    /// to an extension that was already loaded, so with no answer the app opens the sign-in page in Safari: the
+    /// extension runs on every page that loads, and asks then. Not when the extension is off.
+    static func wakeSafari(for id: String, in signIns: SignInRegistry) {
+        let running = !NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.Safari").isEmpty
+        SFSafariApplication.dispatchMessage(withName: "sign-in", toExtensionWithIdentifier: CodeIdentity.safariExtensionIdentifier,
+                                            userInfo: nil) { _ in }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (running ? SignIn.wakeAfter : SignIn.wakeAfterOpening)) {
+            guard signIns.unansweredPage(id) != nil else { return }
+            SafariExtension.state { on in
+                guard on == true, let page = signIns.unansweredPage(id),
+                      let safari = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Safari") else { return }
+                NSWorkspace.shared.open([page], withApplicationAt: safari, configuration: NSWorkspace.OpenConfiguration())
+            }
+        }
+    }
+
     static func activate(_ browser: String) {
         let ids = ["Safari": ["com.apple.Safari", "com.apple.SafariTechnologyPreview"],
                    "Chrome": ["com.google.Chrome", "com.google.Chrome.beta", "com.google.Chrome.canary"],

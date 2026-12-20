@@ -31,6 +31,8 @@
   the page shows a sign-out link or has had no sign-in step for a few looks in a row.
 - If you're already signed in, it says so: from a sign-out link, the mark GitHub, WordPress and others put on a signed-in
   page, or the site sending you on from its sign-in page.
+- It works whether Safari is open or closed: Pistachio opens Safari if it has to, and opens the sign-in page itself when
+  Safari doesn't wake the extension.
 - Run `pst sign-in` in Terminal yourself and it tells you what to do next, rather than what an agent should do.
 - When an agent needs a login Pistachio doesn't have, the Safari extension offers to save it: open the site's sign-in page
   within a day, fill in the form, press **Save** and approve. If the site refused the saved password, it offers to

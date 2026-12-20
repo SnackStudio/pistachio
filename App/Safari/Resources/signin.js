@@ -297,6 +297,11 @@
       go();
     } else {
       look();
+      // A page opened directly, as Pistachio does when the browser didn't hear it, may have no step to find: the site
+      // sends you past its sign-in page when you're already signed in.
+      if (!running && seen === "none" && window.top === window && !document.referrer) {
+        Promise.resolve(browser.runtime.sendMessage({ op: "sign-in-poke" })).catch(function () {});
+      }
       setInterval(function () { if (!document.hidden) look(); }, 1000);
     }
   }).catch(function () {});

@@ -27,7 +27,7 @@ function page({ inputs = [], links = [], frames = [], errors = [] } = {}) {
   });
   const shownBox = list => list.map(x => Object.assign({ getClientRects() { return { length: x.shown === false ? 0 : 1 }; }, getAttribute: () => x.href || null }, x));
   const doc = {
-    form, inputs: els,
+    form, inputs: els, referrer: 'https://github.com/',
     querySelectorAll(selector) {
       if (selector === 'input') return els;
       if (selector === 'iframe') return shownBox(frames);
@@ -461,4 +461,20 @@ test('sent away from the sign-in page it opened, with no way to sign in there, i
   assert.equal(await outcome('https://github.com/', {}, null), 'needs_you', 'a tab it did not open');
   assert.equal(await outcome('https://github.com/login', { bodyClass: 'logged-in env-production' }), 'already_signed_in');
   assert.equal(await outcome('https://github.com/login', { bodyClass: 'logged-out env-production' }), 'needs_you');
+});
+
+test('a page opened directly wakes the background once even with no sign-in step; one reached by a link does not', async () => {
+  const pokes = async (setup, referrer, top = true) => {
+    const doc = page(setup);
+    doc.referrer = referrer;
+    const r = runPage(doc, { top, answer: () => null });
+    await flush();
+    r.tick();
+    await flush();
+    return r.messages.filter(m => m.op === 'sign-in-poke').length;
+  };
+  assert.equal(await pokes({}, ''), 1);
+  assert.equal(await pokes({}, 'https://github.com/'), 0);
+  assert.equal(await pokes({}, '', false), 0, 'never a frame');
+  assert.equal(await pokes({ inputs: [{ type: 'password' }] }, ''), 1, 'a sign-in form pokes once, not twice');
 });

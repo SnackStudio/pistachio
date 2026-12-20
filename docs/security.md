@@ -130,7 +130,8 @@ command gets which value. This page says what it protects against, how, and wher
   Only the tab the background script gave the sign-in can fill for it, and never a frame. Each start, fill and outcome
   is logged. A sign-in grant is kept apart from read grants: it lets no command read the item. Three refusals in a row
   for one agent and site pause its sign-ins there for ten minutes, and an agent can start at most five a minute.
-  Pistachio wakes its Safari extension with an empty message (`SFSafariApplication.dispatchMessage`); in Chrome and
+  Pistachio wakes its Safari extension with an empty message (`SFSafariApplication.dispatchMessage`), and when Safari
+  doesn't pass it on, opens the login's https sign-in page in Safari, which wakes the extension. In Chrome and
   Firefox the extension's native helper waits on the app's browser socket and never starts the app.
 - **Exporting values** (`pst export --values`) asks every time, naming the file, and nothing stands in for that
   approval. The file is written beside its destination, readable only by you, and renamed into place, so an existing

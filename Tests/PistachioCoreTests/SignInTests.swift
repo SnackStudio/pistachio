@@ -358,6 +358,23 @@ final class SignInTests: XCTestCase {
         let p = r.start(item: "i", host: "github.com", url: "https://github.com/", submit: true, browser: nil, asker: "a", caller: "c",
                         account: "i", now: Date().addingTimeInterval(-SignIn.noAnswer - 1))
         XCTAssertEqual(r.get(p.id)?.state.status, .noBrowser)
+        XCTAssertNil(r.unansweredPage(p.id), "it has ended")
+    }
+
+    func testThePageToOpenInSafariWhenItDidNotHear() throws {
+        let r = SignInRegistry()
+        func start(_ url: String = "https://github.com/login", browser: String? = nil) -> String {
+            r.start(item: "i", host: "github.com", url: url, submit: true, browser: browser, asker: "a", caller: "c", account: "i").id
+        }
+        XCTAssertEqual(r.unansweredPage(start())?.absoluteString, "https://github.com/login")
+        XCTAssertNotNil(r.unansweredPage(start(browser: "Safari")))
+        XCTAssertNil(r.unansweredPage(start(browser: "chrome")), "another browser was asked for")
+        XCTAssertNil(r.unansweredPage(start("http://github.com/login")), "https only")
+        XCTAssertNil(r.unansweredPage("unknown"))
+        let answered = start()
+        _ = r.claim(answered, browser: "Safari", tab: nil)
+        XCTAssertNil(r.unansweredPage(answered), "Safari answered")
+        XCTAssertLessThan(SignIn.wakeAfterOpening, SignIn.noAnswer, "time to answer after the page opens")
     }
 
     func testPageTextIsTrimmedAndMasked() {

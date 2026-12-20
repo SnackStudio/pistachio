@@ -22,8 +22,12 @@ public enum SignIn {
     public static let needsYouTimeout: TimeInterval = 300
     /// How long the broker waits for every running browser to say which of its tabs match.
     public static let claimWindow: TimeInterval = 1.5
-    /// With no browser answering by then, none with the extension is running.
-    public static let noAnswer: TimeInterval = 6
+    /// With no browser answering by then, none with the extension is running. Long enough for Safari to open first.
+    public static let noAnswer: TimeInterval = 20
+    /// How long Safari has to answer the app's wake-up before the app opens the sign-in page in it: when it was
+    /// running, and when it has to open first.
+    public static let wakeAfter: TimeInterval = 2.5
+    public static let wakeAfterOpening: TimeInterval = 8
     /// The longest a status or next-sign-in request waits for a change before answering.
     public static let maxWait: TimeInterval = 45
     /// Sign-ins a caller may start per minute, and refusals in a row (per caller and site) before a pause.
@@ -379,6 +383,15 @@ public final class SignInRegistry: @unchecked Sendable {
         condition.lock(); defer { condition.unlock() }
         expire(now: now)
         return pending[id]
+    }
+
+    /// The https page to open in Safari for a sign-in no browser has answered yet; nil once one has, when it ended, or
+    /// when another browser was asked for.
+    public func unansweredPage(_ id: String, now: Date = Date()) -> URL? {
+        guard let p = get(id, now: now), !p.decided, p.claims.isEmpty, !p.state.isFinal,
+              p.browser == nil || p.browser?.lowercased() == "safari",
+              let url = URL(string: p.url), url.scheme == "https" else { return nil }
+        return url
     }
 
     /// Changes a pending sign-in under the lock and wakes every waiter. Returns the result, or nil when it's gone.
