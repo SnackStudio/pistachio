@@ -118,7 +118,7 @@ function take(offer) {
       return native({ op: "sign-in-claim", id: offer.id, tab: seen }).then(function (answer) {
         if (!answer || !answer.ok || !answer.assigned) return;
         if (answer.open) {
-          // No tab on the site: open the sign-in page, which picks the sign-in up when it loads.
+          // No tab on the site, or one with no form to fill: open the sign-in page, which picks the sign-in up when it loads.
           return Promise.resolve(browser.tabs.create({ url: answer.open, active: true })).then(function (made) {
             if (made && made.id != null) signIns.set(made.id, { id: offer.id, submit: offer.submit, steps: 0 });
           });

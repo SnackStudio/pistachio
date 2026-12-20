@@ -399,4 +399,26 @@ final class SignInTests: XCTestCase {
         XCTAssertEqual(SignIn.passwordPrompt(item: "GITHUB_LOGIN", username: "me", url: "https://github.com/login"), "Password for me at github.com (hidden as you type): ")
         XCTAssertEqual(SignIn.passwordPrompt(item: "GITHUB_LOGIN", username: "", url: nil), "Password for GITHUB_LOGIN (hidden as you type): ")
     }
+
+    /// A tab on the site with no form, such as its home page after signing out: the sign-in page is opened.
+    func testATabWithNothingToFillOpensTheSignInPage() throws {
+        func claim(_ tab: SignInTab?) throws -> SignInState {
+            let r = SignInRegistry(), url = "https://github.com/login"
+            let p = r.start(item: "GH", host: "github.com", url: url, submit: true, browser: nil, asker: "a", caller: "c", account: "GH")
+            _ = r.next(for: "Safari", seconds: 0)
+            return try XCTUnwrap(r.claim(p.id, browser: "Safari", tab: tab))
+        }
+        for tab in [nil, SignInTab(active: true, form: false, signedIn: false)] {
+            let s = try claim(tab)
+            XCTAssertEqual(s.assigned, true)
+            XCTAssertEqual(s.open, "https://github.com/login")
+            XCTAssertEqual(s.stage, "opening")
+        }
+        let form = try claim(SignInTab(active: true, form: true, signedIn: false))
+        XCTAssertNil(form.open)
+        XCTAssertEqual(form.stage, "filling")
+        let done = try claim(SignInTab(active: true, form: false, signedIn: true))
+        XCTAssertNil(done.open)
+        XCTAssertEqual(done.status, .alreadySignedIn)
+    }
 }

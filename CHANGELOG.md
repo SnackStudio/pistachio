@@ -16,7 +16,7 @@
 - When a page asks an agent to sign in, it can ask Pistachio instead of asking you for a password:
   `pst sign-in github.com`, or the MCP tool `pistachio_sign_in`. You approve once (Sign In Once, or Allow from Folder
   for a sign-in grant), and Pistachio's Safari extension fills the form and submits it in your
-  browser, in the tab already on the site or a new one at the login's sign-in page. The agent gets a status, never a
+  browser, in a tab already showing the site's sign-in form or a new one at the login's sign-in page. The agent gets a status, never a
   value: signed in, already signed in, a step for you (a code, a check that you're human), the site's own error, or
   refused. `pst accounts SITE` and `pistachio_accounts` list the logins for a site; `pistachio_sign_in_status` and
   `pst sign-in --id` follow a sign-in. The default instructions for agents and the skill say to use it.

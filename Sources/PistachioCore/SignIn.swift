@@ -124,6 +124,9 @@ public struct SignInTab: Codable, Sendable, Equatable {
     public var form: Bool
     /// It shows signs of being signed in and no sign-in form.
     public var signedIn: Bool
+    /// Whether the sign-in can go on in this tab. One on the site with neither, such as the home page a site shows after
+    /// you sign out, has nothing to fill, so the browser opens the sign-in page instead.
+    public var usable: Bool { form || signedIn }
     /// When it was last used, in seconds since 1970, for choosing between tabs.
     public var lastUsed: Double?
 
@@ -450,7 +453,7 @@ public final class SignInRegistry: @unchecked Sendable {
         }
         var answer = q.state
         answer.assigned = q.state.browser == browser && !q.state.isFinal
-        answer.open = answer.assigned == true && q.claims[browser].flatMap({ $0 }) == nil ? q.url : nil
+        answer.open = answer.assigned == true && !(q.claims[browser].flatMap({ $0 })?.usable ?? false) ? q.url : nil
         return answer
     }
 
@@ -467,7 +470,7 @@ public final class SignInRegistry: @unchecked Sendable {
                 p.state.next = "The tab in \(name) is already signed in to \(p.host). Carry on there."
                 return
             }
-            p.state.stage = tab == nil ? "opening" : "filling"
+            p.state.stage = tab?.usable == true ? "filling" : "opening"
             p.state.next = "Pistachio is signing in to \(p.host) in \(name). Call pistachio_sign_in_status with this id."
             p.deadline = Date().addingTimeInterval(SignIn.stepTimeout)
         }

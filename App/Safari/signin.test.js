@@ -276,7 +276,7 @@ test('an empty moment between steps is not signed in', async () => {
   assert.ok(!r.messages.some(m => m.status === 'signed_in'));
 });
 
-function runBackground({ tabs = [], claim = { ok: true, assigned: true }, next = [] } = {}) {
+function runBackground({ tabs = [], claim = { ok: true, assigned: true }, next = [], seen = { form: true, signedIn: false } } = {}) {
   let incoming, port;
   const native = [], toTabs = [], created = [], updated = [], focused = [];
   const browser = {
@@ -296,7 +296,7 @@ function runBackground({ tabs = [], claim = { ok: true, assigned: true }, next =
     },
     tabs: {
       query: () => Promise.resolve(tabs),
-      sendMessage(id, m) { toTabs.push({ id, m }); return Promise.resolve(m.op === 'sign-in-probe' ? { form: true, signedIn: false } : true); },
+      sendMessage(id, m) { toTabs.push({ id, m }); return Promise.resolve(m.op === 'sign-in-probe' ? seen : true); },
       create(o) { created.push(o); return Promise.resolve({ id: 99 }); },
       update(id, o) { updated.push([id, o]); return Promise.resolve({ id, windowId: 7 }); },
       onRemoved: { addListener() {} }
@@ -353,6 +353,18 @@ test('with no tab on the site the background opens the sign-in page, which picks
   assert.deepEqual(plain(b.created), [{ url: 'https://github.com/login', active: true }]);
   assert.deepEqual(plain(await b.send({ op: 'sign-in-here' }, { id: 99, url: 'https://github.com/login' })), { id: 'abc', submit: true, steps: 1 });
   assert.equal(await b.send({ op: 'sign-in-here' }, { id: 5, url: 'https://example.com/' }), null);
+});
+
+test('a tab on the site with no form is left alone, and the sign-in page is opened', async () => {
+  const b = runBackground({ tabs: [{ id: 5, url: 'https://github.com/', active: true }], next: [OFFER], seen: { form: false, signedIn: false },
+                            claim: { ok: true, assigned: true, open: 'https://github.com/login' } });
+  await flush();
+  const { form, signedIn } = b.native.find(m => m.op === 'sign-in-claim').tab;
+  assert.deepEqual([form, signedIn], [false, false]);
+  assert.deepEqual(plain(b.created), [{ url: 'https://github.com/login', active: true }]);
+  assert.ok(!b.toTabs.some(t => t.m.op === 'sign-in-run'), 'the open tab is not told to sign in');
+  assert.equal(await b.send({ op: 'sign-in-here' }, { id: 5, url: 'https://github.com/' }), null);
+  assert.equal((await b.send({ op: 'sign-in-here' }, { id: 99, url: 'https://github.com/login' })).id, 'abc');
 });
 
 test('a browser not chosen does nothing; too many pages in one sign-in hand it to the person', async () => {
