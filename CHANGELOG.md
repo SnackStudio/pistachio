@@ -35,8 +35,10 @@
 - It works whether Safari is open or closed: Pistachio opens Safari if it has to, and opens the sign-in page itself when
   Safari doesn't wake the extension.
 - Run `pst sign-in` in Terminal yourself and it tells you what to do next, rather than what an agent should do.
-- When an agent needs a login Pistachio doesn't have, the Safari extension offers to save it: open the site's sign-in page
-  within a day, press **Save**, sign in as usual and approve. If the site refused the saved password, it offers to
+- With no login saved for a site, one `pst sign-in` covers it: the site opens, you press **Save** in Pistachio's panel,
+  sign in as usual and approve, and the command finishes. When an agent asks, you get a notification, and clicking it
+  opens the page; the agent hears when you're signed in. The extension also offers for a day when you open the page
+  yourself. If the site refused the saved password, it offers to
   update it. When a site remembers you and shows only a password box, the panel takes the user name from the page, or
   asks for it if the page hides part of it. You can also list sites in Settings › Developer › Save Sign-ins. It shows nowhere else, and the password
   box is read only after you press the button.

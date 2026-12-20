@@ -216,7 +216,7 @@ final class SignInTests: XCTestCase {
         XCTAssertEqual(choose.accounts?.map(\.account), ["web/personal/GITHUB", "web/work/GITHUB"])
         XCTAssertEqual(choose.accounts?.map(\.username), ["me@example.com", "me@work.example"])
         XCTAssertEqual(ask(b, SignInMessage(site: "github.com", account: "web/work/GITHUB"))?.status, .inProgress)
-        XCTAssertEqual(ask(b, SignInMessage(site: "gitlab.com"))?.status, .noAccount)
+        XCTAssertEqual(ask(b, SignInMessage(site: "gitlab.com"))?.isWaitingForLogin, true)
         XCTAssertEqual(ask(b, SignInMessage(site: "gitlab.com", account: "web/work/GITHUB"))?.status, .blocked, "not this item's site")
 
         let accounts = b.handle(Request(op: "accounts", signIn: SignInMessage(site: "github.com")), peer: agent, gate: .commandLineTool)
@@ -437,6 +437,8 @@ final class SignInTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(text(.noAccount, account: "A/b/C")).hasPrefix("A/b/C can't sign in"))
         XCTAssertTrue(try XCTUnwrap(text(.needsYou, id: "X1", reason: "code")).hasSuffix("pst sign-in --id X1"))
         XCTAssertTrue(try XCTUnwrap(text(.needsYou, id: "X1", reason: "submit")).contains("submit it there"))
+        XCTAssertTrue(try XCTUnwrap(text(.needsYou, id: "X1", reason: "save_login")).contains("press Save in Pistachio's panel"))
+        XCTAssertTrue(try XCTUnwrap(text(.needsYou, id: "X1", reason: "sign_in", account: "GH")).hasPrefix("GH is saved."))
         XCTAssertTrue(try XCTUnwrap(text(.needsYou, id: "X1", reason: "timed_out")).contains("stopped waiting"))
         for s in [SignIn.Status.inProgress, .chooseAccount, .ambiguous, .noBrowser, .refused, .siteRejected] { XCTAssertNotNil(text(s)) }
         XCTAssertEqual(text(.blocked, next: "The sign-in page left github.com, so Pistachio stopped. Don't retry; tell the person."),

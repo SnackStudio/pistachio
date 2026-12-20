@@ -651,6 +651,9 @@ final class AppModel {
         let notifier = SignInNotifier(signIns: broker.signIns)
         signInNotifier = notifier
         broker.signIns.onNeedsYou = { notifier.notify($0) }
+        broker.signIns.onNeedsLogin = { p, open in
+            if open { notifier.openToSave(p.id) } else { notifier.notify(p) }
+        }
         // Changes made on your other Macs arrive through iCloud Keychain without any notice to the app, so look again
         // whenever Latchkey comes to the front, and every 30 seconds while one of its windows is open.
         NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in

@@ -55,8 +55,18 @@ function loginMessage(message, sender) {
     // A password page reached from a user name page can't be opened by itself, so a sign-in there starts at the site.
     out.url = u.origin + (message.whole ? u.pathname : "/");
   }
-  return Promise.resolve(browser.runtime.sendNativeMessage(APP, out))
-    .catch(function () { return { ok: false, error: "Couldn't reach Pistachio. Open the app and try again." }; });
+  return Promise.resolve(browser.runtime.sendNativeMessage(APP, out)).then(function (answer) {
+    if (answer && answer.ok && answer.signIn) follow(sender.tab.id, answer.signIn);
+    return answer;
+  }).catch(function () { return { ok: false, error: "Couldn't reach Pistachio. Open the app and try again." }; });
+}
+
+// A sign-in was waiting for the login just saved: this tab says when you've signed in. You do the signing in; nothing is
+// filled for it. The page may already have moved on, so both the page showing now and the next one are told.
+function follow(tabId, id) {
+  signIns.set(tabId, { id: id, submit: false, steps: 1, waiting: true, watch: true });
+  Promise.resolve().then(function () { return browser.tabs.sendMessage(tabId, { op: "sign-in-run", id: id, watch: true }, { frameId: 0 }); })
+    .catch(function () {});
 }
 
 var menus = browser.menus || browser.contextMenus;
@@ -187,7 +197,7 @@ function signInMessage(message, sender) {
       signIns.delete(tabId);
       return native({ op: "sign-in-report", id: mine.id, status: "needs_you", reason: "unknown_step" }).then(function () { return null; });
     }
-    return Promise.resolve({ id: mine.id, submit: mine.submit, steps: mine.steps, opened: mine.opened });
+    return Promise.resolve({ id: mine.id, submit: mine.submit, steps: mine.steps, opened: mine.opened, watch: mine.watch });
   }
   if (!mine || message.id !== mine.id) return Promise.resolve({ ok: false, error: "This tab isn't signing in." });
   var origin;

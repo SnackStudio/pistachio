@@ -87,8 +87,13 @@ When a page in your browser asks an agent to sign in, the agent calls `pistachio
 it in your browser. The agent gets a status; the value goes only from the app to the extension, into that page.
 
 - **Which login:** the one login whose sites include the page's site. With several, the agent gets `choose_account`
-  and the list (`pistachio_accounts` shows it too), and asks again with `account`. With none, it gets `no_account`,
-  and for a day the extension [offers to save the sign-in](app.md#pistachio-for-safari) when you open the site's sign-in page.
+  and the list (`pistachio_accounts` shows it too), and asks again with `account`. With none, the sign-in
+  waits (`needs_you`, reason `save_login`) while you save one: Pistachio sends a notification, and clicking it opens the
+  site (the sign-in page, when the agent gave its `url`). Press **Save** in the panel and sign in yourself; the agent
+  hears `signed_in`. Pistachio fills nothing in this case, since you approved only the save. **Not now** ends it as
+  `refused`, and after five minutes it's `no_account`. The extension
+  [offers to save the sign-in](app.md#pistachio-for-safari) there for a day. When you run `pst sign-in` in a terminal
+  yourself, the page opens straight away.
 - **Which browser and tab:** the browser you name, else the one with a tab on the site (the active tab first, then
   the one used most recently). With no tab showing a sign-in form or signed in, Pistachio opens the login's sign-in page in the browser that
   answered. Two browsers with the site open is `ambiguous`; the agent asks again with `browser`.

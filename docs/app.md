@@ -347,8 +347,8 @@ Pistachio selected. Tick it, then allow it on the sites you use.
   revoking it ends it. It applies only to logins, only when that login is the one granted for the site, and never to a
   form you've already started typing in.
 
-- **Save a sign-in from its page:** when an agent asks for a site Pistachio has no login for, open that site's sign-in page
-  and a panel offers **Save this sign-in?** Press **Save**, sign in as usual (Passwords can fill the form), and approve in
+- **Save a sign-in from its page:** when an agent asks for a site Pistachio has no login for, click the notification (or
+  open that site's sign-in page yourself), and a panel offers **Save this sign-in?** Press **Save**, sign in as usual (Passwords can fill the form), and approve in
   Pistachio. The panel shows for a day after the agent asked; if the site refused the saved password, it offers **Update**
   instead. It also shows on sites you add in Settings › Developer › Save Sign-ins until a login is saved, and nowhere else. **Not now**
   closes it and **Never here** stops it for the site. When the site remembers your account and shows only a password box,

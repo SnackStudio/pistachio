@@ -9,7 +9,9 @@ usage: pst sign-in SITE|URL [--account ID] [--browser safari|chrome|firefox] [--
        pst sign-in --id ID [--wait SECONDS] [--json]
   Sign in to a site in your browser with a login saved in Pistachio. Pistachio asks you first (or uses a sign-in grant),
   and its browser extension fills the form; the value never reaches this command. --id follows a sign-in already
-  started. --wait is how long to follow it (default 45 seconds).
+  started. --wait is how long to follow it (default 45 seconds). With no login saved for the site, its page opens in
+  your browser: press Save in Pistachio's panel and sign in, and this finishes when you have (it waits five minutes).
+  When an agent runs this, Pistachio notifies you instead of opening the page.
     pst sign-in github.com
     pst sign-in https://vercel.com/login --account web/personal/VERCEL
 Exit codes: 0 signed in; 66 no account (or several: pick one with --account); 75 still going or needs you (run
@@ -57,6 +59,9 @@ func signInCommand(_ input: [String]) -> Never {
     var id: String?
     var wait = SignIn.maxWait
     var json = false
+    var waitGiven = false
+    // Someone at a terminal, not an agent reading a pipe.
+    let person = isatty(STDOUT_FILENO) == 1 && isatty(STDIN_FILENO) == 1
     var rest = input
     while !rest.isEmpty {
         let a = rest.removeFirst()
@@ -80,6 +85,7 @@ func signInCommand(_ input: [String]) -> Never {
             default:
                 guard let s = Double(v), s >= 0 else { fail("--wait takes seconds, such as 45", code: 64) }
                 wait = s
+                waitGiven = true
             }
         default:
             if a.hasPrefix("-") || message.site != nil { fail(signInUsage, code: 64) }
@@ -87,7 +93,19 @@ func signInCommand(_ input: [String]) -> Never {
         }
     }
     guard (id == nil) != (message.site == nil && message.url == nil) else { fail(signInUsage, code: 64) }
-    let deadline = Date().addingTimeInterval(wait)
+    if person { message.open = true }
+    var deadline = Date().addingTimeInterval(wait)
+    var told: String?
+    // Tells a person at a terminal what it's waiting for while they save the login and sign in, and waits longer.
+    func explain(_ s: SignInState) {
+        guard person, !json, let reason = s.reason, s.isWaitingForLogin || reason == "sign_in", told != reason else { return }
+        told = reason
+        if !waitGiven { deadline = Date().addingTimeInterval(SignIn.needsYouTimeout) }
+        let site = s.host ?? "the site"
+        FileHandle.standardError.write(Data((s.isWaitingForLogin
+            ? "No login for \(site) yet, so its page is opening in your browser.\nOn the sign-in form, press Save in Pistachio's panel, then sign in as usual. Waiting…\n"
+            : "Saved \(s.account ?? "it"). Waiting for you to finish signing in…\n").utf8))
+    }
     var state: SignInState
     do {
         if let id {
@@ -96,6 +114,7 @@ func signInCommand(_ input: [String]) -> Never {
             let r = try call(Request(op: "sign-in", signIn: message))
             guard r.ok, let s = r.signIn else { fail(r.error ?? "the app refused the request") }
             state = s
+            explain(s)
         }
         // Follow it until it ends or the time is up, including while it waits for the person to finish a step.
         // Each status request waits in the app for a change.
@@ -107,6 +126,14 @@ func signInCommand(_ input: [String]) -> Never {
             let r = try call(Request(op: "sign-in-status", signIn: SignInMessage(id: sid, wait: min(max(left, 0), SignIn.maxWait))))
             guard r.ok, let s = r.signIn else { fail(r.error ?? "no such sign-in; it may have ended", code: 66) }
             state = s
+            explain(s)
+            // Saved in the app rather than from its page: sign in with it now.
+            if s.canStartAgain, message.site != nil || message.url != nil {
+                let again = try call(Request(op: "sign-in", signIn: message))
+                guard again.ok, let next = again.signIn else { fail(again.error ?? "the app refused the request") }
+                state = next
+                deadline = max(deadline, Date().addingTimeInterval(wait))
+            }
         }
     } catch {
         failRun(error)

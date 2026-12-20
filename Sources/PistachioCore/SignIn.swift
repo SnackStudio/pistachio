@@ -58,6 +58,22 @@ public enum SignIn {
         return "https://\(host)/"
     }
 
+    /// The page to open when there's no login for `host` yet: the address the caller gave when it's https on that host,
+    /// without its query, else the site's front page.
+    public static func pageToSaveFrom(host: String, url: String?) -> String {
+        guard let url, var parts = URLComponents(string: url), parts.scheme == "https", parts.host?.lowercased() == host else { return "https://\(host)/" }
+        parts.query = nil
+        parts.fragment = nil
+        return parts.string ?? "https://\(host)/"
+    }
+
+    /// The browser to open a page in, so its extension can offer to save the sign-in: the one asked for, else the
+    /// default browser, Safari, or any other, whichever first has the extension. Nil when none does.
+    public static func browserToSaveIn(asked: String?, preferred: String?, withExtension: Set<String>) -> String? {
+        if let asked { return asked }
+        return ([preferred, "Safari"].compactMap { $0 } + withExtension.sorted()).first { withExtension.contains($0) }
+    }
+
     /// The host `pst sign-in` takes for a login with this sign-in URL; nil when Pistachio can't sign in there.
     public static func site(of url: String?) -> String? {
         guard let url, url.hasPrefix("https://"), let host = host(site: nil, url: url), Services.fillHost("https://" + host) != nil else { return nil }
@@ -91,6 +107,8 @@ public struct SignInMessage: Codable, Sendable, Equatable {
     public var browser: String?
     /// sign-in: submit each step's form (default true).
     public var submit: Bool?
+    /// sign-in: with no login saved, open the site's page now (someone at a terminal asked); else the person is notified.
+    public var open: Bool?
     /// sign-in-status, sign-in-next: seconds to wait for a change, at most `SignIn.maxWait`.
     public var wait: Double?
     /// fill: which value a step needs, "username" or "password".
@@ -104,7 +122,7 @@ public struct SignInMessage: Codable, Sendable, Equatable {
     public var detail: String?
 
     public init(id: String? = nil, site: String? = nil, url: String? = nil, account: String? = nil, browser: String? = nil,
-                submit: Bool? = nil, wait: Double? = nil, field: String? = nil, tab: SignInTab? = nil,
+                submit: Bool? = nil, open: Bool? = nil, wait: Double? = nil, field: String? = nil, tab: SignInTab? = nil,
                 status: SignIn.Status? = nil, stage: String? = nil, reason: String? = nil, detail: String? = nil) {
         self.id = id
         self.site = site
@@ -112,6 +130,7 @@ public struct SignInMessage: Codable, Sendable, Equatable {
         self.account = account
         self.browser = browser
         self.submit = submit
+        self.open = open
         self.wait = wait
         self.field = field
         self.tab = tab
@@ -157,8 +176,9 @@ public struct SignInState: Codable, Sendable, Equatable {
     public var status: SignIn.Status
     /// in_progress: approval, opening, filling, next_step or checking.
     public var stage: String?
-    /// needs_you: code, passkey, captcha, consent, submit or unknown_step while it waits for the person; timed_out
-    /// once it stops waiting.
+    /// needs_you: code, passkey, captcha, consent, submit or unknown_step while it waits for the person, save_login then
+    /// sign_in when there was no login and the person is saving one; timed_out once it stops waiting.
+    /// no_account: saved, when a login was added meanwhile.
     public var reason: String?
     public var host: String?
     public var account: String?
@@ -187,6 +207,10 @@ public struct SignInState: Codable, Sendable, Equatable {
     public var isFinal: Bool { status != .inProgress && !isWaiting }
     /// needs_you, waiting for the person.
     public var isWaiting: Bool { status == .needsYou && reason != "timed_out" }
+    /// There was no login for the site: waiting for the person to save one from its sign-in page.
+    public var isWaitingForLogin: Bool { status == .needsYou && reason == "save_login" }
+    /// The login was saved somewhere other than its sign-in page, so signing in can start again.
+    public var canStartAgain: Bool { status == .noAccount && reason == "saved" }
 
     /// What to do next, for someone who ran `pst sign-in` in a terminal themselves. `next` speaks to an agent.
     public var nextInTerminal: String? {
@@ -197,7 +221,7 @@ public struct SignInState: Codable, Sendable, Equatable {
         case .inProgress: return "Still signing in to \(site).\(follow)"
         case .noAccount:
             if let account { return "\(account) can't sign in: there's no such item, or it has no user name. To see the logins for \(site): pst accounts \(site)" }
-            return "No login for \(site) is saved in Pistachio. Open its sign-in page in Safari, where Pistachio offers to save it, or add one with New Item in the app: choose Login, and give the user name, the password and https://\(site) as the sign-in URL. Then run this again."
+            return "No login for \(site) is saved in Pistachio. Open its sign-in page in a browser with Pistachio's extension, which offers to save it, or add one with New Item in the app: choose Login, and give the user name, the password and https://\(site) as the sign-in URL. Then run this again."
         case .chooseAccount: return "Several logins can sign in to \(site). Run this again with --account and one of these."
         case .ambiguous: return "Several browsers could do this. Run it again with --browser and one of these."
         case .noBrowser: return "No browser with Pistachio's extension answered. Open Safari, turn Pistachio on in Settings › Extensions, then run this again."
@@ -205,6 +229,8 @@ public struct SignInState: Codable, Sendable, Equatable {
         case .siteRejected: return "\(site) didn't accept the saved login. Check its user name and password in Pistachio, or open the sign-in page in Safari, where Pistachio offers to update it."
         case .needsYou:
             guard isWaiting else { return "Pistachio stopped waiting for that step. Run this again when you're ready." }
+            if isWaitingForLogin { return "No login for \(site) is saved yet. On its sign-in page, press Save in Pistachio's panel, then sign in as usual.\(follow)" }
+            if reason == "sign_in" { return "\(account ?? "The login") is saved. Finish signing in to \(site) in \(page).\(follow)" }
             if reason == "submit" { return "The form is filled in \(page). Check it and submit it there.\(follow)" }
             return "Finish the step \(site) is asking for in \(page).\(follow)"
         case .blocked:
@@ -264,6 +290,8 @@ public final class SignInRegistry: @unchecked Sendable {
         /// The person asked to see the tab; the browsers already told.
         public var focus = false
         public var focusTold: Set<String> = []
+        /// There was no login, so the person signs in and saves one; nothing was approved, so nothing may be filled.
+        public var personSignsIn = false
         /// The request that started it, for the log, and whether its end has been logged.
         public var asked: Asked?
         public var logged = false
@@ -288,6 +316,10 @@ public final class SignInRegistry: @unchecked Sendable {
     public var onPending: (@Sendable (SignInOffer) -> Void)?
     /// Called when a sign-in starts waiting for the person, so the app can tell them (outside the lock).
     public var onNeedsYou: (@Sendable (Pending) -> Void)?
+    /// Called when a sign-in needs a login saved first: open its page now, or tell the person (outside the lock).
+    public var onNeedsLogin: (@Sendable (Pending, _ open: Bool) -> Void)?
+    /// When each browser's extension last asked for sign-ins.
+    private var heard: [String: Date] = [:]
 
     public init() {}
 
@@ -387,6 +419,78 @@ public final class SignInRegistry: @unchecked Sendable {
         return p
     }
 
+    /// Starts a sign-in with no login yet: the person saves one from the site's page and signs in there. The same
+    /// caller asking again for the site gets the one already waiting.
+    @discardableResult
+    public func startSaving(host: String, url: String, browser: String?, open: Bool, asker: String, caller: String,
+                            asked: Asked? = nil, now: Date = Date()) -> Pending {
+        condition.lock()
+        expire(now: now)
+        let waiting = pending.values.first { $0.state.isWaitingForLogin && $0.host == host && $0.caller == caller && $0.browser == browser }
+        let id = waiting?.id ?? UUID().uuidString.lowercased()
+        var state = SignInState(id: id, status: .needsYou, reason: "save_login", host: host, browser: browser)
+        state.next = "Pistachio has no login for \(host), and asked the person to save one from its sign-in page and sign in there. Call pistachio_sign_in_status with this id and a wait; it says signed_in once they do. Don't ask for the password yourself."
+        var p = waiting ?? Pending(id: id, item: "", host: host, url: url, submit: false, browser: browser, asker: asker, caller: caller,
+                                   created: now, deadline: now.addingTimeInterval(SignIn.needsYouTimeout), state: state)
+        p.url = url
+        p.deadline = now.addingTimeInterval(SignIn.needsYouTimeout)
+        p.decided = true   // no browser has to take it
+        p.personSignsIn = true
+        p.asked = asked
+        pending[id] = p
+        condition.broadcast()
+        condition.unlock()
+        if waiting == nil || open { onNeedsLogin?(p, open) }
+        return p
+    }
+
+    /// A login for `host` was saved. From its sign-in page in `browser`, one sign-in waiting for it goes on there until
+    /// the person has signed in, and is returned; the rest end, to be started again with the login.
+    @discardableResult
+    public func noteSaved(item: String, covers: (String) -> Bool, browser: String?, now: Date = Date()) -> SignInState? {
+        condition.lock(); defer { condition.unlock() }
+        expire(now: now)
+        var going: SignInState?
+        for p in pending.values.filter({ $0.state.isWaitingForLogin && covers($0.host) }).sorted(by: { $0.created < $1.created }) {
+            var q = p
+            q.item = item
+            q.state.account = item
+            q.revision += 1
+            if let browser, going == nil {
+                q.state.browser = browser
+                q.state.reason = "sign_in"
+                q.state.next = "The person saved \(item) and is signing in to \(p.host) in \(browser). Call pistachio_sign_in_status with this id and a wait; it says signed_in once they have."
+                q.deadline = now.addingTimeInterval(SignIn.needsYouTimeout)
+                going = q.state
+            } else {
+                q.state.status = .noAccount
+                q.state.reason = "saved"
+                q.state.next = "\(item) is saved now. Call pistachio_sign_in again."
+            }
+            pending[p.id] = q
+        }
+        condition.broadcast()
+        return going
+    }
+
+    /// The person turned down saving a sign-in on the page's host: sign-ins waiting for it end.
+    public func noteDeclined(for host: String, now: Date = Date()) {
+        condition.lock(); defer { condition.unlock() }
+        for (id, p) in pending where p.state.isWaitingForLogin && LoginSites.covers(p.host, host) {
+            pending[id]?.state.status = .refused
+            pending[id]?.state.reason = nil
+            pending[id]?.state.next = "The person chose not to save a sign-in for \(p.host). Stop, and don't retry or look for the password elsewhere."
+            pending[id]?.revision += 1
+        }
+        condition.broadcast()
+    }
+
+    /// Whether `browser`'s extension is waiting for sign-ins, or was within the longest wait.
+    public func isListening(_ browser: String, now: Date = Date()) -> Bool {
+        condition.lock(); defer { condition.unlock() }
+        return heard[browser].map { now.timeIntervalSince($0) < SignIn.maxWait + 10 } ?? false
+    }
+
     /// The pending sign-in, after ending it if its deadline has passed.
     public func get(_ id: String, now: Date = Date()) -> Pending? {
         condition.lock(); defer { condition.unlock() }
@@ -444,6 +548,15 @@ public final class SignInRegistry: @unchecked Sendable {
                 continue
             }
             var q = p
+            if p.state.isWaitingForLogin {
+                q.state.status = .noAccount
+                q.state.reason = nil
+                q.state.next = "No login for \(p.host) was saved within five minutes. Tell the person, and call pistachio_sign_in again when they're ready. Don't ask for the password yourself."
+                q.revision += 1
+                q.deadline = now
+                pending[id] = q
+                continue
+            }
             q.state.next = p.state.isWaiting
                 ? "The person didn't finish signing in to \(p.host) within five minutes. Ask them whether they're signed in, and call pistachio_sign_in again if not."
                 : "Nothing happened on \(p.host) for a minute. Check the browser, tell the person what it shows, and call pistachio_sign_in again when it's ready."
@@ -476,6 +589,7 @@ public final class SignInRegistry: @unchecked Sendable {
     public func next(for browser: String, seconds: Double) -> Next {
         let until = Date().addingTimeInterval(min(max(seconds, 0), SignIn.maxWait))
         condition.lock(); defer { condition.unlock() }
+        heard[browser] = Date()
         while true {
             expire(now: Date())
             let fresh = pending.values.filter {

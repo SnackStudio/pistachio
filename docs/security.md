@@ -120,7 +120,9 @@ command gets which value. This page says what it protects against, how, and wher
   found no login or a refused one, and on sites you listed, never where you chose **Never here**. A new login's address must be on the page's
   own host as the browser reports it, is kept without its query, and is never agent-safe. If the agent asked for a domain
   above that host (google.com for accounts.google.com), the login also covers that domain, and the approval says so. An
-  agent can cause the offer by asking for a site, but only your press and approval save anything.
+  agent can cause the offer by asking for a site, but only your press and approval save anything. A sign-in that waited
+  for the save can't fill anything: you sign in yourself, and the agent hears only that you did. An agent's request
+  notifies you and never opens a page by itself; `pst sign-in` at a terminal does, as `open` would.
 - **Agent sign-in** (`pst sign-in`, `pistachio_sign_in`) is the one fill that doesn't ask at the page: the agent's
   request asks you (or a sign-in grant for that folder, site and login stands in), and that approval covers one sign-in
   to one https host with one login, for at most five minutes and six fills. The agent never gets a value or the user

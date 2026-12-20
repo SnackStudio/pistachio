@@ -1,7 +1,7 @@
 # Pistachio for Chrome and Firefox
 
 Status: local development builds. Neither extension has been published. Chrome and Firefox share Safari’s
-Pistachio artwork, key detection, save/fill controls and popup. Every save and fill still requires the app’s approval.
+Pistachio artwork, key detection, save/fill controls and popup. They also share agent sign-in and saving a sign-in from its page, described for Safari in [app.md](app.md#pistachio-for-safari). Every save and fill still requires the app’s approval.
 The owner approved the [native connection design](browser-extension-connection.md) on November 23, 2026.
 
 ## Build
@@ -57,7 +57,8 @@ checks; other Chromium browsers need separately reviewed support.
 Both packages use native host `io.snackstud.pistachio`. The signed helper authenticates its browser parent and
 configured extension arguments, then connects to `browser.sock` in the existing App Group container. The app admits
 only helper identity `io.snackstud.pistachio.browser` from its signing team. Its gate allows `status`, `list`, `set`,
-`fill` and the agent sign-in steps (`sign-in-next`, `sign-in-claim`, `sign-in-report`), and refuses CLI reads, exports,
+`fill`, the agent sign-in steps (`sign-in-next`, `sign-in-claim`, `sign-in-report`) and the offer to save a sign-in
+(`login-offer`, `login-decline`), and refuses CLI reads, exports,
 grants and execution. For agent sign-in the extension keeps one native port open: the helper on it waits on
 `browser.sock` for sign-ins and never starts the app ([Signing in to websites](agents.md#signing-in-to-websites)). Safari retains its existing handler and endpoint.
 The shared translator never offers a general broker passthrough.

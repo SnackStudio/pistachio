@@ -21,7 +21,9 @@ final class SignInNotifier: NSObject, UNUserNotificationCenterDelegate, @uncheck
             guard granted else { return }
             let content = UNMutableNotificationContent()
             content.title = Self.title(host: p.host, reason: p.state.reason)
-            content.body = "\(p.asker) is signing in\(p.state.browser.map { " in \($0)" } ?? ""). Click to go to the page."
+            content.body = p.state.isWaitingForLogin
+                ? "\(p.asker) needs to sign in there. Click to open the page, press Save in Pistachio's panel, then sign in."
+                : "\(p.asker) is signing in\(p.state.browser.map { " in \($0)" } ?? ""). Click to go to the page."
             content.userInfo = ["signIn": p.id]
             content.sound = .default
             center.add(UNNotificationRequest(identifier: "sign-in-" + p.id, content: content, trigger: nil))
@@ -34,6 +36,7 @@ final class SignInNotifier: NSObject, UNUserNotificationCenterDelegate, @uncheck
         case "passkey": "\(host) needs your passkey"
         case "captcha": "\(host) needs you to prove you're human"
         case "consent": "\(host) needs your OK"
+        case "save_login": "No sign-in saved for \(host)"
         case "submit": "\(host) is ready for you to submit"
         default: "\(host) needs you to finish signing in"
         }
@@ -42,8 +45,9 @@ final class SignInNotifier: NSObject, UNUserNotificationCenterDelegate, @uncheck
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler done: @escaping () -> Void) {
         defer { done() }
-        guard let id = response.notification.request.content.userInfo["signIn"] as? String,
-              let browser = signIns.requestFocus(id) else { return }
+        guard let id = response.notification.request.content.userInfo["signIn"] as? String else { return }
+        if signIns.get(id)?.state.isWaitingForLogin == true { openToSave(id); return }
+        guard let browser = signIns.requestFocus(id) else { return }
         Self.activate(browser)
         // Safari hears through the app's wake-up message, then asks which tab to bring forward; Chrome and Firefox
         // hear through their waiting native helper.
@@ -76,11 +80,33 @@ final class SignInNotifier: NSObject, UNUserNotificationCenterDelegate, @uncheck
         }
     }
 
+    /// Opens the site's page in a browser whose extension can offer to save the sign-in there.
+    func openToSave(_ id: String) {
+        SafariExtension.state { [signIns] on in
+            guard let p = signIns.get(id), p.state.isWaitingForLogin, let page = URL(string: p.url) else { return }
+            var ready = Set(["Chrome", "Firefox"].filter { signIns.isListening($0) })
+            if on != false { ready.insert("Safari") }   // unknown counts as on
+            let usual = NSWorkspace.shared.urlForApplication(toOpen: page).flatMap { Bundle(url: $0)?.bundleIdentifier }
+            let preferred = Self.bundles.first { $0.value.contains(usual ?? "") }?.key
+            guard let browser = SignIn.browserToSaveIn(asked: p.browser, preferred: preferred, withExtension: ready),
+                  let app = Self.bundles[browser]?.lazy.compactMap({ NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }).first else {
+                signIns.update(id) {
+                    $0.state.status = .noBrowser
+                    $0.state.reason = nil
+                    $0.state.next = "No browser with the Pistachio extension is set up. Ask the person to turn it on, then call pistachio_sign_in again."
+                }
+                return
+            }
+            NSWorkspace.shared.open([page], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
+        }
+    }
+
+    private static let bundles = ["Safari": ["com.apple.Safari", "com.apple.SafariTechnologyPreview"],
+                                  "Chrome": ["com.google.Chrome", "com.google.Chrome.beta", "com.google.Chrome.canary"],
+                                  "Firefox": ["org.mozilla.firefox", "org.mozilla.firefoxdeveloperedition", "org.mozilla.nightly"]]
+
     static func activate(_ browser: String) {
-        let ids = ["Safari": ["com.apple.Safari", "com.apple.SafariTechnologyPreview"],
-                   "Chrome": ["com.google.Chrome", "com.google.Chrome.beta", "com.google.Chrome.canary"],
-                   "Firefox": ["org.mozilla.firefox", "org.mozilla.firefoxdeveloperedition", "org.mozilla.nightly"]][browser] ?? []
-        for id in ids {
+        for id in bundles[browser] ?? [] {
             if let app = NSRunningApplication.runningApplications(withBundleIdentifier: id).first {
                 app.activate()
                 return

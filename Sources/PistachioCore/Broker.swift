@@ -339,7 +339,12 @@ public final class Broker: @unchecked Sendable {
         if isNew { try addToOwnEnvironment([name]) }
         pruneVersions()
         log("set", [name], "approved", peer, req)
-        return Response(ok: true)
+        var r = Response(ok: true)
+        if let info = try store.info(name), info.kind == .login, info.username?.isEmpty == false {
+            r.signIn = signIns.noteSaved(item: name, covers: { Services.mayFill(origin: "https://" + $0, item: info) },
+                                         browser: peer.isWebExtension ? peer.webExtensionName : nil)
+        }
+        return r
     }
 
     /// Pistachio's browser extension filling one item into a field on the page you're on. Only that item, only on a
@@ -438,6 +443,7 @@ public final class Broker: @unchecked Sendable {
             return Response(ok: false, error: "login-decline is for Pistachio browser extensions, on an https page")
         }
         signIns.forgetOffers(for: host)
+        signIns.noteDeclined(for: host)
         if req.signIn?.reason == "never" { loginSites.change { $0.decline(host) } }
         return Response(ok: true)
     }
@@ -473,6 +479,18 @@ public final class Broker: @unchecked Sendable {
             item = info
         } else if logins.isEmpty {
             signIns.noteNoAccount(host: host)
+            let caller = Self.who(peer) + " in " + peer.cwd
+            if LoginSites.covering(host, in: loginSites.sites.never) == nil, signIns.limited(caller: caller, host: host) == nil {
+                // Nothing is approved or filled here: the person signs in on the page and saves it, which asks as any save does.
+                signIns.noteStart(caller: caller)
+                let p = signIns.startSaving(host: host, url: SignIn.pageToSaveFrom(host: host, url: m.url), browser: m.browser,
+                                            open: m.open == true && !peer.isSSHForward, asker: Self.describe(peer, req), caller: caller,
+                                            asked: SignInRegistry.Asked(peer: peer, request: req))
+                log("sign-in", [], "no login saved (\(host), sign-in \(p.id.prefix(8)))", peer, req)
+                var r = Response(ok: true)
+                r.signIn = signIns.get(p.id)?.state ?? p.state
+                return r
+            }
             return answer(.noAccount, next: "Pistachio has no sign-in for \(host). Ask the person to open its sign-in page in Safari, where Pistachio offers to save it, or to add a login item for \(host) in Pistachio. Then call pistachio_sign_in again. Don't ask for the password yourself.")
         } else if logins.count > 1 {
             var r = answer(.chooseAccount, next: "Several accounts can sign in to \(host). Call pistachio_sign_in again with account set to one of these, or ask the person which.")
@@ -553,7 +571,7 @@ public final class Broker: @unchecked Sendable {
     /// fill for a sign-in: the one value a step needs, under the sign-in's approval, to the browser doing it.
     func fillForSignIn(_ req: Request, peer: PeerInfo, id: String) throws -> Response {
         // The sign-in names the item; an extension may leave the name out, and one it gives must be that item.
-        guard let p = signIns.get(id), !p.state.isFinal, p.decided, req.names == nil || req.names! == [p.item],
+        guard let p = signIns.get(id), !p.personSignsIn, !p.state.isFinal, p.decided, req.names == nil || req.names! == [p.item],
               p.state.browser?.lowercased() == peer.webExtensionName?.lowercased() else {
             log("fill", req.names ?? [], "refused (no such sign-in for this browser)", peer, req)
             return Response(ok: false, error: "This sign-in has ended or belongs to another browser.")
@@ -656,7 +674,7 @@ public final class Broker: @unchecked Sendable {
         for p in ended {
             guard let asked = p.asked else { continue }
             let how = p.state.reason ?? p.state.status.rawValue
-            writeLog("sign-in", [p.item], "\(how) (\(p.host), sign-in \(p.id.prefix(8)))", asked.peer, asked.request)
+            writeLog("sign-in", p.item.isEmpty ? [] : [p.item], "\(how) (\(p.host), sign-in \(p.id.prefix(8)))", asked.peer, asked.request)
         }
     }
 

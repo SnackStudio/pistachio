@@ -276,7 +276,7 @@ test('an empty moment between steps is not signed in', async () => {
   assert.ok(!r.messages.some(m => m.status === 'signed_in'));
 });
 
-function runBackground({ tabs = [], claim = { ok: true, assigned: true }, next = [], seen = { form: true, signedIn: false } } = {}) {
+function runBackground({ tabs = [], claim = { ok: true, assigned: true }, next = [], seen = { form: true, signedIn: false }, saved = { ok: true } } = {}) {
   let incoming, port;
   const native = [], toTabs = [], created = [], updated = [], focused = [];
   const browser = {
@@ -284,6 +284,7 @@ function runBackground({ tabs = [], claim = { ok: true, assigned: true }, next =
       onMessage: { addListener(fn) { incoming = fn; } }, onInstalled: { addListener() {} }, onStartup: { addListener() {} },
       sendNativeMessage(app, m) {
         native.push(m);
+        if (m.op === 'login-save') return Promise.resolve(saved);
         if (m.op === 'sign-in-claim') return Promise.resolve(claim);
         if (m.op === 'sign-in-report') return Promise.resolve({ ok: true, status: m.status, waiting: m.status === 'needs_you' && m.reason !== 'unknown_step' });
         if (m.op === 'fill') return Promise.resolve({ ok: true, value: VALUE });
@@ -461,6 +462,48 @@ test('sent away from the sign-in page it opened, with no way to sign in there, i
   assert.equal(await outcome('https://github.com/', {}, null), 'needs_you', 'a tab it did not open');
   assert.equal(await outcome('https://github.com/login', { bodyClass: 'logged-in env-production' }), 'already_signed_in');
   assert.equal(await outcome('https://github.com/login', { bodyClass: 'logged-out env-production' }), 'needs_you');
+});
+
+test('a slow redirect from the sign-in page doesn\'t call on the person', async () => {
+  const doc = page(), r = runPage(doc, { answer: m => m.op === 'sign-in-here' ? { id: 'z', submit: true, steps: 1, opened: 'https://github.com/login' } : signingIn(m) });
+  await flush();
+  for (let i = 0; i < 24; i++) { r.tick(); await flush(); }
+  assert.equal(lastReport(r), undefined, 'still waiting for the site to send a signed-in visitor on');
+  doc.body.className = 'logged-in';
+  r.tick();
+  await flush();
+  assert.equal(lastReport(r).status, 'already_signed_in');
+});
+
+test('after you save a login, the page fills nothing and says signed_in once you have signed in', async () => {
+  const doc = login(), r = runPage(doc, { answer: m => m.op === 'sign-in-here' ? null : signingIn(m) });
+  await flush();
+  r.listener()({ op: 'sign-in-run', id: 'w', watch: true });
+  for (let i = 0; i < 8; i++) { r.tick(); await flush(); }
+  assert.equal(lastReport(r), undefined, 'the form is still there');
+  assert.ok(!r.messages.some(m => m.op === 'sign-in-fill'));
+  assert.equal(doc.form.submitted, 0);
+  doc.inputs.splice(0);
+  for (let i = 0; i < 5; i++) { r.tick(); await flush(); }
+  assert.equal(lastReport(r).status, 'signed_in');
+
+  const next = runPage(page(), { answer: m => m.op === 'sign-in-here' ? { id: 'w', steps: 1, watch: true } : signingIn(m) });
+  await flush();
+  for (let i = 0; i < 5; i++) { next.tick(); await flush(); }
+  assert.equal(lastReport(next).status, 'signed_in', 'the page the site moved on to carries on');
+});
+
+test('a login saved for a waiting sign-in makes its tab follow it; any other save does not', async () => {
+  for (const signIn of ['abc', undefined]) {
+    const b = runBackground({ saved: { ok: true, id: 'GH', signIn } });
+    await flush();
+    const tab = { id: 8, url: 'https://github.com/login' };
+    assert.equal((await b.send({ op: 'login-save', id: 'GH', username: 'me', password: VALUE, whole: true }, tab)).ok, true);
+    await flush();
+    assert.deepEqual(plain(b.toTabs), signIn ? [{ id: 8, m: { op: 'sign-in-run', id: 'abc', watch: true } }] : []);
+    const here = await b.send({ op: 'sign-in-here' }, { id: 8, url: 'https://github.com/' });
+    assert.equal(here && here.watch, signIn ? true : null);
+  }
 });
 
 test('a page opened directly wakes the background once even with no sign-in step; one reached by a link does not', async () => {

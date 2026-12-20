@@ -71,7 +71,9 @@ public enum BrowserExtensionMessages {
                                   username: username, url: message["url"] as? String)
             }
             guard let r = send(request) else { return unreachable() }
-            return r.ok ? ["ok": true, "id": id] : ["ok": false, "error": r.error ?? "Not saved."]
+            guard r.ok else { return ["ok": false, "error": r.error ?? "Not saved."] }
+            // An agent's sign-in (or yours in a terminal) was waiting for this login: this tab follows it to the end.
+            return ["ok": true, "id": id].merging(r.signIn?.id.map { ["signIn": $0] } ?? [:]) { $1 }
 
         case "fillable":
             // Items the app would let this page have: names, services, kinds and a login's user name (not secret), never

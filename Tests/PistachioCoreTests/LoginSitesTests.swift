@@ -2,6 +2,13 @@ import Foundation
 import XCTest
 @testable import PistachioCore
 
+private final class LockedList: @unchecked Sendable {
+    private let lock = NSLock()
+    private var items: [String] = []
+    func add(_ s: String) { lock.lock(); items.append(s); lock.unlock() }
+    var all: [String] { lock.lock(); defer { lock.unlock() }; return items }
+}
+
 /// Saving a sign-in from its page (#204): where the extension may offer, and what it may save.
 final class LoginSitesTests: XCTestCase {
     private let password = "s3cret-password-value"
@@ -28,7 +35,7 @@ final class LoginSitesTests: XCTestCase {
     func testOffersOnlyWhereAnAgentFoundNoLoginOrYouListedTheSite() throws {
         let b = broker()
         XCTAssertNil(offer(b, "https://github.com"), "silent until something asks")
-        XCTAssertEqual(signIn(b, "github.com")?.status, .noAccount)
+        XCTAssertEqual(signIn(b, "github.com")?.isWaitingForLogin, true)
         XCTAssertEqual(offer(b, "https://github.com"), "save")
         XCTAssertNil(offer(b, "https://gitlab.com"))
         XCTAssertNil(offer(b, "https://github.com.evil.example"))
@@ -64,6 +71,71 @@ final class LoginSitesTests: XCTestCase {
         m["password"] = "another"
         XCTAssertEqual(send(b, m)["ok"] as? Bool, false, "a save never replaces an item")
         XCTAssertEqual(try store.values([name])[name], password)
+    }
+
+    /// Without a login, one sign-in covers it all: the person saves it on the page, signs in there, and the agent hears.
+    func testASignInWaitsForTheLoginToBeSavedAndThePersonToSignIn() throws {
+        let b = broker()
+        let asked = LockedList()
+        b.signIns.onNeedsLogin = { p, open in asked.add("\(p.url) \(open)") }
+        let first = try XCTUnwrap(b.handle(Request(op: "sign-in", signIn: SignInMessage(url: "https://github.com/login?next=x#y", open: true)),
+                                           peer: agent, gate: .commandLineTool).signIn)
+        XCTAssertEqual([first.status.rawValue, first.reason, first.account], ["needs_you", "save_login", nil])
+        XCTAssertFalse(first.isFinal)
+        XCTAssertEqual(asked.all, ["https://github.com/login true"])
+        XCTAssertEqual(signIn(b, "github.com")?.id, first.id, "asking again joins the one waiting")
+        XCTAssertEqual(asked.all.count, 1, "an agent asking again doesn't notify again")
+        let id = try XCTUnwrap(first.id)
+        XCTAssertEqual((send(b, ["op": "sign-in-next", "wait": 0.0])["pending"] as? [Any])?.count, 0, "no browser is told to fill anything")
+
+        let saved = send(b, ["op": "login-save", "id": "GITHUB_LOGIN", "username": "me", "password": password,
+                             "page": "https://github.com", "url": "https://github.com/login"])
+        XCTAssertEqual([saved["ok"] as? Bool, (saved["signIn"] as? String) == id], [true, true])
+        let after = try XCTUnwrap(b.signIns.get(id)?.state)
+        XCTAssertEqual([after.status.rawValue, after.reason, after.account, after.browser], ["needs_you", "sign_in", "GITHUB_LOGIN", "Safari"])
+
+        // Nothing was approved for the agent, so the login just saved can't be filled through this sign-in.
+        for field in ["username", "password"] {
+            let fill = send(b, ["op": "fill", "signIn": id, "field": field, "page": "https://github.com"])
+            XCTAssertEqual(fill["ok"] as? Bool, false, field)
+            XCTAssertFalse("\(fill)".contains(password), field)
+        }
+        _ = send(b, ["op": "sign-in-report", "id": id, "status": "signed_in"])
+        let done = b.handle(Request(op: "sign-in-status", signIn: SignInMessage(id: id)), peer: agent, gate: .commandLineTool)
+        XCTAssertEqual(done.signIn?.status, .signedIn)
+        XCTAssertFalse(String(decoding: try Wire.encoder().encode(done), as: UTF8.self).contains(password))
+    }
+
+    func testASignInWaitingForALoginEndsWhenItIsSavedElsewhereTurnedDownOrTooLate() throws {
+        let b = broker()
+        let inApp = try XCTUnwrap(signIn(b, "github.com")?.id)
+        let other = try XCTUnwrap(signIn(b, "example.com")?.id)
+        var add = Request(op: "set", names: ["GH"], value: password, kind: .login)
+        add.username = "me"; add.url = "https://github.com/login"
+        XCTAssertTrue(b.handle(add, peer: agent, gate: .commandLineTool).ok)
+        XCTAssertEqual(b.signIns.get(inApp)?.state.canStartAgain, true)
+        XCTAssertEqual(signIn(b, "github.com")?.status, .inProgress)
+        XCTAssertEqual(b.signIns.get(other)?.state.isWaitingForLogin, true, "another site's login changes nothing")
+        _ = send(b, ["op": "login-decline", "page": "https://example.com"])
+        XCTAssertEqual(b.signIns.get(other)?.state.status, .refused)
+
+        let late = try XCTUnwrap(signIn(b, "gitlab.com")?.id)
+        let ended = b.signIns.get(late, now: Date().addingTimeInterval(SignIn.needsYouTimeout + 1))?.state
+        XCTAssertEqual([ended?.status.rawValue, ended?.reason], ["no_account", nil])
+        b.loginSites.change { $0.decline("never.example") }
+        XCTAssertEqual(signIn(b, "never.example")?.status, .noAccount, "a site you said never to isn't asked about")
+    }
+
+    func testWhichPageOpensAndWhere() {
+        XCTAssertEqual(SignIn.pageToSaveFrom(host: "github.com", url: "https://github.com/login?a=b#c"), "https://github.com/login")
+        for url in [nil, "http://github.com/login", "https://evil.example/login", "javascript:alert(1)"] {
+            XCTAssertEqual(SignIn.pageToSaveFrom(host: "github.com", url: url), "https://github.com/")
+        }
+        XCTAssertEqual(SignIn.browserToSaveIn(asked: "Firefox", preferred: "Chrome", withExtension: ["Chrome"]), "Firefox")
+        XCTAssertEqual(SignIn.browserToSaveIn(asked: nil, preferred: "Chrome", withExtension: ["Safari", "Chrome"]), "Chrome")
+        XCTAssertEqual(SignIn.browserToSaveIn(asked: nil, preferred: "Chrome", withExtension: ["Safari"]), "Safari")
+        XCTAssertEqual(SignIn.browserToSaveIn(asked: nil, preferred: nil, withExtension: ["Firefox"]), "Firefox")
+        XCTAssertNil(SignIn.browserToSaveIn(asked: nil, preferred: "Chrome", withExtension: []))
     }
 
     func testNothingIsSavedWithoutApprovalAUserNameOrThePagesOwnAddress() throws {

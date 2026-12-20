@@ -171,6 +171,15 @@
     }, 1000);
   }
 
+  // You're signing in yourself, having just saved the login: say when the page has moved on.
+  function watchPerson() {
+    var mine = running, over = movedOn(4);
+    var timer = setInterval(function () {
+      if (gone || running !== mine) { clearInterval(timer); return; }   // a new page carries on
+      if (over(step(document))) { clearInterval(timer); report("signed_in"); }
+    }, 1000);
+  }
+
   function fill(field, el) {
     return Promise.resolve(browser.runtime.sendMessage({ op: "sign-in-fill", id: running.id, field: field })).then(function (res) {
       if (!res || !res.ok || typeof res.value !== "string" || !document.contains(el)) throw new Error("not filled");
@@ -215,21 +224,25 @@
 
   // No form on the page yet: give it time to draw one before deciding what that means.
   function settle() {
-    var mine = running, over = movedOn(10);
+    var mine = running, over = movedOn(10), looks = 0;
     var timer = setInterval(function () {
       if (gone || running !== mine) { clearInterval(timer); return; }   // a new page carries on
       var s = step(document);
       if (s.kind !== "none") { clearInterval(timer); go(); return; }
+      looks += 1;
       if (!over(s)) return;
+      var done = mine.steps > 1 ? "signed_in"
+        : signedIn(document) || (mine.opened && turnedAway(mine.opened, location, document)) ? "already_signed_in" : null;
+      // A site may take a while to send a signed-in visitor on from its sign-in page, so wait before calling on you.
+      if (!done && looks < 30) return;
       clearInterval(timer);
-      if (mine.steps > 1) report("signed_in");
-      else if (signedIn(document) || (mine.opened && turnedAway(mine.opened, location, document))) report("already_signed_in");
-      else needYou("unknown_step");
+      if (done) report(done); else needYou("unknown_step");
     }, 500);
   }
 
   function go() {
     if (!running) return;
+    if (running.watch) { watchPerson(); return; }
     var s = step(document);
     if (s.kind === "password") {
       (s.user ? fill("username", s.user) : Promise.resolve()).then(function () { return fill("password", s.pass); })
@@ -254,7 +267,7 @@
       return Promise.resolve({ form: s.kind !== "none", signedIn: s.kind === "none" && signedIn(document) });
     }
     if (msg.op === "sign-in-run" && typeof msg.id === "string") {
-      running = { id: msg.id, submit: msg.submit !== false, steps: 1 };
+      running = { id: msg.id, submit: msg.submit !== false, steps: 1, watch: msg.watch === true };
       offered = true;   // an agent's sign-in fills its own way
       go();
       return Promise.resolve(true);
@@ -293,7 +306,7 @@
   // A page loaded in a tab with a sign-in under way (after a step, or the sign-in page Pistachio opened) carries on.
   Promise.resolve(browser.runtime.sendMessage({ op: "sign-in-here" })).then(function (state) {
     if (state && typeof state.id === "string") {
-      running = { id: state.id, submit: state.submit !== false, steps: state.steps || 1, opened: state.opened };
+      running = { id: state.id, submit: state.submit !== false, steps: state.steps || 1, opened: state.opened, watch: state.watch === true };
       go();
     } else {
       look();
