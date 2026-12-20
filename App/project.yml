@@ -17,9 +17,9 @@ settings:
     DEVELOPMENT_TEAM: "PKH7G93GGD"
     MARKETING_VERSION: "0.8.0"
     CURRENT_PROJECT_VERSION: "13"
-    # Sparkle's EdDSA public key, from `generate_keys --account latchkey -p` (the private half stays in the owner's
+    # Sparkle's EdDSA public key, from `generate_keys --account pistachio -p` (the private half stays in the owner's
     # login keychain). If it's emptied, the updater doesn't start and builds still work.
-    SPARKLE_PUBLIC_KEY: "eJTn6VgMvJ0jEYhutrXtdQPVw9scUNCBPltNl62wpTY="
+    SPARKLE_PUBLIC_KEY: "uPe+nNtDgWz6WBuW4ukkyQDE9iWNjlCvbYqH5aWEXT0="
     SWIFT_VERSION: "5.0"
 targets:
   Pistachio:

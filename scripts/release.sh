@@ -159,12 +159,16 @@ fi
 
 # The update feed Pistachio's updater reads (published with the site). Needs Sparkle's sign_update, from the resolved
 # package or SPARKLE_BIN, and the EdDSA key made by generate_keys in your login keychain; without them it's skipped.
+# 0.8.0 carries Pistachio's own public key but is signed with the one shared with Peel, which installed copies trust.
 step "Signing the update for the appcast"
 BUILD=$(sed -n 's/^ *CURRENT_PROJECT_VERSION: *"\{0,1\}\([0-9][0-9.]*\)"\{0,1\} *$/\1/p' App/project.yml | head -1)
 MIN_OS=$(sed -n 's/^ *macOS: *"\{0,1\}\([0-9][0-9.]*\)"\{0,1\} *$/\1/p' App/project.yml | head -1)
+UPDATE_KEY=pistachio
+[[ "$VERSION" == 0.8.0 ]] && UPDATE_KEY=latchkey
 SIGN_UPDATE=""
 for candidate in "${SPARKLE_BIN:+$SPARKLE_BIN/sign_update}" \
-    ~/Library/Developer/Xcode/DerivedData/Pistachio-*/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update(N); do
+    ~/Library/Developer/Xcode/DerivedData/Pistachio-*/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update(N) \
+    build/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update; do
   [[ -n "$candidate" && -x "$candidate" ]] && { SIGN_UPDATE="$candidate"; break; }
 done
 if (( REHEARSE )); then
@@ -173,11 +177,11 @@ elif [[ -z "$SIGN_UPDATE" ]]; then
   print "    (no appcast: sign_update not found. Set SPARKLE_BIN to Sparkle's bin folder, or build the app once so Xcode resolves the package)"
 elif [[ -z "$BUILD" || -z "$MIN_OS" ]]; then
   print "    (no appcast: couldn't read CURRENT_PROJECT_VERSION and the deployment target from App/project.yml)"
-elif SIGNATURE=$("$SIGN_UPDATE" --account latchkey "$DMG" 2>"$OUT/sign_update.log") && [[ "$SIGNATURE" == *edSignature=* ]]; then
+elif SIGNATURE=$("$SIGN_UPDATE" --account "$UPDATE_KEY" "$DMG" 2>"$OUT/sign_update.log") && [[ "$SIGNATURE" == *edSignature=* ]]; then
   python3 scripts/update-appcast.py --appcast site/appcast.xml --version "$VERSION" --build "$BUILD" \
     --min-os "$MIN_OS" --signature "$SIGNATURE" && print "    site/appcast.xml now lists $VERSION: publish it with the site"
 else
-  print "    (no appcast: sign_update failed, usually because there's no Sparkle key for the latchkey account in your keychain; run generate_keys --account latchkey once. See $OUT/sign_update.log)"
+  print "    (no appcast: sign_update failed, usually because there's no Sparkle key for the $UPDATE_KEY account in your keychain; import your backup with generate_keys --account $UPDATE_KEY -f FILE. See $OUT/sign_update.log)"
 fi
 
 # The Homebrew cask, once there's a public place to download from (PISTACHIO_RELEASES_REPO or LATCHKEY_RELEASES_REPO,

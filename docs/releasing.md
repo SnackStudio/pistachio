@@ -23,18 +23,21 @@ signed, notarized and stapled disk image.
 3. **Xcode signed in to the team.** Exporting creates the Developer ID provisioning profile that the keychain
    entitlement needs.
 4. **Update signing key** (once, ever). The direct download updates itself with Sparkle, which checks each update
-   against an EdDSA key. Resolve the package once (build the app in Xcode, or `cd App && xcodegen && xcodebuild
-   -resolvePackageDependencies -project Pistachio.xcodeproj -scheme Pistachio`), then run Sparkle's tool:
+   against an EdDSA key. `scripts/install.sh` fetches Sparkle's tools into `build/DerivedData`; then run:
 
    ```bash
-   ~/Library/Developer/Xcode/DerivedData/Pistachio-*/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_keys --account latchkey
+   build/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_keys --account pistachio
    ```
 
-   It stores the private key in your login keychain under the `latchkey` account, which `release.sh` signs with
-   (back it up: `generate_keys --account latchkey -x file`; a lost key means users
-   can't update without reinstalling) and prints the public key. Put that in `SPARKLE_PUBLIC_KEY` in
-   `App/project.yml`. While it is empty the updater doesn't start and builds still work. Never commit the private key.
-   The key was made on 2026-11-13; `generate_keys --account latchkey -p` prints its public half.
+   It stores the private key in your login keychain under the `pistachio` account, which `release.sh` signs with, and
+   prints the public key. Put that in `SPARKLE_PUBLIC_KEY` in `App/project.yml`. While it is empty the updater doesn't
+   start and builds still work. The key was made on 2026-12-19. Back the private key up with `generate_keys --account pistachio -x FILE`, and never
+   commit it.
+
+   Releases up to 0.7.1 trust a key shared with Peel, under the `latchkey` account. 0.8.0 is signed with that key and
+   carries the new public key; later releases are signed with the new key only. A copy that skipped 0.8.0 still updates:
+   Sparkle accepts a new key when the update has the same Developer ID as the installed app (`SUUpdateValidator.m`,
+   2.10.1; read, not yet observed). Keep the `latchkey` key until 0.8.0 is out.
 
 ## Making a release
 
