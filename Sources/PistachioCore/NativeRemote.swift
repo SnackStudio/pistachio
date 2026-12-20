@@ -18,6 +18,8 @@ import Foundation
 //   Cloudflare  https://developers.cloudflare.com/api/resources/workers/   (checked 2026-12-19)
 //            GET, PATCH /client/v4/accounts/{account}/workers/workers/{worker}/versions/latest
 //   Netlify  https://open-api.netlify.com   (checked 2026-12-19; getSite, getEnvVars, createEnvVars, setEnvVarValue, deleteEnvVarValue)
+//   Render   https://api-docs.render.com/reference   (checked 2026-12-19)
+//            GET /v1/services/{service}/env-vars; PUT, DELETE /v1/services/{service}/env-vars/{name}
 
 /// Why a native request didn't succeed. Messages never contain a token, a value or a response body.
 public enum NativeRemoteError: Error, Equatable, Sendable {
@@ -178,6 +180,7 @@ public struct NativeRemote: Sendable {
         case .fly: return pushFly(target, token, values)
         case .cloudflare: return pushCloudflare(target, token, values)
         case .netlify: return pushNetlify(target, token, values)
+        case .render: return pushRender(target, token, values)
         case .ssh: return all(.invalidTarget("SSH has no API route"))   // `check` already refuses it
         }
     }
@@ -194,6 +197,7 @@ public struct NativeRemote: Sendable {
         case .fly: return try namesFly(target, token)
         case .cloudflare: return try namesCloudflare(target, token)
         case .netlify: return try namesNetlify(target, token)
+        case .render: return try namesRender(target, token)
         case .ssh: throw NativeRemoteError.invalidTarget("SSH has no API route")   // `check` already refuses it
         }
     }
@@ -213,6 +217,7 @@ public struct NativeRemote: Sendable {
             case .railway: removal = try removalRailway(target, token)
             case .fly: removal = { try self.removeFly(target, token, $0) }
             case .netlify: removal = try removalNetlify(target, token)
+            case .render: return untilRateLimited(names) { _ = try call(.render, try renderVariable(target, $0), method: "DELETE", token: token) }
             case .cloudflare:
                 // One request, so one new version, whatever the number of names.
                 try patchCloudflare(target, token, Dictionary(names.map { ($0, nil) }, uniquingKeysWith: { a, _ in a }))
@@ -236,6 +241,7 @@ public struct NativeRemote: Sendable {
         case .fly: return "api.machines.dev"
         case .cloudflare: return "api.cloudflare.com"
         case .netlify: return "api.netlify.com"
+        case .render: return "api.render.com"
         // No API: a reserved name that never resolves, so nothing could be contacted even if a request were built.
         case .ssh: return "invalid.invalid"
         }
@@ -309,12 +315,13 @@ public struct NativeRemote: Sendable {
         }
     }
 
-    /// The service's short error code (Vercel's `error.code`, the number in Cloudflare's `errors` or Netlify's `code`), only when it
+    /// The service's short error code (Vercel's `error.code`, the number in Cloudflare's `errors` or Netlify's `code`,
+    /// Render's `code`), only when it
     /// looks like one and isn't something that was sent (a service could echo a value as its "code"). Messages are never kept: they can echo what was sent.
     static func errorCode(_ body: Data, excluding sent: [String]) -> String? {
         guard let json = try? JSONSerialization.jsonObject(with: body) as? [String: Any] else { return nil }
         let number = ((json["errors"] as? [[String: Any]])?.first?["code"] as? Int ?? json["code"] as? Int).map(String.init)
-        return ((json["error"] as? [String: Any])?["code"] as? String ?? number).flatMap { safeCode($0, excluding: sent) }
+        return ((json["error"] as? [String: Any])?["code"] as? String ?? json["code"] as? String ?? number).flatMap { safeCode($0, excluding: sent) }
     }
 
     static func safeCode(_ code: String, excluding sent: [String]) -> String? {
@@ -746,5 +753,51 @@ public struct NativeRemote: Sendable {
             guard found.count == 1, let id = found[0].id, !id.isEmpty else { throw NativeRemoteError.badResponse("no single value in that context") }
             _ = try call(.netlify, try url(.netlify, path + [name, "value", id], query: query), method: "DELETE", token: token)
         }
+    }
+
+    // MARK: Render
+
+    private func renderVariable(_ t: RemoteTarget, _ name: String) throws -> URL {
+        try url(.render, ["v1", "services", t.serviceName ?? "", "env-vars", name])
+    }
+
+    /// Render allows about 30 changes a minute, so once it refuses one, the rest aren't tried: each would only wait and fail.
+    private func untilRateLimited<T>(_ items: [T], _ body: (T) throws -> Void) -> [Result<Void, NativeRemoteError>] {
+        var limited = false
+        return items.map { item in
+            if limited { return .failure(.rateLimited) }
+            do { try body(item); return .success(()) } catch {
+                let e = error as? NativeRemoteError ?? .network
+                limited = e == .rateLimited
+                return .failure(e)
+            }
+        }
+    }
+
+    /// One request per variable. `PUT …/env-vars` takes them all at once but removes every variable it isn't given.
+    private func pushRender(_ t: RemoteTarget, _ token: String, _ values: [NativeValue]) -> [Result<Void, NativeRemoteError>] {
+        untilRateLimited(values) { v in
+            let r = try call(.render, try renderVariable(t, v.name), method: "PUT", token: token, body: try Self.jsonBody(["value": v.value]), sending: [v.value])
+            guard try Self.object(r.body)["key"] as? String == v.name else { throw NativeRemoteError.badResponse("not the variable that was sent") }
+        }
+    }
+
+    /// The service's own variables, not a linked environment group's. Their values come back too, and are dropped.
+    private func namesRender(_ t: RemoteTarget, _ token: String) throws -> [String] {
+        let size = 100
+        var names: Set<String> = [], cursor: String?
+        for _ in 0..<20 {
+            let query = [("limit", String(size))] + (cursor.map { [("cursor", $0)] } ?? [])
+            let r = try call(.render, try url(.render, ["v1", "services", t.serviceName ?? "", "env-vars"], query: query), method: "GET", token: token)
+            guard let rows = try? JSONSerialization.jsonObject(with: r.body) as? [[String: Any]] else { throw NativeRemoteError.badResponse("no list of variables") }
+            for row in rows {
+                guard let key = (row["envVar"] as? [String: Any])?["key"] as? String else { throw NativeRemoteError.badResponse("a variable without a key") }
+                names.insert(key)
+            }
+            if rows.count < size { return names.sorted() }
+            guard let next = rows.last?["cursor"] as? String, !next.isEmpty, next != cursor else { throw NativeRemoteError.badResponse("no next page") }
+            cursor = next
+        }
+        throw NativeRemoteError.badResponse("more than 2,000 variables")
     }
 }

@@ -194,6 +194,7 @@ private struct LinkRow: View {
         case .fly: return "paperplane.fill"
         case .cloudflare: return "cloud.fill"
         case .netlify: return "globe"
+        case .render: return "server.rack"
         case .ssh: return "terminal.fill"
         }
     }
@@ -279,6 +280,7 @@ extension RemoteTarget.Service {
         case .fly: return "paperplane.fill"
         case .cloudflare: return "cloud.fill"
         case .netlify: return "globe"
+        case .render: return "server.rack"
         case .ssh: return "terminal.fill"
         }
     }
@@ -292,12 +294,13 @@ extension RemoteTarget.Service {
         case .fly: return URL(string: "https://fly.io/docs/flyctl/install/")!
         case .cloudflare: return URL(string: "https://developers.cloudflare.com/workers/wrangler/")!
         case .netlify: return URL(string: "https://docs.netlify.com/api-and-cli-guides/cli-guides/get-started-with-cli/")!
+        case .render: return URL(string: "https://render.com/docs/cli")!
         case .ssh: return URL(string: "https://www.openssh.com/manual.html")!
         }
     }
 }
 
-/// Links an environment to Vercel, GitHub Actions, Railway, Fly, Cloudflare or Netlify. Nothing here signs in or stores a token.
+/// Links an environment to Vercel, GitHub Actions, Railway, Fly, Cloudflare, Netlify or Render. Nothing here signs in or stores a token.
 /// Pushes run each service's own tool, signed in as you (so the sheet checks it's installed), or, with a token item chosen, go to
 /// the service's API with the token in that item. The App Store build only does the second.
 struct AddLocationSheet: View {
@@ -359,6 +362,7 @@ struct AddLocationSheet: View {
     var target: RemoteTarget {
         func v(_ s: String) -> String? { let t = s.trimmingCharacters(in: .whitespaces); return t.isEmpty ? nil : t }
         if service == .cloudflare { return RemoteTarget(service: service, app: v(app), tokenItem: v(tokenItem), account: v(account)) }
+        if service == .render { return RemoteTarget(service: service, serviceName: v(serviceName), tokenItem: v(tokenItem)) }
         if service == .netlify { return RemoteTarget(service: service, project: v(project), environment: v(environment), branch: environment == "branch-deploy" ? v(branch) : nil, tokenItem: v(tokenItem)) }
         return RemoteTarget(service: service, project: v(project), environment: v(environment), repo: v(repo),
                             serviceName: v(serviceName), app: v(app), branch: v(branch), directory: v(directory),
@@ -404,6 +408,7 @@ struct AddLocationSheet: View {
 
     private var tokenCaption: String {
         if service == .cloudflare { return "A shared item that holds a Cloudflare API token with the Workers Scripts: Edit permission. Pistachio sends it only to Cloudflare, and the push approval names it." }
+        if service == .render { return "A shared item that holds a Render API key with Read & write access to environment variables. Pistachio sends it only to Render, and the push approval names it." }
         if service == .netlify { return "A shared item that holds a Netlify personal access token. Pistachio sends it only to Netlify, and the push approval names it." }
         #if PISTACHIO_APP_STORE
         return "A shared item that holds your \(service.label) access token. Pistachio sends it only to \(service.label), and the push approval names it."
@@ -483,6 +488,9 @@ struct AddLocationSheet: View {
                     choice("Environment", RemoteTarget.netlifyContexts, "The deploy context to set variables in. Values for the other contexts are left alone.")
                     if environment == "branch-deploy" { field("Git branch", $branch, "Optional", "Only for deploys of this branch. Leave blank for every branch deploy.") }
                     tokenField
+                case .render:
+                    field("Service ID", $serviceName, "srv-abc123", "In the address of the service's page in the Render dashboard. A cron job's starts with crn-.")
+                    tokenField
                 case .ssh:
                     field("Host", $host, "titan", "The host as named in your SSH config. Your SSH keys are used; Pistachio stores none.")
                     field("Script", $script, "/path/to/add-credential.sh", "Run on the host as sudo -n bash SCRIPT ADAPTER ACCOUNT --stdin, once per item, with the value on standard input. Items are named ADAPTER.ACCOUNT.")
@@ -510,7 +518,7 @@ struct AddLocationSheet: View {
 
             SheetFooter(note: service == .ssh ? "Values go over ssh to the script on \(target.host ?? "the host"), which restarts the service that reads them."
                         : service == .cloudflare ? "Values go to Cloudflare's API, in a new version of the Worker. Nothing is deployed."
-                        : service == .netlify ? "Values go to Netlify's API. Nothing is deployed."
+                        : service == .netlify || service == .render ? "Values go to \(service.label)'s API. Nothing is deployed."
                         : target.tokenItem == nil ? "Values go through \(service.label)'s own tool, signed in as you. Nothing is deployed."
                                                        : "Values go to \(service.label)'s API with the token in \(target.tokenItem ?? ""). Nothing is deployed.") {
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)

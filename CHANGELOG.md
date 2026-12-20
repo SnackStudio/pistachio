@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Render
+
+- Link an environment to a Render service and push its values there as the service's own variables. Nothing is deployed, and
+  environment groups are left alone. Pushes go straight to Render's API with a key you keep as an item, in both the direct
+  download and the App Store version. Status and removal work too.
+- A Mac running an earlier Pistachio doesn't show these links, and leaves them alone.
+
 ### Netlify
 
 - Link an environment to a Netlify project's production, Deploy Previews or branch deploys and push its values there. Only

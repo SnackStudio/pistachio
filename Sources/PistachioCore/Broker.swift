@@ -15,7 +15,7 @@ public final class Broker: @unchecked Sendable {
     /// Earlier values: kept when a value is replaced or an item deleted, pruned to `Versions.keep` per item and
     /// `Versions.deletedFor` after a delete.
     public let versions: VersionStore
-    /// Environments linked to Vercel, GitHub Actions, Railway, Fly, Cloudflare or Netlify.
+    /// Environments linked to Vercel, GitHub Actions, Railway, Fly, Cloudflare, Netlify or Render.
     public let remotes: RemoteStore
     /// Environment and project records: which variables each environment has, and which remotes each project's
     /// checkouts use.
