@@ -86,6 +86,19 @@ struct AddItemSheet: View {
                             model.selection = [name]
                             dismiss()
                             let added = name
+                            // Env-file steps don't fit a login or a note.
+                            if kind == .note { return }
+                            if kind == .login {
+                                guard let site = SignIn.site(of: url) else { return }
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                                    model.nextSteps = NextSteps(
+                                        title: "Added \(added)",
+                                        body: "Pistachio can fill this login on \(site), or sign in there for you or an agent, after you approve. That needs its Safari extension turned on.",
+                                        commands: ["pst sign-in \(site)"],
+                                        agents: false)
+                                }
+                                return
+                            }
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                                 model.nextSteps = NextSteps(
                                     title: "Added \(added)",

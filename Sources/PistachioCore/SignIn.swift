@@ -52,6 +52,18 @@ public enum SignIn {
         return "https://\(host)/"
     }
 
+    /// The host `pst sign-in` takes for a login with this sign-in URL; nil when Pistachio can't sign in there.
+    public static func site(of url: String?) -> String? {
+        guard let url, url.hasPrefix("https://"), let host = host(site: nil, url: url), Services.fillHost("https://" + host) != nil else { return nil }
+        return host
+    }
+
+    /// What to ask for when a login's password is typed in a terminal, where nothing shows as it's typed.
+    public static func passwordPrompt(item: String, username: String?, url: String?) -> String {
+        let who = username.flatMap { $0.isEmpty ? nil : $0 } ?? item
+        return "Password for \(who)\(site(of: url).map { " at \($0)" } ?? "") (hidden as you type): "
+    }
+
     /// Error text from a page, trimmed for the agent: one line, at most `detailLimit` characters, with any value
     /// Pistachio released for this sign-in masked out.
     public static func trimmed(_ detail: String?, masking released: [String]) -> String? {

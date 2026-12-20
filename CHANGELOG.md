@@ -30,6 +30,8 @@
 - It works on pages that draw their sign-in form after loading, as many apps do. An agent is told it's signed in only when
   the page shows a sign-out link or has had no sign-in step for a few looks in a row.
 - Run `pst sign-in` in Terminal yourself and it tells you what to do next, rather than what an agent should do.
+- Adding a login asks for its password by user name and site, and then shows how to sign in with it. It used to ask for a
+  "value" and give env-file steps.
 
 ### Sign-in forms fill themselves
 

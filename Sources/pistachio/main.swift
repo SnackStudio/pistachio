@@ -1486,7 +1486,10 @@ case "set":
         do { value = try Generate.value(k, length: length) } catch { fail("\(error)", code: 64) }
         if kind == nil && current == nil { kind = k }
     } else {
-        value = readValue(prompt: "Value for \(name): ")
+        let current = isatty(STDIN_FILENO) == 1 ? (send(Request(op: "list")).secrets ?? []).first { $0.name == name } : nil
+        let isLogin = (kind ?? current?.kind ?? (username != nil || url != nil ? .login : .token)) == .login
+        value = readValue(prompt: isLogin ? SignIn.passwordPrompt(item: name, username: username ?? current?.username, url: url ?? current?.url)
+                                          : "Value for \(name) (hidden as you type): ")
     }
     guard !value.isEmpty else { fail("empty value; nothing saved") }
     if (username != nil || url != nil) && kind == nil {
@@ -1501,8 +1504,15 @@ case "set":
                      service: service, username: username, url: url, expires: expires))
     print(generate ? "saved \(name) with a generated value (not shown; pst get \(name) reads it)" : "saved \(name)")
     if hadExpiry, expiryDate(of: name) == nil { print(expiryCleared(name)) }
-    print("next: put \(ItemID(name)?.name ?? name)=pistachio://\(name) in your env file, then run your command through Pistachio:")
-    print("  pst run --env-file .env -- <your command>")
+    let saved = (send(Request(op: "list")).secrets ?? []).first { $0.name == name }
+    switch saved?.kind {
+    case .login:
+        if let site = SignIn.site(of: saved?.url) { print("next: sign in with it in your browser:\n  pst sign-in \(site)") }
+    case .note: break
+    default:
+        print("next: put \(ItemID(name)?.name ?? name)=pistachio://\(name) in your env file, then run your command through Pistachio:")
+        print("  pst run --env-file .env -- <your command>")
+    }
 
 case "rm":
     let ids = expandIDs(args)

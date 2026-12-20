@@ -392,4 +392,11 @@ final class SignInTests: XCTestCase {
         XCTAssertEqual(text(.blocked, next: "The sign-in page left github.com, so Pistachio stopped. Don't retry; tell the person."),
                        "The sign-in page left github.com, so Pistachio stopped.")
     }
+
+    func testWhatIsAskedAndSuggestedForALogin() {
+        XCTAssertEqual(SignIn.site(of: "https://GitHub.com/login"), "github.com")
+        for bad in [nil, "", "http://github.com/login", "github.com", "https://"] { XCTAssertNil(SignIn.site(of: bad), bad ?? "nil") }
+        XCTAssertEqual(SignIn.passwordPrompt(item: "GITHUB_LOGIN", username: "me", url: "https://github.com/login"), "Password for me at github.com (hidden as you type): ")
+        XCTAssertEqual(SignIn.passwordPrompt(item: "GITHUB_LOGIN", username: "", url: nil), "Password for GITHUB_LOGIN (hidden as you type): ")
+    }
 }
