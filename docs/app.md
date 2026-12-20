@@ -351,7 +351,8 @@ Pistachio selected. Tick it, then allow it on the sites you use.
   and a panel offers **Save this sign-in?** Fill in the form as usual (Passwords can do it), press **Save**, approve, then
   sign in. The panel shows for a day after the agent asked; if the site refused the saved password, it offers **Update**
   instead. It also shows on sites you add in Settings › Developer › Save Sign-ins until a login is saved, and nowhere else. **Not now**
-  closes it and **Never here** stops it for the site. The password box is read only when you press the button. It
+  closes it and **Never here** stops it for the site. When the site remembers your account and shows only a password box,
+  the panel takes the user name from the page, or asks you for it if the page hides part of it. The password box is read only when you press the button. It
   never shows for one-time codes or passkeys, in a frame, on a form with several password boxes, or in a private window.
 
 The app asks you to approve, showing the page's site, and the item's note says where it came from. Saving over an

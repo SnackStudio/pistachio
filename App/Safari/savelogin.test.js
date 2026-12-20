@@ -11,16 +11,17 @@ const VALUE = 'fixture-password-value';
 const flush = async () => { for (let i = 0; i < 5; i++) await new Promise(setImmediate); };
 const plain = x => JSON.parse(JSON.stringify(x));
 
-function run({ answers = {}, passwords = 1, password = VALUE, top = true, busy = false, left = 0 } = {}) {
+function run({ answers = {}, passwords = 1, password = VALUE, top = true, busy = false, left = 0, boxed = true, text = '', path: pathname = '/login' } = {}) {
   const messages = [], hosts = [], listeners = {}, state = { reads: 0, form: true, password };
   let tick;
   const box = (type, extra) => Object.assign({ type, autocomplete: '', disabled: false, getClientRects: () => [1], getBoundingClientRect: () => ({ left, right: left + 200, top: 100, bottom: 130 }) }, extra);
   const user = box('text', { value: 'me@example.com', autocomplete: 'username' });
-  const passes = Array.from({ length: passwords }, () => Object.defineProperty(box('password'), 'value', { get() { state.reads++; return state.password; } }));
-  const element = () => ({ value: '', textContent: '', hidden: false, disabled: false, on: {}, addEventListener(n, f) { this.on[n] = f; } });
+  const near = { innerText: text, parentElement: null };
+  const passes = Array.from({ length: passwords }, () => Object.defineProperty(box('password', { parentElement: near }), 'value', { get() { state.reads++; return state.password; } }));
+  const element = () => ({ value: '', textContent: '', hidden: false, disabled: false, on: {}, addEventListener(n, f) { this.on[n] = f; }, focus() { this.focused = true; } });
   const window = {
     addEventListener() {},
-    PistachioSignIn: { busy: () => busy, step: () => state.form ? { kind: 'password', pass: passes[0], user } : { kind: 'none' } },
+    PistachioSignIn: { busy: () => busy, step: () => state.form ? { kind: 'password', pass: passes[0], user: boxed ? user : null } : { kind: 'none' } },
     PistachioPanel: {
       addStyle() {}, addMark() {},
       host() {
@@ -36,8 +37,8 @@ function run({ answers = {}, passwords = 1, password = VALUE, top = true, busy =
   };
   window.top = top ? window : {};
   vm.runInNewContext(SCRIPT, {
-    window, location: { host: 'github.com' }, Array, Promise, Date,
-    document: { hidden: false, querySelectorAll: () => state.form ? [user, ...passes] : [], addEventListener(n, f) { listeners[n] = f; } },
+    window, location: { host: 'github.com', pathname }, Array, Promise, Date,
+    document: { hidden: false, querySelectorAll: () => state.form ? [...(boxed ? [user] : []), ...passes] : [], addEventListener(n, f) { listeners[n] = f; } },
     browser: { runtime: { sendMessage(m) { messages.push({ ...m }); return Promise.resolve(answers[m.op]); } } },
     setInterval(f) { tick = f; }
   });
@@ -91,6 +92,40 @@ test('an empty password box asks for it; a refusal can be tried again', async ()
   await flush();
   assert.match(r.card().els['lk-status'].textContent, /not approved/);
   assert.equal(r.card().els['lk-save'].disabled, false);
+});
+
+test('a remembered account: its address is filled in when shown in full, and asked for when masked', async () => {
+  const answers = { 'login-offer': SAVE, 'login-save': { ok: true, id: 'GITHUB_LOGIN' } };
+  const full = run({ answers, boxed: false, text: 'Welcome back\nMe\nme@example.com\nPassword\nhelp@github.com' });
+  await flush();
+  assert.equal(full.card().els['lk-user'].value, 'me@example.com');
+  full.click('lk-save');
+  await flush();
+  assert.equal(full.messages.at(-1).username, 'me@example.com');
+  assert.equal(full.messages.at(-1).whole, true, 'the sign-in page itself is kept');
+
+  const masked = run({ answers, boxed: false, text: 'Welcome back\nm*****@example.com' });
+  await flush();
+  const user = masked.card().els['lk-user'];
+  assert.deepEqual([user.value, user.placeholder], ['', 'm*****@example.com']);
+  assert.match(masked.card().els['lk-status'].textContent, /hides part of your user name/);
+  masked.click('lk-save');
+  assert.equal(masked.state.reads, 0, 'no password is read without a user name');
+  assert.equal(user.focused, true);
+  user.value = 'me@example.com'; user.on.input(); masked.tick();
+  masked.click('lk-save');
+  await flush();
+  assert.equal(masked.messages.at(-1).username, 'me@example.com');
+
+  const two = run({ answers, boxed: false, text: 'a@example.com b@example.com' });
+  await flush();
+  assert.equal(two.card().els['lk-user'].value, '', 'no guess between two');
+
+  const second = run({ answers, boxed: false, text: 'me@example.com', path: '/challenge/pwd' });
+  await flush();
+  second.click('lk-save');
+  await flush();
+  assert.equal(second.messages.at(-1).whole, false, 'a later page of a sign-in can\'t be opened by itself');
 });
 
 test('the panel moves to the bottom when it would cover the form', async () => {

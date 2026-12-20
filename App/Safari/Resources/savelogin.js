@@ -9,6 +9,10 @@
   if (window.top !== window || !S || !P || typeof browser === "undefined" || !browser.runtime) return;
 
   var UNREACHABLE = "Couldn't reach Pistachio. Open the app and try again.";
+  var ADDRESS = /[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}/ig;
+  var MASKED = /[*\u2022\u25cf\u2026]|\.{3}/;
+  var DESK = /^(support|help|info|contact|privacy|security|no-?reply)@/i;
+  var SIGN_IN_PAGE = /\/(log|sign)[-_]?in\/?$/i;
   var card = null;       // { host, sync }
   var done = false;      // saved or turned down on this page
   var asking = false, lastAsked = 0, seen = false;
@@ -31,6 +35,17 @@
       return el.type !== "password" && /username|email/.test(el.autocomplete || "") && el.value;
     })[0];
     return kept ? kept.value : "";
+  }
+
+  // The account a page with only a password box says it's for: the address written nearest the box, when there's just one.
+  // Sites that remember you may mask it (z***@example.com); then it's only a hint.
+  function accountBy(pass) {
+    for (var el = pass.parentElement; el && el !== document.body; el = el.parentElement) {
+      var found = ((el.innerText || "").match(ADDRESS) || []).filter(function (a) { return !DESK.test(a); });
+      var one = found.filter(function (a, i) { return found.indexOf(a) === i; });
+      if (one.length) return one.length === 1 ? { text: one[0], masked: MASKED.test(one[0]) } : null;
+    }
+    return null;
   }
 
   function ask() {
@@ -72,8 +87,15 @@
     name.value = offer.id;
     at("lk-user-row").hidden = at("lk-name-row").hidden = update;
     user.addEventListener("input", function () { edited = true; });
-    function sync() { var s = form(); if (s && !edited) user.value = usernameOn(s); }
+    function sync() {
+      var s = form();
+      if (!s || edited) return;
+      var account = s.user || usernameOn(s) ? null : accountBy(s.pass);
+      user.value = account && !account.masked ? account.text : usernameOn(s);
+      user.placeholder = account && account.masked ? account.text : "";
+    }
     sync();
+    if (!update && user.placeholder) status.textContent = "This page hides part of your user name. Type all of it above.";
     function trusted(id, act) { at(id).addEventListener("click", function (e) { if (e.isTrusted) act(); }); }
     function decline(never) {
       done = true;
@@ -84,7 +106,13 @@
     trusted("lk-never", function () { decline(true); });
     trusted("lk-done", close);
     trusted("lk-save", function () {
-      var s = form(), password = s ? s.pass.value : "";
+      var s = form();
+      if (s && !update && !user.value.trim()) {
+        status.textContent = "Type the user name you sign in with, then press Save.";
+        user.focus();
+        return;
+      }
+      var password = s ? s.pass.value : "";
       if (!password) {
         status.textContent = s ? "Fill in the password on the page first, then press " + save.textContent + "." : "The password box left the page.";
         return;
@@ -93,7 +121,9 @@
       card.saving = true;
       status.textContent = "Approve it in Pistachio, then sign in.";
       var message = { op: "login-save", id: name.value.trim(), username: update ? usernameOn(s) : user.value, password: password,
-                      update: update, whole: !!s.user };
+                      update: update,
+                      // A password page that follows a user name page keeps the name in a box; a remembered account's page doesn't.
+                      whole: !!s.user || (!usernameOn(s) && SIGN_IN_PAGE.test(location.pathname)) };
       password = null;
       var sent = Promise.resolve(browser.runtime.sendMessage(message));
       message.password = null;
