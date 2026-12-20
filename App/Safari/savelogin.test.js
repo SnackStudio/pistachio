@@ -11,10 +11,10 @@ const VALUE = 'fixture-password-value';
 const flush = async () => { for (let i = 0; i < 5; i++) await new Promise(setImmediate); };
 const plain = x => JSON.parse(JSON.stringify(x));
 
-function run({ answers = {}, passwords = 1, password = VALUE, top = true, busy = false } = {}) {
+function run({ answers = {}, passwords = 1, password = VALUE, top = true, busy = false, left = 0 } = {}) {
   const messages = [], hosts = [], listeners = {}, state = { reads: 0, form: true, password };
   let tick;
-  const box = (type, extra) => Object.assign({ type, autocomplete: '', disabled: false, getClientRects: () => [1] }, extra);
+  const box = (type, extra) => Object.assign({ type, autocomplete: '', disabled: false, getClientRects: () => [1], getBoundingClientRect: () => ({ left, right: left + 200, top: 100, bottom: 130 }) }, extra);
   const user = box('text', { value: 'me@example.com', autocomplete: 'username' });
   const passes = Array.from({ length: passwords }, () => Object.defineProperty(box('password'), 'value', { get() { state.reads++; return state.password; } }));
   const element = () => ({ value: '', textContent: '', hidden: false, disabled: false, on: {}, addEventListener(n, f) { this.on[n] = f; } });
@@ -26,6 +26,7 @@ function run({ answers = {}, passwords = 1, password = VALUE, top = true, busy =
       host() {
         const els = {};
         const h = { style: {}, removed: false, remove() { this.removed = true; },
+                    getBoundingClientRect: () => ({ left: 600, right: 950, top: 16, bottom: 280 }),
                     attachShadow(o) { h.mode = o.mode; return { getElementById: id => els[id] || (els[id] = element()) }; } };
         h.els = els;
         hosts.push(h);
@@ -90,6 +91,14 @@ test('an empty password box asks for it; a refusal can be tried again', async ()
   await flush();
   assert.match(r.card().els['lk-status'].textContent, /not approved/);
   assert.equal(r.card().els['lk-save'].disabled, false);
+});
+
+test('the panel moves to the bottom when it would cover the form', async () => {
+  for (const [left, top, bottom] of [[0, '16px', undefined], [550, 'auto', '16px']]) {
+    const r = run({ left, answers: { 'login-offer': SAVE } });
+    await flush();
+    assert.deepEqual([r.card().style.top, r.card().style.bottom, r.card().style.visibility], [top, bottom, 'visible']);
+  }
 });
 
 test('Not now and Never close it for this page; the form leaving closes it too', async () => {

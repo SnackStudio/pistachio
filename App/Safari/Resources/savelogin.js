@@ -107,7 +107,14 @@
         at("lk-next").hidden = false;
       }).catch(function () { if (card) card.saving = false; status.textContent = UNREACHABLE; save.disabled = false; });
     });
-    h.style.top = "16px"; h.style.left = "auto"; h.style.right = "16px"; h.style.visibility = "visible";
+    h.style.top = "16px"; h.style.left = "auto"; h.style.right = "16px";
+    // The top-right corner, or the bottom when that would cover the form you're filling in (a narrow window).
+    var s = form(), mine = h.getBoundingClientRect();
+    if (s && [s.pass, s.user].some(function (el) {
+      var r = el && el.getBoundingClientRect();
+      return r && r.right > mine.left && r.left < mine.right && r.top < mine.bottom && r.bottom > mine.top;
+    })) { h.style.top = "auto"; h.style.bottom = "16px"; }
+    h.style.visibility = "visible";
     card = { host: h, sync: sync, saving: false };
   }
 
