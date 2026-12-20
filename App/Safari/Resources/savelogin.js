@@ -1,8 +1,8 @@
 // Saving a sign-in from its own page (SnackStudio/pistachio#204). On a sign-in form, this asks the app whether to offer:
 // it says yes only where an agent lately needed a login Pistachio didn't have (or the site refused the saved one), and on
-// sites you listed in Settings. Everywhere else nothing shows. The password box is read once, when you press Save, and
-// its value goes straight to the app, which asks you before keeping it. Nothing is held, so there's nothing to save after
-// the page moves on. Codes and passkeys are never offered.
+// sites you listed in Settings. Everywhere else nothing shows. The password box is read only after you press Save: at once
+// if it's filled in, else when it is, since Passwords can fill a form and submit it in one go. Its value goes straight to
+// the app, which asks you before keeping it, and nothing is held here. Codes and passkeys are never offered.
 (function () {
   "use strict";
   var S = window.PistachioSignIn, P = window.PistachioPanel;
@@ -12,6 +12,7 @@
   var ADDRESS = /[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}/ig;
   var MASKED = /[*\u2022\u25cf\u2026]|\.{3}/;
   var DESK = /^(support|help|info|contact|privacy|security|no-?reply)@/i;
+  var SUBMITS = /^\s*(sign|log)[\s-]?in\b|^\s*(continue|next|submit)\b/i;
   var SIGN_IN_PAGE = /\/(log|sign)[-_]?in\/?$/i;
   var card = null;       // { host, sync }
   var done = false;      // saved or turned down on this page
@@ -82,7 +83,7 @@
     at("lk-source").textContent = location.host;
     at("lk-what").textContent = (update
       ? "The site refused the password saved as " + offer.id + (offer.username ? " (" + offer.username + ")" : "") + ". "
-      : "Agents can then sign in here when you approve. ") + "Fill in the page's form, press " + (update ? "Update" : "Save") + ", then sign in as usual.";
+      : "Agents can then sign in here when you approve. ") + "Press " + (update ? "Update" : "Save") + ", then sign in as usual.";
     save.textContent = update ? "Update" : "Save";
     name.value = offer.id;
     at("lk-user-row").hidden = at("lk-name-row").hidden = update;
@@ -107,16 +108,34 @@
     trusted("lk-done", close);
     trusted("lk-save", function () {
       var s = form();
-      if (s && !update && !user.value.trim()) {
-        status.textContent = "Type the user name you sign in with, then press Save.";
-        user.focus();
-        return;
-      }
-      var password = s ? s.pass.value : "";
-      if (!password) {
-        status.textContent = s ? "Fill in the password on the page first, then press " + save.textContent + "." : "The password box left the page.";
-        return;
-      }
+      if (!s) { status.textContent = "The password box left the page."; return; }
+      if (needsName(s) && !s.user) { askName(); return; }
+      var password = s.pass.value;
+      if (password) { send(s, password); return; }
+      save.disabled = true;
+      card.waiting = { pass: 0, user: s.user ? s.user.value.length : 0 };
+      status.textContent = "Ready. Now fill in the page's form. Pistachio asks you to approve when you sign in.";
+    });
+    function needsName(s) { return !update && !(edited ? user.value : usernameOn(s) || user.value).trim(); }
+    function askName() {
+      card.waiting = null;
+      save.disabled = false;
+      status.textContent = "Type the user name you sign in with, then press Save.";
+      user.focus();
+    }
+    // After Save on an empty form: a box changed, or the page is about to go (no box).
+    function filled(box) {
+      var s = form();
+      if (!s) return;
+      var password = s.pass.value, before = card.waiting;
+      var now = card.waiting = { pass: password.length, user: s.user ? s.user.value.length : 0 };
+      // One character at a time is typing, which isn't finished until you submit.
+      if (!password || (box && (box === s.pass ? now.pass - before.pass : now.user - before.user) < 2)) return;
+      if (!needsName(s)) send(s, password); else if (!box) askName();
+    }
+    function send(s, password) {
+      sync();
+      card.waiting = null;
       save.disabled = true;
       card.saving = true;
       status.textContent = "Approve it in Pistachio, then sign in.";
@@ -136,7 +155,7 @@
         at("lk-form").hidden = true;
         at("lk-next").hidden = false;
       }).catch(function () { if (card) card.saving = false; status.textContent = UNREACHABLE; save.disabled = false; });
-    });
+    }
     h.style.top = "16px"; h.style.left = "auto"; h.style.right = "16px";
     // The top-right corner, or the bottom when that would cover the form you're filling in (a narrow window).
     var s = form(), mine = h.getBoundingClientRect();
@@ -145,7 +164,8 @@
       return r && r.right > mine.left && r.left < mine.right && r.top < mine.bottom && r.bottom > mine.top;
     })) { h.style.top = "auto"; h.style.bottom = "16px"; }
     h.style.visibility = "visible";
-    card = { host: h, sync: sync, saving: false };
+    // waiting: null, or how long the two boxes' text was when last looked at, once Save is pressed on an empty form.
+    card = { host: h, sync: sync, saving: false, waiting: null, filled: filled };
   }
 
   // A form that has just appeared, and a password box you click into later (an agent may have asked in between).
@@ -159,7 +179,18 @@
   document.addEventListener("focusin", function (e) {
     if (e.target && e.target.type === "password" && Date.now() - lastAsked > 3000) ask();
   }, true);
-  window.addEventListener("pagehide", close);
+  function arrived(box) { if (card && card.waiting) card.filled(box); }
+  document.addEventListener("input", function (e) {
+    var s = card && card.waiting && form();
+    if (s && (e.target === s.pass || e.target === s.user)) arrived(e.target);
+  }, true);
+  document.addEventListener("submit", function () { arrived(); }, true);
+  document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target && e.target.type === "password") arrived(); }, true);
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest && e.target.closest("button, input[type=submit], [role=button]");
+    if (b && (SUBMITS.test(b.textContent || "") || SUBMITS.test(b.value || ""))) arrived();
+  }, true);
+  window.addEventListener("pagehide", function () { arrived(); close(); });
   look();
   setInterval(function () { if (!document.hidden) look(); }, 1000);
 })();

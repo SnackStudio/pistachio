@@ -113,8 +113,9 @@ command gets which value. This page says what it protects against, how, and wher
   when you press Save, and its toolbar panel gets a short preview, never the value. Password fields are not read. Fields that expect a key are recognized by their labels and attributes only.
   Detection covers the main page DOM, not embedded frames or shadow roots.
   Use Safari’s website permissions to choose which sites the extension may inspect.
-- **Saving a sign-in from its page** is the one time the extension reads a password box: once, when you press **Save** or
-  **Update** in its panel, which the page can't press or see into. The value goes straight to the app, which asks before
+- **Saving a sign-in from its page** is the one time the extension reads a password box, and only after you press **Save** or
+  **Update** in its panel, which the page can't press or see into: at once if the box is filled in, otherwise when it is
+  (filled in one go, or when you submit). Leaving the page or **Not now** ends the wait. The value goes straight to the app, which asks before
   keeping it; the extension holds nothing. The app decides where the panel may show: for a day where an agent's sign-in
   found no login or a refused one, and on sites you listed, never where you chose **Never here**. A new login's address must be on the page's
   own host as the browser reports it, is kept without its query, and is never agent-safe. If the agent asked for a domain

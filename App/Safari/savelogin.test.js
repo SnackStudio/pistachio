@@ -20,7 +20,7 @@ function run({ answers = {}, passwords = 1, password = VALUE, top = true, busy =
   const passes = Array.from({ length: passwords }, () => Object.defineProperty(box('password', { parentElement: near }), 'value', { get() { state.reads++; return state.password; } }));
   const element = () => ({ value: '', textContent: '', hidden: false, disabled: false, on: {}, addEventListener(n, f) { this.on[n] = f; }, focus() { this.focused = true; } });
   const window = {
-    addEventListener() {},
+    addEventListener(n, f) { listeners[n] = f; },
     PistachioSignIn: { busy: () => busy, step: () => state.form ? { kind: 'password', pass: passes[0], user: boxed ? user : null } : { kind: 'none' } },
     PistachioPanel: {
       addStyle() {}, addMark() {},
@@ -43,7 +43,7 @@ function run({ answers = {}, passwords = 1, password = VALUE, top = true, busy =
     setInterval(f) { tick = f; }
   });
   const card = () => hosts.filter(h => !h.removed).at(-1);
-  return { messages, state, user, card, tick: () => tick(), listeners,
+  return { messages, state, user, pass: passes[0], card, tick: () => tick(), listeners,
            click: (id, isTrusted = true) => card().els[id].on.click({ isTrusted }) };
 }
 const SAVE = { ok: true, offer: 'save', id: 'GITHUB_LOGIN', username: '' };
@@ -81,17 +81,66 @@ test('Save reads the password box once and sends it; a page\'s own click does no
   assert.ok(!JSON.stringify(Object.values(r.card().els)).includes(VALUE));
 });
 
-test('an empty password box asks for it; a refusal can be tried again', async () => {
-  const r = run({ password: '', answers: { 'login-offer': SAVE, 'login-save': { ok: false, error: 'change to GITHUB_LOGIN was not approved' } } });
+test('a refusal can be tried again', async () => {
+  const r = run({ answers: { 'login-offer': SAVE, 'login-save': { ok: false, error: 'change to GITHUB_LOGIN was not approved' } } });
   await flush();
-  r.click('lk-save');
-  assert.match(r.card().els['lk-status'].textContent, /Fill in the password/);
-  assert.equal(r.messages.length, 1);
-  r.state.password = VALUE;
   r.click('lk-save');
   await flush();
   assert.match(r.card().els['lk-status'].textContent, /not approved/);
   assert.equal(r.card().els['lk-save'].disabled, false);
+});
+
+test('Save before filling: sent once, as Passwords fills the form and before the page goes', async () => {
+  const r = run({ password: '', answers: { 'login-offer': SAVE, 'login-save': { ok: true, id: 'GITHUB_LOGIN' } } });
+  r.user.value = '';
+  await flush();
+  r.state.password = VALUE;
+  r.listeners.input({ target: r.pass });
+  assert.equal(r.messages.length, 1, 'nothing is sent unless Save was pressed');
+  r.state.password = '';
+  r.click('lk-save');
+  assert.match(r.card().els['lk-status'].textContent, /Ready/);
+  r.state.password = VALUE;
+  r.listeners.input({ target: r.pass });
+  assert.equal(r.messages.length, 1, 'waits for the user name when the password is filled first');
+  r.user.value = 'me@example.com';
+  r.listeners.input({ target: r.user });
+  assert.deepEqual(plain(r.messages.at(-1)), { op: 'login-save', id: 'GITHUB_LOGIN', username: 'me@example.com', password: VALUE, update: false, whole: true });
+  r.listeners.submit({}); r.listeners.pagehide({});
+  assert.equal(r.messages.length, 2, 'once');
+});
+
+test('Save before typing: waits for you to finish', async () => {
+  for (const finish of [r => r.listeners.submit({}), r => r.listeners.pagehide({}),
+                        r => r.listeners.keydown({ key: 'Enter', target: r.pass }),
+                        r => r.listeners.click({ target: { closest: () => ({ textContent: ' Sign in ' }) } })]) {
+    const r = run({ password: '', answers: { 'login-offer': SAVE, 'login-save': { ok: true, id: 'GITHUB_LOGIN' } } });
+    await flush();
+    r.click('lk-save');
+    for (let i = 1; i <= VALUE.length; i++) { r.state.password = VALUE.slice(0, i); r.listeners.input({ target: r.pass }); }
+    r.listeners.click({ target: { closest: () => ({ textContent: 'Show password' }) } });
+    assert.equal(r.messages.length, 1);
+    finish(r);
+    assert.equal(r.messages.at(-1).password, VALUE);
+    assert.equal(r.messages.length, 2);
+  }
+  const pasted = run({ password: '', answers: { 'login-offer': SAVE, 'login-save': { ok: true, id: 'GITHUB_LOGIN' } } });
+  pasted.user.value = '';
+  await flush();
+  pasted.click('lk-save');
+  pasted.state.password = VALUE;
+  pasted.listeners.input({ target: pasted.pass });
+  for (const typed of ['m', 'me']) { pasted.user.value = typed; pasted.listeners.input({ target: pasted.user }); }
+  assert.equal(pasted.messages.length, 1, 'a user name being typed isn\'t finished either');
+  pasted.listeners.submit({});
+  assert.equal(pasted.messages.at(-1).username, 'me');
+
+  const no = run({ password: '', answers: { 'login-offer': SAVE } });
+  await flush();
+  no.click('lk-save'); no.click('lk-no');
+  no.state.password = VALUE;
+  no.listeners.input({ target: no.pass }); no.listeners.submit({});
+  assert.deepEqual(no.messages.map(m => m.op), ['login-offer', 'login-decline'], 'Not now ends the wait');
 });
 
 test('a remembered account: its address is filled in when shown in full, and asked for when masked', async () => {

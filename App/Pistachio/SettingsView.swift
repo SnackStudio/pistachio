@@ -454,7 +454,7 @@ private struct LoginSiteSettings: View {
                 Button("Add", action: add).disabled(typed.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             if let error { Text(error).font(.callout).foregroundStyle(.red) }
-            SettingsNote("When an agent needs a login Pistachio doesn't have, the extension offers to save it the next time you open that site's sign-in page, for a day. It also offers on the sites you add here until a login is saved, and nowhere else. The password is read only when you press Save, and you approve each one.")
+            SettingsNote("When an agent needs a login Pistachio doesn't have, the extension offers to save it the next time you open that site's sign-in page, for a day. It also offers on the sites you add here until a login is saved, and nowhere else. The password is read only after you press Save, and you approve each one.")
         }
         .onAppear { sites = store.sites }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in sites = store.sites }
