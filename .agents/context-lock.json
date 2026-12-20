@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 505,
-    "includedBytes": 5214272,
+    "includedBytes": 5215329,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "4b8025b3f96ae9c98bce887009595cb53a89a27c",
-        "branch": "feat/any-sign-in",
+        "commit": "bdd971b8f83a1dc6f9442e877c7d926e68bb7ab2",
+        "branch": "fix/browser-pages",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "b93a1a5eefe7e1b170f14e4a409b6a7f076d36023ad1abb42decb9d444d07904",
+  "aggregateSourceDigest": "73d095c03bb60046a5833d50086fa7a5a24241e3bbec4cdd78e34e4b0caeef58",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -775,13 +775,13 @@
     },
     {
       "path": "App/Browser/browser-api.js",
-      "bytes": 3082,
-      "sha256": "19016975d7dc90d152ffe1c49ff4d2b23d6f14db79406228cbd37bbaf54e1a6b"
+      "bytes": 3150,
+      "sha256": "04b7c4af21ef2064066483ded3a018798b25047d1ceae4d725e29f4e5c4d9af6"
     },
     {
       "path": "App/Browser/browser-api.test.js",
-      "bytes": 2634,
-      "sha256": "6c70334d009c35a33550c7d76f8c5012285b0e0e5d66db37efa44b991b335fb1"
+      "bytes": 3623,
+      "sha256": "cfe9cd87f498ec5270134bbf07819204385bed78209b76b2021c49c26873a233"
     },
     {
       "path": "App/Browser/selection.test.js",
