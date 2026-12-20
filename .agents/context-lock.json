@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 505,
-    "includedBytes": 5162804,
+    "includedBytes": 5167406,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "517d1b42638c12a73dfea0757091ff6ce0027ed3",
-        "branch": "fix/already-signed-in",
+        "commit": "85e477e51d6f6aaa4595800f46237734778d8df7",
+        "branch": "fix/wake-safari",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "60c0fce5e18d237809a4463537e29ae76520c270af2eee34b61387469a903a10",
+  "aggregateSourceDigest": "484cacaa0644ab7988b8189073ca9d658fcb07d7122d5031ba4ca17631198fd5",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1085,8 +1085,8 @@
     },
     {
       "path": "App/Pistachio/PistachioApp.swift",
-      "bytes": 83587,
-      "sha256": "2ea26dc431ebcbfa267c7cd7f1b18c46a4b4a302f894448ed00477f09c1db023"
+      "bytes": 83439,
+      "sha256": "3725a8cdc4129ecc9b8dc35525bb617124f6736c3468b517a9b9bf5c2204d389"
     },
     {
       "path": "App/Pistachio/ProEntitlement.swift",
@@ -1120,8 +1120,8 @@
     },
     {
       "path": "App/Pistachio/SignInNotifier.swift",
-      "bytes": 3587,
-      "sha256": "720fcf43c74c7c61d979617e1323c817a8318658115599fed0219fec73296da9"
+      "bytes": 4885,
+      "sha256": "e995b6a870392d04ae5a52626682d359d41be421d5354644c2910eb48ff72461"
     },
     {
       "path": "App/Pistachio/Snapshot.swift",
@@ -1190,8 +1190,8 @@
     },
     {
       "path": "App/Safari/Resources/signin.js",
-      "bytes": 15891,
-      "sha256": "0a172e678560b85b7b9d9016963881731f844224fd78b1256552b189bd53e08c"
+      "bytes": 16278,
+      "sha256": "3872f12332b8389d1fa6e54ca80a3196436a706c37dc6198345257f585173ad9"
     },
     {
       "path": "App/Safari/SafariWebExtensionHandler.swift",
@@ -1220,8 +1220,8 @@
     },
     {
       "path": "App/Safari/signin.test.js",
-      "bytes": 26077,
-      "sha256": "8eb0bfccd8bda0250d80b8ed7749fab8173143311a95d926bacb0cb923e6da08"
+      "bytes": 26815,
+      "sha256": "12f1415950f781129e67767769e672735220abb1c91fbb14d073bdab95baebc3"
     },
     {
       "path": "App/project.appstore.yml",
@@ -1235,8 +1235,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 63907,
-      "sha256": "aa084e3caf5c6c8ba5a2720df23524ea512dd7f070fe38c4c2044e90d0acdcbe"
+      "bytes": 64065,
+      "sha256": "b580f214659d0b5347ff829fd007e2599fd668af474ec45cd5b0eaf84dfb02a6"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -1490,8 +1490,8 @@
     },
     {
       "path": "Sources/PistachioCore/SignIn.swift",
-      "bytes": 28393,
-      "sha256": "7752d40fe10f69aa0d75fb2d81899afd657cfb4b5bb548a098843421407d552e"
+      "bytes": 29213,
+      "sha256": "b8b55450b9bb40c44a061767dc252ca9f1912dc3a92929a1b8fc556a12922ac6"
     },
     {
       "path": "Sources/PistachioCore/UnixSocket.swift",
@@ -1810,8 +1810,8 @@
     },
     {
       "path": "Tests/PistachioCoreTests/SignInTests.swift",
-      "bytes": 28988,
-      "sha256": "ff52ba1f7af065970112acfbd462eefee8f741698ec2d731b2b7daeff80f47ad"
+      "bytes": 30057,
+      "sha256": "83dfb6a88a0fa6d98ca626a20015932f972675f2d1b295b776b587cfabda5b85"
     },
     {
       "path": "Tests/PistachioCoreTests/SocketFramingTests.swift",
@@ -2075,8 +2075,8 @@
     },
     {
       "path": "docs/security.md",
-      "bytes": 25068,
-      "sha256": "3acb0068b8427b27dcd90fa144f2e4427bda230c55a81967571ea17b5a47c8a6"
+      "bytes": 25181,
+      "sha256": "3194312545991a01edbcffe2ecfc3bcd838b9b671d567ee27b91fb226c1e56eb"
     },
     {
       "path": "docs/site.md",
@@ -2345,8 +2345,8 @@
     },
     {
       "path": "site/changelog.html",
-      "bytes": 81448,
-      "sha256": "47f1091c7fb4331081576d1e0d6018e1eef7af84a2262d836f7ac7e4d8737305"
+      "bytes": 81615,
+      "sha256": "53ac92cbfac1624f1a1c3bdb03af1077d596e1a1a27f3cec1db28a2f288eb9c5"
     },
     {
       "path": "site/cli.html",
