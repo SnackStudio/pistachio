@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 505,
-    "includedBytes": 5175897,
+    "includedBytes": 5180746,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "706b59c232b7a463320719ca24877e3d5e33293f",
-        "branch": "fix/save-remembered-account",
+        "commit": "d736e5e4177a272ac69f0981ef6b85ec48656cd2",
+        "branch": "fix/save-before-filling",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "bbab54b6b939d5475ba251ec2ea9a47526db7af3503e1e5c742bdb057f44f1aa",
+  "aggregateSourceDigest": "6256e2fe1b135cbbff939388894fe0b797253b6e36c69574a74c649066e9ad8e",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1110,8 +1110,8 @@
     },
     {
       "path": "App/Pistachio/SettingsView.swift",
-      "bytes": 32497,
-      "sha256": "6b5e2d2c43b4ecc99684abbe69afaa74381583054cb61df921c62456ea221901"
+      "bytes": 32498,
+      "sha256": "56ef3361db83b79dfc62152207504fb2f58146dfcfc091d9f87a7d3209d408de"
     },
     {
       "path": "App/Pistachio/Sheets.swift",
@@ -1185,8 +1185,8 @@
     },
     {
       "path": "App/Safari/Resources/savelogin.js",
-      "bytes": 9131,
-      "sha256": "30c4833766cdf31680565e90aa3f258bcf192fa5fdf15dfe4308a4c520b9f8e5"
+      "bytes": 11137,
+      "sha256": "80c3ead71279337ac773295c0db2fde9bc7c586dc69f632ea7372dcf556db5eb"
     },
     {
       "path": "App/Safari/Resources/signin.js",
@@ -1215,8 +1215,8 @@
     },
     {
       "path": "App/Safari/savelogin.test.js",
-      "bytes": 10123,
-      "sha256": "72fee460fbfaab728bb5940e819b8547318add85d77078289e5e870651c9503b"
+      "bytes": 12764,
+      "sha256": "1470523544e93436e892fe33e58672e07f20c8e36d7e4559094bdbfbd2c453fa"
     },
     {
       "path": "App/Safari/signin.test.js",
@@ -1235,8 +1235,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 64320,
-      "sha256": "d6cb14e6c6f50422b46a54f09611a02b3f2aed3ce10443d7d91f85f556b14826"
+      "bytes": 64321,
+      "sha256": "58ac71c562a24332240aef090daee68c104f73d340fd0d62815153064ced3fa5"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -1895,8 +1895,8 @@
     },
     {
       "path": "docs/app.md",
-      "bytes": 29683,
-      "sha256": "d5af080e665e19952399e71c74339205caccd67a11785b834b1c5d889b4ce389"
+      "bytes": 29735,
+      "sha256": "cd9512db1156858f01b4042e3e2e4a9fff2b7cfb36fe54598f51244bd9dc0c85"
     },
     {
       "path": "docs/apple-passwords-and-passkeys.md",
@@ -2075,8 +2075,8 @@
     },
     {
       "path": "docs/security.md",
-      "bytes": 25181,
-      "sha256": "3194312545991a01edbcffe2ecfc3bcd838b9b671d567ee27b91fb226c1e56eb"
+      "bytes": 25328,
+      "sha256": "5d1ebcba7f92054783c7fa92431975ed94a153879e897218efb68d7551dfe307"
     },
     {
       "path": "docs/site.md",
@@ -2345,8 +2345,8 @@
     },
     {
       "path": "site/changelog.html",
-      "bytes": 81874,
-      "sha256": "fccc7b47759e7550a1e61e65fe6cfbd933a95a6856a37375751825dd39c3f8ca"
+      "bytes": 81875,
+      "sha256": "00cee920159e9dbefff93c94ef59b9264b3ff71391e64f6d77684c2eebc579ca"
     },
     {
       "path": "site/cli.html",
