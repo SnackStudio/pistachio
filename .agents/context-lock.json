@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 505,
-    "includedBytes": 5171408,
+    "includedBytes": 5171892,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "43d63003657e8ff133a678a8fe1a36735e05f97f",
-        "branch": "fix/log-sign-in-end",
+        "commit": "85c26d86e01b88c823794535cdb51cd3fed8112a",
+        "branch": "feat/own-update-key",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "d3765a8105cf0b279edb857fbdb56dd6942bb12b8c13d428cdcc01869423c5d9",
+  "aggregateSourceDigest": "12cf73fb8dfd1f64f60338290345282416543e00dd01001e05fdd6e406de33ed",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1230,8 +1230,8 @@
     },
     {
       "path": "App/project.yml",
-      "bytes": 6730,
-      "sha256": "0483aabe2396f76b15c5c720b3d8f109c51675fb2d96622feead9a52b3c56758"
+      "bytes": 6731,
+      "sha256": "7433f1cdff66eaa80353a75519dd8a08be2c73ee2829d6f68b024b0a21723d22"
     },
     {
       "path": "CHANGELOG.md",
@@ -2065,8 +2065,8 @@
     },
     {
       "path": "docs/releasing.md",
-      "bytes": 12813,
-      "sha256": "f77e0af11f8007bc2c994455062a7824d6e4ed21f81ad4f148d4b945812a143b"
+      "bytes": 12993,
+      "sha256": "c150c4b0a6a2cd2331c85e5353193eb073850861527d6f87e0db5a9e21126553"
     },
     {
       "path": "docs/remote.md",
@@ -2190,8 +2190,8 @@
     },
     {
       "path": "scripts/release.sh",
-      "bytes": 12072,
-      "sha256": "f3063e924725199e975267903028c9760166d36ab9c512d14096b21c2ceb17c9"
+      "bytes": 12375,
+      "sha256": "60ad884aeab224b0b37075f1fc0326eba51657060312d3bec8dea075da9be177"
     },
     {
       "path": "scripts/release_checks.py",
