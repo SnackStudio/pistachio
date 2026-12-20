@@ -216,7 +216,60 @@ URL: https://secretsinashell.com/changelog.html
 
 # Changelog
 What changed in each version of Pistachio, newest first. The app shows the same notes once after it updates, and again from What's New… in the app menu.
-Latest: 0.7.1, 17 December 2026. Download.
+Latest: 0.8.0, 19 December 2026. Download.
+## 0.8.0
+19 December 2026
+### Before you update
+- Update Pistachio and pst on every Mac you use. A Mac still on an earlier version doesn't show links to Cloudflare, Netlify, Render or GitLab, and editing an item there drops its expiry date.
+- Agent sign-in and Always fill need Pistachio's Safari extension turned on. The Chrome and Firefox extensions are still in testing and aren't published.
+### Agents sign in to websites
+- When a page asks an agent to sign in, it can ask Pistachio instead of asking you for a password: pst sign-in github.com, or the MCP tool pistachio_sign_in. You approve once (Sign In Once, or Allow from Folder for a sign-in grant), and Pistachio's Safari extension fills the form and submits it in your browser, in the tab already on the site or a new one at the login's sign-in page. The agent gets a status, never a value: signed in, already signed in, a step for you (a code, a check that you're human), the site's own error, or refused. pst accounts SITE and pistachio_accounts list the logins for a site; pistachio_sign_in_status and pst sign-in --id follow a sign-in. The default instructions for agents and the skill say to use it.
+- At a step only you can do (a one-time code, a passkey, a check that you're human), Pistachio sends a notification naming the site, the step and the agent; clicking it brings the tab forward, and a banner in the page says what to do. Safari's AutoFill and the passkey sheet do the step, so codes and passkeys stay in Apple Passwords. The sign-in waits up to five minutes and finishes as signed in when the page moves on, without the agent asking you again.
+- Sign-in grants show in pst grants and on the Grants page as "sign in to SITE as ID"; they let no command read the item.
+- Sites must be https with a host name, so local development servers aren't covered yet.
+- It works on pages that draw their sign-in form after loading, as many apps do. An agent is told it's signed in only when the page shows a sign-out link or has had no sign-in step for a few looks in a row.
+### Sign-in forms fill themselves
+- Approving a login's fill from the extension's badge offers Always fill on HOST. With it ticked, a sign-in form on that exact site gets the login's user name and password as the page opens, with nothing asked; you check it and submit. It's a fill grant in Grants, shown with its site, and it lets no command or agent read the item. Only logins, and only when one login is granted for the site.
+### Push to Cloudflare, Netlify, Render and GitLab
+- Link an environment to Cloudflare Workers, Netlify, Render or GitLab and push its values there. Status and removal work too. Pushes go straight to the service's API with a token you keep as an item, in both the direct download and the App Store version, and nothing is deployed.
+- Cloudflare Workers: values go up as secrets. A push adds a new version of the Worker, which takes effect with your next deploy.
+- Netlify: a link covers production, Deploy Previews or branch deploys, and only that deploy context changes. Secrets that are new to Netlify are marked secret.
+- Render: values become the service's own variables. Environment groups are left alone.
+- GitLab: values become a gitlab.com project's CI/CD variables, for one GitLab environment or all of them. Secrets are masked in job logs, and new ones are hidden in the project's settings. A secret GitLab can't mask isn't sent.
+### Removing variables from linked services
+- pst push PROJECT/ENV --remove, or Remove… in Remote Locations, removes variables you've deleted or renamed from Vercel, GitHub, Railway and Fly. It lists them first, asks for each link, and asks again for production. Variables Pistachio didn't push are kept unless you name them.
+- pst remote status no longer calls a GitHub secret typed in lower case "only there" and "not there" at once, and leaves out the variables Railway sets itself and Vercel preview variables set for a single Git branch.
+### GitHub variables
+- A GitHub link can send plain values as Actions variables instead of secrets: variables=yes in pst remote link, or Send Plain Values as Variables in the link's menu. It's off until you turn it on, because workflows then read vars.NAME instead of secrets.NAME. Push approvals name the values GitHub will show.
+### Values a platform owns
+- Import leaves out the names Railway sets itself and Railway references such as ${{Postgres.DATABASE_URL}}, as it did Vercel's. A push doesn't send a name the service sets itself, or a Railway reference to another service.
+- After pushing a variable that's read when a site is built, such as NEXT_PUBLIC_* or VITE_*, Pistachio says it needs a new build.
+### Environments in the app
+- Variables… in an environment's menu shows what the environment contains and lets you add, change, remove and confirm variables, saved with one approval. Until now only pst env could. Link Checkout… there ties a Git checkout to its project.
+### Expiry dates
+- An item can have an expiry date: Expires when you add it, change its value or edit its details, or --expires YYYY-MM-DD in pst set and pst update. Review's Health warns 14 days before the date and after it passes; Settings › Privacy › Review changes the period or turns it off. Pistachio still releases an item past its date.
+- The date belongs to the value: saving a new value clears it, and restoring an earlier value brings that value's date back.
+- Moving items from a Mac's login keychain to iCloud Keychain now keeps a login's user name and sign-in URL.
+### Rotation
+- pst rotate IDS --dry-run lists what uses each item before you replace it: environments, linked services, plain-text exports, files that reference it and grants. It changes nothing. Change Value in the app shows the environments, services and exports too. It's what Pistachio has recorded, so copies made elsewhere aren't listed.
+- pst rotate now pushes, or tells you to push, a shared item to every linked environment that uses it. It skipped shared items before, so a linked service could keep the old value without a word.
+- pst rotate lists the files the replaced items were exported to in plain text, with the date, because those files still hold the old value.
+### Remembered import choices
+- When you change how import classes a variable, such as leaving one in the file that Pistachio took for a secret, the project's later imports start from your choice. Names and choices are kept on this Mac, never values, and a recognizable credential is still imported as a secret. --class KEY=auto forgets a choice.
+### Checks before a command runs
+- Review has a separate finding for passwords, logins and production credentials that agents can read without asking, with Require Approval… for all of them at once.
+- pst check takes the references you'd set in front of a command: pst check DB=pistachio://shop/development/DB.
+- When an env file can't be read, the error gives its full path.
+### Opening from the disk image
+- Pistachio opened from its disk image or Downloads offers to move itself to Applications, puts an older copy in the Trash, opens again from there and ejects the image.
+### Linked instructions files
+- Making Pistachio the default for an agent whose instructions file is a link keeps the copy of the original beside the link, not where it points. The copy could stop a tool that manages that folder, such as Bento, from opening it. If an earlier version left an AGENTS.md.before-pistachio there, move it out of the folder.
+- Turning the setting off no longer deletes an empty instructions file that's reached through a link.
+### The welcome in the Mac App Store version
+- It now offers to allow a project folder, and says what's free and what Pro is.
+### Documentation
+- How to run Docker Compose with pst run, and why not to use env_file: with references.
+- How to commit a references-only .env.pistachio, so a fresh clone runs without an export step.
 ## 0.7.1
 17 December 2026
 ### Before you update
@@ -559,7 +612,7 @@ Command line
 # The command-line tool
 Install the pistachio command and check that it can reach the running app.
 ## With the disk image
-Download Pistachio-0.7.0.dmg, drag Pistachio.app to Applications, and open it. Choose Pistachio › Install Command Line Tool…. It links pistachio, pst and pist (lk and latchkey also work, as older names) in ~/.local/bin.
+Download Pistachio-0.8.0.dmg, drag Pistachio.app to Applications, and open it. Choose Pistachio › Install Command Line Tool…. It links pistachio, pst and pist (lk and latchkey also work, as older names) in ~/.local/bin.
 ## With Homebrew
 Use the cask for the app and CLI together. Use brew install snackstudio/tap/pistachio-cli if you already have a compatible app and need just the CLI.
 Terminal
@@ -567,7 +620,7 @@ Terminal
 brew install --cask snackstudio/tap/pistachio
 ```
 ## With the standalone ZIP
-Download pistachio-cli-0.7.0.zip. The ZIP contains a binary named pistachio. In a terminal, go to the folder where you extracted it, then install it and add a symlink for each short name you want:
+Download pistachio-cli-0.8.0.zip. The ZIP contains a binary named pistachio. In a terminal, go to the folder where you extracted it, then install it and add a symlink for each short name you want:
 Terminal
 ```
 mkdir -p "$HOME/.local/bin"
@@ -1177,7 +1230,7 @@ URL: https://secretsinashell.com/developers/quickstart.html
 # Quickstart
 From an env file full of secrets to a command that gets them at start-up, in four steps.
 ## 1. Install
-Download Pistachio-0.7.0.dmg, drag Pistachio.app to Applications, and open it.
+Download Pistachio-0.8.0.dmg, drag Pistachio.app to Applications, and open it.
 Choose Pistachio › Install Command Line Tool… to add pistachio, pst and pist (lk and latchkey also work, as older names) to ~/.local/bin. Add that folder to your PATH if you need to:
 Terminal
 ```
@@ -2614,10 +2667,10 @@ Pistachio is designed and built by Zach Shallbetter, a systems engineer in Spoka
 ## A safer home for your secrets.
 Keep the project moving. Keep access in your hands. Pistachio is free to download and use, and the core is meant to stay free. Pro will add more for a one-time price in the Mac App Store.
 Download freeSee what Pro adds
-- 1Download and installOpen the v0.7.0 disk image and drag Pistachio.app to Applications, or run brew install --cask snackstudio/tap/pistachio.
+- 1Download and installOpen the v0.8.0 disk image and drag Pistachio.app to Applications, or run brew install --cask snackstudio/tap/pistachio.
 - 2Add the command-line toolThe Homebrew cask adds the commands for you. With the disk image, open Pistachio.app and choose Pistachio › Install Command Line Tool…. It links pistachio, pst and pist (lk and latchkey also work, as older names) in ~/.local/bin.
 - 3Check itRun pistachio status to confirm the tool can reach the open app. See the Quickstart if you need to add it to your PATH.
-Development previewLatest version 0.7.1 (what's new). Notarized by Apple and free. macOS 15 or later; Intel verification is pending; iCloud Keychain on for sync between Macs. Installation steps · Source · Command reference
+Development previewLatest version 0.8.0 (what's new). Notarized by Apple and free. macOS 15 or later; Intel verification is pending; iCloud Keychain on for sync between Macs. Installation steps · Source · Command reference
 
 ---
 
@@ -2715,7 +2768,7 @@ URL: https://secretsinashell.com/privacy.html
 
 # Privacy policy
 Pistachio itself collects nothing about you. There is no Pistachio server, account, telemetry, analytics or advertising. Snack Studio never receives your credentials or anything about how you use them.
-Effective 12 November 2026. Applies to the Pistachio app, its command-line tool, MCP server and Safari extension, and to this website.
+Effective 19 December 2026. Applies to the Pistachio app, its command-line tool, MCP server and browser extensions, and to this website.
 ## What stays on your Macs
 - Your values are kept in your keychain: iCloud Keychain, which syncs them end to end encrypted between your own Apple devices, or this Mac's login keychain. Apple can't read iCloud Keychain contents, and neither can we.
 - Item details, environment records, grants and the access log are kept in your keychain and in Pistachio's folder on your Mac. They never leave it except through iCloud Keychain sync or an export you ask for.
@@ -2723,10 +2776,10 @@ Effective 12 November 2026. Applies to the Pistachio app, its command-line tool,
 ## When values leave your Mac
 Only when you, or a command you allowed, sends them:
 - Commands you run with pistachio run receive the values you approved, and do with them what they do.
-- Deployment platforms you push to (Vercel, Railway, Fly, Cloudflare, Netlify, Render, GitLab, and, in the copy downloaded from this site, GitHub and your own Linux hosts over ssh) receive the values you push, either through their own command-line tools and your own sign-in to them, or, in the Mac App Store version and for any link where you choose a token item, in direct requests from the app to the service’s own API (api.vercel.com, backboard.railway.com, api.machines.dev, api.cloudflare.com, and api.github.com from the downloaded copy only) using the access token in the item you chose, which is sent only to that service. The Mac App Store version doesn’t push to GitHub. Their privacy policies apply.
+- Deployment platforms you push to (Vercel, Railway, Fly, Cloudflare, Netlify, Render, GitLab, and, in the copy downloaded from this site, GitHub and your own Linux hosts over ssh) receive the values you push, either through their own command-line tools and your own sign-in to them, or, in the Mac App Store version and for any link where you choose a token item, in direct requests from the app to the service’s own API (api.vercel.com, backboard.railway.com, api.machines.dev, api.cloudflare.com, api.netlify.com, api.render.com, gitlab.com, and api.github.com from the downloaded copy only) using the access token in the item you chose, which is sent only to that service. The Mac App Store version doesn’t push to GitHub. Their privacy policies apply.
 - The key proxy forwards your requests to OpenAI or Anthropic with your key, when you run a command with --proxy.
 - Short-lived AWS credentials are requested from AWS (sts.amazonaws.com) with your key, when you ask for them.
-- The Safari extension fills or saves values on the pages you choose, after your approval.
+- The Safari extension, and the Chrome and Firefox ones now in testing, fill or save values on the pages you choose, after your approval. If you turn on Always fill for a site, or allow an agent to sign in from a folder, they fill that login there without asking again until you remove the grant or it ends.
 - The clipboard: copied values stay on this Mac, are hidden from clipboard history apps, and are cleared after a short time.
 ## Updates
 The copy of Pistachio downloaded from this site checks https://secretsinashell.com/appcast.xml for new versions. That's a standard web request with Pistachio's version number; no system profile (hardware, operating system or usage details) is sent. Turn it off in Settings with Check for updates automatically, or check by hand with Check for Updates…. The Mac App Store version is updated by the App Store.

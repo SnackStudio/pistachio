@@ -11,13 +11,13 @@
   <url><loc>https://secretsinashell.com/articles/what-if-the-key-changes.html</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://secretsinashell.com/articles/what-locks-when-you-lock-pistachio.html</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://secretsinashell.com/articles/what-pushed-to-production-tells-you.html</loc><lastmod>2026-12-18</lastmod></url>
-  <url><loc>https://secretsinashell.com/changelog.html</loc><lastmod>2026-12-18</lastmod></url>
-  <url><loc>https://secretsinashell.com/cli.html</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://secretsinashell.com/changelog.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://secretsinashell.com/cli.html</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://secretsinashell.com/developers/agents.html</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://secretsinashell.com/developers/api.html</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://secretsinashell.com/developers/cli.html</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://secretsinashell.com/developers/</loc><lastmod>2026-12-18</lastmod></url>
-  <url><loc>https://secretsinashell.com/developers/quickstart.html</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://secretsinashell.com/developers/quickstart.html</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://secretsinashell.com/features.html</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://secretsinashell.com/guides/api-keys-out-of-env-and-shell-history.html</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://secretsinashell.com/guides/audit-secret-access.html</loc><lastmod>2026-12-18</lastmod></url>
@@ -38,7 +38,7 @@
   <url><loc>https://secretsinashell.com/guides/secrets-over-ssh.html</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://secretsinashell.com/guides/short-lived-aws-credentials.html</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://secretsinashell.com/guides/worktrees-and-fresh-clones.html</loc><lastmod>2026-12-18</lastmod></url>
-  <url><loc>https://secretsinashell.com/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://secretsinashell.com/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://secretsinashell.com/pricing.html</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://secretsinashell.com/privacy.html</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://secretsinashell.com/roadmap.html</loc><lastmod>2026-12-18</lastmod></url>

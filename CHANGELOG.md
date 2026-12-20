@@ -2,79 +2,53 @@
 
 ## Unreleased
 
-### GitLab
+## 0.8.0 (2026-12-19)
 
-- Link an environment to a gitlab.com project and push its values there as CI/CD variables, for one GitLab environment or
-  all of them. Secrets are masked in job logs, and new ones are hidden in the project's settings. A secret GitLab can't mask
-  isn't sent. Pushes go straight to GitLab's API with a token you keep as an item, in both the direct download and the App
-  Store version. Status and removal work too.
-- A Mac running an earlier Pistachio doesn't show these links, and leaves them alone.
+### Before you update
 
-### Render
+- Update Pistachio and `pst` on every Mac you use. A Mac still on an earlier version doesn't show links to Cloudflare,
+  Netlify, Render or GitLab, and editing an item there drops its expiry date.
+- Agent sign-in and **Always fill** need Pistachio's Safari extension turned on. The Chrome and Firefox extensions are
+  still in testing and aren't published.
 
-- Link an environment to a Render service and push its values there as the service's own variables. Nothing is deployed, and
-  environment groups are left alone. Pushes go straight to Render's API with a key you keep as an item, in both the direct
-  download and the App Store version. Status and removal work too.
-- A Mac running an earlier Pistachio doesn't show these links, and leaves them alone.
+### Agents sign in to websites
 
-### Netlify
+- When a page asks an agent to sign in, it can ask Pistachio instead of asking you for a password:
+  `pst sign-in github.com`, or the MCP tool `pistachio_sign_in`. You approve once (Sign In Once, or Allow from Folder
+  for a sign-in grant), and Pistachio's Safari extension fills the form and submits it in your
+  browser, in the tab already on the site or a new one at the login's sign-in page. The agent gets a status, never a
+  value: signed in, already signed in, a step for you (a code, a check that you're human), the site's own error, or
+  refused. `pst accounts SITE` and `pistachio_accounts` list the logins for a site; `pistachio_sign_in_status` and
+  `pst sign-in --id` follow a sign-in. The default instructions for agents and the skill say to use it.
+- At a step only you can do (a one-time code, a passkey, a check that you're human), Pistachio sends a notification
+  naming the site, the step and the agent; clicking it brings the tab forward, and a banner in the page says what to
+  do. Safari's AutoFill and the passkey sheet do the step, so codes and passkeys stay in Apple Passwords. The sign-in
+  waits up to five minutes and finishes as signed in when the page moves on, without the agent asking you again.
+- Sign-in grants show in `pst grants` and on the Grants page as "sign in to SITE as ID"; they let no command read the
+  item.
+- Sites must be https with a host name, so local development servers aren't covered yet.
+- It works on pages that draw their sign-in form after loading, as many apps do. An agent is told it's signed in only when
+  the page shows a sign-out link or has had no sign-in step for a few looks in a row.
 
-- Link an environment to a Netlify project's production, Deploy Previews or branch deploys and push its values there. Only
-  that deploy context changes, and nothing is deployed. Secrets that are new to Netlify are marked secret. Pushes go
-  straight to Netlify's API with a token you keep as an item, in both the direct download and the App Store version.
-  Status and removal work too.
-- A Mac running an earlier Pistachio doesn't show these links, and leaves them alone.
+### Sign-in forms fill themselves
 
-### Cloudflare Workers
+- Approving a login's fill from the extension's badge offers **Always fill on HOST**. With it ticked, a sign-in form on
+  that exact site gets the login's user name and password as the page opens, with nothing asked; you check it and
+  submit. It's a fill grant in Grants, shown with its site, and it lets no command or agent read the item. Only logins,
+  and only when one login is granted for the site.
 
-- Link an environment to a Cloudflare Worker and push its values there as secrets. A push adds a new version of the
-  Worker and doesn't deploy it: the values take effect with your next deploy. Pushes go straight to Cloudflare's API with
-  a token you keep as an item, in both the direct download and the App Store version. Status and removal work too.
-- A Mac running an earlier Pistachio doesn't show these links, and leaves them alone.
+### Push to Cloudflare, Netlify, Render and GitLab
 
-### Sign-in pages that draw their form late
-
-- Agent sign-in and **Always fill on a site** now work on pages that draw their sign-in form after loading, as many
-  apps do. The browser extension used to look once, as the page loaded.
-- An agent is no longer told it's signed in because a sign-in page was empty for a moment. The extension waits for the
-  form, and reports a sign-in only when the page shows a sign-out link or has had no sign-in step for a few looks in a
-  row.
-
-### Linked instructions files
-
-- Making Pistachio the default for an agent whose instructions file is a link keeps the copy of the original beside the
-  link, not where it points. The copy could stop a tool that manages that folder, such as Bento, from opening it. If an
-  earlier version left an `AGENTS.md.before-pistachio` there, move it out of the folder.
-- Turning the setting off no longer deletes an empty instructions file that's reached through a link.
-
-### Expiry dates
-
-- An item can have an expiry date: **Expires** when you add it, change its value or edit its details, or `--expires
-  YYYY-MM-DD` in `pst set` and `pst update`. Review's Health warns 14 days before the date and after it passes;
-  **Settings › Privacy › Review** changes the period or turns it off. Pistachio still releases an item past its date.
-- The date belongs to the value: saving a new value clears it, and restoring an earlier value brings that value's date
-  back.
-- Moving items from a Mac's login keychain to iCloud Keychain now keeps a login's user name and sign-in URL.
-
-### What a rotation reaches
-
-- `pst rotate IDS --dry-run` lists what uses each item before you replace it: environments, linked services, plain-text
-  exports, files that reference it and grants. It changes nothing. **Change Value** in the app shows the environments,
-  services and exports too. It's what Pistachio has recorded, so copies made elsewhere aren't listed.
-- `pst rotate` now pushes, or tells you to push, a shared item to every linked environment that uses it. It skipped
-  shared items before, so a linked service could keep the old value without a word.
-
-### Remembered import choices
-
-- When you change how import classes a variable, such as leaving one in the file that Pistachio took for a secret, the
-  project's later imports start from your choice. Names and choices are kept on this Mac, never values, and a
-  recognizable credential is still imported as a secret. `--class KEY=auto` forgets a choice.
-
-### Environments in the app
-
-- **Variables…** in an environment's menu shows what the environment contains and lets you add, change, remove and
-  confirm variables, saved with one approval. Until now only `pst env` could. **Link Checkout…** there ties a Git
-  checkout to its project.
+- Link an environment to Cloudflare Workers, Netlify, Render or GitLab and push its values there. Status and removal work
+  too. Pushes go straight to the service's API with a token you keep as an item, in both the direct download and the App
+  Store version, and nothing is deployed.
+- **Cloudflare Workers:** values go up as secrets. A push adds a new version of the Worker, which takes effect with your
+  next deploy.
+- **Netlify:** a link covers production, Deploy Previews or branch deploys, and only that deploy context changes. Secrets
+  that are new to Netlify are marked secret.
+- **Render:** values become the service's own variables. Environment groups are left alone.
+- **GitLab:** values become a gitlab.com project's CI/CD variables, for one GitLab environment or all of them. Secrets are
+  masked in job logs, and new ones are hidden in the project's settings. A secret GitLab can't mask isn't sent.
 
 ### Removing variables from linked services
 
@@ -97,10 +71,55 @@
 - After pushing a variable that's read when a site is built, such as `NEXT_PUBLIC_*` or `VITE_*`, Pistachio says it
   needs a new build.
 
+### Environments in the app
+
+- **Variables…** in an environment's menu shows what the environment contains and lets you add, change, remove and
+  confirm variables, saved with one approval. Until now only `pst env` could. **Link Checkout…** there ties a Git
+  checkout to its project.
+
+### Expiry dates
+
+- An item can have an expiry date: **Expires** when you add it, change its value or edit its details, or `--expires
+  YYYY-MM-DD` in `pst set` and `pst update`. Review's Health warns 14 days before the date and after it passes;
+  **Settings › Privacy › Review** changes the period or turns it off. Pistachio still releases an item past its date.
+- The date belongs to the value: saving a new value clears it, and restoring an earlier value brings that value's date
+  back.
+- Moving items from a Mac's login keychain to iCloud Keychain now keeps a login's user name and sign-in URL.
+
+### Rotation
+
+- `pst rotate IDS --dry-run` lists what uses each item before you replace it: environments, linked services, plain-text
+  exports, files that reference it and grants. It changes nothing. **Change Value** in the app shows the environments,
+  services and exports too. It's what Pistachio has recorded, so copies made elsewhere aren't listed.
+- `pst rotate` now pushes, or tells you to push, a shared item to every linked environment that uses it. It skipped
+  shared items before, so a linked service could keep the old value without a word.
+- `pst rotate` lists the files the replaced items were exported to in plain text, with the date, because those files
+  still hold the old value.
+
+### Remembered import choices
+
+- When you change how import classes a variable, such as leaving one in the file that Pistachio took for a secret, the
+  project's later imports start from your choice. Names and choices are kept on this Mac, never values, and a
+  recognizable credential is still imported as a secret. `--class KEY=auto` forgets a choice.
+
+### Checks before a command runs
+
+- Review has a separate finding for passwords, logins and production credentials that agents can read without asking,
+  with **Require Approval…** for all of them at once.
+- `pst check` takes the references you'd set in front of a command: `pst check DB=pistachio://shop/development/DB`.
+- When an env file can't be read, the error gives its full path.
+
 ### Opening from the disk image
 
 - Pistachio opened from its disk image or Downloads offers to move itself to Applications, puts an older copy in the
   Trash, opens again from there and ejects the image.
+
+### Linked instructions files
+
+- Making Pistachio the default for an agent whose instructions file is a link keeps the copy of the original beside the
+  link, not where it points. The copy could stop a tool that manages that folder, such as Bento, from opening it. If an
+  earlier version left an `AGENTS.md.before-pistachio` there, move it out of the folder.
+- Turning the setting off no longer deletes an empty instructions file that's reached through a link.
 
 ### The welcome in the Mac App Store version
 
@@ -110,42 +129,6 @@
 
 - How to run Docker Compose with `pst run`, and why not to use `env_file:` with references.
 - How to commit a references-only `.env.pistachio`, so a fresh clone runs without an export step.
-
-### Rotation
-
-- `pst rotate` lists the files the replaced items were exported to in plain text, with the date, because those files
-  still hold the old value.
-
-### Checks before a command runs
-
-- Review has a separate finding for passwords, logins and production credentials that agents can read without asking,
-  with **Require Approval…** for all of them at once.
-- `pst check` takes the references you'd set in front of a command: `pst check DB=pistachio://shop/development/DB`.
-- When an env file can't be read, the error gives its full path.
-
-### Sign-in forms fill themselves
-
-- Approving a login's fill from the extension's badge offers **Always fill on HOST**. With it ticked, a sign-in form on
-  that exact site gets the login's user name and password as the page opens, with nothing asked; you check it and
-  submit. It's a fill grant in Grants, shown with its site, and it lets no command or agent read the item. Only logins,
-  and only when one login is granted for the site.
-
-### Agents sign in to websites
-
-- When a page asks an agent to sign in, it can ask Pistachio instead of asking you for a password:
-  `pst sign-in github.com`, or the MCP tool `pistachio_sign_in`. You approve once (Sign In Once, or Allow from Folder
-  for a sign-in grant), and Pistachio's extension in Safari, Chrome or Firefox fills the form and submits it in your
-  browser, in the tab already on the site or a new one at the login's sign-in page. The agent gets a status, never a
-  value: signed in, already signed in, a step for you (a code, a check that you're human), the site's own error, or
-  refused. `pst accounts SITE` and `pistachio_accounts` list the logins for a site; `pistachio_sign_in_status` and
-  `pst sign-in --id` follow a sign-in. The default instructions for agents and the skill say to use it.
-- At a step only you can do (a one-time code, a passkey, a check that you're human), Pistachio sends a notification
-  naming the site, the step and the agent; clicking it brings the tab forward, and a banner in the page says what to
-  do. Safari's AutoFill and the passkey sheet do the step, so codes and passkeys stay in Apple Passwords. The sign-in
-  waits up to five minutes and finishes as signed in when the page moves on, without the agent asking you again.
-- Sign-in grants show in `pst grants` and on the Grants page as "sign in to SITE as ID"; they let no command read the
-  item.
-- Sites must be https with a host name, so local development servers aren't covered yet.
 
 ## 0.7.1 (2026-12-17)
 

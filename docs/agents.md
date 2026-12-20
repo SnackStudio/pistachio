@@ -83,7 +83,7 @@ Without the skill or the setting, put something like this in your agent instruct
 
 When a page in your browser asks an agent to sign in, the agent calls `pistachio_sign_in` (or runs
 `pst sign-in github.com`) instead of asking you for a password. Pistachio asks you once (**Sign In Once**, or
-**Allow from Folder** for a sign-in grant), then its extension in Safari, Chrome or Firefox fills the form and submits
+**Allow from Folder** for a sign-in grant), then its extension in Safari (or a [test build](chrome-extension.md) in Chrome or Firefox) fills the form and submits
 it in your browser. The agent gets a status; the value goes only from the app to the extension, into that page.
 
 - **Which login:** the one login whose sites include the page's site. With several, the agent gets `choose_account`
