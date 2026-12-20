@@ -51,11 +51,24 @@
     return { kind: "none" };
   }
 
-  // Signs the page is signed in: a sign-out link or button.
+  // Signs the page is signed in: the class GitHub, WordPress and others put on the page for a signed-in visitor, or a
+  // sign-out link or button.
   function signedIn(doc) {
+    if (/(^|\s)(logged|signed)-in(\s|$)/.test(doc.body && doc.body.className || "")) return true;
     return all(doc, "a, button").some(function (el) {
       return SIGN_OUT.test(el.textContent || "") || SIGN_OUT.test(el.getAttribute && el.getAttribute("href") || "");
     });
+  }
+
+  // Whether the site turned a visit to its sign-in page (`opened`) away to another of its pages, as sites do when you're
+  // already signed in. Not when that page offers a sign-in, and not when the address opened was only the site's front page.
+  function turnedAway(opened, here, doc) {
+    var from;
+    try { from = new URL(opened); } catch (e) { return false; }
+    if (from.pathname === "/" || here.protocol !== "https:" || here.pathname === from.pathname) return false;
+    var a = here.hostname, b = from.hostname;
+    if (a !== b && a.slice(-b.length - 1) !== "." + b && b.slice(-a.length - 1) !== "." + a) return false;
+    return !all(doc, "a, button").some(function (el) { return /^\s*(sign|log)\s?-?in\b/i.test(el.textContent || ""); });
   }
 
   // Whether the site has moved on from its sign-in: a sign-out link, or no step on the page for `looks` looks in a row.
@@ -74,7 +87,7 @@
     return shownErrors.length ? shownErrors[0].textContent.replace(/\s+/g, " ").trim().slice(0, 300) : null;
   }
 
-  window.PistachioSignIn = { step: step, signedIn: signedIn, rejection: rejection };
+  window.PistachioSignIn = { step: step, signedIn: signedIn, rejection: rejection, turnedAway: turnedAway };
   if (typeof browser === "undefined" || !browser.runtime) return;
 
   function setValue(el, v) {
@@ -210,7 +223,7 @@
       if (!over(s)) return;
       clearInterval(timer);
       if (mine.steps > 1) report("signed_in");
-      else if (signedIn(document)) report("already_signed_in");
+      else if (signedIn(document) || (mine.opened && turnedAway(mine.opened, location, document))) report("already_signed_in");
       else needYou("unknown_step");
     }, 500);
   }
@@ -280,7 +293,7 @@
   // A page loaded in a tab with a sign-in under way (after a step, or the sign-in page Pistachio opened) carries on.
   Promise.resolve(browser.runtime.sendMessage({ op: "sign-in-here" })).then(function (state) {
     if (state && typeof state.id === "string") {
-      running = { id: state.id, submit: state.submit !== false, steps: state.steps || 1 };
+      running = { id: state.id, submit: state.submit !== false, steps: state.steps || 1, opened: state.opened };
       go();
     } else {
       look();

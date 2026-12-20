@@ -100,7 +100,7 @@ if (menus) {
 // is the browser chosen, tells that tab's page script to fill and submit the form. The page script fetches each value
 // from the app for this one sign-in; nothing here holds a value. Only the tab given the sign-in can fill for it. When a
 // step needs the person, the app notifies them; clicking the notification brings this tab forward (`focus`).
-var signIns = new Map();   // tab id → { id, submit, steps, waiting }
+var signIns = new Map();   // tab id → { id, submit, steps, waiting, opened }
 var MAX_STEPS = 5;
 var polling = false;
 
@@ -140,7 +140,7 @@ function take(offer) {
         if (answer.open) {
           // No tab on the site, or one with no form to fill: open the sign-in page, which picks the sign-in up when it loads.
           return Promise.resolve(browser.tabs.create({ url: answer.open, active: true })).then(function (made) {
-            if (made && made.id != null) signIns.set(made.id, { id: offer.id, submit: offer.submit, steps: 0 });
+            if (made && made.id != null) signIns.set(made.id, { id: offer.id, submit: offer.submit, steps: 0, opened: answer.open });
           });
         }
         if (!tab) return;
@@ -187,7 +187,7 @@ function signInMessage(message, sender) {
       signIns.delete(tabId);
       return native({ op: "sign-in-report", id: mine.id, status: "needs_you", reason: "unknown_step" }).then(function () { return null; });
     }
-    return Promise.resolve({ id: mine.id, submit: mine.submit, steps: mine.steps });
+    return Promise.resolve({ id: mine.id, submit: mine.submit, steps: mine.steps, opened: mine.opened });
   }
   if (!mine || message.id !== mine.id) return Promise.resolve({ ok: false, error: "This tab isn't signing in." });
   var origin;

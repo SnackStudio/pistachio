@@ -53,7 +53,7 @@ function page({ inputs = [], links = [], frames = [], errors = [] } = {}) {
   return doc;
 }
 
-function runPage(doc, { top = true, messages = [], answer = () => undefined } = {}) {
+function runPage(doc, { top = true, messages = [], answer = () => undefined, url = 'https://github.com/login' } = {}) {
   let listener;
   const timers = [];
   const window = { addEventListener() {} };
@@ -66,7 +66,7 @@ function runPage(doc, { top = true, messages = [], answer = () => undefined } = 
       onMessage: { addListener(fn) { listener = fn; } }
     }
   };
-  const context = { window, document: doc, browser, HTMLInputElement, Event: class { constructor(type) { this.type = type; } },
+  const context = { window, document: doc, location: new URL(url), URL, browser, HTMLInputElement, Event: class { constructor(type) { this.type = type; } },
                     setInterval: fn => { timers.push(fn); return timers.length; }, clearInterval(n) { timers[n - 1] = null; },
                     Promise, Object, Array };
   vm.runInNewContext(PAGE, context);
@@ -351,7 +351,7 @@ test('with no tab on the site the background opens the sign-in page, which picks
   const claim = b.native.find(m => m.op === 'sign-in-claim');
   assert.equal(claim.tab, null, 'no tab on the site');
   assert.deepEqual(plain(b.created), [{ url: 'https://github.com/login', active: true }]);
-  assert.deepEqual(plain(await b.send({ op: 'sign-in-here' }, { id: 99, url: 'https://github.com/login' })), { id: 'abc', submit: true, steps: 1 });
+  assert.deepEqual(plain(await b.send({ op: 'sign-in-here' }, { id: 99, url: 'https://github.com/login' })), { id: 'abc', submit: true, steps: 1, opened: 'https://github.com/login' });
   assert.equal(await b.send({ op: 'sign-in-here' }, { id: 5, url: 'https://example.com/' }), null);
 });
 
@@ -442,4 +442,23 @@ test('the background passes autofill on with the page\'s origin, only from the p
   assert.equal(b.send({ op: 'autofill' }, { id: 5, url: 'https://github.com/login' }, 1), undefined, 'not a frame');
   assert.equal(b.send({ op: 'autofill' }, { id: 6, url: 'http://github.com/login' }), undefined, 'not http');
   assert.equal(b.native.length, 1);
+});
+
+test('sent away from the sign-in page it opened, with no way to sign in there, is already signed in', async () => {
+  const outcome = async (url, setup = {}, opened = 'https://github.com/login') => {
+    const doc = page(setup);
+    if (setup.bodyClass) doc.body.className = setup.bodyClass;
+    const r = runPage(doc, { url, answer: m => m.op === 'sign-in-here' ? { id: 'z', submit: true, steps: 1, opened } : signingIn(m) });
+    await flush();
+    for (let i = 0; i < 30; i++) { r.tick(); await flush(); }
+    return lastReport(r).status;
+  };
+  assert.equal(await outcome('https://github.com/'), 'already_signed_in');
+  assert.equal(await outcome('https://github.com/', { links: [{ textContent: 'Sign in' }] }), 'needs_you', 'it offers a sign-in');
+  assert.equal(await outcome('https://github.com/login'), 'needs_you', 'still the sign-in page');
+  assert.equal(await outcome('https://elsewhere.example/'), 'needs_you', 'another site');
+  assert.equal(await outcome('https://github.com/home', {}, 'https://github.com/'), 'needs_you', 'only the front page was opened');
+  assert.equal(await outcome('https://github.com/', {}, null), 'needs_you', 'a tab it did not open');
+  assert.equal(await outcome('https://github.com/login', { bodyClass: 'logged-in env-production' }), 'already_signed_in');
+  assert.equal(await outcome('https://github.com/login', { bodyClass: 'logged-out env-production' }), 'needs_you');
 });
