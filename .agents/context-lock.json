@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 498,
-    "includedBytes": 5018720,
+    "includedBytes": 5024482,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "393e729e1537c9fbb0391c68b2f0359f84dc553f",
-        "branch": "feat/cloudflare-workers",
+        "commit": "ff357abc8713124095db7b2f7c98952c2d2ba307",
+        "branch": "fix/sign-in-late-form",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "ea00731aef829f6237b8f0c37f748188be9d4dc4dd66f6173be89e450948301e",
+  "aggregateSourceDigest": "29485355a817d435da23b6349b613f8022d8f176d1a2298c115b8dcc3855516b",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1185,8 +1185,8 @@
     },
     {
       "path": "App/Safari/Resources/signin.js",
-      "bytes": 12885,
-      "sha256": "647256952b16738d9bc07cd7ede2d67931e445c582a8493c52f1a3142862277c"
+      "bytes": 14721,
+      "sha256": "a8f5821e49adab6cd3d5d44873075132c07e8d0baeaec0b1f23dcffb74db1dc5"
     },
     {
       "path": "App/Safari/SafariWebExtensionHandler.swift",
@@ -1210,8 +1210,8 @@
     },
     {
       "path": "App/Safari/signin.test.js",
-      "bytes": 20199,
-      "sha256": "94de98382bfbc41fbe62d886e8f3982ee610f38fe7fe98192c7a5f74cc2ec26d"
+      "bytes": 23646,
+      "sha256": "d1782a2112e39b8ec8709eee7736edcce623e6b35f98377c3773a88ae7440584"
     },
     {
       "path": "App/project.appstore.yml",
@@ -1225,8 +1225,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 61969,
-      "sha256": "95cb3fdf2ad7818e13e63816199eaf38b48290c781635f2698efd312e4fb27a5"
+      "bytes": 62448,
+      "sha256": "411bc873916c6cf4a932520dbc6400942eeaea810eaef4cd63f94103a6846ba3"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
