@@ -195,6 +195,7 @@ private struct LinkRow: View {
         case .cloudflare: return "cloud.fill"
         case .netlify: return "globe"
         case .render: return "server.rack"
+        case .gitlab: return "arrow.triangle.branch"
         case .ssh: return "terminal.fill"
         }
     }
@@ -281,6 +282,7 @@ extension RemoteTarget.Service {
         case .cloudflare: return "cloud.fill"
         case .netlify: return "globe"
         case .render: return "server.rack"
+        case .gitlab: return "arrow.triangle.branch"
         case .ssh: return "terminal.fill"
         }
     }
@@ -295,12 +297,13 @@ extension RemoteTarget.Service {
         case .cloudflare: return URL(string: "https://developers.cloudflare.com/workers/wrangler/")!
         case .netlify: return URL(string: "https://docs.netlify.com/api-and-cli-guides/cli-guides/get-started-with-cli/")!
         case .render: return URL(string: "https://render.com/docs/cli")!
+        case .gitlab: return URL(string: "https://docs.gitlab.com/cli/")!
         case .ssh: return URL(string: "https://www.openssh.com/manual.html")!
         }
     }
 }
 
-/// Links an environment to Vercel, GitHub Actions, Railway, Fly, Cloudflare, Netlify or Render. Nothing here signs in or stores a token.
+/// Links an environment to Vercel, GitHub Actions, Railway, Fly, Cloudflare, Netlify, Render or GitLab. Nothing here signs in or stores a token.
 /// Pushes run each service's own tool, signed in as you (so the sheet checks it's installed), or, with a token item chosen, go to
 /// the service's API with the token in that item. The App Store build only does the second.
 struct AddLocationSheet: View {
@@ -353,7 +356,7 @@ struct AddLocationSheet: View {
         _directory = State(initialValue: folder)
         let env = String(scope.split(separator: "/").last ?? "")
         let instance = env.split(separator: ".").last.map(String.init) ?? env
-        _environment = State(initialValue: ["development", "preview", "production"].contains(instance) ? instance : service == .netlify ? "deploy-preview" : "preview")
+        _environment = State(initialValue: ["development", "preview", "production"].contains(instance) ? instance : service == .netlify ? "deploy-preview" : service == .gitlab ? "" : "preview")
     }
 
     private var projectName: String { String(scope.split(separator: "/").first ?? "") }
@@ -362,6 +365,7 @@ struct AddLocationSheet: View {
     var target: RemoteTarget {
         func v(_ s: String) -> String? { let t = s.trimmingCharacters(in: .whitespaces); return t.isEmpty ? nil : t }
         if service == .cloudflare { return RemoteTarget(service: service, app: v(app), tokenItem: v(tokenItem), account: v(account)) }
+        if service == .gitlab { return RemoteTarget(service: service, project: v(project), environment: v(environment), tokenItem: v(tokenItem)) }
         if service == .render { return RemoteTarget(service: service, serviceName: v(serviceName), tokenItem: v(tokenItem)) }
         if service == .netlify { return RemoteTarget(service: service, project: v(project), environment: v(environment), branch: environment == "branch-deploy" ? v(branch) : nil, tokenItem: v(tokenItem)) }
         return RemoteTarget(service: service, project: v(project), environment: v(environment), repo: v(repo),
@@ -408,6 +412,7 @@ struct AddLocationSheet: View {
 
     private var tokenCaption: String {
         if service == .cloudflare { return "A shared item that holds a Cloudflare API token with the Workers Scripts: Edit permission. Pistachio sends it only to Cloudflare, and the push approval names it." }
+        if service == .gitlab { return "A shared item that holds a GitLab access token with the api scope and the Maintainer role. Pistachio sends it only to gitlab.com, and the push approval names it." }
         if service == .render { return "A shared item that holds a Render API key with Read & write access to environment variables. Pistachio sends it only to Render, and the push approval names it." }
         if service == .netlify { return "A shared item that holds a Netlify personal access token. Pistachio sends it only to Netlify, and the push approval names it." }
         #if PISTACHIO_APP_STORE
@@ -491,6 +496,10 @@ struct AddLocationSheet: View {
                 case .render:
                     field("Service ID", $serviceName, "srv-abc123", "In the address of the service's page in the Render dashboard. A cron job's starts with crn-.")
                     tokenField
+                case .gitlab:
+                    field("Project", $project, "group/project", "The project's path on gitlab.com. Self-hosted GitLab isn't supported.")
+                    field("Environment", $environment, "Optional", "The GitLab environment that can use the variables. Leave blank for every environment.")
+                    tokenField
                 case .ssh:
                     field("Host", $host, "titan", "The host as named in your SSH config. Your SSH keys are used; Pistachio stores none.")
                     field("Script", $script, "/path/to/add-credential.sh", "Run on the host as sudo -n bash SCRIPT ADAPTER ACCOUNT --stdin, once per item, with the value on standard input. Items are named ADAPTER.ACCOUNT.")
@@ -518,7 +527,7 @@ struct AddLocationSheet: View {
 
             SheetFooter(note: service == .ssh ? "Values go over ssh to the script on \(target.host ?? "the host"), which restarts the service that reads them."
                         : service == .cloudflare ? "Values go to Cloudflare's API, in a new version of the Worker. Nothing is deployed."
-                        : service == .netlify || service == .render ? "Values go to \(service.label)'s API. Nothing is deployed."
+                        : service == .netlify || service == .render || service == .gitlab ? "Values go to \(service.label)'s API. Nothing is deployed."
                         : target.tokenItem == nil ? "Values go through \(service.label)'s own tool, signed in as you. Nothing is deployed."
                                                        : "Values go to \(service.label)'s API with the token in \(target.tokenItem ?? ""). Nothing is deployed.") {
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
@@ -542,7 +551,7 @@ struct AddLocationSheet: View {
             #endif
         }
         .onChange(of: service) { _, s in
-            if s == .github || s == .railway { environment = ["preview", "deploy-preview", "branch-deploy"].contains(environment) ? "" : environment }
+            if s == .github || s == .railway || s == .gitlab { environment = ["preview", "deploy-preview", "branch-deploy"].contains(environment) ? "" : environment }
             if s == .vercel && !["development", "preview", "production"].contains(environment) { environment = "preview" }
             if s == .netlify && !RemoteTarget.netlifyContexts.contains(environment) { environment = "deploy-preview" }
         }

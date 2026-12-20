@@ -12,6 +12,7 @@ of pasting into each dashboard.
 | Cloudflare | a Worker's secrets | none: always its API, with a token item |
 | Netlify | a project's production, Deploy Previews or branch deploys (optionally one branch) | none: always its API, with a token item |
 | Render | a service's own variables | none: always its API, with a token item |
+| GitLab | a gitlab.com project's CI/CD variables, for one environment or all | none: always its API, with a token item |
 | SSH | a credential script on a Linux host, one credential per item (direct download only) | `ssh` |
 
 Pistachio reaches each service one of two ways:
@@ -33,13 +34,14 @@ pst remote link shop/production fly app=shop-api
 pst remote link shop/production cloudflare worker=shop-api account=ACCOUNT_ID token=CLOUDFLARE_TOKEN
 pst remote link shop/production netlify project=shop.netlify.app environment=production token=NETLIFY_TOKEN
 pst remote link shop/production render service=srv-abc123 token=RENDER_API_KEY
+pst remote link shop/production gitlab project=me/shop environment=production token=GITLAB_TOKEN
 pst remote link distribution/production ssh host=titan script=/ai/projects/distribution-mcp/current/deploy/titan/add-credential.sh
 ```
 
 | Key | Used by | Meaning |
 |---|---|---|
-| `project` | Vercel, Railway, Netlify | Vercel project name or ID; Railway project ID; Netlify address (`shop.netlify.app`) or Project ID |
-| `environment` | Vercel, GitHub, Railway, Netlify | Vercel: development, preview or production. GitHub: a GitHub environment (leave out for repository secrets). Railway: the environment. Netlify: production, deploy-preview or branch-deploy |
+| `project` | Vercel, Railway, Netlify, GitLab | Vercel project name or ID; Railway project ID; Netlify address (`shop.netlify.app`) or Project ID; GitLab path (`group/project`) or number |
+| `environment` | Vercel, GitHub, Railway, Netlify, GitLab | Vercel: development, preview or production. GitHub: a GitHub environment (leave out for repository secrets). Railway: the environment. Netlify: production, deploy-preview or branch-deploy. GitLab: the environment that can use the variables (leave out for all) |
 | `repo` | GitHub | `owner/repo` |
 | `service` | Railway, Render | Railway: the service. Render: the service's ID (`srv-…`, or `crn-…` for a cron job) |
 | `app` | Fly | The app |
@@ -47,7 +49,7 @@ pst remote link distribution/production ssh host=titan script=/ai/projects/distr
 | `account` | Cloudflare | The account's ID, shown in the dashboard under Workers |
 | `branch` | Vercel preview, Netlify branch-deploy | One Git branch |
 | `dir` | Vercel, Railway | A folder linked with `vercel link` or `railway link`, instead of `project`. Tools only |
-| `token` | all but SSH; Cloudflare, Netlify and Render need it | The item that holds the service's access token. Pushes and status then use the service's API |
+| `token` | all but SSH; Cloudflare, Netlify, Render and GitLab need it | The item that holds the service's access token. Pushes and status then use the service's API |
 | `team` | Vercel, with `token` | The team's slug, or its ID (`team_…`), when the project belongs to a team |
 | `variables` | GitHub | `yes` sends plain values as Actions variables. See [GitHub variables](#github-variables) |
 | `host` | SSH | The host as named in your SSH config (letters, digits, `.`, `_`, `-`) |
@@ -83,7 +85,7 @@ pst push shop/production --to <link> --only shop/production/DATABASE_URL
 ```
 
 - Every push asks, every time. No grant covers a push.
-- Production targets (Vercel or Netlify production, a GitHub or Railway environment named like production, Fly apps and Cloudflare Workers unless
+- Production targets (Vercel or Netlify production, a GitHub, Railway or GitLab environment named like production, a GitLab link for every environment, Fly apps and Cloudflare Workers unless
   their name says staging, preview or dev, every Render service, whose ID doesn't say what it's for, and every SSH credential script, which restarts the service reading it) need **I mean to change production** ticked in the panel before you can
   approve.
 - Pushes run only in the app.
@@ -160,9 +162,10 @@ so it uses only the system's encryption.
   | Cloudflare | `api.cloudflare.com` | `PATCH /client/v4/accounts/{account}/workers/workers/{worker}/versions/latest` with every value at once, as `secret_text`. Status: `GET` of the same |
   | Netlify | `api.netlify.com` | `GET /api/v1/sites/{project}` for the project and account IDs, `GET /api/v1/accounts/{account}/env?site_id={id}` for what's there, then per variable `PATCH …/env/{NAME}` with the one context's value, or `POST …/env` when there's none. Status: the two `GET`s |
   | Render | `api.render.com` | `PUT /v1/services/{service}/env-vars/{NAME}` per variable. Status: `GET /v1/services/{service}/env-vars`, 100 at a time |
+  | GitLab | `gitlab.com` | `GET /api/v4/projects/{project}/variables` for the names that are there, then per variable `PUT …/variables/{NAME}?filter[environment_scope]={environment}`, or `POST …/variables` when there's none. Status: the `GET` |
 
 - **What it needs from the link:** a Vercel project name or ID and a Railway project ID (a linked `dir` can't be read
-  through an API), a GitHub `owner/repo`, a Fly app, a Cloudflare Worker and account ID, a Netlify address or Project ID, a Render service ID. Railway names its environment and service by name or ID; a name that
+  through an API), a GitHub `owner/repo`, a Fly app, a Cloudflare Worker and account ID, a Netlify address or Project ID, a Render service ID, a GitLab project path or number. Railway names its environment and service by name or ID; a name that
   matches two is refused.
 - **Checks:** requests have a 30 second timeout, answers over 1 MB are refused, redirects aren't followed, and a push
   is reported as done only when the status and the body are what the service documents. The only retries are up to two
@@ -239,6 +242,29 @@ pst push shop/production
 - **What isn't sent:** names Render sets itself, such as `RENDER_SERVICE_ID` and `IS_PULL_REQUEST`.
 - A Mac running an earlier Pistachio doesn't show a Render link, and leaves it alone.
 
+## GitLab
+
+```bash
+pst set GITLAB_TOKEN --kind token   # an access token with the api scope and the Maintainer role
+pst remote link shop/production gitlab project=me/shop environment=production token=GITLAB_TOKEN
+pst push shop/production
+```
+
+- **gitlab.com only.** Self-hosted GitLab isn't supported: Pistachio sends tokens only to hosts fixed in its code. A project
+  access token reaches just the one project.
+- **A link covers one environment,** or all of them when you leave `environment` out. GitLab can hold the same name once per
+  environment; status, pushes and removal touch only the link's own. A link for all counts as production.
+- **Secrets are masked in job logs.** New ones are also hidden in the project's settings. GitLab can only hide a variable when
+  it's created, so one that's already there is masked but stays readable in the settings. To hide it, remove it and push again.
+- **A secret GitLab can't mask isn't sent.** It has to be one line with no spaces and at least 8 characters, so a multi-line
+  private key doesn't go. Everything else in the push does.
+- **Plain values aren't masked,** so they can show in job logs. One whose variable is already masked stays masked.
+- **A `$` in a value stays as it is:** pushes turn off GitLab's variable expansion.
+- **Protected variables stay protected,** and file variables stay files. New ones are neither.
+- **What isn't sent:** names GitLab sets for each job, such as `CI_JOB_TOKEN` and `CI_COMMIT_SHA`.
+- The `glab` tool isn't used.
+- A Mac running an earlier Pistachio doesn't show a GitLab link, and leaves it alone.
+
 ## GitHub variables
 
 GitHub keeps secrets, which nobody can read back, apart from Actions variables, which show in the repository's settings.
@@ -289,7 +315,7 @@ In the app: **Remote Locations… › Check Status**, then **Remove…** beside 
   the app. The service is asked again what it holds after you approve, and a change means a new question.
 - **Pistachio can't undo it.** It has no copy of a value it didn't store. An item you deleted is in Recently Deleted
   for 30 days, and restoring and pushing it puts the variable back.
-- **Vercel, GitHub, Fly, Cloudflare, Netlify and Render don't deploy.** What's running keeps the variable until the next deploy. **Railway may
+- **Vercel, GitHub, Fly, Cloudflare, Netlify, Render and GitLab don't deploy.** What's running keeps the variable until the next deploy. **Railway may
   redeploy the service at once:** its delete has no way to skip that, and the approval says so.
 
 | Service | With its tool | With a token item |
@@ -301,6 +327,7 @@ In the app: **Remote Locations… › Check Status**, then **Remove…** beside 
 | Cloudflare | not available | the same `PATCH`, with every name set to `null` |
 | Netlify | not available | `DELETE …/env/{NAME}/value/{id}`, the one context's value; a value shared by every context is refused |
 | Render | not available | `DELETE /v1/services/{service}/env-vars/{NAME}` |
+| GitLab | not available | `DELETE …/variables/{NAME}?filter[environment_scope]={environment}` |
 | SSH | not available: a credential script can't list or remove | |
 
 ## After a push

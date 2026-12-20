@@ -123,7 +123,7 @@ Files refer to them as pistachio://ID.
   pst deleted                Items deleted in the last 30 days, which restore can bring back.
   pst forget ID[,ID...]      Delete the earlier values of items for good. Asks for approval.
   pst remote list [PROJECT/ENV]
-  pst remote link PROJECT/ENV vercel|github|railway|fly|cloudflare|netlify|render KEY=VALUE...
+  pst remote link PROJECT/ENV vercel|github|railway|fly|cloudflare|netlify|render|gitlab KEY=VALUE...
       Link an environment to a place that holds its values. Keys: project, environment, repo, service, app,
       branch, dir (a folder linked with `vercel link` or `railway link`), token (the item that holds the service's
       access token: pushes then go straight to the service's API, as the App Store build always does), team (Vercel
@@ -136,6 +136,7 @@ Files refer to them as pistachio://ID.
         pst remote link shop/production cloudflare worker=shop-api account=ACCOUNT_ID token=CLOUDFLARE_TOKEN
         pst remote link shop/production netlify project=shop.netlify.app environment=production token=NETLIFY_TOKEN
         pst remote link shop/production render service=srv-abc123 token=RENDER_API_KEY
+        pst remote link shop/production gitlab project=me/shop environment=production token=GITLAB_TOKEN
         pst remote link shop/vercel.preview vercel project=shop environment=preview token=VERCEL_TOKEN
   pst remote unlink LINK
   pst remote status PROJECT/ENV   Names missing on each side and values changed since the last push.
@@ -939,7 +940,7 @@ func remoteCommand(_ args: [String]) -> Never {
         printLinks(send(Request(op: "links", names: rest.first.map { [$0] })).links ?? [])
     case "link":
         guard rest.count >= 2, RemoteLink.isValidScope(rest[0]), let service = RemoteTarget.Service(rawValue: rest[1]) else {
-            fail("usage: pst remote link PROJECT/ENV vercel|github|railway|fly|cloudflare|netlify|render|ssh KEY=VALUE...", code: 64)
+            fail("usage: pst remote link PROJECT/ENV vercel|github|railway|fly|cloudflare|netlify|render|gitlab|ssh KEY=VALUE...", code: 64)
         }
         var t = RemoteTarget(service: service)
         for pair in rest.dropFirst(2) {

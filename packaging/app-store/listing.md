@@ -108,7 +108,7 @@ Command-line tool: optional and separate (free download, secretsinashell.com/cli
 
 Background behavior: launching at login is off unless the person turns it on in Settings. Closing the window leaves Pistachio in the menu bar; Quit (menu bar or app menu) quits it, and quitting from the Dock quits unless the person chose otherwise in Settings.
 
-Network: only requests the person asks for, to the provider APIs they link (Vercel, Railway, Fly, Cloudflare, Netlify, Render). No analytics, advertising or tracking.
+Network: only requests the person asks for, to the provider APIs they link (Vercel, Railway, Fly, Cloudflare, Netlify, Render, GitLab). No analytics, advertising or tracking.
 
 ## App Privacy
 

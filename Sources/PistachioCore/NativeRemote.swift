@@ -20,6 +20,7 @@ import Foundation
 //   Netlify  https://open-api.netlify.com   (checked 2026-12-19; getSite, getEnvVars, createEnvVars, setEnvVarValue, deleteEnvVarValue)
 //   Render   https://api-docs.render.com/reference   (checked 2026-12-19)
 //            GET /v1/services/{service}/env-vars; PUT, DELETE /v1/services/{service}/env-vars/{name}
+//   GitLab   https://docs.gitlab.com/api/project_level_variables/   (checked 2026-12-19)
 
 /// Why a native request didn't succeed. Messages never contain a token, a value or a response body.
 public enum NativeRemoteError: Error, Equatable, Sendable {
@@ -181,6 +182,7 @@ public struct NativeRemote: Sendable {
         case .cloudflare: return pushCloudflare(target, token, values)
         case .netlify: return pushNetlify(target, token, values)
         case .render: return pushRender(target, token, values)
+        case .gitlab: return pushGitLab(target, token, values)
         case .ssh: return all(.invalidTarget("SSH has no API route"))   // `check` already refuses it
         }
     }
@@ -198,6 +200,7 @@ public struct NativeRemote: Sendable {
         case .cloudflare: return try namesCloudflare(target, token)
         case .netlify: return try namesNetlify(target, token)
         case .render: return try namesRender(target, token)
+        case .gitlab: return try namesGitLab(target, token)
         case .ssh: throw NativeRemoteError.invalidTarget("SSH has no API route")   // `check` already refuses it
         }
     }
@@ -217,6 +220,7 @@ public struct NativeRemote: Sendable {
             case .railway: removal = try removalRailway(target, token)
             case .fly: removal = { try self.removeFly(target, token, $0) }
             case .netlify: removal = try removalNetlify(target, token)
+            case .gitlab: removal = { _ = try self.call(.gitlab, try self.gitlabVariable(target, $0), method: "DELETE", token: token) }
             case .render: return untilRateLimited(names) { _ = try call(.render, try renderVariable(target, $0), method: "DELETE", token: token) }
             case .cloudflare:
                 // One request, so one new version, whatever the number of names.
@@ -242,6 +246,7 @@ public struct NativeRemote: Sendable {
         case .cloudflare: return "api.cloudflare.com"
         case .netlify: return "api.netlify.com"
         case .render: return "api.render.com"
+        case .gitlab: return "gitlab.com"
         // No API: a reserved name that never resolves, so nothing could be contacted even if a request were built.
         case .ssh: return "invalid.invalid"
         }
@@ -797,6 +802,57 @@ public struct NativeRemote: Sendable {
             if rows.count < size { return names.sorted() }
             guard let next = rows.last?["cursor"] as? String, !next.isEmpty, next != cursor else { throw NativeRemoteError.badResponse("no next page") }
             cursor = next
+        }
+        throw NativeRemoteError.badResponse("more than 2,000 variables")
+    }
+
+    // MARK: GitLab
+
+    /// One variable in the link's scope. GitLab keeps a name once per scope, so every request says which.
+    private func gitlabVariable(_ t: RemoteTarget, _ name: String) throws -> URL {
+        try url(.gitlab, ["api", "v4", "projects", t.project ?? "", "variables", name], query: [("filter[environment_scope]", t.gitlabScope)])
+    }
+
+    /// Creates each variable, or updates the one in the link's scope. Secrets are always masked in job logs, and hidden in
+    /// the settings when new (GitLab can't hide one later). `raw`: a `$` in a value stays as it is. A variable already
+    /// there stays protected, or a file, if it was.
+    private func pushGitLab(_ t: RemoteTarget, _ token: String, _ values: [NativeValue]) -> [Result<Void, NativeRemoteError>] {
+        guard !values.isEmpty else { return [] }
+        let there: Set<String>
+        do { there = Set(try namesGitLab(t, token)) } catch { return values.map { _ in .failure(error as? NativeRemoteError ?? .network) } }
+        return each(values) { v in
+            guard !v.secret || RemoteTarget.gitlabCanMask(v.value) else { throw NativeRemoteError.invalidTarget("GitLab can't mask this value") }
+            var body: [String: Any] = ["value": v.value, "raw": true]
+            let r: NativeResponse
+            if there.contains(v.name) {
+                if v.secret { body["masked"] = true }
+                r = try call(.gitlab, try gitlabVariable(t, v.name), method: "PUT", token: token, body: try Self.jsonBody(body), sending: [v.value])
+            } else {
+                body["key"] = v.name
+                body["environment_scope"] = t.gitlabScope
+                if v.secret { body["masked_and_hidden"] = true }
+                r = try call(.gitlab, try url(.gitlab, ["api", "v4", "projects", t.project ?? "", "variables"]), method: "POST", token: token,
+                             body: try Self.jsonBody(body), sending: [v.value])
+            }
+            let now = try Self.object(r.body)
+            guard now["key"] as? String == v.name, now["environment_scope"] as? String == t.gitlabScope else { throw NativeRemoteError.badResponse("not the variable that was sent") }
+            guard !v.secret || now["masked"] as? Bool == true else { throw NativeRemoteError.badResponse("the variable was saved but isn't masked") }
+        }
+    }
+
+    /// The names in the link's scope. GitLab returns values too, except hidden ones; they're dropped.
+    private func namesGitLab(_ t: RemoteTarget, _ token: String) throws -> [String] {
+        let size = 50
+        var names: Set<String> = []
+        for page in 1...40 {
+            let r = try call(.gitlab, try url(.gitlab, ["api", "v4", "projects", t.project ?? "", "variables"], query: [("per_page", String(size)), ("page", String(page))]),
+                             method: "GET", token: token)
+            guard let rows = try? JSONSerialization.jsonObject(with: r.body) as? [[String: Any]] else { throw NativeRemoteError.badResponse("no list of variables") }
+            for row in rows {
+                guard let key = row["key"] as? String, let scope = row["environment_scope"] as? String else { throw NativeRemoteError.badResponse("a variable without a key and environment") }
+                if scope == t.gitlabScope { names.insert(key) }
+            }
+            if rows.count < size { return names.sorted() }
         }
         throw NativeRemoteError.badResponse("more than 2,000 variables")
     }

@@ -3,10 +3,11 @@ import Security
 
 /// A place outside this Mac that holds an environment's values: a Vercel project's environment, a GitHub
 /// repository's (or GitHub environment's) Actions secrets, a Railway service, a Fly app, a Cloudflare Worker, a
-/// Netlify site, a Render service, or a credential script on a Linux host reached over ssh.
+/// Netlify site, a Render service, a GitLab
+/// project's CI/CD variables, or a credential script on a Linux host reached over ssh.
 public struct RemoteTarget: Codable, Hashable, Sendable {
     public enum Service: String, Codable, CaseIterable, Sendable {
-        case vercel, github, railway, fly, cloudflare, netlify, render, ssh
+        case vercel, github, railway, fly, cloudflare, netlify, render, gitlab, ssh
 
         public var label: String {
             switch self {
@@ -17,6 +18,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
             case .cloudflare: return "Cloudflare"
             case .netlify: return "Netlify"
             case .render: return "Render"
+            case .gitlab: return "GitLab"
             case .ssh: return "SSH"
             }
         }
@@ -31,6 +33,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
             case .cloudflare: return "wrangler"   // never run: `needsToken`
             case .netlify: return "netlify"   // never run: `needsToken`
             case .render: return "render"   // never run: `needsToken`
+            case .gitlab: return "glab"   // never run: `needsToken`
             case .ssh: return "ssh"
             }
         }
@@ -38,15 +41,16 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         /// Reached only through its API, so a link has to name a token item. `wrangler` isn't used: to
         /// list an undeployed version's secrets it reads bindings that the API reference doesn't promise (4.176.0).
         /// `netlify env:set` takes the value as an argument, which other processes can read.
-        public var needsToken: Bool { self == .cloudflare || self == .netlify || self == .render }
+        public var needsToken: Bool { [.cloudflare, .netlify, .render, .gitlab].contains(self) }
     }
 
     public var service: Service
     /// Vercel project name or ID; Railway project ID. Optional when `directory` is linked to one. Netlify: the
-    /// project's ID, or its address (`shop.netlify.app`).
+    /// project's ID, or its address (`shop.netlify.app`). GitLab: the project's path (`group/project`) or its number.
     public var project: String?
     /// Vercel: development, preview or production. GitHub: a GitHub environment (none means repository
     /// secrets). Railway: the environment. Netlify: the deploy context (production, deploy-preview or branch-deploy).
+    /// GitLab: the variable's environment scope (none means `*`, every environment).
     public var environment: String?
     /// GitHub: owner/repo.
     public var repo: String?
@@ -105,6 +109,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         case .fly, .cloudflare: parts = [app ?? ""]
         case .netlify: parts = [project ?? "", environment ?? ""]
         case .render: parts = [serviceName ?? ""]
+        case .gitlab: parts = [project ?? "", gitlabScope == "*" ? "every environment" : "environment \(gitlabScope)"]
         case .ssh: parts = [host ?? ""]
         }
         if let b = branch, !b.isEmpty { parts.append("branch \(b)") }
@@ -128,7 +133,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
     /// Production gets an extra confirmation on every push. Fly secrets apply to the running app, so a Fly app
     /// counts as production unless its name says otherwise, and so does a Cloudflare Worker. An SSH credential script
     /// restarts the service that reads it, so it always counts. A Render service's ID doesn't say what it's for, so it
-    /// always counts too.
+    /// always counts too. A GitLab variable for every environment reaches production.
     public var isProduction: Bool {
         let env = (environment ?? "").lowercased()
         switch service {
@@ -137,6 +142,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         case .fly, .cloudflare:
             let a = (app ?? "").lowercased()
             return !(a.contains("staging") || a.contains("preview") || a.contains("dev"))
+        case .gitlab: return gitlabScope == "*" || env.contains("prod")
         case .render, .ssh: return true
         }
     }
@@ -176,6 +182,11 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
             guard let s = serviceName, Self.isValidRenderService(s) else { return "Render needs the service's ID, such as srv-abc123 (in the address of its dashboard page)" }
             if !set(tokenItem) { return "Render needs an item that holds an API key" }
             if set(directory) || set(project) || set(environment) || set(repo) || set(app) || set(branch) || set(team) { return "Render takes only a service and a token" }
+        case .gitlab:
+            guard let p = project, Self.isValidGitLabProject(p) else { return "GitLab needs the project's path, such as group/project, or its number" }
+            guard Self.isValidGitLabScope(gitlabScope) else { return "A GitLab environment takes letters, digits, spaces and - _ / . * { } $" }
+            if !set(tokenItem) { return "GitLab needs an item that holds an access token" }
+            if set(directory) || set(repo) || set(serviceName) || set(app) || set(branch) || set(team) { return "GitLab takes only a project, an environment and a token" }
         case .ssh:
             guard let h = host, Self.isValidHost(h) else { return "SSH needs a host from your SSH config (letters, digits, ., _ and -)" }
             guard let s = script, Self.isValidScript(s) else { return "SSH needs the script's absolute path on the host (letters, digits, ., _, - and /)" }
@@ -197,7 +208,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         switch service {
         case .vercel: if !set(project) { return "Vercel needs a project name or ID to push with a token (a linked folder can't be read)" }
         case .railway: if !set(project) { return "Railway needs a project ID to push with a token (a linked folder can't be read)" }
-        case .github, .fly, .cloudflare, .netlify, .render: break
+        case .github, .fly, .cloudflare, .netlify, .render, .gitlab: break
         case .ssh: return "An access token doesn't apply to SSH; it uses your SSH keys"
         }
         if set(team) && service != .vercel { return "A team only applies to Vercel" }
@@ -209,6 +220,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         switch service {
         case .fly, .cloudflare, .render, .ssh: return service.rawValue
         case .github: return environment.map { "github.\($0)" } ?? "github"
+        case .gitlab: return gitlabScope.contains(where: { "*/{}$ ".contains($0) }) ? "gitlab" : "gitlab.\(gitlabScope)"
         default: return "\(service.rawValue).\(environment ?? "")"
         }
     }
@@ -245,6 +257,33 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
     /// deploys every service linked to it.
     public static func isValidRenderService(_ s: String) -> Bool {
         s.utf8.count <= 64 && ["srv-", "crn-"].contains { s.hasPrefix($0) } && s.count > 4 && s.dropFirst(4).unicodeScalars.allSatisfy(alnum)
+    }
+
+    // MARK: GitLab
+
+    /// The environments a variable is for, as GitLab's `environment_scope`.
+    var gitlabScope: String {
+        let e = (environment ?? "").trimmingCharacters(in: .whitespaces)
+        return e.isEmpty ? "*" : e
+    }
+
+    /// A project's number, or its path on gitlab.com: at least a group (or user) and a project.
+    public static func isValidGitLabProject(_ s: String) -> Bool {
+        if !s.isEmpty, s.utf8.count <= 20, s.utf8.allSatisfy({ (48...57).contains($0) }) { return true }
+        let parts = s.split(separator: "/", omittingEmptySubsequences: false)
+        return s.utf8.count <= 255 && parts.count >= 2 && parts.allSatisfy { p in
+            !p.isEmpty && p != "." && p != ".." && p.unicodeScalars.allSatisfy { alnum($0) || "._-".unicodeScalars.contains($0) }
+        }
+    }
+
+    static func isValidGitLabScope(_ s: String) -> Bool {
+        s.utf8.count <= 255 && s.unicodeScalars.allSatisfy { alnum($0) || "-_/.*{}$ ".unicodeScalars.contains($0) }
+    }
+
+    /// Whether GitLab can hide a value in job logs, with variable expansion off: one line, no spaces, at least 8 characters.
+    /// https://docs.gitlab.com/ci/variables/#mask-a-cicd-variable (checked 2026-12-19)
+    public static func gitlabCanMask(_ value: String) -> Bool {
+        value.unicodeScalars.count >= 8 && !value.unicodeScalars.contains { $0 == " " || $0 == "\0" || ("\t"..."\r").contains($0) }
     }
 
     // MARK: SSH credential scripts
@@ -308,6 +347,11 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
     static let renderProvided = ["IS_PULL_REQUEST", "RENDER"] + ["CPU_COUNT", "DISCOVERY_SERVICE", "EXTERNAL_HOSTNAME", "EXTERNAL_URL", "GIT_BRANCH", "GIT_COMMIT",
                                   "GIT_REPO_SLUG", "INSTANCE_ID", "SERVICE_ID", "SERVICE_NAME", "SERVICE_TYPE", "WEB_CONCURRENCY"].map { "RENDER_" + $0 }
 
+    /// What GitLab says about the job, as patterns. The `CI_…` settings you can make, such as `CI_DEBUG_TRACE` and
+    /// `CI_REGISTRY_USER`, aren't here. https://docs.gitlab.com/ci/variables/predefined_variables/ (checked 2026-12-19)
+    static let gitlabProvided = ["CI", "GITLAB_CI", "GITLAB_FEATURES", "GITLAB_USER_*", "CI_JOB_*", "CI_PIPELINE_*", "CI_COMMIT_*", "CI_PROJECT_*", "CI_MERGE_REQUEST_*",
+                                 "CI_EXTERNAL_PULL_REQUEST_*", "CI_ENVIRONMENT_*", "CI_RUNNER_*", "CI_SERVER", "CI_SERVER_*", "CI_API_*"]
+
     /// Whether the service sets this name itself, so a value sent under it would fight with its own.
     public func isProvided(_ name: String) -> Bool {
         switch service {
@@ -315,6 +359,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         case .vercel: return EnvImport.matches(name, Self.vercelProvided)
         case .netlify: return Self.netlifyProvided.contains(name)
         case .render: return Self.renderProvided.contains(name)
+        case .gitlab: return EnvImport.matches(name, Self.gitlabProvided)
         case .github, .fly, .cloudflare, .ssh: return false
         }
     }
@@ -354,6 +399,10 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
             let a = (project ?? "").lowercased(), b = (other.project ?? "").lowercased()
             return environment == other.environment && (branch ?? "") == (other.branch ?? "") && (a == b || !comparable(a, b))
         case .render: return serviceName == other.serviceName
+        case .gitlab:
+            // A project's number and its path can't be matched here, so they count as the same.
+            func number(_ t: RemoteTarget) -> Bool { !(t.project ?? "").contains("/") }
+            return gitlabScope == other.gitlabScope && (project?.lowercased() == other.project?.lowercased() || number(self) != number(other))
         case .ssh: return host == other.host && script == other.script
         }
     }
@@ -427,7 +476,7 @@ extension RemoteTarget {
         case .fly:
             let lines = values.map { "\($0.name)=\($0.value)" }.joined(separator: "\n") + "\n"
             return [RemoteCommand(tool: service.tool, args: ["secrets", "import", "--stage", "--app", app ?? ""], stdin: lines, directory: directory)]
-        case .cloudflare, .netlify, .render: return []   // `needsToken`: pushes go through NativeRemote
+        case .cloudflare, .netlify, .render, .gitlab: return []   // `needsToken`: pushes go through NativeRemote
         case .ssh:
             // ssh joins everything after the host into one remote command line; every part is checked to hold
             // nothing a shell would read (`problem`, `credential`). The script strips one trailing newline, so one is
@@ -458,7 +507,7 @@ extension RemoteTarget {
             if let e = environment, !e.isEmpty { a += ["--env", e] }
         case .railway: a = ["variable", "delete", name] + railwayScope
         case .fly: a = ["secrets", "unset", name, "--stage", "--app", app ?? ""]
-        case .cloudflare, .netlify, .render, .ssh: return nil
+        case .cloudflare, .netlify, .render, .gitlab, .ssh: return nil
         }
         return RemoteCommand(tool: service.tool, args: a, stdin: nil, directory: directory)
     }
@@ -481,8 +530,8 @@ extension RemoteTarget {
             return RemoteCommand(tool: service.tool, args: ["variable", "list", "--json"] + railwayScope, stdin: nil, directory: directory)
         case .fly:
             return RemoteCommand(tool: service.tool, args: ["secrets", "list", "--app", app ?? "", "--json"], stdin: nil, directory: directory)
-        case .cloudflare, .netlify, .render, .ssh:
-            // Never run: the first three are asked through NativeRemote, and for SSH `canList` is false, so status reports from
+        case .cloudflare, .netlify, .render, .gitlab, .ssh:
+            // Never run: all but SSH are asked through NativeRemote, and for SSH `canList` is false, so status reports from
             // Latchkey's own push record instead.
             return RemoteCommand(tool: service.tool, args: [], stdin: nil, directory: nil)
         }
@@ -508,7 +557,7 @@ extension RemoteTarget {
                 } else if let a = x as? [Any] { a.forEach(walk) }
             }
             walk(json)
-        case .cloudflare, .netlify, .render, .ssh:
+        case .cloudflare, .netlify, .render, .gitlab, .ssh:
             return nil
         case .github, .fly:
             guard let rows = json as? [[String: Any]] else { return nil }
