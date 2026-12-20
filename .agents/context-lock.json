@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 505,
-    "includedBytes": 5158807,
+    "includedBytes": 5159814,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "210a142f67dad5f3401ddb1f8352b05639ed5874",
+        "commit": "ad375fa8095c073a74744f9b16b8ee4acd91bdb7",
         "branch": "feat/save-sign-in",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "e6bbe5566e7b493b6311bbdcf148613885b2a120978ad12c531724e8ba1fa5cc",
+  "aggregateSourceDigest": "bc94119670ab8deafc161841ac060a9a127a0ddb834696ff7514843169d67762",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1185,8 +1185,8 @@
     },
     {
       "path": "App/Safari/Resources/savelogin.js",
-      "bytes": 7067,
-      "sha256": "1633bb8f446aad0f35f23e1cfaf758595a2dddd4e2ef15cc3b52f6451d4d5629"
+      "bytes": 7502,
+      "sha256": "6e54263061ba8c4ce9640fa970c90f16510f48bdbe229157ede1aa20f0843ca3"
     },
     {
       "path": "App/Safari/Resources/signin.js",
@@ -1215,8 +1215,8 @@
     },
     {
       "path": "App/Safari/savelogin.test.js",
-      "bytes": 7635,
-      "sha256": "0d62e3574ffb48943e40adfef33abcad538d30ae228dc2c25678aa559a5289c1"
+      "bytes": 8207,
+      "sha256": "73f7b9f1a8832548af97eb7b9901e56a29a2dd646684e0165cc928b2784ad909"
     },
     {
       "path": "App/Safari/signin.test.js",
