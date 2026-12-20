@@ -228,6 +228,7 @@ Latest: 0.8.0, 19 December 2026. Download.
 - Sign-in grants show in pst grants and on the Grants page as "sign in to SITE as ID"; they let no command read the item.
 - Sites must be https with a host name, so local development servers aren't covered yet.
 - It works on pages that draw their sign-in form after loading, as many apps do. An agent is told it's signed in only when the page shows a sign-out link or has had no sign-in step for a few looks in a row.
+- Run pst sign-in in Terminal yourself and it tells you what to do next, rather than what an agent should do.
 ### Sign-in forms fill themselves
 - Approving a login's fill from the extension's badge offers Always fill on HOST. With it ticked, a sign-in form on that exact site gets the login's user name and password as the page opens, with nothing asked; you check it and submit. It's a fill grant in Grants, shown with its site, and it lets no command or agent read the item. Only logins, and only when one login is granted for the site.
 ### Push to Cloudflare, Netlify, Render and GitLab

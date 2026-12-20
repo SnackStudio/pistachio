@@ -29,6 +29,7 @@
 - Sites must be https with a host name, so local development servers aren't covered yet.
 - It works on pages that draw their sign-in form after loading, as many apps do. An agent is told it's signed in only when
   the page shows a sign-out link or has had no sign-in step for a few looks in a row.
+- Run `pst sign-in` in Terminal yourself and it tells you what to do next, rather than what an agent should do.
 
 ### Sign-in forms fill themselves
 

@@ -372,4 +372,24 @@ final class SignInTests: XCTestCase {
         XCTAssertEqual(SignIn.openURL(item: item, host: "github.com"), "https://github.com/login")
         XCTAssertEqual(SignIn.openURL(item: item, host: "example.com"), "https://example.com/")
     }
+
+    /// In a terminal the next step is written for the person there, not for an agent.
+    func testTheNextStepInATerminalSpeaksToThePerson() throws {
+        let agentOnly = ["Ask the person", "ask the person", "tell the person", "Tell the person", "pistachio_", "Don't retry"]
+        func text(_ status: SignIn.Status, id: String? = nil, reason: String? = nil, account: String? = nil, next: String? = nil) -> String? {
+            let t = SignInState(id: id, status: status, reason: reason, host: "github.com", account: account, browser: "Safari", next: next).nextInTerminal
+            for words in agentOnly { XCTAssertFalse(t?.contains(words) == true, "\(status): \(t ?? "")") }
+            return t
+        }
+        XCTAssertNil(text(.signedIn))
+        XCTAssertNil(text(.alreadySignedIn))
+        XCTAssertTrue(try XCTUnwrap(text(.noAccount)).contains("https://github.com as the sign-in URL"))
+        XCTAssertTrue(try XCTUnwrap(text(.noAccount, account: "A/b/C")).hasPrefix("A/b/C can't sign in"))
+        XCTAssertTrue(try XCTUnwrap(text(.needsYou, id: "X1", reason: "code")).hasSuffix("pst sign-in --id X1"))
+        XCTAssertTrue(try XCTUnwrap(text(.needsYou, id: "X1", reason: "submit")).contains("submit it there"))
+        XCTAssertTrue(try XCTUnwrap(text(.needsYou, id: "X1", reason: "timed_out")).contains("stopped waiting"))
+        for s in [SignIn.Status.inProgress, .chooseAccount, .ambiguous, .noBrowser, .refused, .siteRejected] { XCTAssertNotNil(text(s)) }
+        XCTAssertEqual(text(.blocked, next: "The sign-in page left github.com, so Pistachio stopped. Don't retry; tell the person."),
+                       "The sign-in page left github.com, so Pistachio stopped.")
+    }
 }

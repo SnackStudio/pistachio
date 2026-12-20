@@ -48,7 +48,8 @@ func printSignIn(_ state: SignInState, json: Bool) {
     for a in state.accounts ?? [] { print("  \(a.account)  \(a.username)\(a.url.map { "  \($0)" } ?? "")") }
     if let browsers = state.browsers, !browsers.isEmpty { print("  browsers: \(browsers.joined(separator: ", "))") }
     if let detail = state.detail { print("  the site says: \(detail)") }
-    if let next = state.next { print("  \(next)") }
+    // Agents usually read this through a pipe; in a terminal it is usually a person.
+    if let next = isatty(STDOUT_FILENO) == 1 ? state.nextInTerminal : state.next { print("  \(next)") }
 }
 
 func signInCommand(_ input: [String]) -> Never {

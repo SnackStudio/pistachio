@@ -167,6 +167,31 @@ public struct SignInState: Codable, Sendable, Equatable {
     /// needs_you, waiting for the person.
     public var isWaiting: Bool { status == .needsYou && reason != "timed_out" }
 
+    /// What to do next, for someone who ran `pst sign-in` in a terminal themselves. `next` speaks to an agent.
+    public var nextInTerminal: String? {
+        let site = host ?? "the site", page = browser ?? "your browser"
+        let follow = id.map { " To follow it: pst sign-in --id \($0)" } ?? ""
+        switch status {
+        case .signedIn, .alreadySignedIn: return nil
+        case .inProgress: return "Still signing in to \(site).\(follow)"
+        case .noAccount:
+            if let account { return "\(account) can't sign in: there's no such item, or it has no user name. To see the logins for \(site): pst accounts \(site)" }
+            return "No login for \(site) is saved in Pistachio. Add one with New Item in the app: choose Login, and give the user name, the password and https://\(site) as the sign-in URL. Then run this again."
+        case .chooseAccount: return "Several logins can sign in to \(site). Run this again with --account and one of these."
+        case .ambiguous: return "Several browsers could do this. Run it again with --browser and one of these."
+        case .noBrowser: return "No browser with Pistachio's extension answered. Open Safari, turn Pistachio on in Settings › Extensions, then run this again."
+        case .refused: return "The request was denied, so nothing was filled."
+        case .siteRejected: return "\(site) didn't accept the saved login. Check its user name and password in Pistachio."
+        case .needsYou:
+            guard isWaiting else { return "Pistachio stopped waiting for that step. Run this again when you're ready." }
+            if reason == "submit" { return "The form is filled in \(page). Check it and submit it there.\(follow)" }
+            return "Finish the step \(site) is asking for in \(page).\(follow)"
+        case .blocked:
+            // The sentence that says why; what follows it tells an agent not to try again.
+            return next.map { text in text.range(of: " Don't retry").map { String(text[..<$0.lowerBound]) } ?? text }
+        }
+    }
+
     public init(id: String? = nil, status: SignIn.Status, stage: String? = nil, reason: String? = nil, host: String? = nil,
                 account: String? = nil, browser: String? = nil, next: String? = nil) {
         self.id = id
