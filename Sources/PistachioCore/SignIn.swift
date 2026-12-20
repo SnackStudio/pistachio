@@ -264,6 +264,14 @@ public final class SignInRegistry: @unchecked Sendable {
         /// The person asked to see the tab; the browsers already told.
         public var focus = false
         public var focusTold: Set<String> = []
+        /// The request that started it, for the log, and whether its end has been logged.
+        public var asked: Asked?
+        public var logged = false
+    }
+
+    public struct Asked: Sendable {
+        public var peer: PeerInfo
+        public var request: Request
     }
 
     /// What a browser waiting for sign-ins hears: new sign-ins, and tabs to bring forward.
@@ -364,12 +372,13 @@ public final class SignInRegistry: @unchecked Sendable {
     /// Starts an approved sign-in and tells the extensions.
     @discardableResult
     public func start(item: String, host: String, url: String, submit: Bool, browser: String?, asker: String, caller: String,
-                      account: String, now: Date = Date()) -> Pending {
+                      account: String, asked: Asked? = nil, now: Date = Date()) -> Pending {
         let id = UUID().uuidString.lowercased()
         var state = SignInState(id: id, status: .inProgress, stage: "opening", host: host, account: account, browser: browser)
         state.next = "Pistachio is finding the sign-in page. Call pistachio_sign_in_status with this id."
-        let p = Pending(id: id, item: item, host: host, url: url, submit: submit, browser: browser, asker: asker,
+        var p = Pending(id: id, item: item, host: host, url: url, submit: submit, browser: browser, asker: asker,
                         caller: caller, created: now, deadline: now.addingTimeInterval(SignIn.stepTimeout), state: state)
+        p.asked = asked
         condition.lock()
         pending[id] = p
         condition.broadcast()
@@ -408,6 +417,16 @@ public final class SignInRegistry: @unchecked Sendable {
         return p
     }
 
+    /// The sign-ins that have ended and aren't in the log yet; marks them logged. A browser's report is logged as it
+    /// arrives, so these ended here: no browser answered, several did, or the time ran out.
+    public func takeEnded(now: Date = Date()) -> [Pending] {
+        condition.lock(); defer { condition.unlock() }
+        expire(now: now)
+        let ended = pending.values.filter { $0.state.isFinal && !$0.logged && $0.asked != nil }.sorted { $0.created < $1.created }
+        for p in ended { pending[p.id]?.logged = true }
+        return ended
+    }
+
     /// Ends sign-ins past their deadline, as refused (no approval or step in time). Called under the lock.
     private func expire(now: Date) {
         // No browser said anything about its tabs in time: none with the extension is running.
@@ -421,7 +440,7 @@ public final class SignInRegistry: @unchecked Sendable {
         }
         for (id, p) in pending where p.deadline <= now {
             if p.state.isFinal {
-                if now.timeIntervalSince(p.deadline) > SignIn.totalTimeout { pending[id] = nil }
+                if p.logged || p.asked == nil, now.timeIntervalSince(p.deadline) > SignIn.totalTimeout { pending[id] = nil }
                 continue
             }
             var q = p

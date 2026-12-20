@@ -31,6 +31,7 @@
   the page shows a sign-out link or has had no sign-in step for a few looks in a row.
 - If you're already signed in, it says so: from a sign-out link, the mark GitHub, WordPress and others put on a signed-in
   page, or the site sending you on from its sign-in page.
+- The access log records how every sign-in ended, including when no browser answered or the time ran out.
 - It works whether Safari is open or closed: Pistachio opens Safari if it has to, and opens the sign-in page itself when
   Safari doesn't wake the extension.
 - Run `pst sign-in` in Terminal yourself and it tells you what to do next, rather than what an agent should do.

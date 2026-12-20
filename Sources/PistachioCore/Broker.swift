@@ -114,6 +114,7 @@ public final class Broker: @unchecked Sendable {
     /// from the start and uses the answer only if it asks the same question (`covers`) about items whose values haven't
     /// changed since it was shown. Otherwise it asks again, three times at most.
     public func handle(_ req: Request, peer: PeerInfo) -> Response {
+        defer { logEndedSignIns() }
         if let waited = signInWaiting(req, peer: peer) { return waited }
         for _ in 0..<3 {
             serial.lock()
@@ -526,7 +527,8 @@ public final class Broker: @unchecked Sendable {
         let caller = Self.who(peer) + " in " + peer.cwd
         signIns.noteStart(caller: caller)
         let p = signIns.start(item: item, host: host, url: url, submit: submit, browser: browser,
-                              asker: Self.describe(peer, req), caller: caller, account: item)
+                              asker: Self.describe(peer, req), caller: caller, account: item,
+                              asked: SignInRegistry.Asked(peer: peer, request: req))
         log("sign-in", [item], "\(how) (\(host), sign-in \(p.id.prefix(8)))", peer, req)
         var r = Response(ok: true)
         r.signIn = p.state
@@ -563,6 +565,7 @@ public final class Broker: @unchecked Sendable {
             signIns.update(id) {
                 $0.state.status = .blocked
                 $0.state.stage = nil
+                $0.logged = true   // below
                 $0.state.next = "The sign-in page left \(p.host), so Pistachio stopped. Don't retry; tell the person."
             }
             log("fill", [name], "refused (sign-in \(id.prefix(8)) left \(p.host) for \(req.page ?? "no page"))", peer, req)
@@ -630,6 +633,7 @@ public final class Broker: @unchecked Sendable {
             case .inProgress: q.state.next = "Still signing in to \(q.host). Call pistachio_sign_in_status with this id."
             default: q.state.next = nil
             }
+            q.logged = q.state.isFinal   // below
         }
         if let u = updated, u.state.isFinal {
             if status == .signedIn { signIns.noteSuccess(caller: u.caller, host: u.host) }
@@ -642,6 +646,18 @@ public final class Broker: @unchecked Sendable {
         var r = Response(ok: true)
         r.signIn = updated?.state
         return r
+    }
+
+    /// Logs the sign-ins that ended without a browser's report, under the program that asked for them.
+    private func logEndedSignIns() {
+        let ended = signIns.takeEnded()
+        guard !ended.isEmpty else { return }
+        serial.lock(); defer { serial.unlock() }
+        for p in ended {
+            guard let asked = p.asked else { continue }
+            let how = p.state.reason ?? p.state.status.rawValue
+            writeLog("sign-in", [p.item], "\(how) (\(p.host), sign-in \(p.id.prefix(8)))", asked.peer, asked.request)
+        }
     }
 
     /// The sign-in ops that wait, answered outside the broker's lock: an agent following a sign-in, a browser waiting

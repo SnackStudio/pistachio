@@ -361,6 +361,39 @@ final class SignInTests: XCTestCase {
         XCTAssertNil(r.unansweredPage(p.id), "it has ended")
     }
 
+    func testEverySignInsEndIsLoggedOnceUnderTheProgramThatAsked() throws {
+        let log = FileManager.default.temporaryDirectory.appendingPathComponent("sign-in-log-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: log) }
+        let b = Broker(store: store, approver: RecordingApprover(), logURL: log)
+        func lines(_ text: String) throws -> Int {
+            try String(contentsOf: log, encoding: .utf8).split(separator: "\n").filter { $0.contains(text) }.count
+        }
+        func start(ago: TimeInterval) -> String {
+            b.signIns.start(item: "web/personal/GITHUB", host: "github.com", url: "https://github.com/login", submit: true, browser: nil,
+                            asker: "a", caller: "c", account: "web/personal/GITHUB",
+                            asked: .init(peer: agent, request: Request(op: "sign-in")), now: Date().addingTimeInterval(-ago)).id
+        }
+        // Noticed hours later, by any request, it is still logged.
+        let quiet = start(ago: 7200)
+        for _ in 0..<2 { _ = b.handle(Request(op: "status"), peer: safari) }
+        XCTAssertEqual(try lines("no_browser (github.com, sign-in \(quiet.prefix(8)))"), 1)
+        XCTAssertEqual(try lines("claude"), 1, "under the program that asked, not the one that noticed")
+        XCTAssertNil(b.signIns.get(quiet), "gone once logged")
+
+        let slow = start(ago: 0)
+        _ = b.signIns.claim(slow, browser: "Safari", tab: nil)
+        b.signIns.update(slow) { $0.deadline = Date().addingTimeInterval(-1) }
+        _ = b.handle(Request(op: "status"), peer: safari)
+        XCTAssertEqual(try lines("timed_out (github.com, sign-in \(slow.prefix(8)))"), 1)
+
+        // One the browser reported is logged by the report alone.
+        let done = start(ago: 0)
+        _ = b.signIns.claim(done, browser: "Safari", tab: nil)
+        _ = b.handle(Request(op: "sign-in-report", signIn: SignInMessage(id: done, status: .signedIn)), peer: safari)
+        _ = b.handle(Request(op: "status"), peer: safari)
+        XCTAssertEqual(try lines("sign-in \(done.prefix(8))"), 1)
+    }
+
     func testThePageToOpenInSafariWhenItDidNotHear() throws {
         let r = SignInRegistry()
         func start(_ url: String = "https://github.com/login", browser: String? = nil) -> String {
