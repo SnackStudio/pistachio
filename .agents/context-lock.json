@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 505,
-    "includedBytes": 5159814,
+    "includedBytes": 5162804,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "ad375fa8095c073a74744f9b16b8ee4acd91bdb7",
-        "branch": "feat/save-sign-in",
+        "commit": "517d1b42638c12a73dfea0757091ff6ce0027ed3",
+        "branch": "fix/already-signed-in",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "bc94119670ab8deafc161841ac060a9a127a0ddb834696ff7514843169d67762",
+  "aggregateSourceDigest": "60c0fce5e18d237809a4463537e29ae76520c270af2eee34b61387469a903a10",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1155,8 +1155,8 @@
     },
     {
       "path": "App/Safari/Resources/background.js",
-      "bytes": 12057,
-      "sha256": "b68b4d5bbe9bf0025467484395769788d01fb6ab35b890839f556fc12251df97"
+      "bytes": 12107,
+      "sha256": "9bb4b4d2002c7f0eb999b72060e4b5b63807cf61b16bc8ae724c10bf27a1d5a3"
     },
     {
       "path": "App/Safari/Resources/content.js",
@@ -1190,8 +1190,8 @@
     },
     {
       "path": "App/Safari/Resources/signin.js",
-      "bytes": 14838,
-      "sha256": "b9c47964654c394f30da9ccd1a1f89b6c630756ea0d06da761f198cf26ea5d99"
+      "bytes": 15891,
+      "sha256": "0a172e678560b85b7b9d9016963881731f844224fd78b1256552b189bd53e08c"
     },
     {
       "path": "App/Safari/SafariWebExtensionHandler.swift",
@@ -1220,8 +1220,8 @@
     },
     {
       "path": "App/Safari/signin.test.js",
-      "bytes": 24559,
-      "sha256": "b1102aa534ff1d9636b3b914a42351bd62016ee1a5aedbea9e4c1fc99fada8fb"
+      "bytes": 26077,
+      "sha256": "8eb0bfccd8bda0250d80b8ed7749fab8173143311a95d926bacb0cb923e6da08"
     },
     {
       "path": "App/project.appstore.yml",
@@ -1235,8 +1235,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 63727,
-      "sha256": "61d673c38d29554f9867e2685b50b0450f00710952d1596454134e513ce74a50"
+      "bytes": 63907,
+      "sha256": "aa084e3caf5c6c8ba5a2720df23524ea512dd7f070fe38c4c2044e90d0acdcbe"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -2345,8 +2345,8 @@
     },
     {
       "path": "site/changelog.html",
-      "bytes": 81259,
-      "sha256": "bc666d1a0c8d02208f64fbb41e91943c43e7b31876d4575edd809782431cb13b"
+      "bytes": 81448,
+      "sha256": "47f1091c7fb4331081576d1e0d6018e1eef7af84a2262d836f7ac7e4d8737305"
     },
     {
       "path": "site/cli.html",
