@@ -1,12 +1,12 @@
 {
   "format": "2",
-  "generatorVersion": "0.8.11",
+  "generatorVersion": "0.8.12",
   "root": ".",
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 498,
-    "includedBytes": 5024482,
+    "includedBytes": 5035743,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,34 +19,34 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "ff357abc8713124095db7b2f7c98952c2d2ba307",
-        "branch": "fix/sign-in-late-form",
-        "dirty": false,
+        "commit": "66c7ceacf98dcbc474a174f7d99047046b08ec3a",
+        "branch": null,
+        "dirty": true,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "29485355a817d435da23b6349b613f8022d8f176d1a2298c115b8dcc3855516b",
+  "aggregateSourceDigest": "f3bd5f8a7d23752aacc422c037c0a4db636cfe05efc998ed62a9665f996e1120",
   "sources": [
     {
       "path": ".agents/acp/README.md",
-      "bytes": 47855,
-      "sha256": "320543460b24b92b99c32a3e8ab2dc162721623c2a9a6062309f31f8dfa0f308"
+      "bytes": 49284,
+      "sha256": "fc52a072a88c36dcee8a9ad5544859e335022cdf69473f887f8b9a2c76feaa3f"
     },
     {
       "path": ".agents/acp/lib/acp-check.py",
-      "bytes": 21013,
-      "sha256": "20640e72877438b848888a49e2277333d9722a85b728492f57bdf9f7be17e782"
+      "bytes": 20951,
+      "sha256": "b44453ac4430df2f79dfbf51838e4dfb9002b84eaecb0fac664443c882e2883c"
     },
     {
       "path": ".agents/acp/lib/acp.py",
-      "bytes": 76490,
-      "sha256": "fa5e1a7d07bfdd291a277f5d5bde8e35c2c08237e5155282cd4dbc07c761dbb7"
+      "bytes": 76445,
+      "sha256": "eef904245411425b25244d60568a9f0bb8ce990a476a11aef665b31bf24939fa"
     },
     {
       "path": ".agents/acp/lib/acp_commands.py",
-      "bytes": 116165,
-      "sha256": "e777dec43bc52ca489b0c53693ac714e67824fc773f26fc6636a51e132691627"
+      "bytes": 125037,
+      "sha256": "2f976259208da978a37ee8653bbf6c052e07823a8ada0d60b7752dca3a55f1b6"
     },
     {
       "path": ".agents/acp/lib/acp_endpoint_registry.py",
@@ -81,7 +81,7 @@
     {
       "path": ".agents/bootstrap/RELEASE.json",
       "bytes": 18153,
-      "sha256": "16bd74858979e292dd467c1a8678e7cd61b4120301e13554715b58152548a1a3"
+      "sha256": "56622fb453f64d834daefbdbb9ecd63d45254268850c2743e4b1eba1e42e714e"
     },
     {
       "path": ".agents/bootstrap/docs/AGENT_CAPABILITIES.md",
@@ -165,8 +165,8 @@
     },
     {
       "path": ".agents/bootstrap/docs/README_STANDARD.md",
-      "bytes": 2225,
-      "sha256": "ee6858c8b4bd0af488f1f2067b74ee5877a94a1a4a3a992d95b61052875d622e"
+      "bytes": 3292,
+      "sha256": "cc11b8fce399ab10e49eda21a1c28246ffd82c2b301dfdff2db857947b350439"
     },
     {
       "path": ".agents/bootstrap/docs/RECOVERY.md",
@@ -481,7 +481,7 @@
     {
       "path": ".agents/project/installation.json",
       "bytes": 435,
-      "sha256": "1f9b02d26985807f7f8ab4ac1eb8e27a1f5a9ba02f9348f51b713a82b976bc9d"
+      "sha256": "94f6456ad268a5f860f8e87114f5a873c56099081f81f5ed328ec4345b7ef65a"
     },
     {
       "path": ".agents/project/intent.md",
