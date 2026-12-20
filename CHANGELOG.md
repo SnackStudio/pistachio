@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Netlify
+
+- Link an environment to a Netlify project's production, Deploy Previews or branch deploys and push its values there. Only
+  that deploy context changes, and nothing is deployed. Secrets that are new to Netlify are marked secret. Pushes go
+  straight to Netlify's API with a token you keep as an item, in both the direct download and the App Store version.
+  Status and removal work too.
+- A Mac running an earlier Pistachio doesn't show these links, and leaves them alone.
+
 ### Cloudflare Workers
 
 - Link an environment to a Cloudflare Worker and push its values there as secrets. A push adds a new version of the

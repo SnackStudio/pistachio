@@ -15,7 +15,7 @@ public final class Broker: @unchecked Sendable {
     /// Earlier values: kept when a value is replaced or an item deleted, pruned to `Versions.keep` per item and
     /// `Versions.deletedFor` after a delete.
     public let versions: VersionStore
-    /// Environments linked to Vercel, GitHub Actions, Railway, Fly or Cloudflare.
+    /// Environments linked to Vercel, GitHub Actions, Railway, Fly, Cloudflare or Netlify.
     public let remotes: RemoteStore
     /// Environment and project records: which variables each environment has, and which remotes each project's
     /// checkouts use.
@@ -1667,6 +1667,7 @@ public final class Broker: @unchecked Sendable {
         let readable = links.contains { $0.target.plainAsVariables == true } ? entries.filter { !$0.secret }.map(\.name).sorted() : []
         var notes = readable.isEmpty ? [] : ["Sent to GitHub as variables: \(readable.joined(separator: ", ")). \(RemoteTarget.variablesNote)"]
         if links.contains(where: { $0.target.service == .cloudflare }) { notes.append("Cloudflare adds a new version of the Worker, made from its latest upload.") }
+        if links.contains(where: { $0.target.service == .netlify }) { notes.append("A secret that's new to Netlify is marked secret there; a variable already there keeps its own setting.") }
         if !notes.isEmpty { request.effect = (notes + ["Nothing is deployed; new values apply on the next run or deploy."]).joined(separator: " ") }
         guard try decide(request).allowed else {
             log("push", names, "denied", peer, req)
@@ -1701,6 +1702,10 @@ public final class Broker: @unchecked Sendable {
                 }
                 if link.target.service == .cloudflare && value.utf8.count > RemoteTarget.workerValueLimit {
                     results.append(PushResult(link: link.id, item: e.key, ok: false, error: "longer than a Worker variable can be (5 KB)"))
+                    continue
+                }
+                if link.target.service == .netlify && value.unicodeScalars.count > RemoteTarget.netlifyValueLimit {
+                    results.append(PushResult(link: link.id, item: e.key, ok: false, error: "longer than a Netlify variable can be (5,000 characters)"))
                     continue
                 }
                 batch.append((e.name, value, e.secret))
