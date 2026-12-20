@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 501,
-    "includedBytes": 5106153,
+    "includedBytes": 5110285,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "893b8db668d10af85f8f341a94cc0b4ac0684b84",
-        "branch": "release/0.8.0",
+        "commit": "4847b3b5969b2d12e68f272daad006abc8c46d02",
+        "branch": "fix/sign-in-wording",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "148fb27dfc3e585d63da3f65e784c703a7d03a7723f88a9dac95eea093c9abc3",
+  "aggregateSourceDigest": "62c957343a51816b5bbdad96686a4f0453c942f55cce287ffd84f9266ae4120a",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1225,8 +1225,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 63034,
-      "sha256": "68a27c7d274b5dca93483a1f5b4cbd32ae77d477f232751b9904b843af831bac"
+      "bytes": 63146,
+      "sha256": "eff501403987e4d02fbe16c4961ed0ced265d48809283744fdab2069a129fdb7"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -1475,8 +1475,8 @@
     },
     {
       "path": "Sources/PistachioCore/SignIn.swift",
-      "bytes": 22961,
-      "sha256": "1f39f43c03ecf77b7c8fdc463bf3b5410c5ce0cd10865e1592af3ba059082e21"
+      "bytes": 25007,
+      "sha256": "f9370b9742f78f7e91866829fd1b5d530c0488b8516535a9ffa436cca25ee4d3"
     },
     {
       "path": "Sources/PistachioCore/UnixSocket.swift",
@@ -1535,8 +1535,8 @@
     },
     {
       "path": "Sources/pistachio/SignInCommand.swift",
-      "bytes": 6301,
-      "sha256": "e2add133e2a298618165130b806c4491cb69603defbb92feed9541f46b7272d1"
+      "bytes": 6439,
+      "sha256": "0a8eabfb31b55c7581effa0d05ddbbab0a66d3e9570c0a26a7d1e245f564889b"
     },
     {
       "path": "Sources/pistachio/main.swift",
@@ -1790,8 +1790,8 @@
     },
     {
       "path": "Tests/PistachioCoreTests/SignInTests.swift",
-      "bytes": 25490,
-      "sha256": "1789cf0f7a697632baa09302515835a5b2df00c988264d5c1be72a6ecc557efb"
+      "bytes": 27197,
+      "sha256": "eb09e934f2497262852d2f97b143a271468cda88e1d395c13681150289d5f423"
     },
     {
       "path": "Tests/PistachioCoreTests/SocketFramingTests.swift",
@@ -2325,8 +2325,8 @@
     },
     {
       "path": "site/changelog.html",
-      "bytes": 80517,
-      "sha256": "006fa3113be362ba8acd2cfb6aaaf9bc746423dccb32d7d0ed56baafc023b90a"
+      "bytes": 80646,
+      "sha256": "57b2131f764a19decc35fb626345663f9ab5f89c76bf4340eac29144e435467e"
     },
     {
       "path": "site/cli.html",
