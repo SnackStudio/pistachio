@@ -151,6 +151,9 @@ test('without submit the person submits; a code page needs them; a refused fill 
 test('a page loaded during a sign-in carries on; with no form after a step it is signed in', async () => {
   const r = runPage(page({ links: [{ textContent: 'Dashboard' }] }), { answer: m => m.op === 'sign-in-here' ? { id: 'z', submit: true, steps: 2 } : { ok: true } });
   await flush();
+  assert.equal(lastReport(r), undefined, 'one empty look is not signed in');
+  for (let i = 0; i < 10; i++) r.tick();
+  await flush();
   assert.equal(r.messages.at(-1).op, 'sign-in-report');
   assert.equal(r.messages.at(-1).status, 'signed_in');
   const before = runPage(page({ links: [{ textContent: 'Log out' }] }));
@@ -175,8 +178,14 @@ test('at a code step the page points at it without filling it, keeps watching, a
   r.tick();
   await flush();
   assert.equal(r.messages.filter(m => m.op === 'sign-in-report').length, 1, 'still on the code page: nothing new');
-  doc.inputs.splice(0);   // the person entered the code and the page moved on
+  const code = doc.inputs.splice(0);
   r.tick();
+  doc.inputs.push(...code);   // empty for a moment, then the code is asked for again
+  r.tick();
+  await flush();
+  assert.equal(lastReport(r).status, 'needs_you');
+  doc.inputs.splice(0);   // the person entered the code and the page moved on
+  for (let i = 0; i < 3; i++) r.tick();
   await flush();
   assert.equal(lastReport(r).status, 'signed_in');
   assert.equal(doc.body.children.length, 0, 'the banner goes');
@@ -192,6 +201,79 @@ test('when the app has stopped waiting, the page stops too', async () => {
   r.tick();
   await flush();
   assert.equal(r.messages.filter(m => m.op === 'sign-in-report').length, 1);
+});
+
+const login = () => page({ inputs: [{ type: 'email', autocomplete: 'username' }, { type: 'password' }] });
+const appears = (doc, from) => doc.inputs.push(...from.inputs);
+const count = (r, op) => r.messages.filter(m => m.op === op).length;
+
+test('a form drawn after the page loads wakes the background and asks for a fill grant, once each', async () => {
+  const doc = page(), late = login();
+  const r = runPage(doc, { answer: m => m.op === 'autofill' ? { ok: true, username: 'me@example.com', password: VALUE } : null });
+  await flush();
+  r.tick();
+  await flush();
+  assert.deepEqual([count(r, 'sign-in-poke'), count(r, 'autofill')], [0, 0], 'nothing while there is no form');
+  appears(doc, late);
+  doc.hidden = true;
+  r.tick();
+  await flush();
+  assert.equal(count(r, 'sign-in-poke'), 0, 'a hidden page waits');
+  doc.hidden = false;
+  for (let i = 0; i < 5; i++) { r.tick(); await flush(); }
+  assert.deepEqual([count(r, 'sign-in-poke'), count(r, 'autofill')], [1, 1], 'not again while the form stays');
+  assert.deepEqual(late.inputs[1].set, [VALUE]);
+  assert.equal(late.form.submitted, 0);
+  doc.inputs.splice(0);
+  r.tick();
+  appears(doc, login());
+  r.tick();
+  await flush();
+  assert.deepEqual([count(r, 'sign-in-poke'), count(r, 'autofill')], [2, 1], 'a form that comes back wakes, but fills only once per page');
+});
+
+const signingIn = m => m.op === 'sign-in-here' ? { id: 'z', submit: true, steps: 1 }
+  : m.op === 'sign-in-fill' ? { ok: true, value: VALUE }
+  : m.op === 'sign-in-report' ? { ok: true, status: m.status, waiting: m.status === 'needs_you' } : null;
+
+test('a sign-in page that draws its form late is filled, and is never called signed in while it is empty', async () => {
+  let doc = page(), r = runPage(doc, { answer: signingIn });
+  await flush();
+  for (let i = 0; i < 5; i++) r.tick();
+  await flush();
+  assert.equal(lastReport(r), undefined, 'still drawing');
+  let late = login();
+  appears(doc, late);
+  r.tick();
+  await flush();
+  assert.equal(late.form.submitted, 1);
+  assert.equal(count(r, 'autofill'), 0);
+
+  doc = page();
+  r = runPage(doc, { answer: signingIn });
+  await flush();
+  for (let i = 0; i < 30; i++) { r.tick(); await flush(); }
+  assert.deepEqual(r.messages.filter(m => m.op === 'sign-in-report').map(m => [m.status, m.reason]), [['needs_you', 'unknown_step']]);
+  late = login();
+  appears(doc, late);
+  r.tick();
+  await flush();
+  assert.equal(late.form.submitted, 1, 'even after it asked the person');
+  assert.equal(doc.body.children.length, 0, 'the banner goes');
+});
+
+test('an empty moment between steps is not signed in', async () => {
+  const doc = login(), r = runPage(doc, { answer: m => m.op === 'sign-in-here' ? null : signingIn(m) });
+  r.listener()({ op: 'sign-in-run', id: 'q', submit: true });
+  await flush();
+  doc.inputs.splice(0);
+  r.tick();
+  r.tick();
+  appears(doc, page({ inputs: [{ type: 'text', autocomplete: 'one-time-code' }] }));
+  r.tick();
+  await flush();
+  assert.equal(lastReport(r).reason, 'code');
+  assert.ok(!r.messages.some(m => m.status === 'signed_in'));
 });
 
 function runBackground({ tabs = [], claim = { ok: true, assigned: true }, next = [] } = {}) {

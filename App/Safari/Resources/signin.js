@@ -58,6 +58,16 @@
     });
   }
 
+  // Whether the site has moved on from its sign-in: a sign-out link, or no step on the page for `looks` looks in a row.
+  // One empty look isn't enough: a page drawn by script is empty before its form appears, and between steps.
+  function movedOn(looks) {
+    var empty = 0;
+    return function (s) {
+      empty = s.kind === "none" ? empty + 1 : 0;
+      return s.kind === "none" && (empty >= looks || signedIn(document));
+    };
+  }
+
   // The site's own error message, shown near the form after a refused sign-in.
   function rejection(doc) {
     var shownErrors = all(doc, ERRORS).filter(function (el) { return el.getClientRects().length > 0 && (el.textContent || "").trim(); });
@@ -133,11 +143,17 @@
   }
 
   function waitForPerson(reason) {
+    var noForm = step(document).kind === "none", over = movedOn(3);
     var timer = setInterval(function () {
       if (gone || !running) { clearInterval(timer); hideBanner(); return; }   // a new page carries on
       var s = step(document);
+      if (noForm) {
+        // There was never a form here, so an empty page says nothing. A form that appears is the sign-in's next step.
+        if (s.kind !== "none") { clearInterval(timer); hideBanner(); go(); } else if (signedIn(document)) { clearInterval(timer); report("signed_in"); }
+        return;
+      }
       if (s.kind === "password" && reason !== "submit") { clearInterval(timer); hideBanner(); running.steps += 1; go(); return; }
-      if (s.kind === "none") { clearInterval(timer); report("signed_in"); }
+      if (over(s)) { clearInterval(timer); report("signed_in"); }
       // A refused code or a failed check stays on the person: they try again, and the app's clock ends the wait.
     }, 1000);
   }
@@ -161,7 +177,7 @@
 
   // After a submit that didn't load a new page: watch the page change, then say what it shows.
   function watch(stage) {
-    var tries = 0;
+    var tries = 0, over = movedOn(4);
     var timer = setInterval(function () {
       if (gone || !running) { clearInterval(timer); return; }   // a new page carries on
       tries += 1;
@@ -169,7 +185,7 @@
       if (stage === "next_step" && s.kind === "password") { clearInterval(timer); running.steps += 1; go(); return; }
       if (s.kind === "code") { clearInterval(timer); needYou("code"); return; }
       if (s.kind === "captcha") { clearInterval(timer); needYou("captcha"); return; }
-      if (s.kind === "none") { clearInterval(timer); report("signed_in"); return; }
+      if (over(s)) { clearInterval(timer); report("signed_in"); return; }
       if (error && tries > 2) { clearInterval(timer); report("site_rejected", { detail: error }); return; }
       if (tries >= 20) { clearInterval(timer); needYou("unknown_step"); }
     }, 500);
@@ -182,6 +198,21 @@
       if (!submit(el)) return needYou("submit");
       watch(stage);
     });
+  }
+
+  // No form on the page yet: give it time to draw one before deciding what that means.
+  function settle() {
+    var mine = running, over = movedOn(10);
+    var timer = setInterval(function () {
+      if (gone || running !== mine) { clearInterval(timer); return; }   // a new page carries on
+      var s = step(document);
+      if (s.kind !== "none") { clearInterval(timer); go(); return; }
+      if (!over(s)) return;
+      clearInterval(timer);
+      if (mine.steps > 1) report("signed_in");
+      else if (signedIn(document)) report("already_signed_in");
+      else needYou("unknown_step");
+    }, 500);
   }
 
   function go() {
@@ -197,11 +228,10 @@
       needYou("code");
     } else if (s.kind === "captcha") {
       needYou("captcha");
-    } else if (signedIn(document) || running.steps > 1) {
-      // No form: signed in already, or (after a step) the site moved on from its sign-in page.
+    } else if (signedIn(document)) {
       report(running.steps > 1 ? "signed_in" : "already_signed_in");
     } else {
-      needYou("unknown_step");
+      settle();
     }
   }
 
@@ -212,6 +242,7 @@
     }
     if (msg.op === "sign-in-run" && typeof msg.id === "string") {
       running = { id: msg.id, submit: msg.submit !== false, steps: 1 };
+      offered = true;   // an agent's sign-in fills its own way
       go();
       return Promise.resolve(true);
     }
@@ -234,15 +265,25 @@
   }
   window.PistachioSignIn.autofill = autofill;
 
+  // A step that has just appeared, when the page loads or later: wake the background in case an agent's sign-in is
+  // waiting and nothing woke this browser yet. The first password step also asks for a fill grant, once per page.
+  var seen = "none", offered = false;
+  function look() {
+    if (running) return;
+    var s = step(document), fresh = s.kind !== "none" && s.kind !== seen;
+    seen = s.kind;
+    if (fresh) Promise.resolve(browser.runtime.sendMessage({ op: "sign-in-poke" })).catch(function () {});
+    if (s.kind === "password" && !offered) { offered = true; autofill(); }
+  }
+
   // A page loaded in a tab with a sign-in under way (after a step, or the sign-in page Pistachio opened) carries on.
   Promise.resolve(browser.runtime.sendMessage({ op: "sign-in-here" })).then(function (state) {
     if (state && typeof state.id === "string") {
       running = { id: state.id, submit: state.submit !== false, steps: state.steps || 1 };
       go();
-    } else if (step(document).kind !== "none") {
-      // A sign-in form: in case an agent's sign-in is waiting and nothing woke this browser yet.
-      browser.runtime.sendMessage({ op: "sign-in-poke" });
-      autofill();
+    } else {
+      look();
+      setInterval(function () { if (!document.hidden) look(); }, 1000);
     }
   }).catch(function () {});
 })();

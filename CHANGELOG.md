@@ -9,6 +9,14 @@
   a token you keep as an item, in both the direct download and the App Store version. Status and removal work too.
 - A Mac running an earlier Pistachio doesn't show these links, and leaves them alone.
 
+### Sign-in pages that draw their form late
+
+- Agent sign-in and **Always fill on a site** now work on pages that draw their sign-in form after loading, as many
+  apps do. The browser extension used to look once, as the page loaded.
+- An agent is no longer told it's signed in because a sign-in page was empty for a moment. The extension waits for the
+  form, and reports a sign-in only when the page shows a sign-out link or has had no sign-in step for a few looks in a
+  row.
+
 ### Linked instructions files
 
 - Making Pistachio the default for an agent whose instructions file is a link keeps the copy of the original beside the
