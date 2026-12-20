@@ -48,3 +48,21 @@ test('Chrome keeps asynchronous message channels alive without claiming unrelate
   assert.equal(reply.ok, true);
   assert.equal(f.listener()({ op: 'unrelated' }, {}, () => assert.fail('unrelated response')), undefined);
 });
+
+// A page's scripts get only part of the runtime API: no tabs, windows, action or menus. The adapter once threw there,
+// which stopped every script after it on every page.
+for (const target of ['chrome', 'firefox']) {
+  test(target + ': the adapter loads in a page, where only messaging exists', async () => {
+    const sent = [];
+    const runtime = {
+      onMessage: { addListener() {} },
+      sendMessage(message, done) { sent.push(message.op); if (done) done({ ok: true }); else return Promise.resolve({ ok: true }); }
+    };
+    const context = { Promise, Error, PistachioBrowserConfig: { target, host: 'io.snackstud.pistachio' } };
+    context[target === 'chrome' ? 'chrome' : 'browser'] = { runtime };
+    vm.runInNewContext(source, context);
+    context.PistachioBrowserAPI.runtime.onMessage.addListener(() => {});
+    assert.equal((await context.PistachioBrowserAPI.runtime.sendMessage({ op: 'sign-in-here' })).ok, true);
+    assert.deepEqual(sent, ['sign-in-here']);
+  });
+}

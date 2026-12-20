@@ -49,7 +49,8 @@
         };
       }
     },
-    tabs: {
+    // Pages get no tabs API, only the background does.
+    tabs: api.tabs && {
       query: (...args) => call(api.tabs, "query", args),
       sendMessage: (...args) => call(api.tabs, "sendMessage", args),
       create: options => call(api.tabs, "create", [options]),
