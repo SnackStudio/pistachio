@@ -53,7 +53,7 @@ function page({ inputs = [], links = [], frames = [], errors = [] } = {}) {
   return doc;
 }
 
-function runPage(doc, { top = true, messages = [], answer = () => undefined, url = 'https://github.com/login' } = {}) {
+function runPage(doc, { top = true, messages = [], answer = () => undefined, url = 'https://github.com/login', loaded = 0 } = {}) {
   let listener;
   const timers = [];
   const window = { addEventListener() {} };
@@ -68,10 +68,11 @@ function runPage(doc, { top = true, messages = [], answer = () => undefined, url
   };
   const context = { window, document: doc, location: new URL(url), URL, browser, HTMLInputElement, Event: class { constructor(type) { this.type = type; } },
                     setInterval: fn => { timers.push(fn); return timers.length; }, clearInterval(n) { timers[n - 1] = null; },
-                    Promise, Object, Array };
+                    performance: { timeOrigin: loaded }, Promise, Object, Array };
   vm.runInNewContext(PAGE, context);
   const tick = () => timers.slice().forEach(fn => fn && fn());
-  return { api: window.PistachioSignIn, listener: () => listener, messages, tick };
+  const go = to => { context.location = new URL(to); };
+  return { go, api: window.PistachioSignIn, listener: () => listener, messages, tick };
 }
 
 const plain = x => JSON.parse(JSON.stringify(x));
@@ -276,7 +277,7 @@ test('an empty moment between steps is not signed in', async () => {
   assert.ok(!r.messages.some(m => m.status === 'signed_in'));
 });
 
-function runBackground({ tabs = [], claim = { ok: true, assigned: true }, next = [], seen = { form: true, signedIn: false }, saved = { ok: true } } = {}) {
+function runBackground({ tabs = [], claim = { ok: true, assigned: true }, next = [], seen = { form: true, signedIn: false } } = {}) {
   let incoming, port;
   const native = [], toTabs = [], created = [], updated = [], focused = [];
   const browser = {
@@ -284,7 +285,6 @@ function runBackground({ tabs = [], claim = { ok: true, assigned: true }, next =
       onMessage: { addListener(fn) { incoming = fn; } }, onInstalled: { addListener() {} }, onStartup: { addListener() {} },
       sendNativeMessage(app, m) {
         native.push(m);
-        if (m.op === 'login-save') return Promise.resolve(saved);
         if (m.op === 'sign-in-claim') return Promise.resolve(claim);
         if (m.op === 'sign-in-report') return Promise.resolve({ ok: true, status: m.status, waiting: m.status === 'needs_you' && m.reason !== 'unknown_step' });
         if (m.op === 'fill') return Promise.resolve({ ok: true, value: VALUE });
@@ -475,35 +475,63 @@ test('a slow redirect from the sign-in page doesn\'t call on the person', async 
   assert.equal(lastReport(r).status, 'already_signed_in');
 });
 
-test('after you save a login, the page fills nothing and says signed_in once you have signed in', async () => {
-  const doc = login(), r = runPage(doc, { answer: m => m.op === 'sign-in-here' ? null : signingIn(m) });
+// A page on a site you're signing in to yourself: what it reports after `ticks` seconds.
+const watching = async (doc, { told = false, w = {}, loaded = 6000, ticks = 8, url, change } = {}) => {
+  const followed = Object.assign({ id: 'w', from: 'https://github.com/login', since: 5000, seen: false }, w);
+  const r = runPage(doc, { url, loaded, answer: m => m.op === 'sign-in-here' && !told ? { watch: followed } : null });
   await flush();
-  r.listener()({ op: 'sign-in-run', id: 'w', watch: true });
-  for (let i = 0; i < 8; i++) { r.tick(); await flush(); }
-  assert.equal(lastReport(r), undefined, 'the form is still there');
-  assert.ok(!r.messages.some(m => m.op === 'sign-in-fill'));
-  assert.equal(doc.form.submitted, 0);
-  doc.inputs.splice(0);
-  for (let i = 0; i < 5; i++) { r.tick(); await flush(); }
-  assert.equal(lastReport(r).status, 'signed_in');
+  if (told) r.listener()(Object.assign({ op: 'sign-in-watch' }, followed));
+  for (let i = 0; i < ticks; i++) { r.tick(); await flush(); }
+  if (change) { change(r); for (let i = 0; i < ticks; i++) { r.tick(); await flush(); } }
+  assert.ok(!r.messages.some(m => m.op === 'sign-in-fill'), 'nothing is filled');
+  return lastReport(r);
+};
 
-  const next = runPage(page(), { answer: m => m.op === 'sign-in-here' ? { id: 'w', steps: 1, watch: true } : signingIn(m) });
-  await flush();
-  for (let i = 0; i < 5; i++) { next.tick(); await flush(); }
-  assert.equal(lastReport(next).status, 'signed_in', 'the page the site moved on to carries on');
+test('signing in yourself, however you do it, is noticed on the page the site sends you to', async () => {
+  const seen = { seen: true };
+  assert.equal(await watching(login()), undefined, 'the form is still there');
+  assert.equal((await watching(page(), { url: 'https://github.com/dashboard', w: seen })).status, 'signed_in', 'back from Google');
+  assert.equal((await watching(page(), { url: 'https://github.com/', w: seen })).status, 'signed_in');
+  assert.equal((await watching(page({ links: [{ textContent: 'Sign out' }] }), { url: 'https://github.com/login', w: seen })).status, 'signed_in');
+  const doc = login();
+  assert.equal((await watching(doc, { change: r => { doc.inputs.splice(0); r.go('https://github.com/home'); } })).status, 'signed_in', 'with no page load');
+  assert.equal(doc.form.submitted, 0);
 });
 
-test('a login saved for a waiting sign-in makes its tab follow it; any other save does not', async () => {
-  for (const signIn of ['abc', undefined]) {
-    const b = runBackground({ saved: { ok: true, id: 'GH', signIn } });
-    await flush();
-    const tab = { id: 8, url: 'https://github.com/login' };
-    assert.equal((await b.send({ op: 'login-save', id: 'GH', username: 'me', password: VALUE, whole: true }, tab)).ok, true);
-    await flush();
-    assert.deepEqual(plain(b.toTabs), signIn ? [{ id: 8, m: { op: 'sign-in-run', id: 'abc', watch: true } }] : []);
-    const here = await b.send({ op: 'sign-in-here' }, { id: 8, url: 'https://github.com/' });
-    assert.equal(here && here.watch, signIn ? true : null);
-  }
+test('pages that do not show you are signed in are never taken for it', async () => {
+  const seen = { seen: true };
+  for (const url of ['/password/new', '/users/sign_up', '/check-your-email', '/auth/callback', '/verify', '/login'])
+    assert.equal(await watching(page(), { url: 'https://github.com' + url, w: seen }), undefined, url);
+  assert.equal(await watching(page({ links: [{ textContent: 'Sign in' }] }), { url: 'https://github.com/pricing', w: seen }), undefined);
+  assert.equal(await watching(page({ inputs: [{ type: 'text', autocomplete: 'one-time-code' }] }), { url: 'https://github.com/two', w: seen }), undefined);
+  const doc = login();
+  assert.equal(await watching(doc, { change: () => doc.inputs.splice(0) }), undefined, 'the form gone from the same page, as for an emailed link');
+  assert.equal(await watching(page(), { told: true, loaded: 0, url: 'https://github.com/about' }), undefined, 'a page open from before');
+});
+
+test('a page open from before with a sign-out link is already signed in', async () => {
+  assert.equal((await watching(page({ links: [{ textContent: 'Sign out' }] }), { told: true, loaded: 0, url: 'https://github.com/' })).status, 'already_signed_in');
+});
+
+test('the background follows your own sign-in on the site only, and nothing is claimed, opened or filled', async () => {
+  const b = runBackground({ tabs: [{ id: 3, url: 'https://example.com/' }, { id: 4, url: 'https://accounts.google.com/' }, { id: 5, url: 'http://example.com/' }],
+                            next: [{ id: 'w', host: 'accounts.example.com', url: 'https://accounts.example.com/login', submit: false, watch: true, age: 1 }] });
+  await flush();
+  assert.deepEqual(b.toTabs.map(t => [t.id, t.m.op]), [[3, 'sign-in-watch']]);
+  assert.ok(!b.native.some(m => m.op === 'sign-in-claim'));
+  assert.deepEqual(plain(b.created), []);
+  const form = { id: 8, url: 'https://accounts.example.com/signin?next=secret' }, google = { id: 8, url: 'https://accounts.google.com/o/oauth2' };
+  assert.equal((await b.send({ op: 'sign-in-here' }, form)).watch.seen, false);
+  assert.equal((await b.send({ op: 'sign-in-watching', id: 'w' }, form)).ok, true);
+  assert.equal(await b.send({ op: 'sign-in-here' }, google), null, 'Google is not told');
+  assert.equal((await b.send({ op: 'sign-in-report', watch: true, id: 'w', status: 'signed_in' }, google)).ok, false, 'nor believed');
+  const home = { id: 8, url: 'https://example.com/home' };
+  const { from, seen } = (await b.send({ op: 'sign-in-here' }, home)).watch;
+  assert.deepEqual([from, seen], ['https://accounts.example.com/signin', true]);
+  assert.equal((await b.send({ op: 'sign-in-fill', id: 'w', field: 'password' }, form)).ok, false);
+  await b.send({ op: 'sign-in-report', watch: true, id: 'w', status: 'signed_in' }, home);
+  assert.deepEqual(plain(b.native.at(-1)), { op: 'sign-in-report', id: 'w', status: 'signed_in' });
+  assert.equal(await b.send({ op: 'sign-in-here' }, home), null, 'over once it has ended');
 });
 
 test('a page opened directly wakes the background once even with no sign-in step; one reached by a link does not', async () => {

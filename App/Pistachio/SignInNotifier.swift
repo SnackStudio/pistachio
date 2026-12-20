@@ -22,7 +22,7 @@ final class SignInNotifier: NSObject, UNUserNotificationCenterDelegate, @uncheck
             let content = UNMutableNotificationContent()
             content.title = Self.title(host: p.host, reason: p.state.reason)
             content.body = p.state.isWaitingForLogin
-                ? "\(p.asker) needs to sign in there. Click to open the page, press Save in Pistachio's panel, then sign in."
+                ? "\(p.asker) needs you signed in there. Click to open the page and sign in; press Save first to let Pistachio do it next time."
                 : "\(p.asker) is signing in\(p.state.browser.map { " in \($0)" } ?? ""). Click to go to the page."
             content.userInfo = ["signIn": p.id]
             content.sound = .default
@@ -77,6 +77,19 @@ final class SignInNotifier: NSObject, UNUserNotificationCenterDelegate, @uncheck
                       let safari = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Safari") else { return }
                 NSWorkspace.shared.open([page], withApplicationAt: safari, configuration: NSWorkspace.OpenConfiguration())
             }
+        }
+    }
+
+    /// No login for the site: opens its page, or tells the person when an agent asked. First gives the browsers that are
+    /// open a moment to say the person is signed in there already.
+    func needsLogin(_ id: String, open: Bool) {
+        if !NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.Safari").isEmpty {
+            SFSafariApplication.dispatchMessage(withName: "sign-in", toExtensionWithIdentifier: CodeIdentity.safariExtensionIdentifier,
+                                                userInfo: nil) { _ in }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [self] in
+            guard let p = signIns.get(id), p.state.isWaitingForLogin else { return }
+            if open { openToSave(id) } else { notify(p) }
         }
     }
 

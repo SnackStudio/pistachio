@@ -10,7 +10,8 @@ usage: pst sign-in SITE|URL [--account ID] [--browser safari|chrome|firefox] [--
   Sign in to a site in your browser with a login saved in Pistachio. Pistachio asks you first (or uses a sign-in grant),
   and its browser extension fills the form; the value never reaches this command. --id follows a sign-in already
   started. --wait is how long to follow it (default 45 seconds). With no login saved for the site, its page opens in
-  your browser: press Save in Pistachio's panel and sign in, and this finishes when you have (it waits five minutes).
+  your browser: press Save in Pistachio's panel and sign in, or sign in with Google, Apple or another account, and this
+  finishes when you have (it waits five minutes).
   When an agent runs this, Pistachio notifies you instead of opening the page.
     pst sign-in github.com
     pst sign-in https://vercel.com/login --account web/personal/VERCEL
@@ -103,7 +104,7 @@ func signInCommand(_ input: [String]) -> Never {
         if !waitGiven { deadline = Date().addingTimeInterval(SignIn.needsYouTimeout) }
         let site = s.host ?? "the site"
         FileHandle.standardError.write(Data((s.isWaitingForLogin
-            ? "No login for \(site) yet, so its page is opening in your browser.\nOn the sign-in form, press Save in Pistachio's panel, then sign in as usual. Waiting…\n"
+            ? "No login for \(site) yet, so its page is opening in your browser.\nOn the sign-in form, press Save in Pistachio's panel, then sign in as usual.\nSigning in with Google, Apple or another account works too; nothing is saved then. Waiting…\n"
             : "Saved \(s.account ?? "it"). Waiting for you to finish signing in…\n").utf8))
     }
     var state: SignInState

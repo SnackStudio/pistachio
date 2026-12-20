@@ -339,12 +339,11 @@ public final class Broker: @unchecked Sendable {
         if isNew { try addToOwnEnvironment([name]) }
         pruneVersions()
         log("set", [name], "approved", peer, req)
-        var r = Response(ok: true)
         if let info = try store.info(name), info.kind == .login, info.username?.isEmpty == false {
-            r.signIn = signIns.noteSaved(item: name, covers: { Services.mayFill(origin: "https://" + $0, item: info) },
+            signIns.noteSaved(item: name, covers: { Services.mayFill(origin: "https://" + $0, item: info) },
                                          browser: peer.isWebExtension ? peer.webExtensionName : nil)
         }
-        return r
+        return Response(ok: true)
     }
 
     /// Pistachio's browser extension filling one item into a field on the page you're on. Only that item, only on a
@@ -612,16 +611,21 @@ public final class Broker: @unchecked Sendable {
         guard peer.isWebExtension, let m = req.signIn, let id = m.id, let status = m.status else {
             return Response(ok: false, error: "sign-in-report is for the browser doing the sign-in")
         }
-        guard let p = signIns.get(id), p.state.browser?.lowercased() == peer.webExtensionName?.lowercased() else {
+        // While someone signs in themselves, no browser is chosen yet unless they named one; the first to see it says so.
+        guard let p = signIns.get(id), (p.state.browser ?? (p.personSignsIn ? peer.webExtensionName : nil))?.lowercased() == peer.webExtensionName?.lowercased() else {
             return Response(ok: false, error: "This sign-in has ended or belongs to another browser.")
         }
+        guard !p.personSignsIn || status == .signedIn || status == .alreadySignedIn else {
+            return Response(ok: false, error: "the person is signing in; only report that they have")
+        }
         guard !p.state.isFinal else { var r = Response(ok: true); r.signIn = p.state; return r }
-        let browser = p.state.browser ?? "the browser"
+        let browser = p.state.browser ?? peer.webExtensionName ?? "the browser"
         let wasWaiting = p.state.isWaiting
         // An extension reports what the page shows; only Pistachio's own clock ends a wait (timed_out).
         let reason = status == .needsYou ? (m.reason == "timed_out" ? "unknown_step" : (m.reason ?? "unknown_step")) : nil
         let updated = signIns.update(id) { q in
             q.state.status = status
+            if q.state.browser == nil { q.state.browser = peer.webExtensionName }
             q.state.stage = status == .inProgress ? (m.stage ?? "checking") : nil
             q.state.reason = reason
             q.state.detail = status == .siteRejected || status == .blocked ? SignIn.trimmed(m.detail, masking: q.released) : nil
@@ -656,7 +660,7 @@ public final class Broker: @unchecked Sendable {
         if let u = updated, u.state.isFinal {
             if status == .signedIn { signIns.noteSuccess(caller: u.caller, host: u.host) }
             if status == .siteRejected { signIns.noteRejected(host: u.host, item: u.item) }
-            log("sign-in", [u.item], "\(status.rawValue) (\(u.host), sign-in \(id.prefix(8)))", peer, req)
+            log("sign-in", u.item.isEmpty ? [] : [u.item], "\(status.rawValue) (\(u.host), sign-in \(id.prefix(8)))", peer, req)
         } else if let u = updated, u.state.isWaiting, !wasWaiting {
             log("sign-in", [u.item], "needs you: \(u.state.reason ?? "unknown_step") (\(u.host), sign-in \(id.prefix(8)))", peer, req)
             signIns.onNeedsYou?(u)

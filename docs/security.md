@@ -121,7 +121,9 @@ command gets which value. This page says what it protects against, how, and wher
   own host as the browser reports it, is kept without its query, and is never agent-safe. If the agent asked for a domain
   above that host (google.com for accounts.google.com), the login also covers that domain, and the approval says so. An
   agent can cause the offer by asking for a site, but only your press and approval save anything. A sign-in that waited
-  for the save can't fill anything: you sign in yourself, and the agent hears only that you did. An agent's request
+  for the save can't fill anything: you sign in yourself, with the password or another
+  account such as Google, and the agent hears only that you did. While it waits, the extension looks only at pages on that
+  site for signs that you're in; it doesn't follow you to Google's or anyone else's. An agent's request
   notifies you and never opens a page by itself; `pst sign-in` at a terminal does, as `open` would.
 - **Agent sign-in** (`pst sign-in`, `pistachio_sign_in`) is the one fill that doesn't ask at the page: the agent's
   request asks you (or a sign-in grant for that folder, site and login stands in), and that approval covers one sign-in

@@ -71,9 +71,7 @@ public enum BrowserExtensionMessages {
                                   username: username, url: message["url"] as? String)
             }
             guard let r = send(request) else { return unreachable() }
-            guard r.ok else { return ["ok": false, "error": r.error ?? "Not saved."] }
-            // An agent's sign-in (or yours in a terminal) was waiting for this login: this tab follows it to the end.
-            return ["ok": true, "id": id].merging(r.signIn?.id.map { ["signIn": $0] } ?? [:]) { $1 }
+            return r.ok ? ["ok": true, "id": id] : ["ok": false, "error": r.error ?? "Not saved."]
 
         case "fillable":
             // Items the app would let this page have: names, services, kinds and a login's user name (not secret), never
@@ -104,7 +102,7 @@ public enum BrowserExtensionMessages {
             var request = Request(op: "sign-in-next")
             request.signIn = SignInMessage(wait: min(max(message["wait"] as? Double ?? 0, 0), SignIn.maxWait))
             guard let r = send(request), r.ok else { return unreachable() }
-            let pending = (r.signIn?.pending ?? []).map { ["id": $0.id, "host": $0.host, "url": $0.url, "submit": $0.submit] as [String: Any] }
+            let pending = (r.signIn?.pending ?? []).map(\.message)
             return ["ok": true, "pending": pending, "focus": r.signIn?.focus ?? []]
 
         case "sign-in-claim":

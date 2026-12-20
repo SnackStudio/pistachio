@@ -55,18 +55,8 @@ function loginMessage(message, sender) {
     // A password page reached from a user name page can't be opened by itself, so a sign-in there starts at the site.
     out.url = u.origin + (message.whole ? u.pathname : "/");
   }
-  return Promise.resolve(browser.runtime.sendNativeMessage(APP, out)).then(function (answer) {
-    if (answer && answer.ok && answer.signIn) follow(sender.tab.id, answer.signIn);
-    return answer;
-  }).catch(function () { return { ok: false, error: "Couldn't reach Pistachio. Open the app and try again." }; });
-}
-
-// A sign-in was waiting for the login just saved: this tab says when you've signed in. You do the signing in; nothing is
-// filled for it. The page may already have moved on, so both the page showing now and the next one are told.
-function follow(tabId, id) {
-  signIns.set(tabId, { id: id, submit: false, steps: 1, waiting: true, watch: true });
-  Promise.resolve().then(function () { return browser.tabs.sendMessage(tabId, { op: "sign-in-run", id: id, watch: true }, { frameId: 0 }); })
-    .catch(function () {});
+  return Promise.resolve(browser.runtime.sendNativeMessage(APP, out))
+    .catch(function () { return { ok: false, error: "Couldn't reach Pistachio. Open the app and try again." }; });
 }
 
 var menus = browser.menus || browser.contextMenus;
@@ -161,7 +151,44 @@ function take(offer) {
   }).catch(function () {});
 }
 
-function takeAll(pending) { (pending || []).forEach(function (offer) { if (offer && offer.id && offer.host) take(offer); }); }
+function takeAll(pending) {
+  (pending || []).forEach(function (offer) {
+    if (offer && offer.id && offer.host) (offer.watch ? watch : take)(offer);
+  });
+}
+
+// Sign-ins you do yourself because Pistachio has no login for the site: with a password, Google, a passkey, anything.
+// Nothing is filled. Pages on the site say when you're signed in; pages elsewhere (Google's, say) are never asked.
+var watches = new Map();   // sign-in id → { host, url, since, forms: tab id → the sign-in page it showed }
+
+function watch(offer) {
+  var w = watches.get(offer.id);
+  if (!w) { w = { host: offer.host, forms: new Map() }; watches.set(offer.id, w); }
+  w.url = offer.url;
+  w.since = Date.now() - (offer.age || 0) * 1000;
+  Promise.resolve(browser.tabs.query({})).then(function (tabs) {
+    (tabs || []).forEach(function (t) {
+      var message = t.id != null && t.url && watchFor(t.id, t.url);
+      if (message) Promise.resolve(browser.tabs.sendMessage(t.id, Object.assign({ op: "sign-in-watch" }, message), { frameId: 0 })).catch(function () {});
+    });
+  }).catch(function () {});
+}
+
+// What a page in this tab needs to follow such a sign-in, or null.
+function watchFor(tabId, url) {
+  var found = null;
+  watches.forEach(function (w, id) {
+    if (Date.now() - w.since > 3600000) watches.delete(id);
+    else if (!found && onWatched(url, w.host)) found = { id: id, from: w.forms.get(tabId) || w.url, since: w.since, seen: w.forms.has(tabId) };
+  });
+  return found;
+}
+
+// On the site, or, for a sign-in at accounts.example.com and the like, on example.com, where it sends you afterwards.
+function onWatched(url, host) {
+  var parent = /^(?:accounts?|auth|id|login|secure|signin|sso|www)\.([^.]+\..+)$/.exec(host);
+  return onSite(url, host) || (parent !== null && onSite(url, parent[1]));
+}
 
 // The person clicked Pistachio's notification for a sign-in waiting on them: bring its tab and window forward.
 function show(ids) {
@@ -188,7 +215,16 @@ function signInMessage(message, sender) {
   var tabId = sender.tab.id, mine = signIns.get(tabId);
   if (sender.frameId > 0) return undefined;
   if (message.op === "sign-in-poke") { poll(); return undefined; }
+  if (message.op === "sign-in-watching" || (message.op === "sign-in-report" && message.watch)) {
+    var w = watches.get(message.id);
+    if (!w || !onWatched(sender.tab.url, w.host)) return Promise.resolve({ ok: false });
+    if (message.op === "sign-in-watching") { w.forms.set(tabId, sender.tab.url.split(/[?#]/)[0]); return Promise.resolve({ ok: true }); }
+    watches.delete(message.id);
+    return native({ op: "sign-in-report", id: message.id, status: message.status === "already_signed_in" ? "already_signed_in" : "signed_in" });
+  }
   if (message.op === "sign-in-here") {
+    var following = !mine && watchFor(tabId, sender.tab.url);
+    if (following) return Promise.resolve({ watch: following });
     // A page in a tab with a sign-in under way, after a step loaded it: carry on, up to MAX_STEPS pages.
     if (!mine) return Promise.resolve(null);
     // Pages the person goes through at a step of their own (a code page, a check) don't count against the limit.
@@ -197,7 +233,7 @@ function signInMessage(message, sender) {
       signIns.delete(tabId);
       return native({ op: "sign-in-report", id: mine.id, status: "needs_you", reason: "unknown_step" }).then(function () { return null; });
     }
-    return Promise.resolve({ id: mine.id, submit: mine.submit, steps: mine.steps, opened: mine.opened, watch: mine.watch });
+    return Promise.resolve({ id: mine.id, submit: mine.submit, steps: mine.steps, opened: mine.opened });
   }
   if (!mine || message.id !== mine.id) return Promise.resolve({ ok: false, error: "This tab isn't signing in." });
   var origin;

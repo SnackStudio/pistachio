@@ -86,11 +86,16 @@ final class LoginSitesTests: XCTestCase {
         XCTAssertEqual(signIn(b, "github.com")?.id, first.id, "asking again joins the one waiting")
         XCTAssertEqual(asked.all.count, 1, "an agent asking again doesn't notify again")
         let id = try XCTUnwrap(first.id)
-        XCTAssertEqual((send(b, ["op": "sign-in-next", "wait": 0.0])["pending"] as? [Any])?.count, 0, "no browser is told to fill anything")
+        for _ in 0..<2 {   // an extension that restarted is told again
+            let told = try XCTUnwrap((send(b, ["op": "sign-in-next", "wait": 0.0])["pending"] as? [[String: Any]])?.first)
+            XCTAssertEqual([told["id"] as? String, told["host"] as? String], [id, "github.com"])
+            XCTAssertEqual(told["watch"] as? Bool, true, "browsers only watch; none is told to fill")
+        }
+        XCTAssertEqual(send(b, ["op": "sign-in-report", "id": id, "status": "needs_you", "reason": "code"])["ok"] as? Bool, false)
 
         let saved = send(b, ["op": "login-save", "id": "GITHUB_LOGIN", "username": "me", "password": password,
                              "page": "https://github.com", "url": "https://github.com/login"])
-        XCTAssertEqual([saved["ok"] as? Bool, (saved["signIn"] as? String) == id], [true, true])
+        XCTAssertEqual(saved["ok"] as? Bool, true)
         let after = try XCTUnwrap(b.signIns.get(id)?.state)
         XCTAssertEqual([after.status.rawValue, after.reason, after.account, after.browser], ["needs_you", "sign_in", "GITHUB_LOGIN", "Safari"])
 
@@ -104,6 +109,22 @@ final class LoginSitesTests: XCTestCase {
         let done = b.handle(Request(op: "sign-in-status", signIn: SignInMessage(id: id)), peer: agent, gate: .commandLineTool)
         XCTAssertEqual(done.signIn?.status, .signedIn)
         XCTAssertFalse(String(decoding: try Wire.encoder().encode(done), as: UTF8.self).contains(password))
+    }
+
+    /// Google, Apple, a passkey: nothing is saved, and the first browser to see it says so.
+    func testSigningInAnotherWayEndsTheWaitWithNothingSaved() throws {
+        let b = broker()
+        let id = try XCTUnwrap(signIn(b, "github.com")?.id)
+        XCTAssertEqual(send(b, ["op": "sign-in-report", "id": id, "status": "signed_in"])["ok"] as? Bool, true)
+        let state = try XCTUnwrap(b.signIns.get(id)?.state)
+        XCTAssertEqual([state.status.rawValue, state.account, state.browser], ["signed_in", nil, "Safari"])
+        XCTAssertEqual((send(b, ["op": "sign-in-next", "wait": 0.0])["pending"] as? [Any])?.count, 0, "over")
+
+        var asked = SignInMessage(site: "gitlab.com")
+        asked.browser = "chrome"
+        let chrome = try XCTUnwrap(b.handle(Request(op: "sign-in", signIn: asked), peer: agent, gate: .commandLineTool).signIn?.id)
+        XCTAssertEqual(send(b, ["op": "sign-in-report", "id": chrome, "status": "signed_in"])["ok"] as? Bool, false, "another browser was named")
+        XCTAssertEqual(b.signIns.get(chrome)?.state.isWaitingForLogin, true)
     }
 
     func testASignInWaitingForALoginEndsWhenItIsSavedElsewhereTurnedDownOrTooLate() throws {

@@ -68,7 +68,11 @@
     if (from.pathname === "/" || here.protocol !== "https:" || here.pathname === from.pathname) return false;
     var a = here.hostname, b = from.hostname;
     if (a !== b && a.slice(-b.length - 1) !== "." + b && b.slice(-a.length - 1) !== "." + a) return false;
-    return !all(doc, "a, button").some(function (el) { return /^\s*(sign|log)\s?-?in\b/i.test(el.textContent || ""); });
+    return !offersSignIn(doc);
+  }
+
+  function offersSignIn(doc) {
+    return all(doc, "a, button").some(function (el) { return /^\s*(sign|log)\s?-?in\b/i.test(el.textContent || ""); });
   }
 
   // Whether the site has moved on from its sign-in: a sign-out link, or no step on the page for `looks` looks in a row.
@@ -171,12 +175,36 @@
     }, 1000);
   }
 
-  // You're signing in yourself, having just saved the login: say when the page has moved on.
-  function watchPerson() {
-    var mine = running, over = movedOn(4);
+  // You're signing in yourself, with a password, Google, a passkey or anything else: say when the site shows you have.
+  // That's a sign-out link, or the site sending you on from its sign-in page to one that doesn't offer a sign-in. A page
+  // that was open before, a password reset or a "check your email" page proves nothing. Nothing is filled, and
+  // the page works as it would without this.
+  var STILL_OUT = /forgot|reset|recover|password|sign-?_?up|regist|join|verif|confirm|check|magic|email|oauth|callback|sso|help|support|terms|privacy|legal/i;
+  function sentOn(w) {
+    var from;
+    try { from = new URL(w.from); } catch (e) { return false; }
+    if (STILL_OUT.test(location.pathname) || location.pathname === from.pathname) return false;
+    return w.seen ? location.protocol === "https:" && !offersSignIn(document) : turnedAway(w.from, location, document);
+  }
+
+  var watched = null;
+  function watchFor(w, told) {
+    if (!w || typeof w.id !== "string" || watched === w.id) return;
+    watched = w.id;
+    var had = false, empty = 0, at = { from: w.from, seen: w.seen };
+    var since = typeof performance !== "undefined" && performance.timeOrigin >= (w.since || 0) - 1000;
     var timer = setInterval(function () {
-      if (gone || running !== mine) { clearInterval(timer); return; }   // a new page carries on
-      if (over(step(document))) { clearInterval(timer); report("signed_in"); }
+      if (gone || watched !== w.id) { clearInterval(timer); return; }   // a new page carries on
+      if (step(document).kind !== "none") {
+        empty = 0;
+        at = { from: location.href, seen: true };
+        if (!had) { had = true; Promise.resolve(browser.runtime.sendMessage({ op: "sign-in-watching", id: w.id })).catch(function () {}); }
+        return;
+      }
+      empty += 1;
+      if (!signedIn(document) && (empty < 4 || !(at.seen || since) || !sentOn(at))) return;
+      clearInterval(timer);
+      Promise.resolve(browser.runtime.sendMessage({ op: "sign-in-report", watch: true, id: w.id, status: told && !had && !since ? "already_signed_in" : "signed_in" })).catch(function () {});
     }, 1000);
   }
 
@@ -242,7 +270,6 @@
 
   function go() {
     if (!running) return;
-    if (running.watch) { watchPerson(); return; }
     var s = step(document);
     if (s.kind === "password") {
       (s.user ? fill("username", s.user) : Promise.resolve()).then(function () { return fill("password", s.pass); })
@@ -266,8 +293,9 @@
       var s = step(document);
       return Promise.resolve({ form: s.kind !== "none", signedIn: s.kind === "none" && signedIn(document) });
     }
+    if (msg.op === "sign-in-watch") { watchFor(msg, true); return Promise.resolve(true); }
     if (msg.op === "sign-in-run" && typeof msg.id === "string") {
-      running = { id: msg.id, submit: msg.submit !== false, steps: 1, watch: msg.watch === true };
+      running = { id: msg.id, submit: msg.submit !== false, steps: 1 };
       offered = true;   // an agent's sign-in fills its own way
       go();
       return Promise.resolve(true);
@@ -306,9 +334,10 @@
   // A page loaded in a tab with a sign-in under way (after a step, or the sign-in page Pistachio opened) carries on.
   Promise.resolve(browser.runtime.sendMessage({ op: "sign-in-here" })).then(function (state) {
     if (state && typeof state.id === "string") {
-      running = { id: state.id, submit: state.submit !== false, steps: state.steps || 1, opened: state.opened, watch: state.watch === true };
+      running = { id: state.id, submit: state.submit !== false, steps: state.steps || 1, opened: state.opened };
       go();
     } else {
+      if (state && state.watch) watchFor(state.watch, false);
       look();
       // A page opened directly, as Pistachio does when the browser didn't hear it, may have no step to find: the site
       // sends you past its sign-in page when you're already signed in.

@@ -229,7 +229,7 @@ public struct SignInState: Codable, Sendable, Equatable {
         case .siteRejected: return "\(site) didn't accept the saved login. Check its user name and password in Pistachio, or open the sign-in page in Safari, where Pistachio offers to update it."
         case .needsYou:
             guard isWaiting else { return "Pistachio stopped waiting for that step. Run this again when you're ready." }
-            if isWaitingForLogin { return "No login for \(site) is saved yet. On its sign-in page, press Save in Pistachio's panel, then sign in as usual.\(follow)" }
+            if isWaitingForLogin { return "No login for \(site) is saved yet. On its sign-in page, press Save in Pistachio's panel and sign in, or sign in another way.\(follow)" }
             if reason == "sign_in" { return "\(account ?? "The login") is saved. Finish signing in to \(site) in \(page).\(follow)" }
             if reason == "submit" { return "The form is filled in \(page). Check it and submit it there.\(follow)" }
             return "Finish the step \(site) is asking for in \(page).\(follow)"
@@ -258,6 +258,18 @@ public struct SignInOffer: Codable, Sendable, Equatable {
     public var host: String
     public var url: String
     public var submit: Bool
+    /// The person is signing in themselves, however they like: nothing to fill, only say when the site shows they have.
+    public var watch: Bool?
+    /// With `watch`: seconds since it began, so a page that was open before isn't mistaken for the result.
+    public var age: Double?
+
+    /// As an extension gets it.
+    public var message: [String: Any] {
+        var m: [String: Any] = ["id": id, "host": host, "url": url, "submit": submit]
+        if let watch { m["watch"] = watch }
+        if let age { m["age"] = age }
+        return m
+    }
 }
 
 /// Pending sign-ins, shared by the broker's request threads. Waiting (`wait`) happens outside the broker's lock.
@@ -429,7 +441,7 @@ public final class SignInRegistry: @unchecked Sendable {
         let waiting = pending.values.first { $0.state.isWaitingForLogin && $0.host == host && $0.caller == caller && $0.browser == browser }
         let id = waiting?.id ?? UUID().uuidString.lowercased()
         var state = SignInState(id: id, status: .needsYou, reason: "save_login", host: host, browser: browser)
-        state.next = "Pistachio has no login for \(host), and asked the person to save one from its sign-in page and sign in there. Call pistachio_sign_in_status with this id and a wait; it says signed_in once they do. Don't ask for the password yourself."
+        state.next = "Pistachio has no login for \(host), and asked the person to sign in there, saving a login if they use a password. Call pistachio_sign_in_status with this id and a wait; it says signed_in once they do. Don't ask for the password yourself."
         var p = waiting ?? Pending(id: id, item: "", host: host, url: url, submit: false, browser: browser, asker: asker, caller: caller,
                                    created: now, deadline: now.addingTimeInterval(SignIn.needsYouTimeout), state: state)
         p.url = url
@@ -596,13 +608,22 @@ public final class SignInRegistry: @unchecked Sendable {
                 !$0.state.isFinal && !$0.decided && !$0.offered.contains(browser)
                     && ($0.browser == nil || $0.browser?.lowercased() == browser.lowercased())
             }
+            // Someone signing in themselves. An extension that asks without waiting has just started and may have
+            // forgotten, so it hears again.
+            let watched = pending.values.filter {
+                $0.personSignsIn && $0.state.isWaiting && (seconds <= 0 || !$0.offered.contains(browser))
+                    && ($0.state.browser == nil || $0.state.browser?.lowercased() == browser.lowercased())
+            }
             let shown = pending.values.filter {
                 $0.focus && $0.state.isWaiting && !$0.focusTold.contains(browser) && $0.state.browser?.lowercased() == browser.lowercased()
             }
-            if !fresh.isEmpty || !shown.isEmpty || Date() >= until {
-                for p in fresh { pending[p.id]?.offered.insert(browser) }
+            if !fresh.isEmpty || !watched.isEmpty || !shown.isEmpty || Date() >= until {
+                for p in fresh + watched { pending[p.id]?.offered.insert(browser) }
                 for p in shown { pending[p.id]?.focusTold.insert(browser) }
-                return Next(offers: fresh.sorted { $0.created < $1.created }.map { SignInOffer(id: $0.id, host: $0.host, url: $0.url, submit: $0.submit) },
+                return Next(offers: (fresh + watched).sorted { $0.created < $1.created }.map {
+                                SignInOffer(id: $0.id, host: $0.host, url: $0.url, submit: $0.submit, watch: $0.personSignsIn ? true : nil,
+                                            age: $0.personSignsIn ? Date().timeIntervalSince($0.created) : nil)
+                            },
                             focus: shown.map(\.id).sorted())
             }
             _ = condition.wait(until: until)
