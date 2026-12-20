@@ -30,6 +30,8 @@ public enum SignIn {
     public static let perMinute = 5
     public static let refusalsBeforePause = 3
     public static let pause: TimeInterval = 600
+    /// How long after a sign-in found no login, or one the site refused, the extension offers to save it there.
+    public static let offerFor: TimeInterval = 86_400
     /// The longest error text from a page that goes back to the agent.
     public static let detailLimit = 200
 
@@ -191,12 +193,12 @@ public struct SignInState: Codable, Sendable, Equatable {
         case .inProgress: return "Still signing in to \(site).\(follow)"
         case .noAccount:
             if let account { return "\(account) can't sign in: there's no such item, or it has no user name. To see the logins for \(site): pst accounts \(site)" }
-            return "No login for \(site) is saved in Pistachio. Add one with New Item in the app: choose Login, and give the user name, the password and https://\(site) as the sign-in URL. Then run this again."
+            return "No login for \(site) is saved in Pistachio. Open its sign-in page in Safari, where Pistachio offers to save it, or add one with New Item in the app: choose Login, and give the user name, the password and https://\(site) as the sign-in URL. Then run this again."
         case .chooseAccount: return "Several logins can sign in to \(site). Run this again with --account and one of these."
         case .ambiguous: return "Several browsers could do this. Run it again with --browser and one of these."
         case .noBrowser: return "No browser with Pistachio's extension answered. Open Safari, turn Pistachio on in Settings › Extensions, then run this again."
         case .refused: return "The request was denied, so nothing was filled."
-        case .siteRejected: return "\(site) didn't accept the saved login. Check its user name and password in Pistachio."
+        case .siteRejected: return "\(site) didn't accept the saved login. Check its user name and password in Pistachio, or open the sign-in page in Safari, where Pistachio offers to update it."
         case .needsYou:
             guard isWaiting else { return "Pistachio stopped waiting for that step. Run this again when you're ready." }
             if reason == "submit" { return "The form is filled in \(page). Check it and submit it there.\(follow)" }
@@ -306,6 +308,51 @@ public final class SignInRegistry: @unchecked Sendable {
     public func noteSuccess(caller: String, host: String) {
         condition.lock(); defer { condition.unlock() }
         refusals[caller + " " + host] = nil
+    }
+
+    // MARK: sites whose login could be saved
+
+    private var wanted: [String: Date] = [:]
+    private var rejected: [String: (item: String, at: Date)] = [:]
+
+    /// A sign-in to `host` found no login. Keeps the 50 most recent.
+    public func noteNoAccount(host: String, now: Date = Date()) {
+        condition.lock(); defer { condition.unlock() }
+        wanted[host] = now
+        if wanted.count > 50, let oldest = wanted.min(by: { $0.value < $1.value })?.key { wanted[oldest] = nil }
+    }
+
+    /// `host` refused the saved login `item`.
+    public func noteRejected(host: String, item: String, now: Date = Date()) {
+        condition.lock(); defer { condition.unlock() }
+        rejected[host] = (item, now)
+    }
+
+    /// The site an agent lately asked for that covers the page's host and had no login.
+    public func wantedSite(for host: String, now: Date = Date()) -> String? {
+        condition.lock(); defer { condition.unlock() }
+        wanted = wanted.filter { now.timeIntervalSince($0.value) < SignIn.offerFor }
+        return LoginSites.covering(host, in: wanted.keys)
+    }
+
+    /// The login a site covering the page's host lately refused.
+    public func rejectedItem(for host: String, now: Date = Date()) -> String? {
+        condition.lock(); defer { condition.unlock() }
+        rejected = rejected.filter { now.timeIntervalSince($0.value.at) < SignIn.offerFor }
+        return LoginSites.covering(host, in: rejected.keys).flatMap { rejected[$0]?.item }
+    }
+
+    /// Stops offering on the page's host, until an agent asks again.
+    public func forgetOffers(for host: String) {
+        condition.lock(); defer { condition.unlock() }
+        wanted = wanted.filter { !LoginSites.covers($0.key, host) }
+        rejected = rejected.filter { !LoginSites.covers($0.key, host) }
+    }
+
+    /// `item` has a new value, so what a site said about the old one no longer holds.
+    public func noteChanged(item: String) {
+        condition.lock(); defer { condition.unlock() }
+        rejected = rejected.filter { $0.value.item != item }
     }
 
     // MARK: pending sign-ins

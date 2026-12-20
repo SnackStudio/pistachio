@@ -295,6 +295,7 @@
     document.documentElement.appendChild(h);
     return h;
   }
+  window.PistachioPanel = { host: host, addStyle: addStyle, addMark: addMark };   // for savelogin.js; the page can't see it
   function same(a, b) { return a && b && Math.abs(a.left - b.left) < 1 && Math.abs(a.top - b.top) < 1 && Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1; }
 
   // The button sits on the box: inside a one-line field at its right end (icon only, as password managers do), or on

@@ -207,7 +207,8 @@ public struct Request: Codable, Sendable {
     public var autofill: Bool?       // fill from a browser extension on page load: the login a fill grant covers for
                                      // `page`'s host, if exactly one; no names
     public var signIn: SignInMessage? // sign-in, sign-in-status, accounts, sign-in-next, sign-in-claim, sign-in-report;
-                                     // fill: the pending sign-in it's for and the field it fills
+                                     // fill: the pending sign-in it's for and the field it fills;
+                                     // login-decline: reason "never" for Never for this site
 
     public init(op: String, names: [String]? = nil, value: String? = nil, kind: ItemKind? = nil,
                 agentSafe: Bool? = nil, note: String? = nil,

@@ -30,6 +30,10 @@
 - It works on pages that draw their sign-in form after loading, as many apps do. An agent is told it's signed in only when
   the page shows a sign-out link or has had no sign-in step for a few looks in a row.
 - Run `pst sign-in` in Terminal yourself and it tells you what to do next, rather than what an agent should do.
+- When an agent needs a login Pistachio doesn't have, the Safari extension offers to save it: open the site's sign-in page
+  within a day, fill in the form, press **Save** and approve. If the site refused the saved password, it offers to
+  update it. You can also list sites in Settings › Developer › Save Sign-ins. It shows nowhere else, and the password
+  box is read only when you press the button.
 - Adding a login asks for its password by user name and site, and then shows how to sign in with it. It used to ask for a
   "value" and give env-file steps.
 

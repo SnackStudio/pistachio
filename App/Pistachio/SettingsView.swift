@@ -336,6 +336,7 @@ struct SettingsView: View {
         }
         #endif
         SafariExtensionSettings()
+        LoginSiteSettings(store: model.broker.loginSites)
         Section("Activity") {
             Button("View Activity") { model.filter = .activity }
             Button("Show Access Log in Finder") { NSWorkspace.shared.activateFileViewerSelecting([Paths.accessLog]) }
@@ -434,6 +435,53 @@ private struct SafariExtensionSettings: View {
     private func open() {
         error = nil
         SafariExtension.openSettings { error = $0 }
+    }
+}
+
+/// Sites where the extension offers to save a sign-in (LoginSites), beyond those an agent just asked for.
+private struct LoginSiteSettings: View {
+    let store: LoginSiteStore
+    @State private var sites = LoginSites()
+    @State private var typed = ""
+    @State private var error: String?
+
+    var body: some View {
+        Section("Save Sign-ins") {
+            ForEach(sites.offered, id: \.self) { row($0, "Offers to save") }
+            ForEach(sites.never, id: \.self) { row($0, "Never offers") }
+            HStack {
+                TextField("Site", text: $typed, prompt: Text("such as github.com")).onSubmit(add)
+                Button("Add", action: add).disabled(typed.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            if let error { Text(error).font(.callout).foregroundStyle(.red) }
+            SettingsNote("When an agent needs a login Pistachio doesn't have, the extension offers to save it the next time you open that site's sign-in page, for a day. It also offers on the sites you add here until a login is saved, and nowhere else. The password is read only when you press Save, and you approve each one.")
+        }
+        .onAppear { sites = store.sites }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in sites = store.sites }
+    }
+
+    private func row(_ site: String, _ what: String) -> some View {
+        LabeledContent(site) {
+            HStack {
+                Text(what)
+                Button { change { $0.forget(site) } } label: { Image(systemName: "minus.circle") }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Remove \(site)")
+                    .help("Remove \(site)")
+            }
+        }
+    }
+
+    private func add() {
+        guard let host = LoginSites.host(typed) else { error = "Give a site such as github.com."; return }
+        error = nil
+        typed = ""
+        change { $0.offer(host) }
+    }
+
+    private func change(_ body: (inout LoginSites) -> Void) {
+        store.change(body)
+        sites = store.sites
     }
 }
 

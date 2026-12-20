@@ -27,6 +27,7 @@ browser.runtime.onMessage.addListener(function (message, sender) {
     return undefined;
   }
   if (message.op && message.op.indexOf("sign-in") === 0) return signInMessage(message, sender);
+  if (message.op && message.op.indexOf("login-") === 0) return loginMessage(message, sender);
   if (["places", "save", "fillable", "fill", "autofill"].indexOf(message.op) < 0) return undefined;
   // Filling only ever goes to the page itself, never a frame inside it, and only over https.
   if (["fillable", "fill", "autofill"].indexOf(message.op) >= 0 && sender.frameId > 0) return undefined;
@@ -38,6 +39,25 @@ browser.runtime.onMessage.addListener(function (message, sender) {
   return Promise.resolve(browser.runtime.sendNativeMessage(APP, Object.assign({}, message, { page: origin })))
     .catch(function () { return { ok: false, error: "Couldn't reach Pistachio. Open the app and try again." }; });
 });
+
+// Saving the sign-in on a page (savelogin.js): only the page itself, over https, never in a private window or while an
+// agent's sign-in uses the tab. The address kept is the page's own, without its query.
+function loginMessage(message, sender) {
+  if (["login-offer", "login-decline", "login-save"].indexOf(message.op) < 0) return undefined;
+  if (sender.frameId > 0 || sender.tab.incognito || signIns.get(sender.tab.id)) return undefined;
+  var u;
+  try { u = new URL(sender.tab.url); } catch (e) { return undefined; }
+  if (u.protocol !== "https:") return undefined;
+  var out = { op: message.op, page: u.origin };
+  if (message.op === "login-decline") out.never = message.never === true;
+  if (message.op === "login-save") {
+    out.id = message.id; out.username = message.username; out.password = message.password; out.update = message.update === true;
+    // A password page reached from a user name page can't be opened by itself, so a sign-in there starts at the site.
+    out.url = u.origin + (message.whole ? u.pathname : "/");
+  }
+  return Promise.resolve(browser.runtime.sendNativeMessage(APP, out))
+    .catch(function () { return { ok: false, error: "Couldn't reach Pistachio. Open the app and try again." }; });
+}
 
 var menus = browser.menus || browser.contextMenus;
 function setupMenu() {

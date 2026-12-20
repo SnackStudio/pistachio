@@ -264,6 +264,7 @@
     }).catch(function () {});
   }
   window.PistachioSignIn.autofill = autofill;
+  window.PistachioSignIn.busy = function () { return !!running; };   // an agent's sign-in is under way on this page
 
   // A step that has just appeared, when the page loads or later: wake the background in case an agent's sign-in is
   // waiting and nothing woke this browser yet. The first password step also asks for a fill grant, once per page.

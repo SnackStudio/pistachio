@@ -21,6 +21,7 @@ public struct AppPreferences {
         public static let healthExpiryDays = "healthExpiryDays"
         public static let touchIDReuseMinutes = "touchIDReuseMinutes"
         public static let grantDefaults = "grantDefaults"
+        public static let loginSites = "loginSites"
     }
     public static let clipboardChoices = [15, 30, 60, 120]
     public static let revealChoices = [10, 30, 60]

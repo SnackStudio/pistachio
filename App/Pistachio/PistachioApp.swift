@@ -647,6 +647,7 @@ final class AppModel {
         watchForLock()
         ApprovalWindow.shared.items = { [weak self] in self?.items ?? [] }
         broker.onChange = { [weak self] in Task { @MainActor in self?.refresh() } }
+        broker.loginSites = LoginSiteStore(defaults: .standard)
         let notifier = SignInNotifier(signIns: broker.signIns)
         signInNotifier = notifier
         broker.signIns.onNeedsYou = { notifier.notify($0) }

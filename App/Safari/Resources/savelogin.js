@@ -1,0 +1,128 @@
+// Saving a sign-in from its own page (SnackStudio/pistachio#204). On a sign-in form, this asks the app whether to offer:
+// it says yes only where an agent lately needed a login Pistachio didn't have (or the site refused the saved one), and on
+// sites you listed in Settings. Everywhere else nothing shows. The password box is read once, when you press Save, and
+// its value goes straight to the app, which asks you before keeping it. Nothing is held, so there's nothing to save after
+// the page moves on. Codes and passkeys are never offered.
+(function () {
+  "use strict";
+  var S = window.PistachioSignIn, P = window.PistachioPanel;
+  if (window.top !== window || !S || !P || typeof browser === "undefined" || !browser.runtime) return;
+
+  var UNREACHABLE = "Couldn't reach Pistachio. Open the app and try again.";
+  var card = null;       // { host, sync }
+  var done = false;      // saved or turned down on this page
+  var asking = false, lastAsked = 0, seen = false;
+
+  // The page's one sign-in password box, with its user name box. None on a form that sets or changes a password, which has several.
+  function form() {
+    if (S.busy()) return null;
+    var s = S.step(document);
+    if (s.kind !== "password") return null;
+    var boxes = Array.from(document.querySelectorAll("input")).filter(function (el) {
+      return el.type === "password" && !el.disabled && el.getClientRects().length > 0;
+    });
+    return boxes.length === 1 ? s : null;
+  }
+
+  // The user name on the page: its box, or the one a second sign-in page keeps for password managers.
+  function usernameOn(s) {
+    if (s.user) return s.user.value || "";
+    var kept = Array.from(document.querySelectorAll("input")).filter(function (el) {
+      return el.type !== "password" && /username|email/.test(el.autocomplete || "") && el.value;
+    })[0];
+    return kept ? kept.value : "";
+  }
+
+  function ask() {
+    if (card || done || asking || !form()) return;
+    asking = true;
+    lastAsked = Date.now();
+    Promise.resolve(browser.runtime.sendMessage({ op: "login-offer" })).then(function (res) {
+      asking = false;
+      if (res && res.ok && res.offer && !card && !done && form()) open(res);
+    }).catch(function () { asking = false; });
+  }
+
+  function close() { if (card) { card.host.remove(); card = null; } }
+
+  function open(offer) {
+    var update = offer.offer === "update";
+    var h = P.host(2147483647), root = h.attachShadow({ mode: "closed" });
+    root.innerHTML =
+      '<div class="b save" role="region" aria-label="Save this sign-in to Pistachio">' +
+      '<div class="hd"><span class="mk" id="lk-mark" aria-hidden="true"></span><div><b class="t" id="lk-heading"></b>' +
+      '<p class="m" id="lk-source"></p></div></div>' +
+      '<div id="lk-form"><p class="m" id="lk-what"></p>' +
+      '<div class="row" id="lk-user-row"><label for="lk-user">User name</label><input id="lk-user" autocomplete="off" autocapitalize="off" spellcheck="false"></div>' +
+      '<div class="row" id="lk-name-row"><label for="lk-name">Save as</label><input id="lk-name" autocomplete="off" autocapitalize="off" spellcheck="false"></div>' +
+      '<div class="r"><button type="button" class="x" id="lk-never">Never here</button><button type="button" class="x" id="lk-no">Not now</button>' +
+      '<button type="button" class="x go" id="lk-save"></button></div></div>' +
+      '<p class="s m" id="lk-status" aria-live="polite"></p>' +
+      '<div class="r" id="lk-next" hidden><button type="button" class="x go" id="lk-done">Done</button></div></div>';
+    P.addStyle(root, ".save .row{grid-template-columns:74px 1fr}");
+    P.addMark(root.getElementById("lk-mark"));
+    function at(id) { return root.getElementById(id); }
+    var user = at("lk-user"), name = at("lk-name"), status = at("lk-status"), save = at("lk-save"), edited = false;
+    at("lk-heading").textContent = update ? "Update this sign-in?" : "Save this sign-in?";
+    at("lk-source").textContent = location.host;
+    at("lk-what").textContent = (update
+      ? "The site refused the password saved as " + offer.id + (offer.username ? " (" + offer.username + ")" : "") + ". "
+      : "Agents can then sign in here when you approve. ") + "Fill in the page's form, press " + (update ? "Update" : "Save") + ", then sign in as usual.";
+    save.textContent = update ? "Update" : "Save";
+    name.value = offer.id;
+    at("lk-user-row").hidden = at("lk-name-row").hidden = update;
+    user.addEventListener("input", function () { edited = true; });
+    function sync() { var s = form(); if (s && !edited) user.value = usernameOn(s); }
+    sync();
+    function trusted(id, act) { at(id).addEventListener("click", function (e) { if (e.isTrusted) act(); }); }
+    function decline(never) {
+      done = true;
+      close();
+      Promise.resolve(browser.runtime.sendMessage({ op: "login-decline", never: never })).catch(function () {});
+    }
+    trusted("lk-no", function () { decline(false); });
+    trusted("lk-never", function () { decline(true); });
+    trusted("lk-done", close);
+    trusted("lk-save", function () {
+      var s = form(), password = s ? s.pass.value : "";
+      if (!password) {
+        status.textContent = s ? "Fill in the password on the page first, then press " + save.textContent + "." : "The password box left the page.";
+        return;
+      }
+      save.disabled = true;
+      card.saving = true;
+      status.textContent = "Approve it in Pistachio, then sign in.";
+      var message = { op: "login-save", id: name.value.trim(), username: update ? usernameOn(s) : user.value, password: password,
+                      update: update, whole: !!s.user };
+      password = null;
+      var sent = Promise.resolve(browser.runtime.sendMessage(message));
+      message.password = null;
+      sent.then(function (res) {
+        if (card) card.saving = false;
+        if (!res || !res.ok) { status.textContent = (res && res.error) || "Not saved."; save.disabled = false; return; }
+        done = true;
+        at("lk-heading").textContent = update ? "Updated in Pistachio" : "Saved to Pistachio";
+        status.textContent = res.id + ". Now sign in as usual.";
+        at("lk-form").hidden = true;
+        at("lk-next").hidden = false;
+      }).catch(function () { if (card) card.saving = false; status.textContent = UNREACHABLE; save.disabled = false; });
+    });
+    h.style.top = "16px"; h.style.left = "auto"; h.style.right = "16px"; h.style.visibility = "visible";
+    card = { host: h, sync: sync, saving: false };
+  }
+
+  // A form that has just appeared, and a password box you click into later (an agent may have asked in between).
+  function look() {
+    var s = form();
+    if (s && !seen) ask();
+    seen = !!s;
+    if (!card) return;
+    if (s) card.sync(); else if (!done && !card.saving) close();
+  }
+  document.addEventListener("focusin", function (e) {
+    if (e.target && e.target.type === "password" && Date.now() - lastAsked > 3000) ask();
+  }, true);
+  window.addEventListener("pagehide", close);
+  look();
+  setInterval(function () { if (!document.hidden) look(); }, 1000);
+})();

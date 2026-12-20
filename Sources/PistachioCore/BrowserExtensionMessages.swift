@@ -33,6 +33,46 @@ public enum BrowserExtensionMessages {
                                        service: message["service"] as? String, page: page)) else { return unreachable() }
             return r.ok ? ["ok": true, "id": id] : ["ok": false, "error": r.error ?? "Not saved."]
 
+        case "login-offer":
+            // Whether to offer to save the sign-in on this page: yes or no, a name, and for an update the user name.
+            guard page != nil, let r = send(Request(op: "login-offer", page: page)), r.ok else { return ["ok": false] }
+            guard let info = r.info, let offer = info["offer"], let id = info["id"] else { return ["ok": true] }
+            return ["ok": true, "offer": offer, "id": id, "username": info["username"] ?? ""]
+
+        case "login-decline":
+            var request = Request(op: "login-decline", page: page)
+            if message["never"] as? Bool == true { request.signIn = SignInMessage(reason: "never") }
+            return ["ok": send(request)?.ok ?? false]
+
+        case "login-save":
+            // The sign-in on this page, after you pressed Save there. The app asks before saving it.
+            guard let id = message["id"] as? String, Wire.isValidName(id) else {
+                return ["ok": false, "error": "Give the login a name such as GITHUB_LOGIN."]
+            }
+            guard let password = message["password"] as? String, !password.isEmpty, password.utf8.count <= 16 * 1024 else {
+                return ["ok": false, "error": "Fill in the password on the page first."]
+            }
+            let username = (message["username"] as? String ?? "").trimmingCharacters(in: .whitespaces)
+            guard username.count <= 320 else { return ["ok": false, "error": "That user name is too long."] }
+            guard let items = send(Request(op: "list"))?.secrets else { return unreachable() }
+            let current = items.first { $0.name == id }
+            let request: Request
+            if message["update"] as? Bool == true {
+                guard let current, current.kind == .login else { return ["ok": false, "error": "\(id) isn't a login in Pistachio."] }
+                if let saved = current.username, !saved.isEmpty, !username.isEmpty, saved.lowercased() != username.lowercased() {
+                    return ["ok": false, "error": "\(id) is for \(saved), not \(username). Nothing was changed."]
+                }
+                request = Request(op: "set", names: [id], value: password, kind: .login, page: page)
+            } else {
+                guard current == nil else { return ["ok": false, "error": "Pistachio already has an item named \(id). Choose another name."] }
+                guard !username.isEmpty else { return ["ok": false, "error": "Add the user name you sign in with."] }
+                request = Request(op: "set", names: [id], value: password, kind: .login,
+                                  note: page.map { "saved from \($0) by Pistachio for \(browserName)" }, page: page,
+                                  username: username, url: message["url"] as? String)
+            }
+            guard let r = send(request) else { return unreachable() }
+            return r.ok ? ["ok": true, "id": id] : ["ok": false, "error": r.error ?? "Not saved."]
+
         case "fillable":
             // Items the app would let this page have: names, services, kinds and a login's user name (not secret), never
             // values. The app checks again on fill.

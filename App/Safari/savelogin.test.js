@@ -1,0 +1,145 @@
+// Saving a sign-in from its page (#204): when the panel shows, when the password box is read, and what is sent.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const SCRIPT = fs.readFileSync(path.join(__dirname, 'Resources/savelogin.js'), 'utf8');
+const BACKGROUND = fs.readFileSync(path.join(__dirname, 'Resources/background.js'), 'utf8');
+const VALUE = 'fixture-password-value';
+const flush = async () => { for (let i = 0; i < 5; i++) await new Promise(setImmediate); };
+const plain = x => JSON.parse(JSON.stringify(x));
+
+function run({ answers = {}, passwords = 1, password = VALUE, top = true, busy = false } = {}) {
+  const messages = [], hosts = [], listeners = {}, state = { reads: 0, form: true, password };
+  let tick;
+  const box = (type, extra) => Object.assign({ type, autocomplete: '', disabled: false, getClientRects: () => [1] }, extra);
+  const user = box('text', { value: 'me@example.com', autocomplete: 'username' });
+  const passes = Array.from({ length: passwords }, () => Object.defineProperty(box('password'), 'value', { get() { state.reads++; return state.password; } }));
+  const element = () => ({ value: '', textContent: '', hidden: false, disabled: false, on: {}, addEventListener(n, f) { this.on[n] = f; } });
+  const window = {
+    addEventListener() {},
+    PistachioSignIn: { busy: () => busy, step: () => state.form ? { kind: 'password', pass: passes[0], user } : { kind: 'none' } },
+    PistachioPanel: {
+      addStyle() {}, addMark() {},
+      host() {
+        const els = {};
+        const h = { style: {}, removed: false, remove() { this.removed = true; },
+                    attachShadow(o) { h.mode = o.mode; return { getElementById: id => els[id] || (els[id] = element()) }; } };
+        h.els = els;
+        hosts.push(h);
+        return h;
+      }
+    }
+  };
+  window.top = top ? window : {};
+  vm.runInNewContext(SCRIPT, {
+    window, location: { host: 'github.com' }, Array, Promise, Date,
+    document: { hidden: false, querySelectorAll: () => state.form ? [user, ...passes] : [], addEventListener(n, f) { listeners[n] = f; } },
+    browser: { runtime: { sendMessage(m) { messages.push({ ...m }); return Promise.resolve(answers[m.op]); } } },
+    setInterval(f) { tick = f; }
+  });
+  const card = () => hosts.filter(h => !h.removed).at(-1);
+  return { messages, state, user, card, tick: () => tick(), listeners,
+           click: (id, isTrusted = true) => card().els[id].on.click({ isTrusted }) };
+}
+const SAVE = { ok: true, offer: 'save', id: 'GITHUB_LOGIN', username: '' };
+
+test('silent, with the password box unread, unless the app says to offer', async () => {
+  const r = run({ answers: { 'login-offer': { ok: true } } });
+  await flush(); r.tick(); await flush();
+  assert.equal(r.card(), undefined);
+  assert.equal(r.state.reads, 0);
+  assert.deepEqual(plain(r.messages), [{ op: 'login-offer' }], 'one question per form, with nothing from the page in it');
+});
+
+test('never in a frame, on a form with several password boxes, or during an agent\'s sign-in', async () => {
+  for (const options of [{ top: false }, { passwords: 2 }, { busy: true }]) {
+    const r = run({ answers: { 'login-offer': SAVE }, ...options });
+    await flush();
+    assert.equal(r.messages.length, 0, JSON.stringify(options));
+  }
+});
+
+test('Save reads the password box once and sends it; a page\'s own click does nothing', async () => {
+  const r = run({ answers: { 'login-offer': SAVE, 'login-save': { ok: true, id: 'GITHUB_LOGIN' } } });
+  await flush();
+  r.tick();
+  assert.equal(r.card().mode, 'closed');
+  assert.equal(r.card().els['lk-user'].value, 'me@example.com');
+  assert.equal(r.state.reads, 0, 'showing the panel reads nothing');
+  r.click('lk-save', false);
+  assert.equal(r.state.reads, 0);
+  r.click('lk-save');
+  await flush();
+  assert.equal(r.state.reads, 1);
+  assert.deepEqual(plain(r.messages.at(-1)), { op: 'login-save', id: 'GITHUB_LOGIN', username: 'me@example.com', password: VALUE, update: false, whole: true });
+  assert.equal(r.card().els['lk-heading'].textContent, 'Saved to Pistachio');
+  assert.ok(!JSON.stringify(Object.values(r.card().els)).includes(VALUE));
+});
+
+test('an empty password box asks for it; a refusal can be tried again', async () => {
+  const r = run({ password: '', answers: { 'login-offer': SAVE, 'login-save': { ok: false, error: 'change to GITHUB_LOGIN was not approved' } } });
+  await flush();
+  r.click('lk-save');
+  assert.match(r.card().els['lk-status'].textContent, /Fill in the password/);
+  assert.equal(r.messages.length, 1);
+  r.state.password = VALUE;
+  r.click('lk-save');
+  await flush();
+  assert.match(r.card().els['lk-status'].textContent, /not approved/);
+  assert.equal(r.card().els['lk-save'].disabled, false);
+});
+
+test('Not now and Never close it for this page; the form leaving closes it too', async () => {
+  for (const [id, never] of [['lk-no', false], ['lk-never', true]]) {
+    const r = run({ answers: { 'login-offer': SAVE } });
+    await flush();
+    r.click(id);
+    assert.equal(r.card(), undefined);
+    assert.deepEqual(plain(r.messages.at(-1)), { op: 'login-decline', never });
+    r.state.form = false; r.tick(); r.state.form = true; r.tick();
+    await flush();
+    assert.equal(r.card(), undefined);
+  }
+  const r = run({ answers: { 'login-offer': SAVE } });
+  await flush();
+  r.state.form = false;
+  r.tick();
+  assert.equal(r.card(), undefined);
+});
+
+test('an update names the saved login and keeps its name', async () => {
+  const r = run({ answers: { 'login-offer': { ok: true, offer: 'update', id: 'GH', username: 'me@example.com' }, 'login-save': { ok: true, id: 'GH' } } });
+  await flush();
+  assert.equal(r.card().els['lk-name-row'].hidden, true);
+  assert.match(r.card().els['lk-what'].textContent, /refused the password saved as GH \(me@example.com\)/);
+  r.click('lk-save');
+  await flush();
+  assert.equal(r.messages.at(-1).update, true);
+  assert.equal(r.messages.at(-1).id, 'GH');
+});
+
+test('the background passes it on from the page itself over https, with the address it sees and no query', async () => {
+  let incoming;
+  const native = [];
+  const listen = { addListener() {} };
+  vm.runInNewContext(BACKGROUND, { URL, Promise, Object, Map, browser: {
+    runtime: { onMessage: { addListener(f) { incoming = f; } }, onInstalled: listen, onStartup: listen,
+               sendNativeMessage(app, m) { native.push(m); return Promise.resolve({ ok: true }); }, connectNative: () => ({ onMessage: listen, postMessage() {} }) },
+    tabs: { query: () => Promise.resolve([]), onRemoved: listen }, action: { setBadgeText() {}, setTitle() {} }
+  } });
+  await flush();
+  native.length = 0;
+  const tab = { id: 1, url: 'https://github.com/login?return_to=secret#x' };
+  const save = { op: 'login-save', id: 'GH', username: 'me', password: VALUE, whole: true, url: 'https://evil.example', page: 'https://evil.example' };
+  await incoming(save, { tab, frameId: 0 });
+  await incoming({ ...save, whole: false }, { tab, frameId: 0 });
+  assert.deepEqual(native.map(m => [m.url, m.page]), [['https://github.com/login', 'https://github.com'], ['https://github.com/', 'https://github.com']]);
+  assert.equal(incoming(save, { tab, frameId: 3 }), undefined);
+  assert.equal(incoming(save, { tab: { ...tab, incognito: true }, frameId: 0 }), undefined);
+  assert.equal(incoming(save, { tab: { id: 1, url: 'http://github.com/login' }, frameId: 0 }), undefined);
+  assert.equal(incoming({ op: 'login-other' }, { tab, frameId: 0 }), undefined);
+  assert.equal(native.length, 2);
+});

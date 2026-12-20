@@ -22,6 +22,8 @@ public final class Broker: @unchecked Sendable {
     public let records: EnvironmentStore
     /// Agent sign-ins waiting on a browser (SignIn). In memory only.
     public let signIns = SignInRegistry()
+    /// Where the browser extension may offer to save a sign-in. The app sets one that keeps your choices.
+    public var loginSites = LoginSiteStore()
     let runner: RemoteRunner
     /// Talks to the services' HTTPS APIs for links that name a token item.
     let native: NativeRemote
@@ -171,6 +173,8 @@ public final class Broker: @unchecked Sendable {
                 return try fill(req, peer: peer)
             case "sign-in": return try signIn(req, peer: peer)
             case "accounts": return try accounts(req, peer: peer)
+            case "login-offer": return try loginOffer(req, peer: peer)
+            case "login-decline": return loginDecline(req, peer: peer)
             case "sign-in-report": return signInReport(req, peer: peer)
             case "rm": return try remove(req, peer: peer)
             case "import": return try importItems(req, peer: peer)
@@ -307,7 +311,17 @@ public final class Broker: @unchecked Sendable {
         if let e = Services.loginURLProblem(req.url) ?? ItemExpiry.problem(req.expires) { return Response(ok: false, error: e) }
         let current = try store.info(name)
         let isNew = current == nil
+        // A sign-in saved from its page: its address must be that page's, and it also covers the site the agent asked for
+        // when that's a domain above the page (google.com for accounts.google.com).
+        var sites: [String]?
+        if peer.isWebExtension, req.kind == .login {
+            guard let host = req.page.flatMap(Services.fillHost), req.url == nil || SignIn.site(of: req.url) == host else {
+                return Response(ok: false, error: "a sign-in can be saved only from its own https page")
+            }
+            if isNew, let site = signIns.wantedSite(for: host), site != host { sites = [site] }
+        }
         var what = isNew ? "add \(name)" : req.value == nil ? "change the settings of \(name)" : "change \(name)"
+        if let sites { what += " for \(sites.joined(separator: ", "))" }
         what += Self.settingChanges(agentSafe: req.agentSafe, kind: req.kind, from: current)
         if let day = req.expires.flatMap(ItemExpiry.normalize), day != (current?.expires ?? "") {
             what += day.isEmpty ? " and clear its expiry date" : " and set it to expire on \(day)"
@@ -319,7 +333,8 @@ public final class Broker: @unchecked Sendable {
         let expires = try expiry(of: name, with: req.value, given: req.expires)
         if !isNew, let value = req.value { try keepCurrent(name, reason: .changed, by: Self.who(peer), unlessEqualTo: value) }
         try store.save(name: name, value: req.value, kind: req.kind, agentSafe: req.agentSafe, note: req.note, usedIn: nil,
-                       service: req.service, fillSites: nil, username: req.username, url: req.url, expires: expires)
+                       service: req.service, fillSites: sites, username: req.username, url: req.url, expires: expires)
+        if req.value != nil { signIns.noteChanged(item: name) }
         if isNew { try addToOwnEnvironment([name]) }
         pruneVersions()
         log("set", [name], "approved", peer, req)
@@ -392,6 +407,40 @@ public final class Broker: @unchecked Sendable {
         return r
     }
 
+    // MARK: saving a sign-in from its page (#204)
+
+    /// login-offer: whether the extension may offer to save the sign-in on this page, and as what. Only where an agent
+    /// lately found no login (or the site refused the saved one), or on a site you listed; never where you said never.
+    /// The page's fields aren't in the question, and no value is in the answer.
+    func loginOffer(_ req: Request, peer: PeerInfo) throws -> Response {
+        guard peer.isWebExtension, let page = req.page, let host = Services.fillHost(page) else {
+            return Response(ok: false, error: "login-offer is for Pistachio browser extensions, on an https page")
+        }
+        var r = Response(ok: true)
+        let sites = loginSites.sites
+        guard LoginSites.covering(host, in: sites.never) == nil else { return r }
+        if let name = signIns.rejectedItem(for: host), let info = try store.info(name), info.kind == .login,
+           Services.mayFill(origin: page, item: info) {
+            r.info = ["offer": "update", "id": name, "username": info.username ?? ""]
+            return r
+        }
+        guard signIns.wantedSite(for: host) != nil || LoginSites.covering(host, in: sites.offered) != nil else { return r }
+        let items = try store.list()
+        guard !items.contains(where: { $0.kind == .login && Services.mayFill(origin: page, item: $0) }) else { return r }
+        r.info = ["offer": "save", "id": LoginSites.itemName(for: host, taken: Set(items.map(\.name)))]
+        return r
+    }
+
+    /// login-decline: Not now (until an agent asks for the site again) or Never for this site.
+    func loginDecline(_ req: Request, peer: PeerInfo) -> Response {
+        guard peer.isWebExtension, let host = req.page.flatMap(Services.fillHost) else {
+            return Response(ok: false, error: "login-decline is for Pistachio browser extensions, on an https page")
+        }
+        signIns.forgetOffers(for: host)
+        if req.signIn?.reason == "never" { loginSites.change { $0.decline(host) } }
+        return Response(ok: true)
+    }
+
     // MARK: agent sign-in (SignIn, #202)
 
     /// sign-in: an agent asks to sign in to a site. Finds the login item, asks (or finds a sign-in grant), then hands
@@ -422,7 +471,8 @@ public final class Broker: @unchecked Sendable {
             }
             item = info
         } else if logins.isEmpty {
-            return answer(.noAccount, next: "Pistachio has no sign-in for \(host). Ask the person to save one in Pistachio (a login item for \(host)), then call pistachio_sign_in again. Don't ask for the password yourself.")
+            signIns.noteNoAccount(host: host)
+            return answer(.noAccount, next: "Pistachio has no sign-in for \(host). Ask the person to open its sign-in page in Safari, where Pistachio offers to save it, or to add a login item for \(host) in Pistachio. Then call pistachio_sign_in again. Don't ask for the password yourself.")
         } else if logins.count > 1 {
             var r = answer(.chooseAccount, next: "Several accounts can sign in to \(host). Call pistachio_sign_in again with account set to one of these, or ask the person which.")
             r.signIn?.accounts = logins.map { SignInAccount(account: $0.name, username: $0.username ?? "", url: $0.url) }.sorted { $0.account < $1.account }
@@ -563,7 +613,7 @@ public final class Broker: @unchecked Sendable {
             switch status {
             case .signedIn: q.state.next = "Signed in to \(q.host) in \(browser). Carry on there."
             case .alreadySignedIn: q.state.next = "\(q.host) was already signed in in \(browser). Carry on there."
-            case .siteRejected: q.state.next = "\(q.host) didn't accept the saved sign-in for \(q.item). Tell the person, who may need to update it in Pistachio. Don't retry."
+            case .siteRejected: q.state.next = "\(q.host) didn't accept the saved sign-in for \(q.item). Tell the person, who can update it in Pistachio, or sign in on that page, where Pistachio offers to update it. Don't retry."
             case .needsYou where q.state.reason == "submit":
                 q.state.next = "Pistachio filled the sign-in form for \(q.host) in \(browser) without submitting it, and asked the person to submit it. Call pistachio_sign_in_status with this id and a wait; it says signed_in once they do."
             case .needsYou:
@@ -583,6 +633,7 @@ public final class Broker: @unchecked Sendable {
         }
         if let u = updated, u.state.isFinal {
             if status == .signedIn { signIns.noteSuccess(caller: u.caller, host: u.host) }
+            if status == .siteRejected { signIns.noteRejected(host: u.host, item: u.item) }
             log("sign-in", [u.item], "\(status.rawValue) (\(u.host), sign-in \(id.prefix(8)))", peer, req)
         } else if let u = updated, u.state.isWaiting, !wasWaiting {
             log("sign-in", [u.item], "needs you: \(u.state.reason ?? "unknown_step") (\(u.host), sign-in \(id.prefix(8)))", peer, req)
@@ -2072,9 +2123,9 @@ public final class Broker: @unchecked Sendable {
             "duplicates", "combine", "scan", "sign-in", "sign-in-status", "accounts"
         ])
         public static let browserExtension = Gate(identifier: CodeIdentity.browserHostIdentifier, ops: ["status", "list", "set", "fill",
-            "sign-in-next", "sign-in-claim", "sign-in-report"])
+            "sign-in-next", "sign-in-claim", "sign-in-report", "login-offer", "login-decline"])
         public static let safariExtension = Gate(identifier: CodeIdentity.safariExtensionIdentifier, ops: ["status", "list", "set", "fill",
-            "sign-in-next", "sign-in-claim", "sign-in-report"])
+            "sign-in-next", "sign-in-claim", "sign-in-report", "login-offer", "login-decline"])
     }
 
     /// `handle`, limited to what a gate allows.

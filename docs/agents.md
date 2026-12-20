@@ -87,9 +87,10 @@ When a page in your browser asks an agent to sign in, the agent calls `pistachio
 it in your browser. The agent gets a status; the value goes only from the app to the extension, into that page.
 
 - **Which login:** the one login whose sites include the page's site. With several, the agent gets `choose_account`
-  and the list (`pistachio_accounts` shows it too), and asks again with `account`.
+  and the list (`pistachio_accounts` shows it too), and asks again with `account`. With none, it gets `no_account`,
+  and for a day the extension [offers to save the sign-in](app.md#pistachio-for-safari) when you open the site's sign-in page.
 - **Which browser and tab:** the browser you name, else the one with a tab on the site (the active tab first, then
-  the one used most recently). With no tab anywhere, Pistachio opens the login's sign-in page in the browser that
+  the one used most recently). With no tab showing a sign-in form or signed in, Pistachio opens the login's sign-in page in the browser that
   answered. Two browsers with the site open is `ambiguous`; the agent asks again with `browser`.
 - **Steps:** a user name and password on one page, or a user name page then a password page. `submit: false`
   (`--no-submit`) fills without submitting, for you to submit.
