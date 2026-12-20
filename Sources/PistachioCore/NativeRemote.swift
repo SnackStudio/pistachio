@@ -17,6 +17,7 @@ import Foundation
 //   Fly      https://docs.fly.io/api/machines/openapi.json   (Machines API: /v1/apps/{app}/secrets)
 //   Cloudflare  https://developers.cloudflare.com/api/resources/workers/   (checked 2026-12-19)
 //            GET, PATCH /client/v4/accounts/{account}/workers/workers/{worker}/versions/latest
+//   Netlify  https://open-api.netlify.com   (checked 2026-12-19; getSite, getEnvVars, createEnvVars, setEnvVarValue, deleteEnvVarValue)
 
 /// Why a native request didn't succeed. Messages never contain a token, a value or a response body.
 public enum NativeRemoteError: Error, Equatable, Sendable {
@@ -176,6 +177,7 @@ public struct NativeRemote: Sendable {
         case .railway: return pushRailway(target, token, values)
         case .fly: return pushFly(target, token, values)
         case .cloudflare: return pushCloudflare(target, token, values)
+        case .netlify: return pushNetlify(target, token, values)
         case .ssh: return all(.invalidTarget("SSH has no API route"))   // `check` already refuses it
         }
     }
@@ -191,6 +193,7 @@ public struct NativeRemote: Sendable {
         case .railway: return try namesRailway(target, token)
         case .fly: return try namesFly(target, token)
         case .cloudflare: return try namesCloudflare(target, token)
+        case .netlify: return try namesNetlify(target, token)
         case .ssh: throw NativeRemoteError.invalidTarget("SSH has no API route")   // `check` already refuses it
         }
     }
@@ -209,6 +212,7 @@ public struct NativeRemote: Sendable {
             case .github: removal = try removalGitHub(target, token, variables ? "variables" : "secrets")
             case .railway: removal = try removalRailway(target, token)
             case .fly: removal = { try self.removeFly(target, token, $0) }
+            case .netlify: removal = try removalNetlify(target, token)
             case .cloudflare:
                 // One request, so one new version, whatever the number of names.
                 try patchCloudflare(target, token, Dictionary(names.map { ($0, nil) }, uniquingKeysWith: { a, _ in a }))
@@ -231,6 +235,7 @@ public struct NativeRemote: Sendable {
         case .railway: return "backboard.railway.com"
         case .fly: return "api.machines.dev"
         case .cloudflare: return "api.cloudflare.com"
+        case .netlify: return "api.netlify.com"
         // No API: a reserved name that never resolves, so nothing could be contacted even if a request were built.
         case .ssh: return "invalid.invalid"
         }
@@ -304,11 +309,11 @@ public struct NativeRemote: Sendable {
         }
     }
 
-    /// The service's short error code (Vercel's `error.code`, the number in Cloudflare's `errors`), only when it looks like one and isn't something that was
-    /// sent (a service could echo a value as its "code"). Messages are never kept: they can echo what was sent.
+    /// The service's short error code (Vercel's `error.code`, the number in Cloudflare's `errors` or Netlify's `code`), only when it
+    /// looks like one and isn't something that was sent (a service could echo a value as its "code"). Messages are never kept: they can echo what was sent.
     static func errorCode(_ body: Data, excluding sent: [String]) -> String? {
         guard let json = try? JSONSerialization.jsonObject(with: body) as? [String: Any] else { return nil }
-        let number = ((json["errors"] as? [[String: Any]])?.first?["code"] as? Int).map(String.init)
+        let number = ((json["errors"] as? [[String: Any]])?.first?["code"] as? Int ?? json["code"] as? Int).map(String.init)
         return ((json["error"] as? [String: Any])?["code"] as? String ?? number).flatMap { safeCode($0, excluding: sent) }
     }
 
@@ -653,5 +658,93 @@ public struct NativeRemote: Sendable {
 
     private func namesCloudflare(_ t: RemoteTarget, _ token: String) throws -> [String] {
         try secretsCloudflare(try call(.cloudflare, try latestCloudflare(t), method: "GET", token: token)).sorted()
+    }
+
+    // MARK: Netlify
+
+    private struct NetlifyVariable {
+        var key: String
+        var values: [(id: String?, context: String, branch: String?)]
+    }
+
+    /// The deploy context a link's values are for. A branch's own values are in the context `branch`, with its name.
+    private func netlifyContext(_ t: RemoteTarget) -> (context: String, branch: String?) {
+        if let b = t.branch, !b.isEmpty { return ("branch", b) }
+        return (t.environment ?? "", nil)
+    }
+
+    /// The project's own variables, not its team's shared ones. `path` and `query` start every request about them.
+    private func openNetlify(_ t: RemoteTarget, _ token: String) throws -> (path: [String], query: [(String, String)], variables: [NetlifyVariable]) {
+        let site = try Self.object(try call(.netlify, try url(.netlify, ["api", "v1", "sites", t.project ?? ""]), method: "GET", token: token).body)
+        guard let id = site["id"] as? String, let account = site["account_id"] as? String, !id.isEmpty, !account.isEmpty else {
+            throw NativeRemoteError.badResponse("no project and account ID")
+        }
+        let path = ["api", "v1", "accounts", account, "env"], query = [("site_id", id)]
+        let r = try call(.netlify, try url(.netlify, path, query: query), method: "GET", token: token)
+        guard let rows = try? JSONSerialization.jsonObject(with: r.body) as? [[String: Any]] else { throw NativeRemoteError.badResponse("no list of variables") }
+        return (path, query, try rows.map(netlifyVariable))
+    }
+
+    /// One variable, without its values, which Netlify also returns.
+    private func netlifyVariable(_ row: [String: Any]) throws -> NetlifyVariable {
+        guard let key = row["key"] as? String, let values = row["values"] as? [[String: Any]] else { throw NativeRemoteError.badResponse("a variable without a key and values") }
+        return NetlifyVariable(key: key, values: try values.map { v in
+            guard let context = v["context"] as? String else { throw NativeRemoteError.badResponse("a value without a context") }
+            return (v["id"] as? String, context, v["context_parameter"] as? String)
+        })
+    }
+
+    /// Creates each variable with a value for the link's context only, or sets that context's value on one that's there,
+    /// leaving its other contexts and its own secret setting alone. A secret can't have the post-processing scope.
+    private func pushNetlify(_ t: RemoteTarget, _ token: String, _ values: [NativeValue]) -> [Result<Void, NativeRemoteError>] {
+        guard !values.isEmpty else { return [] }
+        do {
+            let (path, query, variables) = try openNetlify(t, token)
+            let there = Set(variables.map(\.key)), (context, branch) = netlifyContext(t)
+            return each(values) { v in
+                var value = ["context": context, "value": v.value]
+                if let branch { value["context_parameter"] = branch }
+                let row: [String: Any]?
+                if there.contains(v.name) {
+                    let r = try call(.netlify, try url(.netlify, path + [v.name], query: query), method: "PATCH", token: token,
+                                     body: try Self.jsonBody(value), sending: [v.value])
+                    row = try Self.object(r.body)
+                } else {
+                    let new: [String: Any] = ["key": v.name, "is_secret": v.secret, "values": [value],
+                                              "scopes": ["builds", "functions", "runtime"] + (v.secret ? [] : ["post-processing"])]
+                    guard let body = try? JSONSerialization.data(withJSONObject: [new], options: [.sortedKeys]) else { throw NativeRemoteError.badResponse("couldn't encode the request") }
+                    let r = try call(.netlify, try url(.netlify, path, query: query), method: "POST", token: token, body: body, sending: [v.value])
+                    row = (try? JSONSerialization.jsonObject(with: r.body) as? [[String: Any]])?.first { $0["key"] as? String == v.name }
+                }
+                guard let row, case let now = try netlifyVariable(row), now.key == v.name,
+                      now.values.contains(where: { $0.context == context && (branch == nil || $0.branch == branch) }) else {
+                    throw NativeRemoteError.badResponse("the variable doesn't have the new value")
+                }
+            }
+        } catch { return values.map { _ in .failure(error as? NativeRemoteError ?? .network) } }
+    }
+
+    /// The names that have a value in the link's context, including one value shared by every context.
+    private func namesNetlify(_ t: RemoteTarget, _ token: String) throws -> [String] {
+        let (context, branch) = netlifyContext(t)
+        return try openNetlify(t, token).variables.filter { v in
+            v.values.contains { $0.context == "all" || ($0.context == context && (branch == nil || $0.branch == branch)) }
+        }.map(\.key).sorted()
+    }
+
+    /// Removes the link's context's value and leaves the other contexts'. One value shared by every context is left for
+    /// its owner to split.
+    private func removalNetlify(_ t: RemoteTarget, _ token: String) throws -> (String) throws -> Void {
+        let (path, query, variables) = try openNetlify(t, token), (context, branch) = netlifyContext(t)
+        return { name in
+            guard let variable = variables.first(where: { $0.key == name }) else { throw NativeRemoteError.notFound }
+            guard !variable.values.contains(where: { $0.context == "all" }) else {
+                throw NativeRemoteError.invalidTarget("on Netlify it's one value for every deploy context; change it there")
+            }
+            let found = variable.values.filter { $0.context == context && (branch == nil || $0.branch == branch) }
+            guard !found.isEmpty else { throw NativeRemoteError.notFound }
+            guard found.count == 1, let id = found[0].id, !id.isEmpty else { throw NativeRemoteError.badResponse("no single value in that context") }
+            _ = try call(.netlify, try url(.netlify, path + [name, "value", id], query: query), method: "DELETE", token: token)
+        }
     }
 }

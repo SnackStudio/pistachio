@@ -10,6 +10,7 @@ of pasting into each dashboard.
 | Railway | a service in an environment | `railway` |
 | Fly | an app's secrets | `flyctl` |
 | Cloudflare | a Worker's secrets | none: always its API, with a token item |
+| Netlify | a project's production, Deploy Previews or branch deploys (optionally one branch) | none: always its API, with a token item |
 | SSH | a credential script on a Linux host, one credential per item (direct download only) | `ssh` |
 
 Pistachio reaches each service one of two ways:
@@ -29,21 +30,22 @@ pst remote link shop/ci github repo=me/shop variables=yes
 pst remote link shop/railway.production railway environment=production service=api dir=~/Projects/shop
 pst remote link shop/production fly app=shop-api
 pst remote link shop/production cloudflare worker=shop-api account=ACCOUNT_ID token=CLOUDFLARE_TOKEN
+pst remote link shop/production netlify project=shop.netlify.app environment=production token=NETLIFY_TOKEN
 pst remote link distribution/production ssh host=titan script=/ai/projects/distribution-mcp/current/deploy/titan/add-credential.sh
 ```
 
 | Key | Used by | Meaning |
 |---|---|---|
-| `project` | Vercel, Railway | Vercel project name or ID; Railway project ID |
-| `environment` | Vercel, GitHub, Railway | Vercel: development, preview or production. GitHub: a GitHub environment (leave out for repository secrets). Railway: the environment |
+| `project` | Vercel, Railway, Netlify | Vercel project name or ID; Railway project ID; Netlify address (`shop.netlify.app`) or Project ID |
+| `environment` | Vercel, GitHub, Railway, Netlify | Vercel: development, preview or production. GitHub: a GitHub environment (leave out for repository secrets). Railway: the environment. Netlify: production, deploy-preview or branch-deploy |
 | `repo` | GitHub | `owner/repo` |
 | `service` | Railway | The service |
 | `app` | Fly | The app |
 | `worker` | Cloudflare | The Worker. A Wrangler environment is its own Worker, such as `shop-api-staging` |
 | `account` | Cloudflare | The account's ID, shown in the dashboard under Workers |
-| `branch` | Vercel preview | One Git branch |
+| `branch` | Vercel preview, Netlify branch-deploy | One Git branch |
 | `dir` | Vercel, Railway | A folder linked with `vercel link` or `railway link`, instead of `project`. Tools only |
-| `token` | all but SSH; Cloudflare needs it | The item that holds the service's access token. Pushes and status then use the service's API |
+| `token` | all but SSH; Cloudflare and Netlify need it | The item that holds the service's access token. Pushes and status then use the service's API |
 | `team` | Vercel, with `token` | The team's slug, or its ID (`team_…`), when the project belongs to a team |
 | `variables` | GitHub | `yes` sends plain values as Actions variables. See [GitHub variables](#github-variables) |
 | `host` | SSH | The host as named in your SSH config (letters, digits, `.`, `_`, `-`) |
@@ -79,7 +81,7 @@ pst push shop/production --to <link> --only shop/production/DATABASE_URL
 ```
 
 - Every push asks, every time. No grant covers a push.
-- Production targets (Vercel production, a GitHub or Railway environment named like production, Fly apps and Cloudflare Workers unless
+- Production targets (Vercel or Netlify production, a GitHub or Railway environment named like production, Fly apps and Cloudflare Workers unless
   their name says staging, preview or dev, and every SSH credential script, which restarts the service reading it) need **I mean to change production** ticked in the panel before you can
   approve.
 - Pushes run only in the app.
@@ -94,14 +96,14 @@ pst push shop/production --to <link> --only shop/production/DATABASE_URL
   | SSH | `ssh -T -o BatchMode=yes -- HOST sudo -n bash SCRIPT ADAPTER ACCOUNT --stdin` (see [SSH credential scripts](#ssh-credential-scripts)) |
 
 - **Nothing is deployed.** Railway and Fly would deploy by default, so those flags turn it off (the API calls below
-  do the same), and Cloudflare gets a new version that isn't deployed. New values take effect
+  do the same), Cloudflare gets a new version that isn't deployed, and Netlify applies changes on your next deploy. New values take effect
   on the service's next deploy, which you start.
 - **What's sent:** with an [environment record](cli.md#environments), its variables. Shared items go under the
   variable's name, and plain settings such as `PORT` go as non-secret values. Unconfirmed variables are listed but
   not sent until `pst env confirm`. Until `env migrate` has checked the environment, its own items the record doesn't
   name yet are sent too. Without a record, the environment's own items are sent, each named after the last part of
   its ID (`shop/production/DATABASE_URL` is pushed as `DATABASE_URL`). `remote status` compares the same list.
-- **What isn't sent:** names the service sets itself (`VERCEL_ENV`, `VERCEL_OIDC_TOKEN`, `RAILWAY_PROJECT_ID` and so on),
+- **What isn't sent:** names the service sets itself (`VERCEL_ENV`, Netlify's `URL` and `SITE_ID`, `VERCEL_OIDC_TOKEN`, `RAILWAY_PROJECT_ID` and so on),
   which are reported so you can take them out of the environment; and a Railway reference such as
   `${{Postgres.DATABASE_URL}}` to anywhere but Railway.
 - **Values read at build time** (`NEXT_PUBLIC_*`, `VITE_*` and similar) are copied into the site when it's built, so
@@ -154,9 +156,10 @@ so it uses only the system's encryption.
   | Railway | `backboard.railway.com` | GraphQL: look up the project's environment and service IDs, then `variableUpsert` per variable with `skipDeploys: true`. Status: `variables`. Account or workspace tokens (not project tokens) |
   | Fly | `api.machines.dev` | `POST /v1/apps/{app}/secrets` with every value at once (staged: running Machines don't see them until your next deploy). Status: `GET /v1/apps/{app}/secrets` |
   | Cloudflare | `api.cloudflare.com` | `PATCH /client/v4/accounts/{account}/workers/workers/{worker}/versions/latest` with every value at once, as `secret_text`. Status: `GET` of the same |
+  | Netlify | `api.netlify.com` | `GET /api/v1/sites/{project}` for the project and account IDs, `GET /api/v1/accounts/{account}/env?site_id={id}` for what's there, then per variable `PATCH …/env/{NAME}` with the one context's value, or `POST …/env` when there's none. Status: the two `GET`s |
 
 - **What it needs from the link:** a Vercel project name or ID and a Railway project ID (a linked `dir` can't be read
-  through an API), a GitHub `owner/repo`, a Fly app, a Cloudflare Worker and account ID. Railway names its environment and service by name or ID; a name that
+  through an API), a GitHub `owner/repo`, a Fly app, a Cloudflare Worker and account ID, a Netlify address or Project ID. Railway names its environment and service by name or ID; a name that
   matches two is refused.
 - **Checks:** requests have a 30 second timeout, answers over 1 MB are refused, redirects aren't followed, and a push
   is reported as done only when the status and the body are what the service documents. The only retries are up to two
@@ -188,6 +191,31 @@ pst push shop/production
   reference doesn't say includes them, so status couldn't rely on it.
 - Pages projects aren't supported.
 - A Mac running an earlier Pistachio doesn't show a Cloudflare link, and leaves it alone.
+
+## Netlify
+
+```bash
+pst set NETLIFY_TOKEN --kind token   # a personal access token
+pst remote link shop/production netlify project=shop.netlify.app environment=production token=NETLIFY_TOKEN
+pst push shop/production
+```
+
+- **If your Netlify team uses single sign-on,** give the token access to that team when you create it.
+- **A link covers one deploy context:** production, deploy-preview or branch-deploy (with `branch=`, one branch's own
+  values). A push sets that context's value and leaves the variable's other contexts alone.
+- **Local development (`dev`) isn't a target.** Netlify shows those values even for a secret variable. Use `pst run`.
+- **Nothing is deployed.** Netlify applies a changed variable on your next build and deploy.
+- **A secret that's new to Netlify is marked secret there** (its "Contains secret values" setting): nobody can read the value
+  back, and Netlify can't undo the mark. Plain values aren't marked. **A variable that's already there keeps its own
+  setting,** so mark older ones secret on Netlify yourself.
+- **Only the project's own variables** are compared or changed, not ones your team shares with every project. Variables in
+  `netlify.toml` override the ones pushed here.
+- **One value for every context** counts as present in each. A push sets the link's context, as `netlify env:set
+  --context` does. Removing one is refused, because it would go from every context.
+- **What isn't sent:** names Netlify sets itself, such as `URL`, `BRANCH` and `SITE_ID`; names that start with `_`; and
+  values over 5,000 characters.
+- **The `netlify` tool isn't used.** It takes a value as a command argument, which other processes on your Mac can read.
+- A Mac running an earlier Pistachio doesn't show a Netlify link, and leaves it alone.
 
 ## GitHub variables
 
@@ -239,7 +267,7 @@ In the app: **Remote Locations… › Check Status**, then **Remove…** beside 
   the app. The service is asked again what it holds after you approve, and a change means a new question.
 - **Pistachio can't undo it.** It has no copy of a value it didn't store. An item you deleted is in Recently Deleted
   for 30 days, and restoring and pushing it puts the variable back.
-- **Vercel, GitHub, Fly and Cloudflare don't deploy.** What's running keeps the variable until the next deploy. **Railway may
+- **Vercel, GitHub, Fly, Cloudflare and Netlify don't deploy.** What's running keeps the variable until the next deploy. **Railway may
   redeploy the service at once:** its delete has no way to skip that, and the approval says so.
 
 | Service | With its tool | With a token item |
@@ -249,6 +277,7 @@ In the app: **Remote Locations… › Check Status**, then **Remove…** beside 
 | Railway | `railway variable delete NAME` | `variableDelete` |
 | Fly | `flyctl secrets unset NAME --stage --app APP` | `DELETE /v1/apps/{app}/secrets/{NAME}` |
 | Cloudflare | not available | the same `PATCH`, with every name set to `null` |
+| Netlify | not available | `DELETE …/env/{NAME}/value/{id}`, the one context's value; a value shared by every context is refused |
 | SSH | not available: a credential script can't list or remove | |
 
 ## After a push

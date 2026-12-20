@@ -145,7 +145,7 @@ command gets which value. This page says what it protects against, how, and wher
 - **Remote pushes** pass values to each service's tool on standard input, never as arguments, so they don't appear
   in process listings. No service tokens are stored. A link can instead name an item that holds the service's access
   token (always, in the App Store build): the push then sends values over HTTPS straight to that service's API
-  (`api.vercel.com`, `api.github.com`, `backboard.railway.com`, `api.machines.dev`, `api.cloudflare.com`, fixed in the code, no redirects),
+  (`api.vercel.com`, `api.github.com`, `backboard.railway.com`, `api.machines.dev`, `api.cloudflare.com`, `api.netlify.com`, fixed in the code, no redirects),
   with the token as a bearer token, and only after the approval that names the token item. The token is read inside the
   app for the request and for `remote status` (which returns names only), is never returned to a caller, logged or put
   in a URL, and the item can't be one of the values that link pushes. Responses are size-capped, checked, and never

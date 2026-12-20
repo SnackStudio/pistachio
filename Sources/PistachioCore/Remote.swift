@@ -2,11 +2,11 @@ import Foundation
 import Security
 
 /// A place outside this Mac that holds an environment's values: a Vercel project's environment, a GitHub
-/// repository's (or GitHub environment's) Actions secrets, a Railway service, a Fly app, a Cloudflare Worker, or a
-/// credential script on a Linux host reached over ssh.
+/// repository's (or GitHub environment's) Actions secrets, a Railway service, a Fly app, a Cloudflare Worker, a
+/// Netlify site, or a credential script on a Linux host reached over ssh.
 public struct RemoteTarget: Codable, Hashable, Sendable {
     public enum Service: String, Codable, CaseIterable, Sendable {
-        case vercel, github, railway, fly, cloudflare, ssh
+        case vercel, github, railway, fly, cloudflare, netlify, ssh
 
         public var label: String {
             switch self {
@@ -15,6 +15,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
             case .railway: return "Railway"
             case .fly: return "Fly"
             case .cloudflare: return "Cloudflare"
+            case .netlify: return "Netlify"
             case .ssh: return "SSH"
             }
         }
@@ -27,20 +28,23 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
             case .railway: return "railway"
             case .fly: return "flyctl"
             case .cloudflare: return "wrangler"   // never run: `needsToken`
+            case .netlify: return "netlify"   // never run: `needsToken`
             case .ssh: return "ssh"
             }
         }
 
         /// Reached only through its API, so a link has to name a token item. `wrangler` isn't used: to
         /// list an undeployed version's secrets it reads bindings that the API reference doesn't promise (4.176.0).
-        public var needsToken: Bool { self == .cloudflare }
+        /// `netlify env:set` takes the value as an argument, which other processes can read.
+        public var needsToken: Bool { self == .cloudflare || self == .netlify }
     }
 
     public var service: Service
-    /// Vercel project name or ID; Railway project ID. Optional when `directory` is linked to one.
+    /// Vercel project name or ID; Railway project ID. Optional when `directory` is linked to one. Netlify: the
+    /// project's ID, or its address (`shop.netlify.app`).
     public var project: String?
     /// Vercel: development, preview or production. GitHub: a GitHub environment (none means repository
-    /// secrets). Railway: the environment.
+    /// secrets). Railway: the environment. Netlify: the deploy context (production, deploy-preview or branch-deploy).
     public var environment: String?
     /// GitHub: owner/repo.
     public var repo: String?
@@ -48,7 +52,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
     public var serviceName: String?
     /// Fly: the app. Cloudflare: the Worker.
     public var app: String?
-    /// Vercel preview: one Git branch.
+    /// Vercel preview, Netlify branch-deploy: one Git branch.
     public var branch: String?
     /// Where to run the tool, for tools that read a linked project from the folder (`vercel link`, `railway link`).
     public var directory: String?
@@ -97,6 +101,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         case .github: parts = [repo ?? "", environment.map { "environment \($0)" } ?? ""]
         case .railway: parts = [serviceName ?? project ?? "linked project", environment ?? ""]
         case .fly, .cloudflare: parts = [app ?? ""]
+        case .netlify: parts = [project ?? "", environment ?? ""]
         case .ssh: parts = [host ?? ""]
         }
         if let b = branch, !b.isEmpty { parts.append("branch \(b)") }
@@ -123,7 +128,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
     public var isProduction: Bool {
         let env = (environment ?? "").lowercased()
         switch service {
-        case .vercel: return env == "production"
+        case .vercel, .netlify: return env == "production"
         case .github, .railway: return env.contains("prod")
         case .fly, .cloudflare:
             let a = (app ?? "").lowercased()
@@ -157,6 +162,12 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
             if set(directory) || set(project) || set(environment) || set(repo) || set(serviceName) || set(branch) {
                 return "Cloudflare takes only a Worker, an account and a token (a Wrangler environment is its own Worker, such as shop-staging)"
             }
+        case .netlify:
+            guard let p = project, Self.isValidSite(p) else { return "Netlify needs the project's ID, or its address such as shop.netlify.app" }
+            guard let e = environment, Self.netlifyContexts.contains(e) else { return "Netlify needs an environment: production, deploy-preview or branch-deploy" }
+            if set(branch) && e != "branch-deploy" { return "A Git branch only applies to Netlify branch-deploy" }
+            if !set(tokenItem) { return "Netlify needs an item that holds an access token" }
+            if set(directory) || set(repo) || set(serviceName) || set(app) || set(team) { return "Netlify takes only a project, an environment, a branch and a token" }
         case .ssh:
             guard let h = host, Self.isValidHost(h) else { return "SSH needs a host from your SSH config (letters, digits, ., _ and -)" }
             guard let s = script, Self.isValidScript(s) else { return "SSH needs the script's absolute path on the host (letters, digits, ., _, - and /)" }
@@ -178,7 +189,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         switch service {
         case .vercel: if !set(project) { return "Vercel needs a project name or ID to push with a token (a linked folder can't be read)" }
         case .railway: if !set(project) { return "Railway needs a project ID to push with a token (a linked folder can't be read)" }
-        case .github, .fly, .cloudflare: break
+        case .github, .fly, .cloudflare, .netlify: break
         case .ssh: return "An access token doesn't apply to SSH; it uses your SSH keys"
         }
         if set(team) && service != .vercel { return "A team only applies to Vercel" }
@@ -205,6 +216,20 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
     }
 
     public static func isValidAccount(_ s: String) -> Bool { s.utf8.count == 32 && s.unicodeScalars.allSatisfy(alnum) }
+
+    // MARK: Netlify
+
+    /// The deploy contexts a link can name. `dev` is left out: its values are for `netlify dev` on your own computer, and
+    /// Netlify shows them even when the variable is secret.
+    public static let netlifyContexts = ["production", "deploy-preview", "branch-deploy"]
+
+    /// The most characters one variable holds. https://docs.netlify.com/build/environment-variables/overview/ (checked 2026-12-19)
+    public static let netlifyValueLimit = 5000
+
+    /// A project's ID, or a domain it answers on: Netlify's API takes either.
+    public static func isValidSite(_ s: String) -> Bool {
+        UUID(uuidString: s) != nil || (s.contains(".") && !s.contains("..") && !s.contains("_") && isValidHost(s))
+    }
 
     // MARK: SSH credential scripts
 
@@ -258,11 +283,17 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
     static let vercelProvided = ["VERCEL"] + ["ENV", "TARGET_ENV", "URL", "BRANCH_URL", "PROJECT_PRODUCTION_URL", "REGION", "DEPLOYMENT_ID",
                                               "PROJECT_ID", "SKEW_PROTECTION_ENABLED", "AUTOMATION_BYPASS_SECRET", "OIDC_TOKEN", "GIT_*"].map { "VERCEL_" + $0 }
 
+    /// https://docs.netlify.com/build/configure-builds/environment-variables/#read-only-variables (checked 2026-12-19)
+    static let netlifyProvided = ["NETLIFY", "BUILD_ID", "CONTEXT", "NETLIFY_PREVIEW_SERVER", "REPOSITORY_URL", "BRANCH", "HEAD", "COMMIT_REF",
+                                  "CACHED_COMMIT_REF", "PULL_REQUEST", "REVIEW_ID", "URL", "DEPLOY_URL", "DEPLOY_PRIME_URL", "DEPLOY_ID",
+                                  "SITE_NAME", "SITE_ID", "ACCOUNT_ID", "INCOMING_HOOK_TITLE", "INCOMING_HOOK_URL", "INCOMING_HOOK_BODY"]
+
     /// Whether the service sets this name itself, so a value sent under it would fight with its own.
     public func isProvided(_ name: String) -> Bool {
         switch service {
         case .railway: return EnvImport.matches(name, Self.railwayProvided)
         case .vercel: return EnvImport.matches(name, Self.vercelProvided)
+        case .netlify: return Self.netlifyProvided.contains(name)
         case .github, .fly, .cloudflare, .ssh: return false
         }
     }
@@ -270,6 +301,7 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
     /// Why a value isn't sent here, or nil. `${{Postgres.DATABASE_URL}}` means something only on Railway.
     func refusal(_ name: String, value: String) -> String? {
         if isProvided(name) { return "not sent: \(service.label) sets this itself; take it out of the environment" }
+        if service == .netlify, name.hasPrefix("_") { return "not sent: a Netlify variable's name starts with a letter" }
         if service != .railway, EnvImport.isPlatformReference(value) { return "not sent: its value is a Railway reference, which only Railway fills in" }
         return nil
     }
@@ -295,6 +327,11 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         case .github: return repo?.lowercased() == other.repo?.lowercased() && (environment ?? "").lowercased() == (other.environment ?? "").lowercased()
         case .railway: return same(project, other.project) && same(environment, other.environment) && same(serviceName, other.serviceName)
         case .fly, .cloudflare: return app?.lowercased() == other.app?.lowercased() && account?.lowercased() == other.account?.lowercased()
+        case .netlify:
+            // A project's ID and its domains can't be matched here; two IDs or two netlify.app addresses can.
+            func comparable(_ a: String, _ b: String) -> Bool { (isID(a) && isID(b)) || (a.hasSuffix(".netlify.app") && b.hasSuffix(".netlify.app")) }
+            let a = (project ?? "").lowercased(), b = (other.project ?? "").lowercased()
+            return environment == other.environment && (branch ?? "") == (other.branch ?? "") && (a == b || !comparable(a, b))
         case .ssh: return host == other.host && script == other.script
         }
     }
@@ -368,7 +405,7 @@ extension RemoteTarget {
         case .fly:
             let lines = values.map { "\($0.name)=\($0.value)" }.joined(separator: "\n") + "\n"
             return [RemoteCommand(tool: service.tool, args: ["secrets", "import", "--stage", "--app", app ?? ""], stdin: lines, directory: directory)]
-        case .cloudflare: return []   // `needsToken`: pushes go through NativeRemote
+        case .cloudflare, .netlify: return []   // `needsToken`: pushes go through NativeRemote
         case .ssh:
             // ssh joins everything after the host into one remote command line; every part is checked to hold
             // nothing a shell would read (`problem`, `credential`). The script strips one trailing newline, so one is
@@ -399,7 +436,7 @@ extension RemoteTarget {
             if let e = environment, !e.isEmpty { a += ["--env", e] }
         case .railway: a = ["variable", "delete", name] + railwayScope
         case .fly: a = ["secrets", "unset", name, "--stage", "--app", app ?? ""]
-        case .cloudflare, .ssh: return nil
+        case .cloudflare, .netlify, .ssh: return nil
         }
         return RemoteCommand(tool: service.tool, args: a, stdin: nil, directory: directory)
     }
@@ -422,8 +459,8 @@ extension RemoteTarget {
             return RemoteCommand(tool: service.tool, args: ["variable", "list", "--json"] + railwayScope, stdin: nil, directory: directory)
         case .fly:
             return RemoteCommand(tool: service.tool, args: ["secrets", "list", "--app", app ?? "", "--json"], stdin: nil, directory: directory)
-        case .cloudflare, .ssh:
-            // Never run: Cloudflare is asked through NativeRemote, and for SSH `canList` is false, so status reports from
+        case .cloudflare, .netlify, .ssh:
+            // Never run: Cloudflare and Netlify are asked through NativeRemote, and for SSH `canList` is false, so status reports from
             // Latchkey's own push record instead.
             return RemoteCommand(tool: service.tool, args: [], stdin: nil, directory: nil)
         }
@@ -449,7 +486,7 @@ extension RemoteTarget {
                 } else if let a = x as? [Any] { a.forEach(walk) }
             }
             walk(json)
-        case .cloudflare, .ssh:
+        case .cloudflare, .netlify, .ssh:
             return nil
         case .github, .fly:
             guard let rows = json as? [[String: Any]] else { return nil }

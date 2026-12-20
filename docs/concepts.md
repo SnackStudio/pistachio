@@ -112,7 +112,7 @@ one always asks; grants and agent-safe don't cover history.
 ## Remote locations
 
 An environment can be linked to the places that hold its values outside your Mac: a Vercel project's environment,
-a repository's GitHub Actions secrets, a Railway service, a Fly app, a Cloudflare Worker. Pistachio can compare names with them and push
+a repository's GitHub Actions secrets, a Railway service, a Fly app, a Cloudflare Worker, a Netlify project. Pistachio can compare names with them and push
 values to them. See [Remote locations](remote.md).
 
 ## Key files
