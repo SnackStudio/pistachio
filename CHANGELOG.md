@@ -124,6 +124,8 @@
   with **Require Approval…** for all of them at once.
 - `pst check` takes the references you'd set in front of a command: `pst check DB=pistachio://shop/development/DB`.
 - When an env file can't be read, the error gives its full path.
+- `pst set --help`, and `--help` or `-h` after any other command, shows the usage. `pst set --help` used to ask for
+  the value of an item named `--help`.
 
 ### Opening from the disk image
 

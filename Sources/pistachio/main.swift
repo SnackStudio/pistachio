@@ -1369,6 +1369,12 @@ guard let command = args.first else {
     exit(0)
 }
 args.removeFirst()
+// `pst COMMAND --help` shows the usage; without this, `pst set --help` took "--help" for an item's name.
+// sign-in has its own.
+if command != "sign-in", let a = args.first, a == "--help" || a == "-h" {
+    print(usage)
+    exit(0)
+}
 
 switch command {
 case "help", "--help", "-h":
