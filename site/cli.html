@@ -175,6 +175,16 @@ ln -s pistachio "$HOME/.local/bin/pst"
 ln -s pistachio "$HOME/.local/bin/pist"</code></pre></figure>
       <p>If either install path is already in use, check the existing installation before replacing it. The CLI needs a running compatible app to access its store.</p>
 
+      <h2 id="from-latchkey">Moving from Latchkey</h2>
+      <p>Pistachio used to be called Latchkey. Your items, grants and settings carry over.</p>
+      <p><strong>Downloaded copy:</strong> Latchkey offers the update itself. If you copy <strong>Pistachio.app</strong> in by hand instead, quit Latchkey from the menu bar first. While Latchkey is running, opening Pistachio only brings Latchkey forward.</p>
+      <p><strong>Homebrew:</strong> Homebrew 7 doesn't move the old <code>latchkey</code> cask by itself. <code>brew update</code> prints these commands. Run them, then upgrade by the full name:</p>
+      <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">brew tap snackstudio/tap
+brew trust snackstudio/tap/pistachio
+brew migrate latchkey
+brew upgrade --cask snackstudio/tap/pistachio</code></pre></figure>
+      <p>If Pistachio was running during the upgrade, quit it from the menu bar and open it again. For the command-line formula, run the commands <code>brew update</code> prints for <code>latchkey-cli</code>.</p>
+
       <h2 id="verify">Verify the install</h2>
       <p>Open the app, then run:</p>
       <figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">export PATH="$HOME/.local/bin:$PATH"

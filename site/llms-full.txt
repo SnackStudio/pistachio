@@ -638,6 +638,18 @@ ln -s pistachio "$HOME/.local/bin/pst"
 ln -s pistachio "$HOME/.local/bin/pist"
 ```
 If either install path is already in use, check the existing installation before replacing it. The CLI needs a running compatible app to access its store.
+## Moving from Latchkey
+Pistachio used to be called Latchkey. Your items, grants and settings carry over.
+Downloaded copy: Latchkey offers the update itself. If you copy Pistachio.app in by hand instead, quit Latchkey from the menu bar first. While Latchkey is running, opening Pistachio only brings Latchkey forward.
+Homebrew: Homebrew 7 doesn't move the old latchkey cask by itself. brew update prints these commands. Run them, then upgrade by the full name:
+Terminal
+```
+brew tap snackstudio/tap
+brew trust snackstudio/tap/pistachio
+brew migrate latchkey
+brew upgrade --cask snackstudio/tap/pistachio
+```
+If Pistachio was running during the upgrade, quit it from the menu bar and open it again. For the command-line formula, run the commands brew update prints for latchkey-cli.
 ## Verify the install
 Open the app, then run:
 Terminal
