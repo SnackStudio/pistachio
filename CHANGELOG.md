@@ -128,6 +128,8 @@
   the value of an item named `--help`.
 - `pst sign-in` with an address that has no dot, such as `https://SITE/login`, stops at once instead of opening a page
   and waiting for a sign-in that can't come.
+- A tab left open on a site from before you signed out no longer makes `pst sign-in` answer `already_signed_in`: the
+  extension asks the site whether it still skips its sign-in page before believing the tab's sign-out link.
 
 ### Opening from the disk image
 

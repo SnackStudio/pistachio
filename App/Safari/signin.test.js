@@ -53,7 +53,7 @@ function page({ inputs = [], links = [], frames = [], errors = [] } = {}) {
   return doc;
 }
 
-function runPage(doc, { top = true, messages = [], answer = () => undefined, url = 'https://github.com/login', loaded = 0 } = {}) {
+function runPage(doc, { top = true, messages = [], answer = () => undefined, url = 'https://github.com/login', loaded = 0, fetch } = {}) {
   let listener;
   const timers = [];
   const window = { addEventListener() {} };
@@ -68,7 +68,7 @@ function runPage(doc, { top = true, messages = [], answer = () => undefined, url
   };
   const context = { window, document: doc, location: new URL(url), URL, browser, HTMLInputElement, Event: class { constructor(type) { this.type = type; } },
                     setInterval: fn => { timers.push(fn); return timers.length; }, clearInterval(n) { timers[n - 1] = null; },
-                    performance: { timeOrigin: loaded }, Promise, Object, Array };
+                    performance: { timeOrigin: loaded }, Promise, Object, Array, fetch: fetch || (() => Promise.reject(new Error('offline'))) };
   vm.runInNewContext(PAGE, context);
   const tick = () => timers.slice().forEach(fn => fn && fn());
   const go = to => { context.location = new URL(to); };
@@ -476,9 +476,9 @@ test('a slow redirect from the sign-in page doesn\'t call on the person', async 
 });
 
 // A page on a site you're signing in to yourself: what it reports after `ticks` seconds.
-const watching = async (doc, { told = false, w = {}, loaded = 6000, ticks = 8, url, change } = {}) => {
+const watching = async (doc, { told = false, w = {}, loaded = 6000, ticks = 8, url, change, fetch } = {}) => {
   const followed = Object.assign({ id: 'w', from: 'https://github.com/login', since: 5000, seen: false }, w);
-  const r = runPage(doc, { url, loaded, answer: m => m.op === 'sign-in-here' && !told ? { watch: followed } : null });
+  const r = runPage(doc, { url, loaded, fetch, answer: m => m.op === 'sign-in-here' && !told ? { watch: followed } : null });
   await flush();
   if (told) r.listener()(Object.assign({ op: 'sign-in-watch' }, followed));
   for (let i = 0; i < ticks; i++) { r.tick(); await flush(); }
@@ -509,8 +509,18 @@ test('pages that do not show you are signed in are never taken for it', async ()
   assert.equal(await watching(page(), { told: true, loaded: 0, url: 'https://github.com/about' }), undefined, 'a page open from before');
 });
 
-test('a page open from before with a sign-out link is already signed in', async () => {
-  assert.equal((await watching(page({ links: [{ textContent: 'Sign out' }] }), { told: true, loaded: 0, url: 'https://github.com/' })).status, 'already_signed_in');
+test('a page open from before with a sign-out link is already signed in only if the site still says so', async () => {
+  const asked = [];
+  const site = to => (url, o) => { asked.push([url, o.credentials]); return Promise.resolve({ ok: true, url: to }); };
+  const old = () => page({ links: [{ textContent: 'Sign out' }] });
+  const before = { told: true, loaded: 0, url: 'https://github.com/' };
+  assert.equal((await watching(old(), Object.assign({ fetch: site('https://github.com/dashboard') }, before))).status, 'already_signed_in');
+  assert.deepEqual(asked, [['https://github.com/login', 'include']], 'asked once, with its cookies');
+  assert.equal(await watching(old(), Object.assign({ fetch: site('https://github.com/login') }, before)), undefined, 'signed out since: its sign-in page shows');
+  assert.equal(await watching(old(), Object.assign({ fetch: site('https://github.com/login/verify') }, before)), undefined);
+  assert.equal(await watching(old(), Object.assign({ fetch: site('https://elsewhere.com/') }, before)), undefined);
+  assert.equal(await watching(old(), before), undefined, 'no answer from the site');
+  assert.equal(asked.length, 4);
 });
 
 test('the background follows your own sign-in on the site only, and nothing is claimed, opened or filled', async () => {

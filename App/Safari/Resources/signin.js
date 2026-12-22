@@ -66,9 +66,12 @@
     var from;
     try { from = new URL(opened); } catch (e) { return false; }
     if (from.pathname === "/" || here.protocol !== "https:" || here.pathname === from.pathname) return false;
-    var a = here.hostname, b = from.hostname;
-    if (a !== b && a.slice(-b.length - 1) !== "." + b && b.slice(-a.length - 1) !== "." + a) return false;
+    if (!sameSite(here.hostname, from.hostname)) return false;
     return !offersSignIn(doc);
+  }
+
+  function sameSite(a, b) {
+    return a === b || a.slice(-b.length - 1) === "." + b || b.slice(-a.length - 1) === "." + a;
   }
 
   function offersSignIn(doc) {
@@ -187,11 +190,23 @@
     return w.seen ? location.protocol === "https:" && !offersSignIn(document) : turnedAway(w.from, location, document);
   }
 
+  // Whether the site, asked now, still turns its sign-in page (`from`) away as it does for a signed-in visitor. A page
+  // open from before may show a sign-out link although you've signed out since.
+  function stillSignedIn(from) {
+    var start;
+    try { start = new URL(from); } catch (e) { return Promise.resolve(false); }
+    if (start.pathname === "/" || typeof fetch !== "function") return Promise.resolve(false);
+    return Promise.resolve(fetch(start.href, { credentials: "include", cache: "no-store" })).then(function (res) {
+      var to = new URL(res.url);
+      return res.ok && to.protocol === "https:" && to.pathname !== start.pathname && !STILL_OUT.test(to.pathname) && sameSite(to.hostname, start.hostname);
+    }).catch(function () { return false; });
+  }
+
   var watched = null;
   function watchFor(w, told) {
     if (!w || typeof w.id !== "string" || watched === w.id) return;
     watched = w.id;
-    var had = false, empty = 0, at = { from: w.from, seen: w.seen };
+    var had = false, empty = 0, at = { from: w.from, seen: w.seen }, asked = false;
     var since = typeof performance !== "undefined" && performance.timeOrigin >= (w.since || 0) - 1000;
     var timer = setInterval(function () {
       if (gone || watched !== w.id) { clearInterval(timer); return; }   // a new page carries on
@@ -202,10 +217,24 @@
         return;
       }
       empty += 1;
-      if (!signedIn(document) && (empty < 4 || !(at.seen || since) || !sentOn(at))) return;
+      var fresh = at.seen || since;
+      if (signedIn(document) && !fresh) {
+        if (asked) return;
+        asked = true;
+        stillSignedIn(w.from).then(function (yes) {
+          if (!yes || gone || watched !== w.id) return;
+          clearInterval(timer);
+          say(told && !had ? "already_signed_in" : "signed_in");
+        });
+        return;
+      }
+      if (!signedIn(document) && (empty < 4 || !fresh || !sentOn(at))) return;
       clearInterval(timer);
-      Promise.resolve(browser.runtime.sendMessage({ op: "sign-in-report", watch: true, id: w.id, status: told && !had && !since ? "already_signed_in" : "signed_in" })).catch(function () {});
+      say(told && !had && !since ? "already_signed_in" : "signed_in");
     }, 1000);
+    function say(status) {
+      Promise.resolve(browser.runtime.sendMessage({ op: "sign-in-report", watch: true, id: w.id, status: status })).catch(function () {});
+    }
   }
 
   function fill(field, el) {

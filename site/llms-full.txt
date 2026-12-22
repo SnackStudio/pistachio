@@ -268,6 +268,7 @@ Latest: 0.8.0, 19 December 2026. Download.
 - When an env file can't be read, the error gives its full path.
 - pst set --help, and --help or -h after any other command, shows the usage. pst set --help used to ask for the value of an item named --help.
 - pst sign-in with an address that has no dot, such as https://SITE/login, stops at once instead of opening a page and waiting for a sign-in that can't come.
+- A tab left open on a site from before you signed out no longer makes pst sign-in answer already_signed_in: the extension asks the site whether it still skips its sign-in page before believing the tab's sign-out link.
 ### Opening from the disk image
 - Pistachio opened from its disk image or Downloads offers to move itself to Applications, puts an older copy in the Trash, opens again from there and ejects the image.
 ### Linked instructions files
