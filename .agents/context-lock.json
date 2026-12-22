@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 505,
-    "includedBytes": 5215933,
+    "includedBytes": 5217277,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "d2c665f4fb5fd668cfbf9b80b7c8e784c3d5e55d",
-        "branch": "cli-help",
+        "commit": "5e11ebb8bc66615b7383603bef25bbaa8c4e4484",
+        "branch": "dotless-site",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "75cde89024e06749e38d68bcc4cb629d8eceb2c4ef4db253601d7567ed8f2e2e",
+  "aggregateSourceDigest": "f14b5c3cedbcb87e06f4c34235bfcc8629b9b2315dcc687036affacb2ba8f2df",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1235,8 +1235,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 64793,
-      "sha256": "a5cd78f61c9fed9ce564f71d9bae60456af8580ba7b8df97faffa7262d751fc2"
+      "bytes": 64957,
+      "sha256": "8e147335fe83526c73b4c88556f52b4fd9faf867ff5f77f5203de7999c3144f1"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -1300,8 +1300,8 @@
     },
     {
       "path": "Sources/PistachioCore/Broker.swift",
-      "bytes": 143325,
-      "sha256": "5c2b50a250a82861dfabcd204d40924072ba780b9bca006963fd8e2fa6ce52ad"
+      "bytes": 143656,
+      "sha256": "268a19e201d11bd39a9bf4c7a315fea2f32c9035c464851edea7bff5e8f52bdc"
     },
     {
       "path": "Sources/PistachioCore/BrokerEndpoint.swift",
@@ -1730,8 +1730,8 @@
     },
     {
       "path": "Tests/PistachioCoreTests/LoginSitesTests.swift",
-      "bytes": 15178,
-      "sha256": "2c4eede24ebbd3707cae9db5a0950d54928121f413b8563d6d1b7a5f57c82887"
+      "bytes": 15832,
+      "sha256": "22cdca4d651a118fd96204b6b1684ec42f19d4677ca65fc46518f2b51659e058"
     },
     {
       "path": "Tests/PistachioCoreTests/NativeRemoteTests.swift",
@@ -2345,8 +2345,8 @@
     },
     {
       "path": "site/changelog.html",
-      "bytes": 82411,
-      "sha256": "857909480884367ff3440c0049e52b4f2d425a02405c458397553248842e8a71"
+      "bytes": 82606,
+      "sha256": "c906ac782f6040d0a10e51fb999c784a7af98e3964e3b9e4c18a44821f2aeb87"
     },
     {
       "path": "site/cli.html",
