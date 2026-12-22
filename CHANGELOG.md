@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 0.8.0 (2026-12-19)
+## 0.8.0 (2026-12-21)
 
 ### Before you update
 

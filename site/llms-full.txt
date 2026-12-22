@@ -216,9 +216,9 @@ URL: https://secretsinashell.com/changelog.html
 
 # Changelog
 What changed in each version of Pistachio, newest first. The app shows the same notes once after it updates, and again from What's New… in the app menu.
-Latest: 0.8.0, 19 December 2026. Download.
+Latest: 0.8.0, 21 December 2026. Download.
 ## 0.8.0
-19 December 2026
+21 December 2026
 ### Before you update
 - Update Pistachio and pst on every Mac you use. A Mac still on an earlier version doesn't show links to Cloudflare, Netlify, Render or GitLab, and editing an item there drops its expiry date.
 - Agent sign-in and Always fill need Pistachio's Safari extension turned on. The Chrome and Firefox extensions are still in testing and aren't published.
