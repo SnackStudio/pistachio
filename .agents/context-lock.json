@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 510,
-    "includedBytes": 5253599,
+    "includedBytes": 5257758,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "50931e991361f0a186f33e91019219fb3c162310",
-        "branch": "grant-lock",
+        "commit": "725a77d6144bc2d694ce171e749c1e0c520c7a53",
+        "branch": "brew-handover",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "c139b39264974b19acec5c04b6e425e021f910ab252f5b813ebcb9e50914a4c1",
+  "aggregateSourceDigest": "468a719bb143ee00200894f6f46d8a55f16e743b88c24b44215f4c7cfc0a1c48",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1100,8 +1100,8 @@
     },
     {
       "path": "App/Pistachio/PistachioApp.swift",
-      "bytes": 83561,
-      "sha256": "c95474e714c764713766c4cf2d0a30b3ded0a77b2601ebeea813271883def62f"
+      "bytes": 83639,
+      "sha256": "22c3dbbdf32fee101ade8f98f2c2dbd24267273774fba13ed7c5736a62812c74"
     },
     {
       "path": "App/Pistachio/ProEntitlement.swift",
@@ -1155,8 +1155,8 @@
     },
     {
       "path": "App/Pistachio/Updater.swift",
-      "bytes": 7506,
-      "sha256": "077d8e38823e5abdbdade60e168c58038615acdb20851d69c75e23b8be2e1321"
+      "bytes": 10256,
+      "sha256": "46a0d6400d974beba9004ed1982a3c6d08ecd9199318f42823834fd7509dabf8"
     },
     {
       "path": "App/Pistachio/Welcome.swift",
@@ -1250,8 +1250,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 65758,
-      "sha256": "424d4b0ac614c507d69bf21217be6efcd5217038cf2e30c9972e2fa02ccd1b7a"
+      "bytes": 66140,
+      "sha256": "d5a3010b7424e796d8a6e3f307627ec7de62712076b2b2a2cdcda99bdeb99a17"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -2090,8 +2090,8 @@
     },
     {
       "path": "docs/releasing.md",
-      "bytes": 13034,
-      "sha256": "7276ee2d1f658a501de0cefa792f94e841a4e54df1a63845b1a580ad3aa43bc5"
+      "bytes": 13983,
+      "sha256": "34dcd5643609232f410773981d54c013fddeb2bcfa57a09ca1ea77aa0197fb7e"
     },
     {
       "path": "docs/remote.md",
