@@ -275,7 +275,7 @@ Latest: 0.8.0, 19 December 2026. Download.
 - Making Pistachio the default for an agent whose instructions file is a link keeps the copy of the original beside the link, not where it points. The copy could stop a tool that manages that folder, such as Bento, from opening it. If an earlier version left an AGENTS.md.before-pistachio there, move it out of the folder.
 - Turning the setting off no longer deletes an empty instructions file that's reached through a link.
 ### The welcome in the Mac App Store version
-- It now offers to allow a project folder, and says what's free and what Pro is.
+- It now offers to allow a project folder, and says that everything in it is free. It names Pro only once Pro is on sale, since until then Settings has nothing to buy.
 ### Documentation
 - How to run Docker Compose with pst run, and why not to use env_file: with references.
 - How to commit a references-only .env.pistachio, so a fresh clone runs without an export step.

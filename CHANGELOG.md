@@ -145,7 +145,8 @@
 
 ### The welcome in the Mac App Store version
 
-- It now offers to allow a project folder, and says what's free and what Pro is.
+- It now offers to allow a project folder, and says that everything in it is free. It names Pro only once Pro is on
+  sale, since until then Settings has nothing to buy.
 
 ### Documentation
 

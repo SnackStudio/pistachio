@@ -673,7 +673,9 @@ private struct ReadyPage: View {
                     tip("touchid", "Pistachio asks before anything reads a value. Allow once, or a folder for a while.")
                     tip("gearshape.fill", "Change anything later in Pistachio ▸ Settings (⌘,).")
                     #if PISTACHIO_APP_STORE
-                    tip("star.fill", "Everything here is free. Pro is an optional one-time purchase for later additions, in Settings.")
+                    // Pro is named only once it's on sale: until then Settings has no purchase to point to.
+                    tip("star.fill", ProEntitlement.onSale ? "Everything here is free. Pro is an optional one-time purchase for later additions, in Settings."
+                                                           : "Everything here is free.")
                     #endif
                 }
                 #if !PISTACHIO_APP_STORE

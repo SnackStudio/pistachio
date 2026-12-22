@@ -1,6 +1,7 @@
 # App Store listing
 
-What goes into App Store Connect for the first Mac App Store version (free, no in-app purchase). Claims follow
+What goes into App Store Connect for the Mac App Store version (free, no in-app purchase). The first version went
+out with 0.5; this is the text for the next one. Claims follow
 `docs/`. Apple's limits: name and subtitle 30 characters, promotional text 170, description 4000, keywords 100 bytes,
 review notes 4000 bytes; `scripts/appstore-preflight.py` checks them.
 
@@ -58,7 +59,21 @@ secrets,api key,env,dotenv,keychain,developer,token,credentials,agent,vault,pass
 
 ## What's New
 
-Not shown for a first version.
+Agents can sign you in to websites. When a site asks an agent to sign in, it asks Pistachio instead of asking you for a password. You approve once, and Pistachio for Safari fills the form and signs in. The agent hears whether it worked, never the password. A one-time code or passkey stays with you and Apple Passwords.
+
+Save a sign-in where you use it. With no login saved, press Save in Pistachio's panel on the site's sign-in form, then sign in. Signing in with Google, Apple or a passkey works too, and saves nothing.
+
+Always fill: let one site's sign-in form fill as it opens, with nothing asked.
+
+Logins and notes: a login keeps its user name and sign-in URL with the password. A note is secret text over several lines.
+
+Push to Cloudflare Workers, Netlify, Render and GitLab, and remove variables you've deleted from the services you link.
+
+Variables in the app: see and change an environment's variables with one approval.
+
+Expiry dates: Review warns before a key expires.
+
+Fewer prompts: after Touch ID, approvals in the next few minutes need only a click. Production and pushes still ask.
 
 ## Screenshots
 
@@ -98,11 +113,12 @@ NEXT_PUBLIC_SITE_URL=https://example.com
 3. Control-click a project in the sidebar and choose Export Environment or Copy Environment as .env. Files are written only where you choose in the system file picker.
 4. Review lists findings such as duplicates; Activity logs every read and change (never values); Recently Deleted restores items.
 5. Safari: enable Pistachio for Safari in Safari Settings > Extensions. On any page, select text, Control-click and choose Save Selection to Pistachio; the app asks before saving.
-6. Settings (Command-comma) has every option; the Help menu opens support, privacy policy and terms.
+6. Sign-ins: in Settings > Developer > Save Sign-ins, add a site you have an account on. Open its sign-in page in Safari, press Save in Pistachio's panel, sign in, and approve; the login appears in Pistachio. Sign out and open the page again: clicking into the user name box shows a Pistachio badge in it, and choosing the login there fills it after approval.
+7. Settings (Command-comma) has every option; the Help menu opens support, privacy policy and terms.
 
 Approvals appear in Pistachio's panel: Touch ID, or Use Password for the standard macOS sheet (which also accepts Apple Watch), so a Mac without Touch ID works. A request left unanswered for two minutes is denied. Items marked safe for agents, and items covered by a folder grant the person created, are released without a prompt and still logged in Activity.
 
-Safari extension access: its content script runs on all sites because API keys are shown on many dashboards. It looks for key-shaped text in the page locally and sends nothing anywhere until the person clicks Save; fills happen only on the item's own service site and deployment dashboards, after approval.
+Safari extension access: its content script runs on all sites because API keys are shown on many dashboards. It looks for key-shaped text in the page locally and sends nothing anywhere until the person clicks Save; fills happen only on the item's own service site and deployment dashboards, after approval. On a sign-in form it shows Save only on sites the person listed or a sign-in the person started, and reads the password box only after Save is pressed. When the command-line tool or an agent asks to sign in, the app asks the person first; the extension then fills and submits that login's form on its own site, and the requester gets a status, never the password.
 
 Command-line tool: optional and separate (free download, secretsinashell.com/cli.html, signed with the same team's Developer ID). The app never installs or launches it. It connects over a Unix socket in the app's App Group container, which checks the tool's code signature, and every value it asks for is approved in the app. The key proxy and AWS session features run in that tool, not in the app.
 
