@@ -73,6 +73,18 @@ final class LoginSitesTests: XCTestCase {
         XCTAssertEqual(try store.values([name])[name], password)
     }
 
+    /// A host that can't have a login, such as a placeholder left in a command, opens nothing.
+    func testASignInToAHostWithoutADotOpensNothing() throws {
+        let b = broker()
+        let asked = LockedList()
+        b.signIns.onNeedsLogin = { p, open in asked.add("\(p.url) \(open)") }
+        let r = try XCTUnwrap(b.handle(Request(op: "sign-in", signIn: SignInMessage(url: "https://SITE/login", open: true)),
+                                       peer: agent, gate: .commandLineTool).signIn)
+        XCTAssertEqual([r.status.rawValue, r.host], ["blocked", "site"])
+        XCTAssertTrue(r.isFinal)
+        XCTAssertEqual(asked.all, [])
+    }
+
     /// Without a login, one sign-in covers it all: the person saves it on the page, signs in there, and the agent hears.
     func testASignInWaitsForTheLoginToBeSavedAndThePersonToSignIn() throws {
         let b = broker()

@@ -126,6 +126,8 @@
 - When an env file can't be read, the error gives its full path.
 - `pst set --help`, and `--help` or `-h` after any other command, shows the usage. `pst set --help` used to ask for
   the value of an item named `--help`.
+- `pst sign-in` with an address that has no dot, such as `https://SITE/login`, stops at once instead of opening a page
+  and waiting for a sign-in that can't come.
 
 ### Opening from the disk image
 

@@ -477,6 +477,10 @@ public final class Broker: @unchecked Sendable {
             }
             item = info
         } else if logins.isEmpty {
+            // A login is saved only for a host with a dot, so a page for "site" or a placeholder would wait for nothing.
+            guard LoginSites.host(host) != nil else {
+                return answer(.blocked, next: "\(host) isn't a site's address. Give one such as github.com, or its sign-in page's address.")
+            }
             signIns.noteNoAccount(host: host)
             let caller = Self.who(peer) + " in " + peer.cwd
             if LoginSites.covering(host, in: loginSites.sites.never) == nil, signIns.limited(caller: caller, host: host) == nil {

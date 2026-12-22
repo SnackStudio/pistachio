@@ -266,6 +266,8 @@ Latest: 0.8.0, 19 December 2026. Download.
 - Review has a separate finding for passwords, logins and production credentials that agents can read without asking, with Require Approval… for all of them at once.
 - pst check takes the references you'd set in front of a command: pst check DB=pistachio://shop/development/DB.
 - When an env file can't be read, the error gives its full path.
+- pst set --help, and --help or -h after any other command, shows the usage. pst set --help used to ask for the value of an item named --help.
+- pst sign-in with an address that has no dot, such as https://SITE/login, stops at once instead of opening a page and waiting for a sign-in that can't come.
 ### Opening from the disk image
 - Pistachio opened from its disk image or Downloads offers to move itself to Applications, puts an older copy in the Trash, opens again from there and ejects the image.
 ### Linked instructions files
