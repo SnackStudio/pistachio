@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 505,
-    "includedBytes": 5217277,
+    "includedBytes": 5220081,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "5e11ebb8bc66615b7383603bef25bbaa8c4e4484",
-        "branch": "dotless-site",
+        "commit": "8c03d984138c44cea554606bb74a95ce4bb62fa2",
+        "branch": "stale-signed-in",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "f14b5c3cedbcb87e06f4c34235bfcc8629b9b2315dcc687036affacb2ba8f2df",
+  "aggregateSourceDigest": "93ef36f6da0cf43574a48434e4f47b4830ffbbcbb1c7d06e3d723cc533d487c3",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1190,8 +1190,8 @@
     },
     {
       "path": "App/Safari/Resources/signin.js",
-      "bytes": 18659,
-      "sha256": "ed1dc781dc48dc281f8c2b5a06d37c89b98e7786f50c0025061627dc6fa815fe"
+      "bytes": 19897,
+      "sha256": "f4eea1bc97402a20e909b91172de3743c8fc28a6274fe9e39f64a6c42a820e14"
     },
     {
       "path": "App/Safari/SafariWebExtensionHandler.swift",
@@ -1220,8 +1220,8 @@
     },
     {
       "path": "App/Safari/signin.test.js",
-      "bytes": 32083,
-      "sha256": "d343874717ff6d4983d2e214872df0f7019e5aaf2aeb971df2b6ecbe3474b34c"
+      "bytes": 33075,
+      "sha256": "fe875185f3ca2676c4306231d04d2f886146bab40bba05d8a26bff7fe5536b47"
     },
     {
       "path": "App/project.appstore.yml",
@@ -1235,8 +1235,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 64957,
-      "sha256": "8e147335fe83526c73b4c88556f52b4fd9faf867ff5f77f5203de7999c3144f1"
+      "bytes": 65182,
+      "sha256": "25cca67e047bd599bd4d5de200939d31d5b91095dcd0a854d719e6b512d2cd6d"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -1885,8 +1885,8 @@
     },
     {
       "path": "docs/agents.md",
-      "bytes": 16548,
-      "sha256": "7b1337fcac74b46bf07b52d2e5ab6b45926c371cc712738f00afb06c475f1618"
+      "bytes": 16641,
+      "sha256": "f3c309734e6fa15249981b4468f2a702206e3379ca94c44399acc190a0526720"
     },
     {
       "path": "docs/app-store.md",
@@ -2345,8 +2345,8 @@
     },
     {
       "path": "site/changelog.html",
-      "bytes": 82606,
-      "sha256": "c906ac782f6040d0a10e51fb999c784a7af98e3964e3b9e4c18a44821f2aeb87"
+      "bytes": 82862,
+      "sha256": "9d1e1076af9b7cf36688bab19aa5eb8d61cc9b56077928694d1426cc52281436"
     },
     {
       "path": "site/cli.html",
