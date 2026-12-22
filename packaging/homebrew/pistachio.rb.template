@@ -23,6 +23,9 @@ cask "pistachio" do
   binary "#{appdir}/Pistachio.app/Contents/Helpers/pistachio", target: "lk"
   binary "#{appdir}/Pistachio.app/Contents/Helpers/pistachio", target: "latchkey"
 
+  # Quit the app before an upgrade or uninstall removes it, so a copy never keeps running from a deleted bundle.
+  uninstall quit: "io.snackstud.latchkey"
+
   # Items stay in iCloud Keychain; remove them in the app first if you want them gone.
   zap trash: [
     "~/Library/Application Support/Latchkey",

@@ -111,9 +111,17 @@ in place on first launch (see [development.md](development.md)). Releases ship `
   item was read through a `latchkey://` reference without a prompt, the Safari extension registered from the new
   bundle, and the window, menu bar and What's New said Pistachio. Chrome and Firefox native-host manifests from
   `scripts/setup-browser-connection.py` (developer setups only) still name the old path: run it again with `--refresh`.
-- **Homebrew.** The cask installs `Pistachio.app`; `brew upgrade` removes the old artifact under the previous cask's
-  definition first. A `Latchkey.app` that the old `latchkey` cask installed doesn't rename itself (the app checks for
-  its Caskroom folder); it says to run `brew upgrade`. Not observed in an upgrade run.
+- **Homebrew.** Observed on 2026-12-22 in a clean macOS 15.7 VM with Homebrew 7.0, from Latchkey 0.5.0 installed by
+  the old `latchkey` cask with three imported items and a folder grant. Sparkle offered 0.8.0 and installed it in place:
+  Pistachio 0.8.0 ran from `/Applications/Latchkey.app` (a Homebrew install keeps that name; the app checks for its
+  Caskroom folder) and moved the support folder. `brew update` didn't finish the move to `snackstudio/tap`: Homebrew 7
+  won't tap an untrusted tap to migrate, and prints three commands instead (`brew tap snackstudio/tap`,
+  `brew trust snackstudio/tap/pistachio`, `brew migrate latchkey`). After them plain `brew upgrade` found nothing, and
+  `brew upgrade --cask snackstudio/tap/pistachio` installed `Pistachio.app`, removed `Latchkey.app` and linked
+  `pistachio`, `pst`, `pist`, `lk` and `latchkey`. The running copy kept the socket from its deleted bundle, so every
+  command was refused until it was quit; after that the items, the grant (read without a prompt), every command name
+  and the Safari extension worked from `Pistachio.app`. Since then the app hands over to its replacement and quits
+  when its bundle is deleted, the cask quits the app before it's removed, and the app's notice gives the commands.
 - **`scripts/install.sh`.** Quits the app by bundle ID, waits for both process names, installs `Pistachio.app`, removes
   `/Applications/Latchkey.app` only when its bundle ID is `io.snackstud.latchkey`, re-registers with Launch Services and
   runs `scripts/setup-browser-connection.py --refresh` to point existing Chrome and Firefox manifests at the new helper.

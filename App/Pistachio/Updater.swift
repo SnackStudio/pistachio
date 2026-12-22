@@ -1,5 +1,6 @@
 #if !PISTACHIO_APP_STORE
 import Combine
+import PistachioCore
 import Sparkle
 import SwiftUI
 
@@ -97,7 +98,8 @@ enum LegacyBundleName {
         guard bundle.lastPathComponent == oldName, !bundle.path.contains("/AppTranslocation/") else { return }
         let fm = FileManager.default
         if ["/opt/homebrew/Caskroom/latchkey", "/usr/local/Caskroom/latchkey"].contains(where: fm.fileExists) {
-            problem = "Homebrew installed this copy as Latchkey.app. Run brew upgrade to replace it with Pistachio.app."
+            problem = "Homebrew installed this copy as Latchkey.app. To replace it with Pistachio.app, run brew update, "
+                + "run the three commands it prints to move to snackstudio/tap, then brew upgrade --cask snackstudio/tap/pistachio."
             return
         }
         let dest = bundle.deletingLastPathComponent().appendingPathComponent(newName)
@@ -132,11 +134,60 @@ enum LegacyBundleName {
     /// Opens `app` once this process has exited (so the new copy doesn't find this one still running and hand over to
     /// it), then exits. `ejecting` is the disk image this copy ran from; one that's in use stays mounted.
     static func relaunch(_ app: URL, ejecting image: String? = nil) -> Never {
+        openAfterExit(app, ejecting: image)
+        exit(0)
+    }
+
+    /// Opens `app` once this process has quit, and ejects `image` if one is given.
+    static func openAfterExit(_ app: URL, ejecting image: String? = nil) {
         let wait = Process()
         wait.executableURL = URL(fileURLWithPath: "/bin/sh")
         wait.arguments = ["-c", "while /bin/kill -0 \(getpid()) 2>/dev/null; do /bin/sleep 0.2; done; /usr/bin/open \"$0\"; [ -z \"$1\" ] || /usr/bin/hdiutil detach -quiet \"$1\"", app.path, image ?? ""]
         try? wait.run()
-        exit(0)
+    }
+}
+
+/// A copy whose bundle is deleted while it runs. `brew upgrade` from the old `latchkey` cask removes Latchkey.app and
+/// installs Pistachio.app without quitting the app, so this copy kept the socket while the command-line tool, finding
+/// no signed program behind it, refused it, and the new copy, opened by name, only brought this one forward (#214).
+/// When the bundle goes, this copy opens the same app from another path, if there is one, and quits.
+enum RemovedBundle {
+    @MainActor private static var source: DispatchSourceFileSystemObject?
+
+    @MainActor static func watch(bundle: URL = Bundle.main.bundleURL) {
+        guard source == nil, !bundle.path.contains("/AppTranslocation/") else { return }
+        let fd = open(bundle.path, O_EVTONLY)
+        guard fd >= 0 else { return }
+        let watch = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.delete, .rename], queue: .main)
+        watch.setEventHandler { MainActor.assumeIsolated { handOver(from: bundle) } }
+        watch.setCancelHandler { close(fd) }
+        watch.resume()
+        source = watch
+    }
+
+    @MainActor private static func handOver(from bundle: URL) {
+        guard !FileManager.default.fileExists(atPath: bundle.path) else { return }
+        source?.cancel()
+        source = nil
+        if let next = replacement(for: bundle) { LegacyBundleName.openAfterExit(next) }
+        AppDelegate.quitting = true
+        NSApp.terminate(nil)
+    }
+
+    /// This app at another path: Pistachio.app beside the old bundle first, then any copy macOS knows. A signed build
+    /// takes only a copy signed by its own team.
+    static func replacement(for bundle: URL) -> URL? {
+        guard let id = Bundle.main.bundleIdentifier else { return nil }
+        let beside = bundle.deletingLastPathComponent().appendingPathComponent(LegacyBundleName.newName)
+        let known = NSWorkspace.shared.urlsForApplications(withBundleIdentifier: id)
+        let team = CodeIdentity.ownTeam
+        let candidates: [URL] = [beside] + known
+        return candidates.first { url in
+            url.standardizedFileURL.path != bundle.standardizedFileURL.path
+                && FileManager.default.fileExists(atPath: url.path)
+                && Bundle(url: url)?.bundleIdentifier == id
+                && team.map { CodeIdentity.application(at: url, team: $0) } ?? true
+        }
     }
 }
 #endif

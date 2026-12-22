@@ -6,6 +6,10 @@
   a use that a restart would give back. The command says to unlock the keychain and try again (#199).
 - When a command hangs up while it waits for your approval, Activity shows that the values it was approved for were
   never delivered (#200).
+- When the app's bundle is deleted while it runs (an upgrade from Homebrew's old `latchkey` cask), Pistachio opens
+  the new copy and quits, instead of holding the socket from a deleted app so every command was refused (#214). The
+  cask quits the app before an upgrade removes it, and a Homebrew install still named Latchkey.app says which
+  commands move it to `snackstudio/tap`.
 - A one-use grant releases once even when two copies of Pistachio are running and both are asked at the same moment
   (#285).
 

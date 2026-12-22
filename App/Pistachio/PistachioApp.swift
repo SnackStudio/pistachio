@@ -205,6 +205,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        #if !PISTACHIO_APP_STORE
+        RemovedBundle.watch()
+        #endif
         guard Self.launchedAsLoginItem, !AppModel.startedAtLogin else { return }
         // The open-application event can arrive after the window appeared; put it away now.
         AppModel.startedAtLogin = true
