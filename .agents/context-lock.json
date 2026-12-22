@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 506,
-    "includedBytes": 5223551,
+    "includedBytes": 5224020,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "456f575f981c8582b28ae91834b88e907a908c58",
-        "branch": "appcast-080",
+        "commit": "ac5245d2c298cd8714ecf1d46c7c9bb6621028b1",
+        "branch": "store-080",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "ae0286ef59612a4d36775f814035d99e27101748dede38c276659c1c1547edc6",
+  "aggregateSourceDigest": "54bba9472ebf960d9ce015ef7c1deb289c102544f95fdd3efeb0b603d07f68fa",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -455,8 +455,8 @@
     },
     {
       "path": ".agents/external-state.md",
-      "bytes": 1222,
-      "sha256": "f6358bf17ae57d57f8924c05224c212b5a3409ab0efacda0a2e8f54c787068a4"
+      "bytes": 1691,
+      "sha256": "406b8fa3beb90af2de957af063c72a2f2b2490e04c1e9706552c1bc712fd5766"
     },
     {
       "path": ".agents/project/bindings.yaml",
