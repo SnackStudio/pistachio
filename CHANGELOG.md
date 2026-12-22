@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- A grant limited to a number of uses releases nothing when the keychain can't record the use, instead of releasing
+  a use that a restart would give back. The command says to unlock the keychain and try again (#199).
+- When a command hangs up while it waits for your approval, Activity shows that the values it was approved for were
+  never delivered (#200).
+
 ## 0.8.0 (2026-12-21)
 
 ### Before you update

@@ -284,15 +284,21 @@ public final class GrantStore: @unchecked Sendable {
         all(now: now).flatMap { g in (g.autofill ?? []).filter { g.allowsAutofill($0, host: host, now: now) }.map { ($0, g) } }
     }
 
-    /// Counts one use against each of these grants; a grant with no uses left ends.
-    public func used(_ ids: [String]) {
+    /// Counts one use against each of these grants; a grant with no uses left ends. False when a use was counted here
+    /// but couldn't be stored, so a restart or another copy of Pistachio would still see it unspent (#199): the caller
+    /// then releases nothing. Grants without a use limit have nothing to store and always return true.
+    @discardableResult
+    public func used(_ ids: [String]) -> Bool {
         lock.withLock {
             reload()
             var changed = false
             for i in cache.indices where ids.contains(cache[i].id) {
                 if let n = cache[i].usesLeft { cache[i].usesLeft = n - 1; changed = true }
             }
-            if changed { cache.removeAll { ($0.usesLeft ?? 1) <= 0 }; persist() }
+            guard changed else { return true }
+            cache.removeAll { ($0.usesLeft ?? 1) <= 0 }
+            persist()
+            return !saveFailed
         }
     }
 

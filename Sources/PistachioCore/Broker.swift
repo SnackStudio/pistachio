@@ -298,8 +298,12 @@ public final class Broker: @unchecked Sendable {
         let autoReleased = released.filter { infos[$0]!.agentSafe }
         if !autoReleased.isEmpty { log("get", autoReleased, "allowed (agent-safe)", peer, req) }
 
+        // A limited grant's use is stored before anything is read, so a use that wouldn't last releases nothing (#199).
+        if denied.isEmpty, !byGrant.isEmpty, !grants.used(byGrant.keys.map(\.id)) {
+            log("get", granted.sorted(), "refused (couldn't save the grant's use)", peer, req)
+            return Response(ok: false, error: Self.unsavedUse)
+        }
         let values = denied.isEmpty ? try store.values(released) : [:]
-        if denied.isEmpty, !byGrant.isEmpty { grants.used(byGrant.keys.map(\.id)) }
         return Response(ok: true, values: values,
                         masked: released.filter { infos[$0]!.kind.isSecret },
                         denied: denied.isEmpty ? nil : denied,
@@ -405,7 +409,10 @@ public final class Broker: @unchecked Sendable {
         guard let username = info.username, !username.isEmpty, let password = try store.values([info.name])[info.name] else {
             return Response(ok: false, error: "\(info.name) has no user name or password")
         }
-        grants.used([grant.id])
+        guard grants.used([grant.id]) else {
+            log("fill", [info.name], "refused (couldn't save the grant's use)", peer, req)
+            return Response(ok: false, error: Self.unsavedUse)
+        }
         log("fill", [info.name], "allowed (sign-in form on \(host), grant \(grant.id))", peer, req)
         var r = Response(ok: true, values: [info.name: password])
         r.info = ["username": username]
@@ -515,7 +522,10 @@ public final class Broker: @unchecked Sendable {
         let submit = m.submit ?? true
 
         if !peer.isSSHForward, let g = grants.coveringSignIn(item.name, host: host, cwd: peer.cwd, ancestors: peer.ancestors) {
-            grants.used([g.id])
+            guard grants.used([g.id]) else {
+                log("sign-in", [item.name], "refused (couldn't save the grant's use)", peer, req)
+                return Response(ok: false, error: Self.unsavedUse)
+            }
             return startSignIn(item: item.name, host: host, url: url, submit: submit, browser: m.browser, peer: peer, req: req,
                                how: "allowed (grant \(g.id))")
         }
@@ -1867,6 +1877,8 @@ public final class Broker: @unchecked Sendable {
         secrets.filter { $0.count >= 4 }.reduce(text) { $0.replacingOccurrences(of: $1, with: "<value>") }
     }
 
+    static let unsavedUse = "couldn't save a grant's use to the keychain, so nothing was released; unlock the keychain and try again"
+
     /// Taking access away never needs approval.
     func revoke(_ req: Request, peer: PeerInfo) -> Response {
         guard let id = req.names?.first else { return Response(ok: false, error: "revoke takes a grant id or all") }
@@ -2184,6 +2196,23 @@ public final class Broker: @unchecked Sendable {
         return handle(req, peer: peer)
     }
 
+    /// Writes a reply. The access log says a request was allowed when its values are read, which is before they're
+    /// sent; when a reply that carries values can't be written (the caller hung up while it waited for approval), the
+    /// log says so too (#200). Returns whether it was written.
+    @discardableResult
+    func deliver(_ response: Response, to fd: Int32, req: Request?, peer: PeerInfo) -> Bool {
+        guard let data = try? Wire.encoder().encode(response) else { return false }
+        do {
+            try UnixSocket.writeLine(fd, data)
+            return true
+        } catch {
+            if let req, let names = response.values?.keys.sorted(), !names.isEmpty {
+                log(req.op, names, "not delivered (the caller hung up)", peer, req)
+            }
+            return false
+        }
+    }
+
     private let activity = NSLock()
     private var lastRequest = Date()
     /// When a request on one of the broker's sockets last started or finished (or when the broker was made). The app
@@ -2225,14 +2254,15 @@ public final class Broker: @unchecked Sendable {
                 var nosig: Int32 = 1
                 setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &nosig, socklen_t(MemoryLayout<Int32>.size))
                 let response: Response
+                var req: Request?
                 do {
                     let line = try UnixSocket.readLine(fd)
-                    let req = try Wire.decoder().decode(Request.self, from: line)
-                    response = handle(req, peer: caller, gate: gate)
+                    req = try Wire.decoder().decode(Request.self, from: line)
+                    response = handle(req!, peer: caller, gate: gate)
                 } catch {
                     response = Response(ok: false, error: "bad request: \(error)")
                 }
-                if let data = try? Wire.encoder().encode(response) { try? UnixSocket.writeLine(fd, data) }
+                deliver(response, to: fd, req: req, peer: caller)
             }
         }
     }
