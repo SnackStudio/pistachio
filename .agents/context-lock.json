@@ -5,8 +5,8 @@
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 505,
-    "includedBytes": 5220081,
+    "includedCount": 506,
+    "includedBytes": 5223291,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "8c03d984138c44cea554606bb74a95ce4bb62fa2",
-        "branch": "stale-signed-in",
+        "commit": "88b2dcd4392101ddab6c345e8657ac5e45c51548",
+        "branch": "appstore-next",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "93ef36f6da0cf43574a48434e4f47b4830ffbbcbb1c7d06e3d723cc533d487c3",
+  "aggregateSourceDigest": "6e4443c032d1de1f7521be8de57a06c0c6bb58bbce7722022fb5d55743b389f2",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -452,6 +452,11 @@
       "path": ".agents/bootstrap/templates/rules/workflow.md",
       "bytes": 7757,
       "sha256": "ae3a2f8875dec102e8e9d359c81a5685ee8cc661847b7f040ed0360afc683df5"
+    },
+    {
+      "path": ".agents/external-state.md",
+      "bytes": 960,
+      "sha256": "68439f8ca5819690c9db8ef65c4a8ffca4e6d61afaff13c622d14204847ef0b4"
     },
     {
       "path": ".agents/project/bindings.yaml",
@@ -1145,8 +1150,8 @@
     },
     {
       "path": "App/Pistachio/Welcome.swift",
-      "bytes": 35201,
-      "sha256": "534b10e7649eee9ced086e0224d57378f8a77f9a170f90d72c4fac3b144f5f06"
+      "bytes": 35422,
+      "sha256": "088f3ad31d2fa2f1ce5523fc0690d7ccaa6efbd1eb139cd90a73ae7265f62060"
     },
     {
       "path": "App/Pistachio/WhatsNew.swift",
@@ -1235,8 +1240,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 65182,
-      "sha256": "25cca67e047bd599bd4d5de200939d31d5b91095dcd0a854d719e6b512d2cd6d"
+      "bytes": 65271,
+      "sha256": "c0e8186a7da0ff17b881b8b6a1f2ce062edc121a69dcdc5ae5fd3240891ba46c"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -2105,8 +2110,8 @@
     },
     {
       "path": "packaging/app-store/listing.md",
-      "bytes": 7803,
-      "sha256": "26d2dfa694209368cdcd069c7e28298801f249ef488015d390c2ab10cb136560"
+      "bytes": 9661,
+      "sha256": "5bfc0ec2c20322e4e4fe75a63ad859507cba2b348d9aacafed453ad890054eec"
     },
     {
       "path": "packaging/app-store/readiness.json",
@@ -2345,8 +2350,8 @@
     },
     {
       "path": "site/changelog.html",
-      "bytes": 82862,
-      "sha256": "9d1e1076af9b7cf36688bab19aa5eb8d61cc9b56077928694d1426cc52281436"
+      "bytes": 82944,
+      "sha256": "a101880601e02575a627178c7018e9b4de4c674535995b910e65007a9913495f"
     },
     {
       "path": "site/cli.html",
