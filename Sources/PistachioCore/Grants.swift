@@ -210,6 +210,48 @@ public final class MemoryGrantBacking: GrantBacking, @unchecked Sendable {
     public func save(_ data: Data) -> Bool { lock.withLock { self.data = data }; return true }
 }
 
+/// Orders changes to the stored grants between copies of Pistachio running at once (#285). The keychain has no
+/// compare-and-swap (#185), so without it two copies could both read a one-use grant as unspent and both release.
+public protocol GrantLock: Sendable {
+    /// Runs `body` holding the lock, or returns nil when the lock couldn't be had in time.
+    func withLock<T>(_ body: () -> T) -> T?
+}
+
+/// An advisory lock (`flock`) on an empty file in the App Group container, which every signed copy can open, the App
+/// Store copy's sandbox included. The system lets go of it when the descriptor closes, so a copy that crashes can't
+/// leave it held. The file holds nothing: changing or deleting it grants nothing, and a program that holds it only
+/// makes limited grants refuse, which fails closed.
+public final class FileGrantLock: GrantLock, @unchecked Sendable {
+    let path: String
+    let timeout: TimeInterval
+
+    public init(path: String, timeout: TimeInterval = 2) {
+        self.path = path
+        self.timeout = timeout
+    }
+
+    /// The lock in this app's App Group container, or nil where there's none (an unsigned build, the command-line
+    /// broker), which keeps its grants apart from the signed copies anyway.
+    public static func inAppGroup(bundle: Bundle = .main) -> FileGrantLock? {
+        guard let group = bundle.object(forInfoDictionaryKey: "LatchkeyAppGroup") as? String,
+              let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) else { return nil }
+        return FileGrantLock(path: dir.appendingPathComponent("grants.lock").path)
+    }
+
+    public func withLock<T>(_ body: () -> T) -> T? {
+        let fd = open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0o600)
+        guard fd >= 0 else { return nil }
+        defer { close(fd) }
+        let deadline = Date().addingTimeInterval(timeout)
+        while flock(fd, LOCK_EX | LOCK_NB) != 0 {
+            guard errno == EWOULDBLOCK || errno == EINTR, Date() < deadline else { return nil }
+            usleep(5_000)
+        }
+        defer { flock(fd, LOCK_UN) }
+        return body()
+    }
+}
+
 /// The grants in effect. Expired grants are dropped on every read.
 public final class GrantStore: @unchecked Sendable {
     /// A duration meaning "until revoked": the grant gets `Date.distantFuture` as its end, so a copy of Latchkey that
@@ -221,9 +263,32 @@ public final class GrantStore: @unchecked Sendable {
     /// The last attempt to store the grants failed: what's in effect now may not survive a restart.
     public private(set) var saveFailed = false
 
-    public init(backing: GrantBacking = MemoryGrantBacking()) {
+    private let changeLock: GrantLock?
+
+    /// `changeLock` orders changes with other copies of Pistachio sharing `backing`; nil where nothing else shares it.
+    public init(backing: GrantBacking = MemoryGrantBacking(), changeLock: GrantLock? = nil) {
         self.backing = backing
+        self.changeLock = changeLock
         reload()
+    }
+
+    /// Runs a change to the stored list: holding `changeLock` when there is one (taken before `lock`, never inside
+    /// it), with the list read fresh from the backing even inside a batch, and with ended grants dropped. Nil when the
+    /// lock couldn't be had.
+    private func change<T>(_ body: () -> T) -> T? {
+        func run() -> T {
+            lock.withLock {
+                reload(fresh: true)
+                cache.removeAll { !Self.live($0, now: Date()) }
+                return body()
+            }
+        }
+        guard let changeLock else { return run() }
+        return changeLock.withLock(run)
+    }
+
+    private static func live(_ g: Grant, now: Date) -> Bool {
+        g.expires > now && (g.usesLeft ?? 1) > 0 && (g.session.map { $0.process.isRunning } ?? true)
     }
 
     /// Reads the stored list again. Another copy of Pistachio running at the same time (a direct download beside an
@@ -232,9 +297,9 @@ public final class GrantStore: @unchecked Sendable {
     /// read and change. A list that can't be read counts as no grants, so a read asks for approval instead. After a
     /// save failed, the list in memory is what's in effect for this session (a revoke still ends the grant here), so it
     /// isn't replaced by the stored one until a save succeeds.
-    private func reload() {
+    private func reload(fresh: Bool = false) {
         guard !saveFailed else { return }
-        if batchDepth > 0 {
+        if batchDepth > 0, !fresh {
             if batchLoaded { return }
             batchLoaded = true
         }
@@ -260,11 +325,9 @@ public final class GrantStore: @unchecked Sendable {
     public func all(now: Date = Date()) -> [Grant] {
         lock.withLock {
             reload()
-            let live = cache.filter { g in
-                g.expires > now && (g.usesLeft ?? 1) > 0 && (g.session.map { $0.process.isRunning } ?? true)
-            }
-            if live.count != cache.count { cache = live; persist() }
-            return live.sorted { $0.expires < $1.expires }
+            // Ended grants are left in the store until the next change (`change`), which writes under the lock: a
+            // write from here could put back a use another copy has just counted.
+            return cache.filter { Self.live($0, now: now) }.sorted { $0.expires < $1.expires }
         }
     }
 
@@ -284,13 +347,22 @@ public final class GrantStore: @unchecked Sendable {
         all(now: now).flatMap { g in (g.autofill ?? []).filter { g.allowsAutofill($0, host: host, now: now) }.map { ($0, g) } }
     }
 
-    /// Counts one use against each of these grants; a grant with no uses left ends. False when a use was counted here
-    /// but couldn't be stored, so a restart or another copy of Pistachio would still see it unspent (#199): the caller
-    /// then releases nothing. Grants without a use limit have nothing to store and always return true.
+    /// Counts one use against each of these grants; a grant with no uses left ends. False when one of them has ended
+    /// since the caller found it (another copy spent its last use, or it was revoked), or when a use was counted here
+    /// but couldn't be stored, so a restart or another copy would still see it unspent (#199, #285): the caller then
+    /// releases nothing. A grant without a use limit has nothing to store.
     @discardableResult
     public func used(_ ids: [String]) -> Bool {
-        lock.withLock {
+        // Grants without a use limit have nothing to count or store: the list this pass already read will do, without
+        // the lock or another keychain read.
+        let unlimited = lock.withLock {
             reload()
+            return cache.filter { ids.contains($0.id) }.allSatisfy { $0.usesLeft == nil }
+                && Set(ids).isSubset(of: cache.map(\.id))
+        }
+        if unlimited { return true }
+        return change {
+            guard Set(ids).isSubset(of: cache.map(\.id)) else { return false }
             var changed = false
             for i in cache.indices where ids.contains(cache[i].id) {
                 if let n = cache[i].usesLeft { cache[i].usesLeft = n - 1; changed = true }
@@ -299,7 +371,7 @@ public final class GrantStore: @unchecked Sendable {
             cache.removeAll { ($0.usesLeft ?? 1) <= 0 }
             persist()
             return !saveFailed
-        }
+        } ?? false
     }
 
     @discardableResult
@@ -310,10 +382,10 @@ public final class GrantStore: @unchecked Sendable {
                       expires: duration >= Self.untilRevoked ? .distantFuture : now.addingTimeInterval(duration),
                       created: now, createdBy: createdBy, repo: Repo.commonDir(for: folder), session: session,
                       commands: commands, usesLeft: uses, signIn: signIn, hosts: hosts, autofill: autofill)
-        lock.withLock {
-            reload()
-            cache.append(g)
-            persist()
+        // Without the lock (another copy is holding it far too long) the grant still takes effect here, and is stored
+        // as before, at the risk of a change made by the other copy at the same moment.
+        if change({ () -> Void in cache.append(g); persist() }) == nil {
+            lock.withLock { cache.append(g); persist() }
         }
         return g
     }
@@ -321,11 +393,18 @@ public final class GrantStore: @unchecked Sendable {
     /// Removes the grant with this id, or every grant for "all". Returns how many were removed.
     @discardableResult
     public func revoke(_ id: String) -> Int {
-        lock.withLock {
-            reload()
+        let match = { (g: Grant) in id == "all" || g.id == id }
+        if let n = change({ () -> Int in
             let before = cache.count
-            cache.removeAll { id == "all" || $0.id == id }
+            cache.removeAll(where: match)
             persist()
+            return before - cache.count
+        }) { return n }
+        // Without the lock it still ends here, and is reported as not stored (`saveFailed`), like a failed save.
+        return lock.withLock {
+            let before = cache.count
+            cache.removeAll(where: match)
+            saveFailed = true
             return before - cache.count
         }
     }

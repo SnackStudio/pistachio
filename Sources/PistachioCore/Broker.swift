@@ -91,7 +91,7 @@ public final class Broker: @unchecked Sendable {
         if let grants {
             self.grants = grants
         } else if logURL != nil, let keychain = store as? KeychainStore {
-            self.grants = GrantStore(backing: KeychainGrantBacking(mode: keychain.mode))
+            self.grants = GrantStore(backing: KeychainGrantBacking(mode: keychain.mode), changeLock: FileGrantLock.inAppGroup())
         } else {
             self.grants = GrantStore()
         }

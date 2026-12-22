@@ -6,6 +6,8 @@
   a use that a restart would give back. The command says to unlock the keychain and try again (#199).
 - When a command hangs up while it waits for your approval, Activity shows that the values it was approved for were
   never delivered (#200).
+- A one-use grant releases once even when two copies of Pistachio are running and both are asked at the same moment
+  (#285).
 
 ## 0.8.0 (2026-12-21)
 

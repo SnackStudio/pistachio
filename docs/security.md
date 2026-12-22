@@ -68,9 +68,11 @@ command gets which value. This page says what it protects against, how, and wher
   No file holds them, so no other program can write itself one. A grant limited to some number of uses stores each
   use before anything is released; if the keychain won't take it (locked, say), the request is refused, so a restart
   can't give a use back. A revoke that can't be stored ends the grant in this copy and says it lasts only until
-  Pistachio restarts. Two copies running at once (a direct download beside an App Store copy) each read the stored
-  list before a request, but nothing locks it between them: a one-use grant asked for by both at the same instant can
-  be honoured by each (#181, #199).
+  Pistachio restarts. Two signed copies running at once (a direct download beside an App Store copy, which the launch
+  check normally prevents) change the stored list one at a time, through an advisory lock on an empty file in the
+  App Group container: a use is counted only on the list read under that lock, so a one-use grant releases once
+  across both. The file holds nothing, so changing or deleting it grants nothing; a program that holds the lock only
+  makes limited grants refuse after two seconds (#181, #199, #285).
 - **Approval and delivery.** The access log records a release when the values are read, which is after approval and
   before the reply is sent. If the reply can't be written because the caller hung up while it waited, a second entry
   says it wasn't delivered. The caller is identified when it connects; the reply goes back over that same
