@@ -5,8 +5,8 @@
   "validityBasis": "aggregate-source-digest",
   "selectedPaths": [],
   "sourceSelection": {
-    "includedCount": 506,
-    "includedBytes": 5224434,
+    "includedCount": 508,
+    "includedBytes": 5226967,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "c8ca33687fc8904b98791ab1fda177846ede46bd",
-        "branch": "swift6-warnings",
+        "commit": "261ef81200ccd20f5b303e718d1112e9ddcf4315",
+        "branch": "ci-app-checks",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "742a9319b3a8bac03f104e2a5bd38d3462456956d30bb66b28ab71dd904e5713",
+  "aggregateSourceDigest": "642c9a22a475f3cc6f5221f47116e40ef098bae107a5255029533bbcdba68ee6",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -762,6 +762,16 @@
       "path": ".github/pull_request_template.md",
       "bytes": 625,
       "sha256": "81adede746e59990018f4491a5bf0eab5918c1bf96badd3edd0476f2e4076c85"
+    },
+    {
+      "path": ".github/workflows/app-build.yml",
+      "bytes": 1058,
+      "sha256": "5c09e67aabda44c5b3e0e155f2bd6345c88e78def7218240927288b137d00c44"
+    },
+    {
+      "path": ".github/workflows/app-checks.yml",
+      "bytes": 1051,
+      "sha256": "06486a9f967832fc8a553246103cf17440e3ef4a2546b47f14191409054c8be9"
     },
     {
       "path": ".github/workflows/swift-package.yml",
@@ -1985,8 +1995,8 @@
     },
     {
       "path": "docs/development.md",
-      "bytes": 17969,
-      "sha256": "5500859b5eab86122871cba3c2de49c29ff939660cfc268b57032b48b97e92c8"
+      "bytes": 18393,
+      "sha256": "b1bfff798a977682ee3c98224730d9d234681f3b9bc7ffc4ae120f840c06e8b0"
     },
     {
       "path": "docs/evidence/app-store/2026-11-11-cli-transport.json",
