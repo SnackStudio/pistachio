@@ -34,10 +34,11 @@ signed, notarized and stapled disk image.
    start and builds still work. The key was made on 2026-12-19. Back the private key up with `generate_keys --account pistachio -x FILE`, and never
    commit it.
 
-   Releases up to 0.7.1 trust a key shared with Peel, under the `latchkey` account. 0.8.0 is signed with that key and
-   carries the new public key; later releases are signed with the new key only. A copy that skipped 0.8.0 still updates:
-   Sparkle accepts a new key when the update has the same Developer ID as the installed app (`SUUpdateValidator.m`,
-   2.10.1; read, not yet observed). Keep the `latchkey` key until 0.8.0 is out.
+   Releases up to 0.7.1 trust Peel's update key. 0.8.0 (21 December 2026) was signed with it and carries Pistachio's
+   own public key; every later release is signed with Pistachio's key only, and the script no longer uses Peel's. A
+   copy that skipped 0.8.0 still updates: Sparkle accepts a new key when the update has the same Developer ID as the
+   installed app (`SUUpdateValidator.m`, 2.10.1; read, not yet observed). Peel's key is Peel's own and stays in use
+   there.
 
 ## Making a release
 

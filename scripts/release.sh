@@ -159,12 +159,10 @@ fi
 
 # The update feed Pistachio's updater reads (published with the site). Needs Sparkle's sign_update, from the resolved
 # package or SPARKLE_BIN, and the EdDSA key made by generate_keys in your login keychain; without them it's skipped.
-# 0.8.0 carries Pistachio's own public key but is signed with the one shared with Peel, which installed copies trust.
 step "Signing the update for the appcast"
 BUILD=$(sed -n 's/^ *CURRENT_PROJECT_VERSION: *"\{0,1\}\([0-9][0-9.]*\)"\{0,1\} *$/\1/p' App/project.yml | head -1)
 MIN_OS=$(sed -n 's/^ *macOS: *"\{0,1\}\([0-9][0-9.]*\)"\{0,1\} *$/\1/p' App/project.yml | head -1)
 UPDATE_KEY=pistachio
-[[ "$VERSION" == 0.8.0 ]] && UPDATE_KEY=latchkey
 SIGN_UPDATE=""
 for candidate in "${SPARKLE_BIN:+$SPARKLE_BIN/sign_update}" \
     ~/Library/Developer/Xcode/DerivedData/Pistachio-*/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update(N) \
