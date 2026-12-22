@@ -86,7 +86,8 @@ private final class RelaunchDelegate: NSObject, SPUUpdaterDelegate {
 ///
 /// Left alone: a copy macOS is running from a temporary place (App Translocation), a Homebrew install (`brew upgrade`
 /// replaces it with Pistachio.app, and would refuse to if one were already there), and a Pistachio.app that isn't this
-/// app. When Pistachio.app exists and is this app, the newer of the two stays and the other goes to the Trash.
+/// app. When Pistachio.app exists and is this app, the newer of the two stays and the other goes to the Trash; that
+/// holds too when Pistachio.app starts with an older Latchkey.app beside it.
 enum LegacyBundleName {
     static let oldName = "Latchkey.app", newName = "Pistachio.app"
     /// Why the move didn't happen, for the app to show once it's running; nil when there was nothing to do.
@@ -95,9 +96,20 @@ enum LegacyBundleName {
     /// Call first thing at launch, before anything opens the keychain or the socket. Doesn't return when it moved the
     /// app: the copy at the new path is started once this process has quit.
     static func moveIfNeeded(bundle: URL = Bundle.main.bundleURL) {
-        guard bundle.lastPathComponent == oldName, !bundle.path.contains("/AppTranslocation/") else { return }
+        guard !bundle.path.contains("/AppTranslocation/") else { return }
         let fm = FileManager.default
-        if ["/opt/homebrew/Caskroom/latchkey", "/usr/local/Caskroom/latchkey"].contains(where: fm.fileExists) {
+        let homebrew = ["/opt/homebrew/Caskroom/latchkey", "/usr/local/Caskroom/latchkey"].contains(where: fm.fileExists)
+        if bundle.lastPathComponent == newName {
+            // Pistachio.app dragged in beside an older Latchkey.app: put the old one in the Trash, or opening it later
+            // from the Dock or Spotlight would start Latchkey, which finds none of the renamed items (#214).
+            let old = bundle.deletingLastPathComponent().appendingPathComponent(oldName)
+            guard !homebrew, fm.fileExists(atPath: old.path), Bundle(url: old)?.bundleIdentifier == Bundle.main.bundleIdentifier,
+                  build(at: old) < build(at: bundle) else { return }
+            try? fm.trashItem(at: old, resultingItemURL: nil)
+            return
+        }
+        guard bundle.lastPathComponent == oldName else { return }
+        if homebrew {
             problem = "Homebrew installed this copy as Latchkey.app. To replace it with Pistachio.app, run brew update, "
                 + "run the three commands it prints to move to snackstudio/tap, then brew upgrade --cask snackstudio/tap/pistachio."
             return

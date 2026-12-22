@@ -10,6 +10,8 @@
   the new copy and quits, instead of holding the socket from a deleted app so every command was refused (#214). The
   cask quits the app before an upgrade removes it, and a Homebrew install still named Latchkey.app says which
   commands move it to `snackstudio/tap`.
+- Pistachio.app copied in beside an older Latchkey.app puts the old app in the Trash when it starts, so opening
+  Latchkey from the Dock or Spotlight can't start the old version, which finds none of the renamed items (#214).
 - A one-use grant releases once even when two copies of Pistachio are running and both are asked at the same moment
   (#285).
 

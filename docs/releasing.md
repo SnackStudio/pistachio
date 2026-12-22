@@ -122,6 +122,12 @@ in place on first launch (see [development.md](development.md)). Releases ship `
   command was refused until it was quit; after that the items, the grant (read without a prompt), every command name
   and the Safari extension worked from `Pistachio.app`. Since then the app hands over to its replacement and quits
   when its bundle is deleted, the cask quits the app before it's removed, and the app's notice gives the commands.
+- **By hand.** Observed on 2026-12-22 in the same VM state: with Latchkey 0.5.0 running, opening a `Pistachio.app`
+  copied from the 0.8.0 disk image only brought Latchkey forward (macOS: "io.snackstud.latchkey is already running").
+  After quitting Latchkey, Pistachio 0.8.0 started, moved the support folder, and the items, the grant (read without a
+  prompt) and the Safari extension worked from `Pistachio.app`; `Latchkey.app` 0.5.0 stayed beside it. Since then
+  Pistachio puts an older `Latchkey.app` beside it in the Trash at launch, unless Homebrew installed it. Quit Latchkey
+  before opening Pistachio.app.
 - **`scripts/install.sh`.** Quits the app by bundle ID, waits for both process names, installs `Pistachio.app`, removes
   `/Applications/Latchkey.app` only when its bundle ID is `io.snackstud.latchkey`, re-registers with Launch Services and
   runs `scripts/setup-browser-connection.py --refresh` to point existing Chrome and Firefox manifests at the new helper.
