@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 510,
-    "includedBytes": 5257758,
+    "includedBytes": 5259402,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "725a77d6144bc2d694ce171e749c1e0c520c7a53",
+        "commit": "56b5938cc9ebceab1975a31a6eb3056bfc7f5231",
         "branch": "brew-handover",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "468a719bb143ee00200894f6f46d8a55f16e743b88c24b44215f4c7cfc0a1c48",
+  "aggregateSourceDigest": "ad87d747b445e560217deff98e9dd43aa26fa3c56a2837b54b7689afbab06a43",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1155,8 +1155,8 @@
     },
     {
       "path": "App/Pistachio/Updater.swift",
-      "bytes": 10256,
-      "sha256": "46a0d6400d974beba9004ed1982a3c6d08ecd9199318f42823834fd7509dabf8"
+      "bytes": 11058,
+      "sha256": "66e07565203a3205e5326616b1b26d6c39b8fe6cadf4fa53a5e331061ce6bb2c"
     },
     {
       "path": "App/Pistachio/Welcome.swift",
@@ -1250,8 +1250,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 66140,
-      "sha256": "d5a3010b7424e796d8a6e3f307627ec7de62712076b2b2a2cdcda99bdeb99a17"
+      "bytes": 66365,
+      "sha256": "aa13532af5dc04416fd9d8a88720ad319cae2cdb308343ceca0327bda893979c"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -2090,8 +2090,8 @@
     },
     {
       "path": "docs/releasing.md",
-      "bytes": 13983,
-      "sha256": "34dcd5643609232f410773981d54c013fddeb2bcfa57a09ca1ea77aa0197fb7e"
+      "bytes": 14600,
+      "sha256": "367a7cc750c4fad3f384175322b73421893f093595eae32bb6ce92e50963996a"
     },
     {
       "path": "docs/remote.md",
