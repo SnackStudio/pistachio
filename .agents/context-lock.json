@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "eae38cb05bdccd0793d2a91361b5600b8cee8892",
-        "branch": "store-review",
+        "commit": "4fb1c44c8d3b385139bab5bbafbf9b2f854b143f",
+        "branch": "date-080",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "5849722fd4c77ec6fb2a74d42657f24e851ec82915a08c21da03cb651f504b37",
+  "aggregateSourceDigest": "ae0286ef59612a4d36775f814035d99e27101748dede38c276659c1c1547edc6",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1241,7 +1241,7 @@
     {
       "path": "CHANGELOG.md",
       "bytes": 65271,
-      "sha256": "c0e8186a7da0ff17b881b8b6a1f2ce062edc121a69dcdc5ae5fd3240891ba46c"
+      "sha256": "c85f3db7b8a4ea66187c92aaba85c54e64d6265a8eb192c34e890112baf3ab2b"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -2351,7 +2351,7 @@
     {
       "path": "site/changelog.html",
       "bytes": 82944,
-      "sha256": "a101880601e02575a627178c7018e9b4de4c674535995b910e65007a9913495f"
+      "sha256": "d7b09914785e2826d32050dadcb432fa4b396bc72f79b710c3749e17eba6fd67"
     },
     {
       "path": "site/cli.html",
