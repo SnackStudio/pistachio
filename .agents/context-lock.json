@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 510,
-    "includedBytes": 5259402,
+    "includedBytes": 5260548,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "56b5938cc9ebceab1975a31a6eb3056bfc7f5231",
-        "branch": "brew-handover",
+        "commit": "01e27d957e1d47c5f372f65f1672d5df639f94ea",
+        "branch": "site-latchkey-move",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "ad87d747b445e560217deff98e9dd43aa26fa3c56a2837b54b7689afbab06a43",
+  "aggregateSourceDigest": "e3ecf792bb9431a5213fa98792a02e8cd561bb3290830bdcea56969abcc96df0",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -2375,8 +2375,8 @@
     },
     {
       "path": "site/cli.html",
-      "bytes": 13182,
-      "sha256": "a59214bacbf0e1b0b371491aa3c0e5e5eec57f9038984bc4d9a6516c77b5abf8"
+      "bytes": 14328,
+      "sha256": "7a33befd7a3cd5c4cabc95970dcd2148704dd5ee5cc56fd595685c194dc11aeb"
     },
     {
       "path": "site/developers/agents.html",
