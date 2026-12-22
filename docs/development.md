@@ -38,6 +38,11 @@ The CLI needs macOS 14 or later; the app needs macOS 15 or later. `scripts/insta
 `DEVELOPMENT_TEAM` from `App/project.yml`, or ad hoc (without the keychain entitlement) when it's empty. If a shared
 build register exists at `~/Projects/_worktrees/.register/reg`, the script runs its builds through it.
 
+Pull requests run these on GitHub as a backstop; the local runs stay the checks of record. `swift-package.yml` runs
+`swift test` for `Sources/`, `Tests/` and `Package.swift`; `app-checks.yml` runs the extension tests, the script tests
+and the App Store preflight for `App/`, `scripts/` and `packaging/`; `app-build.yml` compiles the app, unsigned, for
+`App/`, `Sources/` and `Package.swift`. Docs and the site run nothing.
+
 `swift run pistachio-broker` answers the CLI without the app (login keychain, this Mac only). Run it or the app, not
 both: they use the same socket. It refuses pushes.
 

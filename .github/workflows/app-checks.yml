@@ -1,0 +1,38 @@
+name: App, extension and script checks
+
+# A backstop for changes outside the Swift package. The local checks in docs/development.md stay the checks of record.
+on:
+  pull_request:
+    paths:
+      - 'App/**'
+      - 'scripts/**'
+      - 'packaging/**'
+      - '.github/workflows/app-checks.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Tools
+        run: |
+          node --version
+          python3 --version
+          command -v xcodegen || brew install xcodegen
+      - name: Safari and browser extension tests
+        run: node --test App/Safari/*.test.js App/Browser/*.test.js
+      - name: Script tests
+        run: python3 -m unittest discover -s scripts/tests
+      - name: App Store preflight
+        run: python3 scripts/appstore-preflight.py
