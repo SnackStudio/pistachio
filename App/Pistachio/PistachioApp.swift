@@ -194,7 +194,7 @@ private struct InstallsMenuBarItem: ViewModifier {
 /// shutting down and scripts always quit it.
 final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Set by the menu bar panel's Quit, which always quits.
-    static var quitting = false
+    @MainActor static var quitting = false
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         if Self.launchedAsLoginItem { AppModel.startedAtLogin = true }

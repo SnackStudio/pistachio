@@ -74,7 +74,8 @@ private final class GentleReminders: NSObject, SPUStandardUserDriverDelegate {
 
 /// Installing an update quits the app to relaunch it; that quit must not be kept in the menu bar like ⌘Q.
 private final class RelaunchDelegate: NSObject, SPUUpdaterDelegate {
-    func updaterWillRelaunchApplication(_ updater: SPUUpdater) { AppDelegate.quitting = true }
+    // Sparkle calls its delegate on the main thread.
+    func updaterWillRelaunchApplication(_ updater: SPUUpdater) { MainActor.assumeIsolated { AppDelegate.quitting = true } }
 }
 
 /// An update installed by Sparkle keeps the bundle's old path, so a Mac that had Latchkey would keep

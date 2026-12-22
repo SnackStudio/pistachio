@@ -574,14 +574,14 @@ struct AgentsPage: View {
         working.insert(agent)
         let home = home
         Task.detached {
-            var failure: String?
+            let failure: String?
             do {
                 try AgentSetup.connect(agent, home: home, tool: tool, skill: skill)
-                if agent == .claudeCode { failure = Self.runClaude(AgentSetup.claudeCodeArguments(tool: tool), home: home) }
+                failure = agent == .claudeCode ? Self.runClaude(AgentSetup.claudeCodeArguments(tool: tool), home: home) : nil
             } catch {
                 failure = AgentSetup.message(for: error)
             }
-            await MainActor.run { [failure] in
+            await MainActor.run {
                 working.remove(agent)
                 errors[agent] = failure
                 refresh()

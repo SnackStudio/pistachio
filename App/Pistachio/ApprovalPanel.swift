@@ -590,10 +590,11 @@ struct ApprovalView: View {
 
     private func evaluate(_ context: LAContext) {
         touchIDLog.notice("approval: Touch ID started; app active \(NSApp.isActive, privacy: .public)")
+        let started = ObjectIdentifier(context)
         context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: sheetReason) { passed, error in
             touchIDLog.notice("approval: Touch ID ended; passed \(passed, privacy: .public), error \((error as? LAError)?.code.rawValue ?? 0, privacy: .public)")
             DispatchQueue.main.async {
-                guard touchID === context else { return }   // started over, or the sheet took over
+                guard touchID.map(ObjectIdentifier.init) == started else { return }   // started over, or the sheet took over
                 if passed { ApprovalWindow.verifiedAt = Date(); finish(choice.decision) } else { touchID = nil }
             }
         }

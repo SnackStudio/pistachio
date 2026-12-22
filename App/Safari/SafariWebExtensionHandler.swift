@@ -8,8 +8,10 @@ import SafariServices
 /// asks you to approve each save and each fill, and decides itself which sites an item may be filled on.
 final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     func beginRequest(with context: NSExtensionContext) {
-        let message = (context.inputItems.first as? NSExtensionItem)?.userInfo?[SFExtensionMessageKey] as? [String: Any] ?? [:]
-        // Saving waits for your approval, so answer from a background queue.
+        nonisolated(unsafe) let message = (context.inputItems.first as? NSExtensionItem)?.userInfo?[SFExtensionMessageKey] as? [String: Any] ?? [:]
+        nonisolated(unsafe) let context = context
+        // Saving waits for your approval, so answer from a background queue. Neither value above is Sendable, but this
+        // closure is the only code that uses them after this point, and completeRequest may be called on any thread.
         DispatchQueue.global().async {
             let reply = NSExtensionItem()
             reply.userInfo = [SFExtensionMessageKey: Self.answer(message)]

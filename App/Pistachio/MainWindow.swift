@@ -148,7 +148,8 @@ struct InlineTouchID: NSViewRepresentable {
     final class StartsInKeyWindow: NSView {
         private var start: (() -> Void)?
         private var stop: (() -> Void)?
-        private var observer: NSObjectProtocol?
+        // Set and cleared on the main actor; deinit reads it only after the last reference is gone, so nothing races it.
+        nonisolated(unsafe) private var observer: NSObjectProtocol?
         private let needsKeyWindow: Bool
 
         init(start: @escaping () -> Void, stop: (() -> Void)?, needsKeyWindow: Bool) {

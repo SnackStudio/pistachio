@@ -16,8 +16,7 @@ final class SignInNotifier: NSObject, UNUserNotificationCenterDelegate, @uncheck
     }
 
     func notify(_ p: SignInRegistry.Pending) {
-        let center = UNUserNotificationCenter.current()
-        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, _ in
             guard granted else { return }
             let content = UNMutableNotificationContent()
             content.title = Self.title(host: p.host, reason: p.state.reason)
@@ -26,7 +25,7 @@ final class SignInNotifier: NSObject, UNUserNotificationCenterDelegate, @uncheck
                 : "\(p.asker) is signing in\(p.state.browser.map { " in \($0)" } ?? ""). Click to go to the page."
             content.userInfo = ["signIn": p.id]
             content.sound = .default
-            center.add(UNNotificationRequest(identifier: "sign-in-" + p.id, content: content, trigger: nil))
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "sign-in-" + p.id, content: content, trigger: nil))
         }
     }
 
