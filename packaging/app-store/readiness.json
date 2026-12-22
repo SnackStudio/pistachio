@@ -8,8 +8,8 @@
     "supportURL": "https://secretsinashell.com/support.html",
     "privacyPolicyURL": "https://secretsinashell.com/privacy.html",
     "marketingURL": "https://secretsinashell.com/",
-    "reviewContactConfirmed": false,
-    "exportComplianceReviewed": false
+    "reviewContactConfirmed": true,
+    "exportComplianceReviewed": true
   },
   "runtimeGates": {
     "vaultAndHistory": {

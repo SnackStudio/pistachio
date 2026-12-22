@@ -13,3 +13,4 @@ agent's reason for it apart.
 | Claim | Source | Checked | By |
 | --- | --- | --- | --- |
 | App Review approved the first Mac App Store version, the 0.5 release | reported by the owner in a session | 2026-12-22 | owner |
+| The App Review contact and the export compliance answer in App Store Connect are still correct for 0.8.0 (`reviewContactConfirmed`, `exportComplianceReviewed` in `packaging/app-store/readiness.json`) | reported by the owner in a session | 2026-12-22 | owner |
