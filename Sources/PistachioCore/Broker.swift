@@ -1741,27 +1741,31 @@ public final class Broker: @unchecked Sendable {
         }
         let target = link.target, route = nativeRoute(link)
         func refuse(_ why: String) -> Response { Response(ok: false, error: "\(target.label): \(why); nothing was saved") }
-        guard target.canPull else { return refuse("values can only be brought in from Railway") }
+        guard target.canPull else { return refuse("values can only be brought in from Railway and Vercel") }
         if let problem = target.problem ?? route?.problem { return refuse(problem) }
         let infos = try store.list()
         if let route, !infos.contains(where: { $0.name == route.item }) {
             return refuse("the token item \(route.item) doesn't exist; create it, or link again with another item")
         }
-        let there: [String: String]
+        let have = Set(try pushEntries(scope).map(\.name)).union(infos.filter { $0.name.hasPrefix(scope + "/") }.map(\.ref.name))
+        func isName(_ n: String) -> Bool { target.accepts(n) && ItemID.isValidPart(n) }
+        func wanted(_ n: String) -> Bool { isName(n) && !target.isProvided(n) && !have.contains(n) && req.only?.contains(n) != false }
+        let there: RemoteValues
         let token = try route.map { try store.values([$0.item])[$0.item] ?? "" }
         do {
-            there = try token.map { try native.railwayValues(target, token: $0) } ?? NativeRemote.railwayValues(target, runner: runner)
+            there = try token.map { try native.values(target, token: $0, wanted: wanted) } ?? NativeRemote.values(target, runner: runner, wanted: wanted)
         } catch let e as NativeRemoteError { return refuse(Self.redact(e.message, token.map { [$0] } ?? [])) }
 
-        let have = Set(try pushEntries(scope).map(\.name)).union(infos.filter { $0.name.hasPrefix(scope + "/") }.map(\.ref.name))
         var saving: [ImportItem] = [], skipped: [String] = [], ignored: [String: String] = [:]
-        for (name, value) in there.sorted(by: { $0.key < $1.key }) {
+        for name in there.names.sorted() {
+            if let why = there.unreadable[name] { ignored[name] = why; continue }
             // The name is the service's text until it's checked, so an odd one is only ever shown quoted.
-            guard target.accepts(name), ItemID.isValidPart(name) else { ignored[String(name.debugDescription.prefix(80))] = "not a name Pistachio can hold"; continue }
+            guard isName(name) else { ignored[String(name.debugDescription.prefix(80))] = "not a name Pistachio can hold"; continue }
             if target.isProvided(name) { ignored[name] = "\(target.service.label) sets this itself"; continue }
             if have.contains(name) { skipped.append(name); continue }
+            guard let value = there.values[name] else { continue }   // outside `only`, so it wasn't read
             if value.isEmpty { ignored[name] = "empty"; continue }
-            if value.contains("${{") { ignored[name] = "a reference \(target.service.label) fills in"; continue }
+            if value.contains("${{") { ignored[name] = target.service == .railway ? "a reference Railway fills in" : "a Railway reference, which only Railway fills in"; continue }
             let cls = EnvImport.classify(key: name, value: value)
             if cls == .reference { ignored[name] = "holds a pistachio:// reference"; continue }
             saving.append(ImportItem(name: "\(scope)/\(name)", value: value, kind: cls == .secret ? EnvImport.guessKind(name, value) ?? .token : .value,

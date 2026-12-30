@@ -332,7 +332,7 @@ In the app: **Remote Locations… › Check Status**, then **Remove…** beside 
 
 ## Bringing in what's already there
 
-A project set up in Railway's dashboard has values Pistachio doesn't. Link its environment, then bring them in:
+A project set up in Railway's or Vercel's dashboard has values Pistachio doesn't. Link its environment, then bring them in:
 
 ```bash
 pst pull shop/production --dry-run
@@ -342,23 +342,30 @@ pst pull shop/production --from <link> --only API_KEY,DB_PASSWORD
 
 In the app: **Remote Locations…**, then **Bring In…** in the link's menu, or beside "Only there" after **Check Status**.
 
-- **Railway only, for now.** GitHub's secrets and Vercel's sensitive values can't be read back by anyone. For the rest,
-  save an env file from the service and [import it](cli.md).
+- **Railway and Vercel, for now.** GitHub's secrets and Fly's can't be read back by anyone. For the rest, save an env file
+  from the service and [import it](cli.md).
 - **What's saved:** variables the environment doesn't have, as its own items. Passwords and connection strings, tokens
   and plain settings such as `PORT` are told apart the way an import does it, and nothing is made agent-safe. If the
   environment has a record, the new items join it.
-- **What's never touched:** an item or variable you already have, even when Railway's value differs, and anything at Railway.
+- **What's never touched:** an item or variable you already have, even when the service's value differs, and anything at the service.
 - **What's left at Railway,** each with its reason: references such as `${{Postgres.DATABASE_URL}}` or
   `${{shared.API_KEY}}`, which Railway fills in; the names it sets itself; and empty values. A variable sealed in Railway
   can't be read by anyone, so it isn't listed.
+- **What's left at Vercel:** sensitive variables, which Vercel never gives back; ones it fills in itself; and empty values.
+  Get a sensitive value from where it was made. The link's environment and branch decide what's there: a variable for one
+  branch comes in only through a link to that branch.
 - **It asks for itself,** once per link, naming every variable and the place. No grant covers it, a recent Touch ID
   doesn't stand for it, and production needs **I mean to bring in production values** ticked. It runs only in the app.
-  Railway is asked again after you approve, and a new variable there means a new question.
-- **Values stay in the app.** They go from Railway to the keychain; `pst pull` prints names and kinds.
+  The service is asked again after you approve, and a new variable there means a new question.
+- **Values stay in the app.** They go from the service to the keychain; `pst pull` prints names and kinds.
 - **It isn't a push,** so the new items show as never pushed until you push them.
-- **How it reads:** `railway api` with the tool, or `backboard.railway.com` with a token item: the `variables` query with
+- **How it reads Railway:** `railway api` with the tool, or `backboard.railway.com` with a token item: the `variables` query with
   `unrendered: true`. `railway variable list` isn't used, because it fills references in. An older Railway tool without
   `railway api` needs `railway upgrade`.
+- **How it reads Vercel:** `vercel api` with the tool (version 51 or later), or `api.vercel.com` with a token item: the list
+  of variables, then each value it could save by its ID, and only one Vercel says is decrypted. `vercel env ls --json`
+  isn't used, because it gives encrypted text, nor `vercel env pull`, which writes values to a file. A linked folder needs
+  `.vercel/project.json`; in a monorepo linked as a whole, link with `project=NAME`.
 
 ## After a push
 

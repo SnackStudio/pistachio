@@ -421,9 +421,9 @@ public struct RemoteTarget: Codable, Hashable, Sendable {
         return names.allSatisfy { n in lines.contains { $0.hasPrefix("stored \(n)") } }
     }
 
-    /// Whether its variables can be brought in (`Broker.pull`). GitHub's secrets, Fly's and Vercel's sensitive values
-    /// can't be read back by anyone; the others could be added.
-    public var canPull: Bool { service == .railway }
+    /// Whether its variables can be brought in (`Broker.pull`). GitHub's secrets and Fly's can't be read back by anyone;
+    /// the others could be added.
+    public var canPull: Bool { service == .railway || service == .vercel }
 
     /// Whether the place can be asked what it holds. A credential script can't list what it stored.
     public var canList: Bool { service != .ssh }

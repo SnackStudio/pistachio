@@ -165,7 +165,7 @@ Items deleted in the last 30 days, with how long each has left. **Restore** brin
 ### Remote Locations
 
 Right-click an environment › **Remote Locations…**: its links, **Check Status** (names only; **Remove…** beside "Only there" deletes
-variables left at the service, and **Bring In…** saves the ones a Railway link has that you don't), **Push** to one or all,
+variables left at the service, and **Bring In…** saves the ones a Railway or Vercel link has that you don't), **Push** to one or all,
 and **Add a Location…**. See [Remote locations](remote.md).
 
 ## The approval panel

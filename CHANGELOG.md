@@ -2,10 +2,10 @@
 
 ## Unreleased
 
-- `pst pull PROJECT/ENV`, or **Bring In…** in Remote Locations, saves the variables a linked Railway service has and the
-  environment doesn't, so a project set up in Railway's dashboard can move into Pistachio without copying by hand. It
-  asks for each link, never overwrites an item, and leaves references such as `${{Postgres.DATABASE_URL}}` on Railway
-  (#30).
+- `pst pull PROJECT/ENV`, or **Bring In…** in Remote Locations, saves the variables a linked Railway service or Vercel
+  project has and the environment doesn't, so a project set up in their dashboards can move into Pistachio without copying
+  by hand. It asks for each link, never overwrites an item, and leaves references such as `${{Postgres.DATABASE_URL}}` on
+  Railway. Vercel never gives back sensitive values, so those are listed and left (#30).
 - Importing leaves more well-known settings in the file instead of saving them as secrets: `RUST_LOG`, lists of allowed
   origins and hosts (`CORS_ALLOWED_ORIGINS`, `ALLOWED_HOSTS`) and a few others. **Bring In** saves them as plain values.
   One whose value holds a credential is still a secret (#30).

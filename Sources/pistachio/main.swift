@@ -148,9 +148,10 @@ Files refer to them as pistachio://ID.
       Remove variables you've deleted or renamed here from its links. Lists them first; each link asks on its own, and
       production needs its own confirmation in the app. --only names others that are only there. Railway may redeploy.
   pst pull PROJECT/ENV [--from LINK] [--only NAME,...] [--dry-run]
-      Save the variables a linked Railway service has and this environment doesn't. Lists them first, never shows a
+      Save the variables a linked Railway service or Vercel project has and this environment doesn't. Lists them first, never shows a
       value and never overwrites an item; each link asks on its own, and production needs its own confirmation in the
-      app. References such as ${{Postgres.DATABASE_URL}} stay on Railway. Nothing changes there.
+      app. References such as ${{Postgres.DATABASE_URL}} stay on Railway, and Vercel never gives back sensitive values.
+      Nothing changes there.
   pst grant ID[,ID...] [--folder DIR] [--for 2h] [--session] [--command CMD]... [--once]
       Let commands run from DIR (default: here) and the folders inside it read these items
       without asking, until the time is up (30m, 2h, 1d; at most 7d). Asks for approval once.
@@ -1107,7 +1108,7 @@ func pullCommand(_ args: [String]) -> Never {
     let all = (send(Request(op: "links", names: [scope])).links ?? []).filter { link == nil || $0.id == link }
     if all.isEmpty { fail(link == nil ? "\(scope) isn't linked anywhere" : "no such link for \(scope)", code: 66) }
     let links = all.filter(\.target.canPull)
-    if links.isEmpty { fail("values can only be brought in from Railway, and \(link == nil ? "\(scope) has no Railway link" : "that link is to \(all[0].target.service.label)")", code: 66) }
+    if links.isEmpty { fail("values can only be brought in from Railway and Vercel, and \(link == nil ? "\(scope) isn't linked to either" : "that link is to \(all[0].target.service.label)")", code: 66) }
     func ask(_ l: RemoteLink, dryRun: Bool, only: [String]?) -> Response {
         do { return try BrokerClient.send(Request(op: "pull", names: [scope], link: l.id, only: only, dryRun: dryRun ? true : nil), endpoint: clientEndpoint()) }
         catch { fail("cannot reach the Pistachio app (\(error))", code: 69) }

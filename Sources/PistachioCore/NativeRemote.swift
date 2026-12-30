@@ -8,6 +8,7 @@ import Foundation
 //   Vercel   https://vercel.com/docs/rest-api/reference/endpoints/projects/create-one-or-more-environment-variables
 //            https://vercel.com/docs/rest-api/reference/endpoints/projects/retrieve-the-environment-variables-of-a-project-by-id-or-name
 //            DELETE /v9/projects/{project}/env/{id}   https://openapi.vercel.sh (checked 2026-12-19)
+//            GET /v1/projects/{project}/env/{id} is the only read that decrypts a value (checked 2026-12-30)
 //   GitHub   https://docs.github.com/en/rest/actions/secrets
 //            https://docs.github.com/en/rest/actions/variables   (checked 2026-12-19)
 //            https://docs.github.com/en/rest/guides/encrypting-secrets-for-the-rest-api   (libsodium sealed box, base64)
@@ -139,6 +140,18 @@ public final class URLSessionTransport: NativeTransport, @unchecked Sendable {
     }
 }
 
+/// What a service holds, for bringing in.
+struct RemoteValues {
+    /// Every variable there, read or not.
+    var names: Set<String>
+    var values: [String: String] = [:]
+    /// Why a value couldn't be read, by name.
+    var unreadable: [String: String] = [:]
+
+    init(names: Set<String> = []) { self.names = names }
+    init(_ values: [String: String]) { names = Set(values.keys); self.values = values }
+}
+
 /// What a push needs to say about one variable.
 public typealias NativeValue = (name: String, value: String, secret: Bool)
 
@@ -206,12 +219,27 @@ public struct NativeRemote: Sendable {
         }
     }
 
-    /// Railway's variables with their values, as they're written there: a reference such as `${{Postgres.DATABASE_URL}}`
-    /// comes back as itself. Only `Broker.pull` calls this.
-    func railwayValues(_ target: RemoteTarget, token rawToken: String) throws -> [String: String] {
+    /// The target's variables with their values, for `Broker.pull` only. Railway's come back as they're written there: a
+    /// reference such as `${{Postgres.DATABASE_URL}}` is itself. `wanted` says which values are worth reading, where
+    /// each one takes a request.
+    func values(_ target: RemoteTarget, token rawToken: String, wanted: (String) -> Bool) throws -> RemoteValues {
         let token = try Self.checked(token: rawToken)
         try Self.check(target)
-        return try Self.railwayValues(target) { try self.graphQL(token, $0, $1) }
+        switch target.service {
+        case .railway: return RemoteValues(try Self.railwayValues(target) { try self.graphQL(token, $0, $1) })
+        case .vercel:
+            return try Self.vercelValues(target, wanted: wanted) { try Self.object(self.call(.vercel, self.url(.vercel, $0, query: $1), method: "GET", token: token).body) }
+        case .github, .fly, .cloudflare, .netlify, .render, .gitlab, .ssh: throw NativeRemoteError.invalidTarget("\(target.service.label)'s values can't be brought in")
+        }
+    }
+
+    /// The same read through the service's own tool, signed in as you.
+    static func values(_ target: RemoteTarget, runner: RemoteRunner, wanted: (String) -> Bool) throws -> RemoteValues {
+        switch target.service {
+        case .railway: return RemoteValues(try railwayValues(target, runner: runner))
+        case .vercel: return try vercelValues(target, runner: runner, wanted: wanted)
+        case .github, .fly, .cloudflare, .netlify, .render, .gitlab, .ssh: throw NativeRemoteError.invalidTarget("\(target.service.label)'s values can't be brought in")
+        }
     }
 
     /// Removes each name at the target, from its environment only. One result per name, in order. `variables`: GitHub's
@@ -354,6 +382,25 @@ public struct NativeRemote: Sendable {
         return data
     }
 
+    /// Runs `body` for each item, four at a time, and returns the results in order. Throws the first item's error, and
+    /// starts no more after one fails.
+    private static func inParallel<T: Sendable, R: Sendable>(_ items: [T], _ body: @Sendable (T) throws -> R) throws -> [R] {
+        let lock = NSLock()
+        nonisolated(unsafe) var next = 0, results = [Result<R, Error>?](repeating: nil, count: items.count), failed = false
+        DispatchQueue.concurrentPerform(iterations: min(4, items.count)) { _ in
+            while let i = lock.withLock({ () -> Int? in
+                guard next < items.count, !failed else { return nil }
+                defer { next += 1 }
+                return next
+            }) {
+                let r = Result { try body(items[i]) }
+                lock.withLock { results[i] = r; if case .failure = r { failed = true } }
+            }
+        }
+        for case .failure(let e)? in results { throw e }
+        return try results.map { guard let r = $0 else { throw NativeRemoteError.network }; return try r.get() }
+    }
+
     /// Runs `body` for each value, or reports one failure for all of them.
     private func each(_ values: [NativeValue], _ body: (NativeValue) throws -> Void) -> [Result<Void, NativeRemoteError>] {
         values.map { v in
@@ -363,7 +410,7 @@ public struct NativeRemote: Sendable {
 
     // MARK: Vercel
 
-    private func vercelQuery(_ t: RemoteTarget, upsert: Bool) -> [(String, String)] {
+    private static func vercelQuery(_ t: RemoteTarget, upsert: Bool) -> [(String, String)] {
         var q: [(String, String)] = []
         if upsert { q.append(("upsert", "true")) }
         if let team = t.team, !team.isEmpty { q.append((team.hasPrefix("team_") ? "teamId" : "slug", team)) }
@@ -377,7 +424,7 @@ public struct NativeRemote: Sendable {
             let type = !v.secret ? "plain" : (env == "development" ? "encrypted" : "sensitive")
             var body: [String: Any] = ["key": v.name, "value": v.value, "type": type, "target": [env]]
             if let b = t.branch, !b.isEmpty { body["gitBranch"] = b }
-            let r = try call(.vercel, try url(.vercel, ["v10", "projects", t.project ?? "", "env"], query: vercelQuery(t, upsert: true)),
+            let r = try call(.vercel, try url(.vercel, ["v10", "projects", t.project ?? "", "env"], query: Self.vercelQuery(t, upsert: true)),
                              method: "POST", token: token, body: try Self.jsonBody(body), sending: [v.value])
             guard r.status == 200 || r.status == 201 else { throw NativeRemoteError.badResponse("HTTP \(r.status)") }
             let json = try Self.object(r.body)
@@ -404,22 +451,36 @@ public struct NativeRemote: Sendable {
             guard entry.others.isEmpty else {
                 throw NativeRemoteError.invalidTarget("on Vercel it's one variable shared with \(entry.others.joined(separator: ", ")); change it there")
             }
-            let r = try call(.vercel, try url(.vercel, ["v9", "projects", t.project ?? "", "env", id], query: vercelQuery(t, upsert: false)),
+            let r = try call(.vercel, try url(.vercel, ["v9", "projects", t.project ?? "", "env", id], query: Self.vercelQuery(t, upsert: false)),
                              method: "DELETE", token: token)
             guard r.status == 200 else { throw NativeRemoteError.badResponse("HTTP \(r.status)") }
         }
     }
 
-    /// The variables of the link's environment and branch, with the other environments each one covers.
-    private func entriesVercel(_ t: RemoteTarget, _ token: String) throws -> [(key: String, id: String?, others: [String])] {
-        var q = vercelQuery(t, upsert: false)
-        if let b = t.branch, !b.isEmpty { q.append(("gitBranch", b)) }
-        let r = try call(.vercel, try url(.vercel, ["v10", "projects", t.project ?? "", "env"], query: q), method: "GET", token: token)
-        let json = try Self.object(r.body)
+    private struct VercelEntry {
+        var key: String
+        var id: String?
+        var type: String?
+        var value: String?
+        /// The other environments it covers.
+        var others: [String]
+    }
+
+    private func entriesVercel(_ t: RemoteTarget, _ token: String) throws -> [VercelEntry] {
+        let r = try call(.vercel, try url(.vercel, ["v10", "projects", t.project ?? "", "env"], query: Self.vercelListQuery(t)), method: "GET", token: token)
+        return try Self.entriesVercel(t, try Self.object(r.body))
+    }
+
+    private static func vercelListQuery(_ t: RemoteTarget) -> [(String, String)] {
+        vercelQuery(t, upsert: false) + ((t.branch ?? "").isEmpty ? [] : [("gitBranch", t.branch ?? "")])
+    }
+
+    /// The variables of the link's environment and branch.
+    private static func entriesVercel(_ t: RemoteTarget, _ json: [String: Any]) throws -> [VercelEntry] {
         guard let envs = json["envs"] as? [[String: Any]] else { throw NativeRemoteError.badResponse("no envs list") }
         if let next = (json["pagination"] as? [String: Any])?["next"], !(next is NSNull) { throw NativeRemoteError.badResponse("more than one page of variables") }
         let env = t.environment ?? ""
-        var out: [(key: String, id: String?, others: [String])] = []
+        var out: [VercelEntry] = []
         for e in envs {
             guard let key = e["key"] as? String else { throw NativeRemoteError.badResponse("a variable without a key") }
             let targets = (e["target"] as? [String]) ?? (e["target"] as? String).map { [$0] } ?? []
@@ -428,11 +489,88 @@ public struct NativeRemote: Sendable {
             if ((e["gitBranch"] as? String) ?? "") == (t.branch ?? "") {
                 let custom = (e["customEnvironmentIds"] as? [String]) ?? []
                 let known = ["development", "preview", "production"]
-                out.append((key, e["id"] as? String, targets.filter { $0 != env }.map { known.contains($0) ? $0 : "another environment" }
-                    + (custom.isEmpty ? [] : ["a custom environment"])))
+                out.append(VercelEntry(key: key, id: e["id"] as? String, type: e["type"] as? String, value: e["value"] as? String,
+                                       others: targets.filter { $0 != env }.map { known.contains($0) ? $0 : "another environment" }
+                                           + (custom.isEmpty ? [] : ["a custom environment"])))
             }
         }
         return out
+    }
+
+    /// Sends a GET to Vercel's API (path segments, query) and returns the JSON object.
+    typealias VercelGet = @Sendable (_ path: [String], _ query: [(String, String)]) throws -> [String: Any]
+
+    /// The list gives a value that Vercel encrypts as ciphertext, not as itself, so each of those is asked for by its ID
+    /// and kept only when Vercel says it's decrypted.
+    private static func vercelValues(_ t: RemoteTarget, wanted: (String) -> Bool, _ get: VercelGet) throws -> RemoteValues {
+        let project = ["projects", t.project ?? "", "env"]
+        let json = try get(["v10"] + project, vercelListQuery(t))
+        let entries = try entriesVercel(t, json)
+        var out = RemoteValues(names: Set(entries.map(\.key))), encrypted: [(name: String, id: String)] = []
+        let sensitive = "sensitive: Vercel never gives it back"
+        for (name, found) in Dictionary(grouping: entries, by: \.key).sorted(by: { $0.key < $1.key }) where wanted(name) {
+            guard found.count == 1, let e = found.first else { out.unreadable[name] = "Vercel has more than one with this name"; continue }
+            switch e.type {
+            case "sensitive": out.unreadable[name] = sensitive
+            case "system": out.unreadable[name] = "Vercel fills this in"
+            case "secret": out.unreadable[name] = "an old Vercel secret, which can't be read back"
+            case "plain":
+                guard let v = e.value else { throw NativeRemoteError.badResponse("a plain variable without a value") }
+                out.values[name] = v
+            case "encrypted":
+                guard let id = e.id, !id.isEmpty else { throw NativeRemoteError.badResponse("a variable without an ID") }
+                encrypted.append((name, id))
+            default: throw NativeRemoteError.badResponse("a variable of an unknown type")
+            }
+        }
+        // Nil: it was made sensitive since the list.
+        let read = try inParallel(encrypted) { name, id -> String? in
+            let one = try get(["v1"] + project + [id], vercelQuery(t, upsert: false))
+            guard one["key"] as? String == name else { throw NativeRemoteError.badResponse("another variable than the one asked for") }
+            if one["type"] as? String == "sensitive" { return nil }
+            guard one["decrypted"] as? Bool == true, let v = one["value"] as? String else { throw NativeRemoteError.badResponse("a value that isn't decrypted") }
+            return v
+        }
+        for (e, v) in zip(encrypted, read) { if let v { out.values[e.name] = v } else { out.unreadable[e.name] = sensitive } }
+        if t.environment == "production", let hidden = json["hiddenProductionEnvCount"] as? Int, hidden > 0 {
+            out.names.insert("(\(hidden) more)")
+            out.unreadable["(\(hidden) more)"] = "Vercel hides them from your role"
+        }
+        return out
+    }
+
+    /// `vercel api` came in 50.5. A tool without it would take `api` for a folder to deploy, so its version is checked first.
+    static let vercelToolMajor = 51
+
+    /// The same read through Vercel's own tool. `vercel env ls --json` can't be used: it gives ciphertext. `vercel env pull`
+    /// would write the values to a file.
+    private static func vercelValues(_ target: RemoteTarget, runner: RemoteRunner, wanted: (String) -> Bool) throws -> RemoteValues {
+        var t = target
+        func run(_ args: [String]) throws -> String {
+            let r = runner.run(RemoteCommand(tool: "vercel", args: args, stdin: nil, directory: t.directory), timeout: 60)
+            guard r.stdout.utf8.count <= maxResponseBytes else { throw NativeRemoteError.tooLarge }
+            // Standard output can hold values, so an error only ever quotes standard error.
+            guard r.status == 0 else { throw NativeRemoteError.invalidTarget(Broker.toolError(r, target, quotingOutput: false)) }
+            return r.stdout
+        }
+        let version = try run(["--version"]).split(whereSeparator: \.isWhitespace).last.map(String.init) ?? ""
+        guard let major = version.split(separator: ".").first.flatMap({ Int($0) }), major >= vercelToolMajor else {
+            throw NativeRemoteError.invalidTarget("this needs Vercel's tool at version \(vercelToolMajor) or later (vercel upgrade), or a link with a token item")
+        }
+        if (t.project ?? "").isEmpty {
+            // The folder decides, so the project it's linked to is read from the file `vercel link` made.
+            let file = URL(fileURLWithPath: ((t.directory ?? "") as NSString).expandingTildeInPath).appendingPathComponent(".vercel/project.json")
+            guard let json = (try? Data(contentsOf: file)).flatMap({ try? object($0) }), let id = json["projectId"] as? String, id.hasPrefix("prj_") else {
+                throw NativeRemoteError.invalidTarget("couldn't tell which project the linked folder is for; link again with project=NAME")
+            }
+            t.project = id
+            if let org = json["orgId"] as? String, org.hasPrefix("team_") { t.team = org }
+        }
+        return try vercelValues(t, wanted: wanted) { path, query in
+            var p = "/" + (try path.map(segment)).joined(separator: "/")
+            if !query.isEmpty { p += "?" + query.map { "\(encode($0.0))=\(encode($0.1))" }.joined(separator: "&") }
+            return try object(Data(run(["api", p, "--raw"]).utf8))
+        }
     }
 
     // MARK: GitHub Actions
