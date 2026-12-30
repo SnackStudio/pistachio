@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 510,
-    "includedBytes": 5260548,
+    "includedBytes": 5261565,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "01e27d957e1d47c5f372f65f1672d5df639f94ea",
-        "branch": "site-latchkey-move",
+        "commit": "c9e0ba5f0d912db626983cd8d256d3b47e231c17",
+        "branch": "site-canonicals",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "e3ecf792bb9431a5213fa98792a02e8cd561bb3290830bdcea56969abcc96df0",
+  "aggregateSourceDigest": "08fa3d793491dc4fd677aadfb382870a1266e3d5bb3636d331ca46d57427eca3",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -2105,8 +2105,8 @@
     },
     {
       "path": "docs/site.md",
-      "bytes": 24893,
-      "sha256": "9a5d5bf6a75ddee7afb8fa425f4254582c4143f5a6f58cfe1b38dee0153f4925"
+      "bytes": 25171,
+      "sha256": "ce1b7685bfcdad545026d2f86e5e5842abb45f91e5777722f3fb676d2742ea12"
     },
     {
       "path": "docs/troubleshooting.md",
@@ -2380,28 +2380,28 @@
     },
     {
       "path": "site/developers/agents.html",
-      "bytes": 33561,
-      "sha256": "31da1c1ba7b00bb1ad6f6d3d3bfb732cd8f51ba8c45d4435e4002e3805081a5e"
+      "bytes": 33644,
+      "sha256": "7d425497444fbdb6728a0316aa968a3cfce5c5b097d7d3721052ddc6be15041a"
     },
     {
       "path": "site/developers/api.html",
-      "bytes": 27730,
-      "sha256": "2878acd016e9763031f9dd6f84589b75550d369a922d58494f0d57907dabc38b"
+      "bytes": 27813,
+      "sha256": "df80e99e99d22cc6859e564023755dee935caeabafd3433fff807778859c2a05"
     },
     {
       "path": "site/developers/cli.html",
-      "bytes": 52519,
-      "sha256": "3793af5689b8b523bf779c3322ba21f0b280336289925a43eb2c10db8a8ad1ea"
+      "bytes": 52602,
+      "sha256": "7c44bf42731edfe4403edcf645353915653acfa346b926be2f899e42ac0b750e"
     },
     {
       "path": "site/developers/index.html",
-      "bytes": 16525,
-      "sha256": "54fd7577c510cefa5d94326a3ae38f635cad96187db84407fbba0f2fddd506c3"
+      "bytes": 16569,
+      "sha256": "433f6311168d82aa8d9eb6ed1e16ee7ed4c16f87e31e3fcc9b72675224299bae"
     },
     {
       "path": "site/developers/quickstart.html",
-      "bytes": 22919,
-      "sha256": "bc7e576c74acc73cf35ccda2027ded79ac05e0613db318cfe7698240d6b8ce26"
+      "bytes": 23002,
+      "sha256": "1b129c26252ed0bd17f46cd41c93887392db95aa03615947f108455553e217cf"
     },
     {
       "path": "site/features.html",
@@ -2575,8 +2575,8 @@
     },
     {
       "path": "vercel.json",
-      "bytes": 654,
-      "sha256": "9c1b4c816cd03fd04e2290d45038b48f245aec6d574bf9918c53e2a136fe07d7"
+      "bytes": 1017,
+      "sha256": "74c0174b3ed5ae68a6b54936a509b1172f0837a2cb039dc6a0778376eca1da47"
     }
   ]
 }
