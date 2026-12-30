@@ -325,6 +325,14 @@ final class VercelPullTests: XCTestCase {
     }
 }
 
+final class ToolEnvironmentTests: XCTestCase {
+    func testAToolIsntToldAnAgentStartedTheApp() {
+        let env = ProcessRunner.environment(["HOME": "/Users/me", "SSH_AUTH_SOCK": "/s", "PATH": "/odd", "AI_AGENT": "x", "CLAUDECODE": "1",
+                                             "CLAUDE_CODE_SESSION_ID": "s", "CODEX_CI": "1", "CURSOR_TRACE_ID": "t", "VERCEL_TOKEN": "kept"])
+        XCTAssertEqual(Set(env.keys), ["HOME", "SSH_AUTH_SOCK", "PATH", "NO_COLOR", "VERCEL_TOKEN"])
+    }
+}
+
 final class NativePullTests: NativeRemoteTestCase {
     func testVercelsAPIIsAskedForEachValue() throws {
         let store = MemoryStore(), remotes = MemoryRemoteStore(), runner = FakeVercel([]), approver = CountingDecisions(.once)

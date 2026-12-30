@@ -695,6 +695,18 @@ public struct ProcessRunner: RemoteRunner {
                 "\(home)/.fly/bin", "\(home)/.npm-global/bin", "/usr/bin", "/bin"] + fromEnv
     }
 
+    /// What a coding agent sets for the programs it starts. An app opened from one inherits them, and a tool that sees
+    /// them answers for the agent: Vercel's prints instructions in place of data. Some also carry the agent's own tokens.
+    static let agentMarkers = ["AI_AGENT", "CLAUDE*", "CODEX_*", "CURSOR_*", "GEMINI_CLI*", "ANTIGRAVITY*", "OPENCODE*", "COPILOT_*", "AUGMENT_*"]
+
+    /// The environment a tool runs with, from the app's own.
+    static func environment(_ own: [String: String]) -> [String: String] {
+        var env = own.filter { !EnvImport.matches($0.key, agentMarkers) }
+        env["PATH"] = searchPath.joined(separator: ":")
+        env["NO_COLOR"] = "1"
+        return env
+    }
+
     public static func locate(_ tool: String) -> String? {
         searchPath.map { "\($0)/\(tool)" }.first { FileManager.default.isExecutableFile(atPath: $0) }
     }
@@ -706,10 +718,7 @@ public struct ProcessRunner: RemoteRunner {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: path)
         p.arguments = command.args
-        var env = ProcessInfo.processInfo.environment
-        env["PATH"] = Self.searchPath.joined(separator: ":")
-        env["NO_COLOR"] = "1"
-        p.environment = env
+        p.environment = Self.environment(ProcessInfo.processInfo.environment)
         if let d = command.directory { p.currentDirectoryURL = URL(fileURLWithPath: (d as NSString).expandingTildeInPath) }
         let input = Pipe(), output = Pipe(), errors = Pipe()
         p.standardInput = input

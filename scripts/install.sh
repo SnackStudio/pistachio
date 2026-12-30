@@ -110,7 +110,9 @@ if (( ${OLD_APP_REMOVED:-0} )) && ! python3 scripts/setup-browser-connection.py 
   echo "note: browser connections still point at the old app; run scripts/setup-browser-connection.py (docs/chrome-extension.md)" >&2
 fi
 
-open /Applications/Pistachio.app
+# As the Dock would: `open` hands the app this shell's environment, which can hold a coding agent's settings and tokens.
+env -i HOME="$HOME" USER="$USER" LOGNAME="${LOGNAME:-$USER}" SHELL="${SHELL:-/bin/zsh}" TMPDIR="${TMPDIR:-/tmp}" \
+  PATH=/usr/bin:/bin:/usr/sbin:/sbin ${SSH_AUTH_SOCK:+SSH_AUTH_SOCK="$SSH_AUTH_SOCK"} open /Applications/Pistachio.app
 for _ in {1..20}; do
   "$BIN_DIR/pistachio" status >/dev/null 2>&1 && break
   sleep 0.5
