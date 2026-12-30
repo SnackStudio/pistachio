@@ -68,6 +68,16 @@ final class RemotePullTests: XCTestCase {
         XCTAssertEqual(try b.remotes.all().first?.pushed, [:], "bringing in isn't a push")
     }
 
+    func testSavesKnownSettingsAsPlainValues() throws {
+        let (b, runner, _, link) = try make()
+        runner.variables = ["RUST_LOG": "info,shop_api=debug", "CORS_ALLOWED_ORIGINS": "https://a.example.test,https://b2.example.test", "ODD": "info"]
+        XCTAssertTrue(pull(b, link).ok)
+        let kinds = Dictionary(uniqueKeysWithValues: try b.store.list().map { ($0.ref.name, $0.kind) })
+        XCTAssertEqual(kinds["RUST_LOG"], .value)
+        XCTAssertEqual(kinds["CORS_ALLOWED_ORIGINS"], .value)
+        XCTAssertEqual(kinds["ODD"], .token, "a name it doesn't know is a secret")
+    }
+
     func testSaysWhyOthersAreLeft() throws {
         let (b, _, _, link) = try make()
         let ignored = try XCTUnwrap(pull(b, link).ignored)

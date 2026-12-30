@@ -147,6 +147,19 @@ final class EnvImportTests: XCTestCase {
     EMPTY=
     """
 
+    func testKnownSettingsAreSettingsUnlessTheirValueHoldsACredential() {
+        for (key, value) in [("RUST_LOG", "info"), ("RUST_LOG", "warn,shop_api=debug,h2=info,sqlx::query=error"), ("rust_backtrace", "1"),
+                             ("CORS_ALLOWED_ORIGINS", "https://shop.example.test,https://api-staging-1234.up.example.test,http://localhost:3000"),
+                             ("ALLOWED_HOSTS", "[\"shop.example.test\", \"*.example.test\"]"), ("CORS_ORIGIN", "*")] {
+            XCTAssertEqual(EnvImport.classify(key: key, value: value), .setting, "\(key)=\(value)")
+        }
+        for (key, value) in [("CORS_ALLOWED_ORIGINS", "https://shop.example.test,https://u:p@api.example.test"),
+                             ("CORS_ORIGIN", "https://u:p@api.example.test"), ("ALLOWED_HOSTS", "shop.example.test, sk_test_abcdefghijklmnop"),
+                             ("RUST_LOG", "a1b2c3d4e5f6a7b8c9d0e1f2"), ("RUST_LOG_TOKEN", "info"), ("MY_RUST_LOG", "info")] {
+            XCTAssertEqual(EnvImport.classify(key: key, value: value), .secret, "\(key)=\(value)")
+        }
+    }
+
     func testClassifiesEachLine() throws {
         let p = try EnvImport.plan(mixed, source: ".env")
         XCTAssertEqual(p.classes, [

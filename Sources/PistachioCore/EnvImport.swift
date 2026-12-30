@@ -63,6 +63,12 @@ public enum EnvImport {
     static let settingNames: Set<String> = ["PORT", "HOST", "HOSTNAME", "NODE_ENV", "APP_ENV", "ENV", "ENVIRONMENT", "LOG_LEVEL",
                                             "LOG_FORMAT", "DEBUG", "TZ", "LANG", "CI", "TIMEOUT", "WORKERS", "VERBOSE"]
     static let settingSuffixes = ["_PORT", "_ENABLED", "_DISABLED", "_LEVEL", "_TIMEOUT", "_TIMEOUT_MS", "_MODE", "_ENV", "_DEBUG", "_VERBOSE"]
+    /// Names that mean the same setting everywhere, whose values can be long (a log filter, a list of origins). Each
+    /// part of the value is checked instead of its length.
+    static let knownSettings: Set<String> = ["RUST_LOG", "RUST_BACKTRACE", "CORS_ORIGIN", "CORS_ORIGINS", "CORS_ALLOW_ORIGIN",
+                                             "CORS_ALLOW_ORIGINS", "CORS_ALLOWED_ORIGIN", "CORS_ALLOWED_ORIGINS", "ALLOWED_ORIGINS",
+                                             "ALLOWED_HOSTS", "PYTHONUNBUFFERED", "PYTHONDONTWRITEBYTECODE", "WEB_CONCURRENCY",
+                                             "GOMAXPROCS", "LC_ALL", "FORCE_COLOR", "NO_COLOR", "TRUST_PROXY"]
 
     /// Decides a line's class from its name and value, never by sending them anywhere. Anything unclear is a secret.
     /// A value that looks like credentials (a key block, a connection string with a password) is a secret whatever
@@ -75,12 +81,21 @@ public enum EnvImport {
         if k.contains("PUBLISHABLE") || k.hasSuffix("PUBLIC_KEY") || value.hasPrefix("pk_live_") || value.hasPrefix("pk_test_") {
             return .publicValue
         }
+        if knownSettings.contains(k) { return hasCredentialPart(value) ? .secret : .setting }
         if EnvironmentRecord.mayBeSecret(name: key, value: value) { return .secret }
         if Duplicates.looksLikeIdentifier(name: key, value: value) { return .publicValue }
         if settingNames.contains(k) || settingSuffixes.contains(where: k.hasSuffix) || ["true", "false"].contains(value.lowercased()) {
             return .setting
         }
         return .secret
+    }
+
+    /// Whether any part of a list is a credential, or has a long run of letters and digits as a generated key does.
+    private static func hasCredentialPart(_ value: String) -> Bool {
+        value.split(whereSeparator: { $0.isWhitespace || ",;\"'[]".contains($0) }).contains { isCredential(String($0)) }
+            || value.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).contains {
+                $0.count >= 20 && $0.contains(where: \.isLetter) && $0.contains(where: \.isNumber)
+            }
     }
 
     private static func hasURLCredentials(_ value: String) -> Bool {

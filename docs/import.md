@@ -54,7 +54,7 @@ Each line is classed before anything is saved:
 | Class | Examples | What import does |
 |---|---|---|
 | Secret | tokens, passwords, connection strings with credentials, key blocks | Saved masked |
-| Setting | `PORT`, `NODE_ENV`, `LOG_LEVEL`, `*_ENABLED`, `*_PORT`, `true`/`false` values | Left in the file |
+| Setting | `PORT`, `NODE_ENV`, `LOG_LEVEL`, `RUST_LOG`, `CORS_ALLOWED_ORIGINS`, `*_ENABLED`, `*_PORT`, `true`/`false` values | Left in the file |
 | Public | `NEXT_PUBLIC_*`, `VITE_*`, `PUBLIC_*`, `EXPO_PUBLIC_*`, `REACT_APP_*`, publishable and public keys, IDs and hosts, web addresses with no credentials | Saved as a plain value (not masked, not agent-safe unless you say so) |
 | Reference | `pistachio://...` | Left alone |
 

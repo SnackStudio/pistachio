@@ -6,6 +6,9 @@
   environment doesn't, so a project set up in Railway's dashboard can move into Pistachio without copying by hand. It
   asks for each link, never overwrites an item, and leaves references such as `${{Postgres.DATABASE_URL}}` on Railway
   (#30).
+- Importing leaves more well-known settings in the file instead of saving them as secrets: `RUST_LOG`, lists of allowed
+  origins and hosts (`CORS_ALLOWED_ORIGINS`, `ALLOWED_HOSTS`) and a few others. **Bring In** saves them as plain values.
+  One whose value holds a credential is still a secret (#30).
 - A grant limited to a number of uses releases nothing when the keychain can't record the use, instead of releasing
   a use that a restart would give back. The command says to unlock the keychain and try again (#199).
 - When a command hangs up while it waits for your approval, Activity shows that the values it was approved for were
