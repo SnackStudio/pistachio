@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 511,
-    "includedBytes": 5299768,
+    "includedBytes": 5300384,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "7e90c244eb985b78d047c0e4821fd6ad18c34189",
+        "commit": "71006cd881c3b4a0081b81148cb9674a55104e25",
         "branch": "remote-pull",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "942cb34f4d5477a4fa22a18ffe59c2b4c1aff852bc5ebe5da2177f3b5ecd4d90",
+  "aggregateSourceDigest": "7ebf213dd8313484d71a9f8a99cbbe6e99e048ec828f39b24cb62e0fdc769690",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1700,8 +1700,8 @@
     },
     {
       "path": "Tests/PistachioCoreTests/GrantLockTests.swift",
-      "bytes": 8308,
-      "sha256": "15e9ec19d18970ef05aa3cd9f2cf8b78168ff4ec03621106141451cc49af9324"
+      "bytes": 8924,
+      "sha256": "82e45b22f1385337ad4724d15ad631162a155ca85f3656529c11bc7ecd5980d3"
     },
     {
       "path": "Tests/PistachioCoreTests/GrantTests.swift",
