@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 511,
-    "includedBytes": 5324048,
+    "includedBytes": 5325657,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "966334bd5ceccfe243554ec242112939da66cc41",
+        "commit": "8d9a2ea0c35469c4fce952f1507ec4361a19ef7b",
         "branch": "vercel-pull",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "8a3b1605e55521d4167d3efa80baf886c9ba913b9b2c6fc706eed8b02525c38e",
+  "aggregateSourceDigest": "2cae4a3687e8eac992aff8a28fa36620f61ea300ef8e41f757fbcd73f75dd963",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1250,8 +1250,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 67123,
-      "sha256": "5bb10e7ab5cd01ce943691912c488658f0ab4ff86e24282dbf82b00b3016becf"
+      "bytes": 67300,
+      "sha256": "5b91ca9d98c0b8d72cae1ff8e9b1ffd09075ffd4de1d76eccf6884309642e4a3"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -1470,8 +1470,8 @@
     },
     {
       "path": "Sources/PistachioCore/Remote.swift",
-      "bytes": 46299,
-      "sha256": "c056ca379f36539637b2751aec230dddea98fdeb041af7f1858b787689726ef3"
+      "bytes": 46918,
+      "sha256": "eb1f50200f1bd74dc2bc1c478bef9c1d771a3861a5c96c743bb68c68e0473dab"
     },
     {
       "path": "Sources/PistachioCore/Removal.swift",
@@ -1795,8 +1795,8 @@
     },
     {
       "path": "Tests/PistachioCoreTests/RemotePullTests.swift",
-      "bytes": 23884,
-      "sha256": "dce7bcd7a4bb2934f6dbb3adce5d5712d1a6fe1e8892749b433e2dba8d8f1d55"
+      "bytes": 24375,
+      "sha256": "5127407284282fdce158d40cedb338f023d40bfeb32007a03941de60ae3d22c6"
     },
     {
       "path": "Tests/PistachioCoreTests/RemoteRemovalTests.swift",
@@ -2205,8 +2205,8 @@
     },
     {
       "path": "scripts/install.sh",
-      "bytes": 7192,
-      "sha256": "20b4beb5e855d637d4832a3431994daff3929a700d70aeb7311bae67e81a1b0c"
+      "bytes": 7514,
+      "sha256": "f3d32f912b37cc065eef711b9182b629ceb911f5ed5dd459561d9257a39c912e"
     },
     {
       "path": "scripts/og-image.html",
