@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 511,
-    "includedBytes": 5325657,
+    "includedBytes": 5331861,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "8d9a2ea0c35469c4fce952f1507ec4361a19ef7b",
-        "branch": "vercel-pull",
+        "commit": "abe15494c758374f363b16715ef0f636f591c4b1",
+        "branch": "release-0.9.0",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "2cae4a3687e8eac992aff8a28fa36620f61ea300ef8e41f757fbcd73f75dd963",
+  "aggregateSourceDigest": "4671c925974ffe6e6871cd2a9f8f1d7c83efad27a7219e5f63f835209e74cbac",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1186,7 +1186,7 @@
     {
       "path": "App/Safari/Resources/manifest.json",
       "bytes": 834,
-      "sha256": "5f475d7a7a8fb6990296905e3082ed48a9f6e74d1f393b8cfe05aff3d8d4eb85"
+      "sha256": "b7ff71cb9e2b2b6c4da49046f882f4bb1471fde9abd4456e171139491d8162ea"
     },
     {
       "path": "App/Safari/Resources/popup.html",
@@ -1246,12 +1246,12 @@
     {
       "path": "App/project.yml",
       "bytes": 6731,
-      "sha256": "9d2b22626e8fac0ab9159e167d23e1299a6fdccf89d733a6c678c576500c5ab4"
+      "sha256": "df0e4715053fad06800a82f37b18bafd1427915fedf49297c77ce5e38e80eeb6"
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 67300,
-      "sha256": "5b91ca9d98c0b8d72cae1ff8e9b1ffd09075ffd4de1d76eccf6884309642e4a3"
+      "bytes": 67492,
+      "sha256": "47954293ee820be6bcec22eea32ed972228fe904a8c069d2813aafab90bc7633"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -2375,13 +2375,13 @@
     },
     {
       "path": "site/changelog.html",
-      "bytes": 82944,
-      "sha256": "d7b09914785e2826d32050dadcb432fa4b396bc72f79b710c3749e17eba6fd67"
+      "bytes": 85427,
+      "sha256": "83057f4a78ebe11f8432afb0cc3c9e364ca9bc23ea4329538b3a4fb664986ce5"
     },
     {
       "path": "site/cli.html",
       "bytes": 14328,
-      "sha256": "7a33befd7a3cd5c4cabc95970dcd2148704dd5ee5cc56fd595685c194dc11aeb"
+      "sha256": "db2271a70c4241bcbe124ab08fa83e68b18f4b8947c199e39e7073d37ea50aa3"
     },
     {
       "path": "site/developers/agents.html",
@@ -2390,13 +2390,13 @@
     },
     {
       "path": "site/developers/api.html",
-      "bytes": 27813,
-      "sha256": "df80e99e99d22cc6859e564023755dee935caeabafd3433fff807778859c2a05"
+      "bytes": 28138,
+      "sha256": "de891e70358decbbd6ef0ce24f62c547858516f74c20d23a3bab2e83c90bc1b1"
     },
     {
       "path": "site/developers/cli.html",
-      "bytes": 52602,
-      "sha256": "7c44bf42731edfe4403edcf645353915653acfa346b926be2f899e42ac0b750e"
+      "bytes": 54087,
+      "sha256": "ad45057a5a3ae6225561bccea13227ac8221af723d936450b0a733af70e56be8"
     },
     {
       "path": "site/developers/index.html",
@@ -2406,12 +2406,12 @@
     {
       "path": "site/developers/quickstart.html",
       "bytes": 23002,
-      "sha256": "1b129c26252ed0bd17f46cd41c93887392db95aa03615947f108455553e217cf"
+      "sha256": "47f680d81dbdc17224b23334276e48002eebd73519de0d22c300285bf4c98750"
     },
     {
       "path": "site/features.html",
-      "bytes": 48271,
-      "sha256": "421e6107ae6a531a8ee70c945664d41f3cdda406474741190e290fe8d2248968"
+      "bytes": 48419,
+      "sha256": "3d9a93b93b734a5c79ac9392a7f41655c0eebacb480ae3c31056e05f7c01df23"
     },
     {
       "path": "site/guides/api-keys-out-of-env-and-shell-history.html",
@@ -2445,13 +2445,13 @@
     },
     {
       "path": "site/guides/index.html",
-      "bytes": 18719,
-      "sha256": "321334a31115d02cb44884758a6e085e88efcafe1591382e74504f7426af7769"
+      "bytes": 18728,
+      "sha256": "14212d671b9ef69e153a7c4a80526376d378c7f3edb76dcec117535822f0b3cb"
     },
     {
       "path": "site/guides/linux-server-credentials.html",
-      "bytes": 22265,
-      "sha256": "3cd4d80fe4d6dc2cb1e82b247963290bb797b21733ec7b6e628556a30d613e91"
+      "bytes": 22274,
+      "sha256": "871ae65fd7ca1cb8620aba11db75223290888ffa0e9e51ae333f7baf4e99bdf7"
     },
     {
       "path": "site/guides/mcp-server-api-keys.html",
@@ -2465,8 +2465,8 @@
     },
     {
       "path": "site/guides/paste-env-into-a-dashboard.html",
-      "bytes": 19788,
-      "sha256": "abaadb4f396d9c88c05c08f2a92374b074c45a976f9479f59c719e125a5a393a"
+      "bytes": 19825,
+      "sha256": "ad1f2a50ed57e02bf3b19716d746a4f1c66e54725d685e76619c6f7c61319b6d"
     },
     {
       "path": "site/guides/pre-commit-secret-check.html",
@@ -2480,8 +2480,8 @@
     },
     {
       "path": "site/guides/push-to-deployment-platforms.html",
-      "bytes": 22956,
-      "sha256": "4d309e245a8582f69d5c4af688d3ddfb848ea8631a5e360463cecc5ce7edd5a9"
+      "bytes": 24003,
+      "sha256": "9b8a4fd9b2dc00d240be2a395401871f905dd2dcf2a492365d7161fc87968d6c"
     },
     {
       "path": "site/guides/rotate-after-an-agent-session.html",
@@ -2515,8 +2515,8 @@
     },
     {
       "path": "site/index.html",
-      "bytes": 81554,
-      "sha256": "f8e4ea554367a27d9c139dc37149ce8c7be4640f8a6e5392bb4e0e24f4bbdec6"
+      "bytes": 81598,
+      "sha256": "1cf56450e9b63810782e149fe01cd46227bc391a6ca841a6e4fff138852343ad"
     },
     {
       "path": "site/pistachio.css",
@@ -2530,8 +2530,8 @@
     },
     {
       "path": "site/privacy.html",
-      "bytes": 15379,
-      "sha256": "ebfb85551b4e36f3665cb9518207a8ad5775d81eff4f8b15121f1869f07f36a3"
+      "bytes": 15616,
+      "sha256": "ed989289687f0a45af4666402e2b639c378f6bfeb65653351ac9f4f908a962c1"
     },
     {
       "path": "site/roadmap.html",
@@ -2560,8 +2560,8 @@
     },
     {
       "path": "site/site.js",
-      "bytes": 31069,
-      "sha256": "f9450a893fdfb8eaed43d683f544cbce1e5b8a2fcfbfce08e7367f30e1bde453"
+      "bytes": 31257,
+      "sha256": "266f89d8b962abe62b9d5fd5b5ba73de524507d40821ab39dc43a20fd8dff936"
     },
     {
       "path": "site/support.html",
