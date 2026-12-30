@@ -5,6 +5,12 @@
   "installCommand": "",
   "outputDirectory": "site",
   "git": { "deploymentEnabled": false },
+  "redirects": [
+    { "source": "/articles/index.html", "destination": "/articles/", "permanent": true },
+    { "source": "/developers/index.html", "destination": "/developers/", "permanent": true },
+    { "source": "/guides/index.html", "destination": "/guides/", "permanent": true },
+    { "source": "/index.html", "destination": "/", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/:path((?:[^/.]+/)*[^/.]+)", "destination": "/:path.html" }
   ],
