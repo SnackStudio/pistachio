@@ -12,47 +12,62 @@ final class GrantLockTests: XCTestCase {
         return dir.appendingPathComponent("grants.lock").path
     }
 
-    /// Holds every load until a second one arrives (or a short wait passes), so two unlocked copies both read the list
-    /// before either writes: the interleaving the lock exists to prevent.
+    /// Holds every save until both copies have made both of their reads (one to see whether the grant is limited, one to
+    /// count), or `patience` passes: the interleaving the lock exists to prevent. With the lock, the second copy can't
+    /// make its counting read, so the first one's save goes ahead when `patience` runs out.
     final class MeetingBacking: GrantBacking, @unchecked Sendable {
         let inner = MemoryGrantBacking()
-        private let lock = NSLock()
-        private var waiting = 0
-        private let met = DispatchSemaphore(value: 0)
-        var meet = false
+        let patience: TimeInterval
+        private let changed = NSCondition()
+        private var loads = 0
+        private var meeting = false
+        init(patience: TimeInterval) { self.patience = patience }
+
+        func start() { changed.withLock { loads = 0; meeting = true } }
+
         func load() -> Data? {
             let data = inner.load()
-            guard lock.withLock({ meet }) else { return data }
-            let first = lock.withLock { waiting += 1; return waiting == 1 }
-            if first { _ = met.wait(timeout: .now() + 0.3) } else { met.signal() }
+            changed.withLock { loads += 1; changed.broadcast() }
             return data
         }
-        func save(_ data: Data) -> Bool { inner.save(data) }
+
+        func save(_ data: Data) -> Bool {
+            changed.withLock {
+                let end = Date().addingTimeInterval(patience)
+                while meeting, loads < 4, changed.wait(until: end) {}
+            }
+            return inner.save(data)
+        }
     }
 
-    func race(changeLock: (() -> GrantLock?)) -> Int {
-        let shared = MeetingBacking()
+    func race(patience: TimeInterval, changeLock: (() -> GrantLock?)) -> Int {
+        let shared = MeetingBacking(patience: patience)
         let id = GrantStore(backing: shared).add(names: ["shop/dev/API"], folder: "/tmp/shop", duration: 3600,
                                                   createdBy: "t", uses: 1).id
-        let direct = GrantStore(backing: shared, changeLock: changeLock())
-        let store = GrantStore(backing: shared, changeLock: changeLock())
-        shared.meet = true
-        let lock = NSLock()
-        var counted = 0
-        DispatchQueue.concurrentPerform(iterations: 2) { i in
-            if (i == 0 ? direct : store).used([id]) { lock.withLock { counted += 1 } }
+        let copies = [GrantStore(backing: shared, changeLock: changeLock()), GrantStore(backing: shared, changeLock: changeLock())]
+        shared.start()
+        let lock = NSLock(), done = DispatchGroup()
+        nonisolated(unsafe) var counted = 0
+        // A thread each: a busy machine may run a concurrentPerform's iterations one after the other.
+        for copy in copies {
+            done.enter()
+            Thread.detachNewThread {
+                if copy.used([id]) { lock.withLock { counted += 1 } }
+                done.leave()
+            }
         }
-        return counted
+        done.wait()
+        return lock.withLock { counted }
     }
 
     func testWithoutTheLockTwoCopiesCanBothCountTheLastUse() {
         // The negative control: this is the race #285 closes.
-        XCTAssertEqual(race(changeLock: { nil }), 2)
+        XCTAssertEqual(race(patience: 30, changeLock: { nil }), 2)
     }
 
     func testWithTheLockOnlyOneCopyCountsTheLastUse() throws {
         let path = try lockPath()
-        XCTAssertEqual(race(changeLock: { FileGrantLock(path: path) }), 1)
+        XCTAssertEqual(race(patience: 0.3, changeLock: { FileGrantLock(path: path) }), 1)
     }
 
     func testManyConcurrentUsesAcrossTwoCopiesReleaseOnce() throws {
