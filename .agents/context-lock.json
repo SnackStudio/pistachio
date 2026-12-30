@@ -6,7 +6,7 @@
   "selectedPaths": [],
   "sourceSelection": {
     "includedCount": 511,
-    "includedBytes": 5300384,
+    "includedBytes": 5303697,
     "excludedCounts": {
       "extension": 190,
       "generated-or-transient-file": 2,
@@ -19,14 +19,14 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "71006cd881c3b4a0081b81148cb9674a55104e25",
-        "branch": "remote-pull",
+        "commit": "37d636ae8447df576a4c145f1c970f1cf8e3ff3a",
+        "branch": "plain-settings",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
     ]
   },
-  "aggregateSourceDigest": "7ebf213dd8313484d71a9f8a99cbbe6e99e048ec828f39b24cb62e0fdc769690",
+  "aggregateSourceDigest": "05d56f092237b8b071a4059575cbc0639abc0780feb30bc06425dd4d2ac4efee",
   "sources": [
     {
       "path": ".agents/acp/README.md",
@@ -1250,8 +1250,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 66733,
-      "sha256": "e40291b3745a14994dca50785aedcb5ab7f8ca42eff31f9a4a6a8386fff842ef"
+      "bytes": 67036,
+      "sha256": "e3172b307b5617e7ccb8114a403f6191f4fc44f94e85a18cea3cb552312cdea5"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -1360,8 +1360,8 @@
     },
     {
       "path": "Sources/PistachioCore/EnvImport.swift",
-      "bytes": 20639,
-      "sha256": "36c4d251f91523484aa9f8487e4b5f9c0b11f45d7c186695b5c8b3b278040e7a"
+      "bytes": 21925,
+      "sha256": "af15fc412ec278d531c007f17719176ede0ba1b04bdd3ca97e584009f5c1fda0"
     },
     {
       "path": "Sources/PistachioCore/EnvironmentDraft.swift",
@@ -1720,8 +1720,8 @@
     },
     {
       "path": "Tests/PistachioCoreTests/ImportTests.swift",
-      "bytes": 11320,
-      "sha256": "0c9199facc6f0a3fb0d3eec02be1696a6ea67d9d2f9fd28286cdba9be9089e1b"
+      "bytes": 12408,
+      "sha256": "65cfacde26ea559cbd1f4286b8ea17dedb295307dddf9234a9d79926326cbdf1"
     },
     {
       "path": "Tests/PistachioCoreTests/InstallLocationTests.swift",
@@ -1795,8 +1795,8 @@
     },
     {
       "path": "Tests/PistachioCoreTests/RemotePullTests.swift",
-      "bytes": 12960,
-      "sha256": "820a5bbeab6d0281cb819134f89e9f937f31ca0c300918eac0aa0765c15704c5"
+      "bytes": 13560,
+      "sha256": "f7235e8e10ab2a4facda413556ea439b1c30d3e1f8ad02edd80ed60d35749cea"
     },
     {
       "path": "Tests/PistachioCoreTests/RemoteRemovalTests.swift",
@@ -2085,8 +2085,8 @@
     },
     {
       "path": "docs/import.md",
-      "bytes": 8579,
-      "sha256": "0751abc6baa52752d379e55d556286887be3bb78b44c750a12a209d5bd5ac519"
+      "bytes": 8615,
+      "sha256": "92a747c8ca0ff0482d0cc28ddf7449c2f5682579c22fad88ba1bfec11cde6a7c"
     },
     {
       "path": "docs/presence.md",
