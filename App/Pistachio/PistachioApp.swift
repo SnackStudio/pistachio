@@ -1115,6 +1115,20 @@ final class AppModel {
         return failed.map { "\(ItemID($0.item)?.name ?? $0.item): \($0.error ?? "failed")" }.joined(separator: "\n")
     }
 
+    /// What a link has that its environment doesn't. Names and kinds only; nothing is asked or saved.
+    func previewPull(_ link: RemoteLink) async -> Response {
+        await send(Request(op: "pull", names: [link.scope], link: link.id, dryRun: true))
+    }
+
+    /// Saves variables from one link's service. Returns what went wrong, or nil.
+    func pull(_ link: RemoteLink, names: [String]) async -> String? {
+        let r = await send(Request(op: "pull", names: [link.scope], link: link.id, only: names))
+        if !(r.added ?? []).isEmpty { refresh() }
+        guard r.ok else { return r.error ?? "Nothing was saved." }
+        notice = "Brought in \(names.count) variable\(names.count == 1 ? "" : "s") from \(link.target.label)."
+        return nil
+    }
+
     // MARK: history
 
     /// Earlier values of an item, newest first. Records only; values need approval.

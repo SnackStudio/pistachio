@@ -159,7 +159,7 @@ public struct ImportItem: Codable, Sendable, Hashable {
 public struct Request: Codable, Sendable {
     public var op: String            // status | list | check | get | set | rm | import | grants | grant | revoke | move | update
                                      // | history | deleted | version | restore | forget
-                                     // | links | link | unlink | remote-status | push | push-remove
+                                     // | links | link | unlink | remote-status | push | push-remove | pull
                                      // | environments | environment-add | environment-set | environment-remove | export
                                      // | projects | project-link | project-unlink | log | duplicates | combine | scan
     public var names: [String]?
@@ -177,8 +177,8 @@ public struct Request: Codable, Sendable {
     public var service: String?      // set: the issuing service ("" clears it)
     public var version: String?      // restore, version: a version id
     public var target: RemoteTarget? // link: where the environment's values go
-    public var link: String?         // push: only this link; push-remove: the link to remove from
-    public var only: [String]?       // push: only these item ids; push-remove: these variable names
+    public var link: String?         // push: only this link; push-remove, pull: the link to remove from or read
+    public var only: [String]?       // push: only these item ids; push-remove, pull: these variable names
     public var origin: String?       // "mcp" when an agent asks through `latchkey mcp`: shown in approvals, and
                                      // grants it asks for are limited (see Broker.grant)
     public var session: Bool?        // grant: only while the caller's agent runs
@@ -206,6 +206,7 @@ public struct Request: Codable, Sendable {
     public var into: String?         // combine: the shared item the duplicates become
     public var autofill: Bool?       // fill from a browser extension on page load: the login a fill grant covers for
                                      // `page`'s host, if exactly one; no names
+    public var dryRun: Bool?         // pull: say what would be saved, without asking or saving
     public var signIn: SignInMessage? // sign-in, sign-in-status, accounts, sign-in-next, sign-in-claim, sign-in-report;
                                      // fill: the pending sign-in it's for and the field it fills;
                                      // login-decline: reason "never" for Never for this site
@@ -219,8 +220,9 @@ public struct Request: Codable, Sendable {
                 uses: Int? = nil, intended: [String]? = nil, remote: RemoteClaim? = nil, page: String? = nil,
                 fillSites: [String]? = nil, environments: [EnvironmentRecord]? = nil, unset: [String]? = nil,
                 confirm: [String]? = nil, destination: String? = nil, clipboard: Bool? = nil, clearAfter: Int? = nil, origins: [String]? = nil, logLimit: Int? = nil, into: String? = nil,
-                username: String? = nil, url: String? = nil, signIn: SignInMessage? = nil, expires: String? = nil) {
+                username: String? = nil, url: String? = nil, signIn: SignInMessage? = nil, expires: String? = nil, dryRun: Bool? = nil) {
         self.into = into
+        self.dryRun = dryRun
         self.signIn = signIn
         self.expires = expires
         self.username = username
@@ -291,6 +293,8 @@ public struct Response: Codable, Sendable {
     public var added: [String]?
     public var replaced: [String]?
     public var skipped: [String]?
+    /// pull: variables at the service that aren't saved, and why. Never values.
+    public var ignored: [String: String]?
     public var grants: [Grant]?
     /// move: old id to new id.
     public var moved: [String: String]?

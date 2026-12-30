@@ -236,7 +236,7 @@ under an old name still works. The sign-in tools are new and have no old name.
 - **Several requests in a row** from the same agent in the same folder share one panel while it's up, and one touch
   answers them; a grant ("until the agent quits") stops the asking for the rest of the session.
 - Not offered: reading values, exporting values, changing or deleting items or records, history values, remote
-  locations and pushes.
+  locations, pushes and bringing values in.
 
 ## Other MCP servers
 

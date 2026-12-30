@@ -14,6 +14,7 @@ import Foundation
 //   Railway  https://docs.railway.com/integrations/api/manage-variables
 //            https://docs.railway.com/integrations/api/manage-projects   (project → environments, services)
 //            https://docs.railway.com/reference/public-api               (endpoint, Bearer token)
+//            `variables(unrendered: true)` returns references as written (checked 2026-12-29)
 //   Fly      https://docs.fly.io/api/machines/openapi.json   (Machines API: /v1/apps/{app}/secrets)
 //   Cloudflare  https://developers.cloudflare.com/api/resources/workers/   (checked 2026-12-19)
 //            GET, PATCH /client/v4/accounts/{account}/workers/workers/{worker}/versions/latest
@@ -203,6 +204,14 @@ public struct NativeRemote: Sendable {
         case .gitlab: return try namesGitLab(target, token)
         case .ssh: throw NativeRemoteError.invalidTarget("SSH has no API route")   // `check` already refuses it
         }
+    }
+
+    /// Railway's variables with their values, as they're written there: a reference such as `${{Postgres.DATABASE_URL}}`
+    /// comes back as itself. Only `Broker.pull` calls this.
+    func railwayValues(_ target: RemoteTarget, token rawToken: String) throws -> [String: String] {
+        let token = try Self.checked(token: rawToken)
+        try Self.check(target)
+        return try Self.railwayValues(target) { try self.graphQL(token, $0, $1) }
     }
 
     /// Removes each name at the target, from its environment only. One result per name, in order. `variables`: GitHub's
@@ -526,12 +535,16 @@ public struct NativeRemote: Sendable {
     private func graphQL(_ token: String, _ query: String, _ variables: [String: Any], sending: [String] = []) throws -> [String: Any] {
         guard let url = URL(string: Self.railwayURL) else { throw NativeRemoteError.hostNotAllowed }
         let r = try call(.railway, url, method: "POST", token: token, body: try Self.jsonBody(["query": query, "variables": variables]), sending: sending)
-        let json = try Self.object(r.body)
+        return try Self.graphQLData(try Self.object(r.body), status: r.status)
+    }
+
+    /// `data` from a GraphQL answer, whether it came from the API or through `railway api`.
+    private static func graphQLData(_ json: [String: Any], status: Int) throws -> [String: Any] {
         if let errors = json["errors"] as? [Any], !errors.isEmpty {
             let text = errors.compactMap { ($0 as? [String: Any])?["message"] as? String }.joined(separator: " ").lowercased()
             if text.contains("not authorized") || text.contains("unauthorized") || text.contains("unauthenticated") { throw NativeRemoteError.unauthorized }
             if text.contains("not found") { throw NativeRemoteError.notFound }
-            throw NativeRemoteError.rejected(status: r.status, code: "graphql_error")
+            throw NativeRemoteError.rejected(status: status, code: "graphql_error")
         }
         guard let data = json["data"] as? [String: Any] else { throw NativeRemoteError.badResponse("no data") }
         return data
@@ -539,8 +552,15 @@ public struct NativeRemote: Sendable {
 
     /// The project's environment and service IDs for the names (or IDs) a link holds.
     private func railwayIDs(_ t: RemoteTarget, _ token: String, needService: Bool) throws -> (project: String, environment: String, service: String?) {
+        try Self.railwayIDs(t, needService: needService) { try self.graphQL(token, $0, $1) }
+    }
+
+    /// Sends a GraphQL query with its variables and returns `data`.
+    typealias RailwayQuery = (_ query: String, _ variables: [String: Any]) throws -> [String: Any]
+
+    private static func railwayIDs(_ t: RemoteTarget, needService: Bool, _ ask: RailwayQuery) throws -> (project: String, environment: String, service: String?) {
         let project = t.project ?? ""
-        let data = try graphQL(token, """
+        let data = try ask("""
             query project($id: String!) { project(id: $id) { id environments { edges { node { id name } } } services { edges { node { id name } } } } }
             """, ["id": project])
         guard let p = data["project"] as? [String: Any] else { throw NativeRemoteError.notFound }
@@ -590,6 +610,49 @@ public struct NativeRemote: Sendable {
         // A map of NAME: value. Only the names are kept.
         guard let map = data["variables"] as? [String: Any] else { throw NativeRemoteError.badResponse("no variables map") }
         return map.keys.sorted()
+    }
+
+    private static func railwayValues(_ t: RemoteTarget, _ ask: RailwayQuery) throws -> [String: String] {
+        let ids = try railwayIDs(t, needService: true, ask)
+        // Without `unrendered`, a reference comes back as another service's value, with nothing to tell it apart.
+        let data = try ask("""
+            query variables($projectId: String!, $environmentId: String!, $serviceId: String) { variables(projectId: $projectId, environmentId: $environmentId, serviceId: $serviceId, unrendered: true) }
+            """, ["projectId": ids.project, "environmentId": ids.environment, "serviceId": ids.service ?? ""])
+        guard let map = data["variables"] as? [String: Any] else { throw NativeRemoteError.badResponse("no variables map") }
+        return try map.mapValues {
+            guard let v = $0 as? String else { throw NativeRemoteError.badResponse("a value isn't text") }
+            return v
+        }
+    }
+
+    /// The same read through Railway's own tool, signed in as you. `railway variable list` can't be used: it fills
+    /// references in. The query goes on standard input and its arguments hold only IDs and names.
+    static func railwayValues(_ target: RemoteTarget, runner: RemoteRunner) throws -> [String: String] {
+        var t = target
+        func run(_ args: [String], stdin: String? = nil) throws -> (status: Int32, json: [String: Any]) {
+            let r = runner.run(RemoteCommand(tool: "railway", args: args, stdin: stdin, directory: t.directory), timeout: 60)
+            guard r.stdout.utf8.count <= maxResponseBytes else { throw NativeRemoteError.tooLarge }
+            // Standard output can hold values, so an error only ever quotes standard error.
+            if let json = try? object(Data(r.stdout.utf8)) { return (r.status, json) }
+            if r.stderr.contains("unrecognized subcommand") || r.stderr.contains("unexpected argument") {
+                throw NativeRemoteError.invalidTarget("this needs a newer Railway tool (railway upgrade), or a link with a token item")
+            }
+            throw r.status == 0 ? NativeRemoteError.badResponse("not JSON") : NativeRemoteError.invalidTarget(Broker.toolError(r, target, quotingOutput: false))
+        }
+        if (t.project ?? "").isEmpty {
+            // The folder decides, so the project it's linked to is looked up.
+            let status = try run(["status", "--json"])
+            guard status.status == 0, let id = status.json["id"] as? String, UUID(uuidString: id) != nil else {
+                throw NativeRemoteError.invalidTarget("couldn't tell which project the linked folder is for; link again with project=ID")
+            }
+            t.project = id
+        }
+        return try railwayValues(t) { query, variables in
+            let r = try run(["api", "--compact", "--variables", String(decoding: jsonBody(variables), as: UTF8.self)], stdin: query)
+            let data = try graphQLData(r.json, status: Int(r.status))
+            guard r.status == 0 else { throw NativeRemoteError.badResponse("exit status \(r.status)") }
+            return data
+        }
     }
 
     // MARK: Fly

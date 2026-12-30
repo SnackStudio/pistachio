@@ -52,7 +52,7 @@ final class ApprovalTicket: @unchecked Sendable {
 
     /// Questions with the same key may share a panel: same caller, same folder. Nil for one that's always asked alone.
     var groupKey: String? {
-        guard !request.caller.isEmpty, !request.production, request.action != .push, request.action != .removeRemote else { return nil }
+        guard !request.caller.isEmpty, !request.production, request.action != .push, request.action != .removeRemote, request.action != .pull else { return nil }
         return [request.caller, request.folder, request.program ?? "", request.fromApp ? "app" : ""].joined(separator: "\n")
     }
 }
@@ -256,6 +256,7 @@ struct ApprovalView: View {
         case .link: return request.what?.hasPrefix("send plain values") == true ? "change how plain values are sent" : "link \(items())"
         case .push: return "push \(items("value"))"
         case .removeRemote: return "remove \(items("variable"))"
+        case .pull: return "bring in \(items("variable"))"
         case .compare: return "compare \(items()) to find duplicates"
         case .scan: return "compare values found in files with \(items())"
         case .signIn: return "sign in to \(request.page.flatMap { URL(string: $0)?.host } ?? "a site") as \(items())"
@@ -308,10 +309,10 @@ struct ApprovalView: View {
             // and where values go. Who's asking in detail is folded below.
             if !many {
                 if request.names.count > 1 { itemList(request.names) }
-                if [.add, .change, .importItems, .restore].contains(request.action), !request.summary.isEmpty, request.summary != Self.what(request) {
+                if [.add, .change, .importItems, .restore, .pull].contains(request.action), !request.summary.isEmpty, request.summary != Self.what(request) {
                     covered(request.summary.prefix(1).uppercased() + request.summary.dropFirst())
                 }
-                if !request.targets.isEmpty { covered((request.action == .push ? "To " : request.action == .removeRemote ? "From " : "Target: ") + request.targets.joined(separator: ", ")) }
+                if !request.targets.isEmpty { covered((request.action == .push ? "To " : [.removeRemote, .pull].contains(request.action) ? "From " : "Target: ") + request.targets.joined(separator: ", ")) }
             }
             DisclosureGroup(isExpanded: $showDetails) {
                 Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 8) {
@@ -347,9 +348,9 @@ struct ApprovalView: View {
             }
             if request.production {
                 VStack(alignment: .leading, spacing: 6) {
-                    Label(request.action == .removeRemote ? "This removes variables from production." : "This sends values to production.", systemImage: "exclamationmark.triangle.fill")
+                    Label(request.action == .removeRemote ? "This removes variables from production." : request.action == .pull ? "This saves values from production." : "This sends values to production.", systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange).font(.callout.weight(.semibold))
-                    Toggle(request.action == .removeRemote ? "I mean to remove from production" : "I mean to change production", isOn: $confirmedProduction)
+                    Toggle(request.action == .removeRemote ? "I mean to remove from production" : request.action == .pull ? "I mean to bring in production values" : "I mean to change production", isOn: $confirmedProduction)
                     Text(request.effect ?? "Nothing is deployed; the new values apply on the next deploy.").font(.caption).foregroundStyle(.secondary)
                 }
                 .padding(10)
@@ -627,6 +628,7 @@ struct ApprovalView: View {
         switch request.action {
         case .push: return "Push"
         case .removeRemote: return "Remove"
+        case .pull: return "Bring In"
         case .compare, .scan: return "Compare"
         case .read where choice.grant, .signIn where choice.grant: return "Allow from Folder"
         case .signIn: return "Sign In Once"

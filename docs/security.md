@@ -171,7 +171,7 @@ command gets which value. This page says what it protects against, how, and wher
   token (always, in the App Store build): the push then sends values over HTTPS straight to that service's API
   (`api.vercel.com`, `api.github.com`, `backboard.railway.com`, `api.machines.dev`, `api.cloudflare.com`, `api.netlify.com`, `api.render.com`, `gitlab.com`, fixed in the code, no redirects),
   with the token as a bearer token, and only after the approval that names the token item. The token is read inside the
-  app for the request and for `remote status` (which returns names only), is never returned to a caller, logged or put
+  app for the request, for `remote status` and for `pst pull --dry-run` (which return names only), is never returned to a caller, logged or put
   in a URL, and the item can't be one of the values that link pushes. Responses are size-capped, checked, and never
   quoted in errors. Pistachio itself holds a token only as an ordinary item, so it has the item's protections and the
   token's reach: use one limited to the project you push.
@@ -181,6 +181,10 @@ command gets which value. This page says what it protects against, how, and wher
   are there and that neither this environment nor another linked to the same place sends. Each asks on its own, naming
   every variable and the place; no grant or recent Touch ID covers it, and production needs its own confirmation.
   Names the service returns reach its tool only if they're valid variable names, so none can pass for an option.
+- **Bringing values in** (`pst pull`) is the one time Pistachio keeps values it reads from a service. It only adds items,
+  never overwrites one, and changes nothing at the service. The caller gets names, kinds and reasons, never a value, and a
+  tool's standard output is never quoted in an error. Each asks on its own, naming every variable and the place; no grant
+  or recent Touch ID covers it, and production needs its own confirmation. A dry run answers without asking, like status.
 - **Logs and errors** avoid recording values from the store. Tool errors are shortened and have any value replaced. Command lines in
   the log and the system sheet have likely secrets replaced with `<redacted>` (values after
   `--token` and similar, `NAME=VALUE` where the name says it's secret, Authorization headers, known token prefixes,

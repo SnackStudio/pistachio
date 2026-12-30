@@ -14,6 +14,7 @@ struct RemoteSheet: View {
     @State private var adding = false
     @State private var unlinking: RemoteLink?
     @State private var removing: RemoteLink?
+    @State private var pulling: RemoteLink?
 
     var links: [RemoteLink] { model.links(for: scope) }
     var itemCount: Int { model.items.filter { $0.name.hasPrefix(scope + "/") }.count }
@@ -53,7 +54,7 @@ struct RemoteSheet: View {
                     ForEach(links) { link in
                         LinkRow(link: link, status: statuses[link.id], results: results.filter { $0.link == link.id }) {
                             pushTo(link)
-                        } unlink: { unlinking = link } remove: { removing = link } variables: { on in setVariables(link, on) }
+                        } unlink: { unlinking = link } remove: { removing = link } pull: { pulling = link } variables: { on in setVariables(link, on) }
                     }
                 }
                 .frame(minHeight: 160)
@@ -79,6 +80,7 @@ struct RemoteSheet: View {
         .sheet(item: $removing, onDismiss: check) { link in
             RemoveVariablesSheet(model: model, link: link, status: statuses[link.id])
         }
+        .sheet(item: $pulling, onDismiss: { if !statuses.isEmpty { check() } }) { BringInSheet(model: model, link: $0) }
         .sheet(isPresented: $adding) { AddLocationSheet(model: model, scope: scope, itemCount: itemCount) }
         .confirmationDialog("Unlink \(unlinking?.target.label ?? "")?", isPresented: Binding(get: { unlinking != nil }, set: { if !$0 { unlinking = nil } }),
                             presenting: unlinking) { link in
@@ -121,6 +123,7 @@ private struct LinkRow: View {
     let push: () -> Void
     let unlink: () -> Void
     let remove: () -> Void
+    let pull: () -> Void
     let variables: (Bool) -> Void
 
     var body: some View {
@@ -137,6 +140,10 @@ private struct LinkRow: View {
                 Menu {
                     if link.target.service == .github {
                         Toggle("Send Plain Values as Variables", isOn: Binding(get: { link.target.plainAsVariables == true }, set: { variables($0) }))
+                        Divider()
+                    }
+                    if link.target.canPull {
+                        Button("Bring In…", action: pull)
                         Divider()
                     }
                     Button("Unlink…", role: .destructive, action: unlink)
@@ -167,6 +174,7 @@ private struct LinkRow: View {
                         HStack(alignment: .firstTextBaseline) {
                             line("Only there", s.extra, .secondary)
                             Spacer()
+                            if link.target.canPull { Button("Bring In…", action: pull).buttonStyle(.borderless).font(.caption) }
                             Button("Remove…", action: remove).buttonStyle(.borderless).font(.caption)
                         }
                     }
@@ -267,6 +275,94 @@ struct RemoveVariablesSheet: View {
         }
         .padding(24)
         .frame(width: 560, height: 460)
+    }
+}
+
+/// Variables a link's service has and its environment doesn't, all ticked. Saving asks in the approval panel, which
+/// names each one.
+struct BringInSheet: View {
+    let model: AppModel
+    let link: RemoteLink
+    @Environment(\.dismiss) private var dismiss
+    @State private var found: Response?
+    @State private var chosen: Set<String> = []
+    @State private var working = false
+    @State private var error: String?
+
+    /// `found`: the answer to show at once, for a snapshot.
+    init(model: AppModel, link: RemoteLink, found: Response? = nil) {
+        self.model = model
+        self.link = link
+        _found = State(initialValue: found)
+        _chosen = State(initialValue: Set((found?.secrets ?? []).map(\.ref.name)))
+    }
+
+    private var new: [SecretInfo] { found?.secrets ?? [] }
+    private var left: [(name: String, why: String)] { (found?.ignored ?? [:]).sorted { $0.key < $1.key }.map { ($0.key, $0.value) } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 14) {
+                IconTile(symbol: "icloud.and.arrow.down", tint: .blue, size: 48)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Bring In Variables").font(.title2.weight(.semibold))
+                    Text(link.target.label).font(.callout).foregroundStyle(.secondary)
+                }
+            }
+            Text("These are at \(link.target.service.label) but not in \(link.scope). Items you already have aren't changed.")
+                .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if found == nil {
+                ProgressView("Checking \(link.target.service.label)…").frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                List {
+                    if new.isEmpty, error == nil { Text("Nothing to bring in.").foregroundStyle(.secondary) }
+                    ForEach(new) { i in
+                        Toggle(isOn: Binding(get: { chosen.contains(i.ref.name) }, set: { if $0 { chosen.insert(i.ref.name) } else { chosen.remove(i.ref.name) } })) {
+                            row(i.ref.name, i.kind.label)
+                        }
+                    }
+                    if !left.isEmpty {
+                        Section("Left at \(link.target.service.label)") {
+                            ForEach(left, id: \.name) { row($0.name, $0.why).foregroundStyle(.secondary) }
+                        }
+                    }
+                }
+                .frame(minHeight: 160)
+            }
+            if let error {
+                Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red).font(.callout).fixedSize(horizontal: false, vertical: true)
+            }
+            SheetFooter(note: "Nothing changes at \(link.target.service.label).") {
+                Button(new.isEmpty ? "Done" : "Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(working ? "Bringing In…" : "Bring In \(chosen.count)…") {
+                    working = true
+                    Task {
+                        error = await model.pull(link, names: chosen.sorted())
+                        working = false
+                        if error == nil { dismiss() }
+                    }
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(working || chosen.isEmpty)
+            }
+        }
+        .padding(24)
+        .frame(width: 560, height: 480)
+        .task {
+            guard found == nil else { return }
+            let r = await model.previewPull(link)
+            found = r
+            if !r.ok { error = r.error }
+            chosen = Set(new.map(\.ref.name))
+        }
+    }
+
+    private func row(_ name: String, _ detail: String) -> some View {
+        HStack {
+            Text(name).font(.callout.monospaced()).lineLimit(1).truncationMode(.middle)
+            Spacer()
+            Text(detail).font(.caption).foregroundStyle(.secondary)
+        }
     }
 }
 

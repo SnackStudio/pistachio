@@ -147,6 +147,10 @@ Files refer to them as pistachio://ID.
   pst push PROJECT/ENV --remove [--to LINK] [--only NAME,...] [--dry-run]
       Remove variables you've deleted or renamed here from its links. Lists them first; each link asks on its own, and
       production needs its own confirmation in the app. --only names others that are only there. Railway may redeploy.
+  pst pull PROJECT/ENV [--from LINK] [--only NAME,...] [--dry-run]
+      Save the variables a linked Railway service has and this environment doesn't. Lists them first, never shows a
+      value and never overwrites an item; each link asks on its own, and production needs its own confirmation in the
+      app. References such as ${{Postgres.DATABASE_URL}} stay on Railway. Nothing changes there.
   pst grant ID[,ID...] [--folder DIR] [--for 2h] [--session] [--command CMD]... [--once]
       Let commands run from DIR (default: here) and the folders inside it read these items
       without asking, until the time is up (30m, 2h, 1d; at most 7d). Asks for approval once.
@@ -1082,6 +1086,54 @@ func pushCommand(_ args: [String]) -> Never {
     exit(0)
 }
 
+/// `pst pull`: lists what each link has that the environment doesn't, then asks once per link.
+func pullCommand(_ args: [String]) -> Never {
+    let usage = "usage: pst pull PROJECT/ENV [--from LINK] [--only NAME,...] [--dry-run]"
+    guard let scope = args.first, RemoteLink.isValidScope(scope) else { fail(usage, code: 64) }
+    var link: String?, only: [String]?, dryRun = false
+    var rest = Array(args.dropFirst())
+    while !rest.isEmpty {
+        let a = rest.removeFirst()
+        switch a {
+        case "--from": guard !rest.isEmpty else { fail("--from takes a link id", code: 64) }; link = rest.removeFirst()
+        case "--only":
+            guard !rest.isEmpty else { fail("--only takes variable names", code: 64) }
+            only = rest.removeFirst().split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+        case "--dry-run": dryRun = true
+        default: fail("unknown option \(a)\n\(usage)", code: 64)
+        }
+    }
+    if let only, only.isEmpty || !only.allSatisfy(EnvironmentRecord.isValidVariable) { fail("--only takes variable names, such as API_KEY,DATABASE_URL", code: 64) }
+    let all = (send(Request(op: "links", names: [scope])).links ?? []).filter { link == nil || $0.id == link }
+    if all.isEmpty { fail(link == nil ? "\(scope) isn't linked anywhere" : "no such link for \(scope)", code: 66) }
+    let links = all.filter(\.target.canPull)
+    if links.isEmpty { fail("values can only be brought in from Railway, and \(link == nil ? "\(scope) has no Railway link" : "that link is to \(all[0].target.service.label)")", code: 66) }
+    func ask(_ l: RemoteLink, dryRun: Bool, only: [String]?) -> Response {
+        do { return try BrokerClient.send(Request(op: "pull", names: [scope], link: l.id, only: only, dryRun: dryRun ? true : nil), endpoint: clientEndpoint()) }
+        catch { fail("cannot reach the Pistachio app (\(error))", code: 69) }
+    }
+    var failed = false, offered = false
+    for l in links {
+        print(l.target.label + (l.target.isProduction ? "  [production: confirm in the app]" : ""))
+        let there = ask(l, dryRun: true, only: only)
+        guard there.ok else { print("  \(there.error ?? "couldn't check")"); failed = true; continue }
+        let new = there.secrets ?? []
+        for i in new { print("  \(dryRun ? "add" : "new")   \(i.ref.name)  \(i.kind == .value ? "plain value" : i.kind.rawValue)") }
+        for n in there.skipped ?? [] where only == nil { print("  have  \(n)") }
+        for (n, why) in (there.ignored ?? [:]).sorted(by: { $0.key < $1.key }) where only == nil { print("  leave \(n)  (\(why))") }
+        if new.isEmpty { print("  nothing to bring in"); continue }
+        offered = true
+        if dryRun { continue }
+        // Only the names just listed, so a variable added there meanwhile isn't saved unseen.
+        let r = ask(l, dryRun: false, only: new.map(\.ref.name))
+        for i in r.secrets ?? [] { print("  added \(i.name)") }
+        if !r.ok { failed = true; print("  \(r.error ?? "not saved")") }
+    }
+    if dryRun && offered { print("Nothing saved. Run without --dry-run to save them; the app asks first.") }
+    if failed { fail("not everything was brought in") }
+    exit(0)
+}
+
 // MARK: - several items
 
 /// IDs from arguments: comma-separated IDs, or PROJECT/* and PROJECT/ENV/* patterns matched against the items
@@ -1619,6 +1671,9 @@ case "remote":
 
 case "push":
     pushCommand(args)
+
+case "pull":
+    pullCommand(args)
 
 case "mv":
     moveCommand(args)

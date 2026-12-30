@@ -30,7 +30,8 @@ Source builds support `swift run pst` and `swift run pistachio`.
 - **Remembers.** Every read and change is logged without values. Earlier values are kept, and a deleted item can
   be restored for 30 days.
 - **Pushes where values live.** Link an environment to Vercel, GitHub Actions, Railway, Fly, Cloudflare, Netlify, Render, GitLab or a credential script
-  on a Linux host over ssh, and push to it, using each service's own tool.
+  on a Linux host over ssh, and push to it, using each service's own tool. Bring in
+  what a Railway service already has.
 - **Syncs.** Values are in iCloud Keychain, end-to-end encrypted, on every Mac signed in to your Apple Account.
 
 ## Quick start

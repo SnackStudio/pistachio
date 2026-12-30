@@ -217,6 +217,24 @@ enum Snapshot {
                 extra: ["LEGACY_API_KEY", "OLD_DATABASE_URL", "SENTRY_DSN"], removable: ["LEGACY_API_KEY", "OLD_DATABASE_URL"])), to: path)
             return
         }
+        if arg("--part") == "bringin" || arg("--part") == "bringinapproval" {
+            let link = RemoteLink(scope: "shop/production", target: RemoteTarget(service: .railway, project: "p", environment: "production", serviceName: "api"))
+            func item(_ n: String, _ k: ItemKind) -> SecretInfo { SecretInfo(name: "\(link.scope)/\(n)", kind: k, agentSafe: false, note: "", updatedAt: Date()) }
+            let new = [item("DB_PASSWORD", .password), item("PORT", .value), item("RESEND_API_KEY", .token)]
+            guard arg("--part") == "bringinapproval" else {
+                var found = Response(ok: true, secrets: new)
+                found.ignored = ["DATABASE_URL": "a reference Railway fills in", "RAILWAY_PROJECT_ID": "Railway sets this itself"]
+                drawOffscreen(BringInSheet(model: model, link: link, found: found), to: path)
+                return
+            }
+            var r = ApprovalRequest(action: .pull, names: new.map(\.name), chain: ["the Pistachio app"], folder: "",
+                                    reason: "add 3 items from \(link.target.approvalLabel) and save shop/production/PORT as plain values (not masked, pushed as plain text)")
+            r.targets = [link.target.approvalLabel]
+            r.production = true
+            r.effect = "Nothing changes at Railway, and items you already have stay as they are."
+            drawOffscreen(ApprovalView(group: ApprovalGroup(ApprovalTicket(r))) { _ in }, to: path)
+            return
+        }
         if arg("--part") == "removeapproval" {
             var r = ApprovalRequest(action: .removeRemote, names: ["LEGACY_API_KEY", "OLD_DATABASE_URL"],
                                     chain: ["the Pistachio app"], folder: "", reason: "remove 2 variables")

@@ -430,6 +430,7 @@ dashboards. It takes you to the page, saves what you paste, and puts it everywhe
 | `pst remote status PROJECT/ENV` | Names missing on each side, and values changed since the last push. |
 | `pst push PROJECT/ENV [--to LINK] [--only IDS] [--dry-run]` | Push values. Asks every time; production needs its own confirmation in the app. |
 | `pst push PROJECT/ENV --remove [--to LINK] [--only NAMES] [--dry-run]` | Remove variables deleted or renamed here from its links ([details](remote.md#removing-what-youve-deleted-or-renamed)). Asks once per link. |
+| `pst pull PROJECT/ENV [--from LINK] [--only NAMES] [--dry-run]` | Save variables a linked Railway service has and this environment doesn't ([details](remote.md#bringing-in-whats-already-there)). Asks once per link. |
 
 See [Remote locations](remote.md) for the keys each service takes.
 

@@ -197,6 +197,7 @@ public final class Broker: @unchecked Sendable {
             case "remote-status": return try remoteStatus(req)
             case "push": return try push(req, peer: peer)
             case "push-remove": return try removeRemote(req, peer: peer)
+            case "pull": return try pull(req, peer: peer)
             case "environments":
                 let scopes = Set(req.names ?? [])
                 return Response(ok: true, environments: try records.environments().filter { scopes.isEmpty || scopes.contains($0.scope) })
@@ -1727,6 +1728,85 @@ public final class Broker: @unchecked Sendable {
                         pushResults: zip(logged, errors).map { PushResult(link: link.id, item: $0, ok: $1 == nil, error: $1) })
     }
 
+    /// Saves variables that are at one link's service and that this environment doesn't have. Never overwrites an item,
+    /// and nothing changes at the service. Values go from the service to the keychain inside the app; the caller gets
+    /// names, kinds and why others were left. Like a push, it always asks, no grant covers it, production needs its own
+    /// confirmation, and only the app does it. A dry run answers without asking, as `remoteStatus` does.
+    func pull(_ req: Request, peer: PeerInfo) throws -> Response {
+        let dryRun = req.dryRun == true
+        guard dryRun || allowsPush else { return Response(ok: false, error: "values are brought in by the Pistachio app, where production can be confirmed; open it and try again") }
+        guard let scope = req.names?.first, RemoteLink.isValidScope(scope) else { return Response(ok: false, error: "pull takes a project/environment") }
+        guard let id = req.link, let link = try remotes.all().first(where: { $0.id == id && $0.scope == scope }) else {
+            return Response(ok: false, error: "no such link for \(scope)")
+        }
+        let target = link.target, route = nativeRoute(link)
+        func refuse(_ why: String) -> Response { Response(ok: false, error: "\(target.label): \(why); nothing was saved") }
+        guard target.canPull else { return refuse("values can only be brought in from Railway") }
+        if let problem = target.problem ?? route?.problem { return refuse(problem) }
+        let infos = try store.list()
+        if let route, !infos.contains(where: { $0.name == route.item }) {
+            return refuse("the token item \(route.item) doesn't exist; create it, or link again with another item")
+        }
+        let there: [String: String]
+        let token = try route.map { try store.values([$0.item])[$0.item] ?? "" }
+        do {
+            there = try token.map { try native.railwayValues(target, token: $0) } ?? NativeRemote.railwayValues(target, runner: runner)
+        } catch let e as NativeRemoteError { return refuse(Self.redact(e.message, token.map { [$0] } ?? [])) }
+
+        let have = Set(try pushEntries(scope).map(\.name)).union(infos.filter { $0.name.hasPrefix(scope + "/") }.map(\.ref.name))
+        var saving: [ImportItem] = [], skipped: [String] = [], ignored: [String: String] = [:]
+        for (name, value) in there.sorted(by: { $0.key < $1.key }) {
+            // The name is the service's text until it's checked, so an odd one is only ever shown quoted.
+            guard target.accepts(name), ItemID.isValidPart(name) else { ignored[String(name.debugDescription.prefix(80))] = "not a name Pistachio can hold"; continue }
+            if target.isProvided(name) { ignored[name] = "\(target.service.label) sets this itself"; continue }
+            if have.contains(name) { skipped.append(name); continue }
+            if value.isEmpty { ignored[name] = "empty"; continue }
+            if value.contains("${{") { ignored[name] = "a reference \(target.service.label) fills in"; continue }
+            let cls = EnvImport.classify(key: name, value: value)
+            if cls == .reference { ignored[name] = "holds a pistachio:// reference"; continue }
+            saving.append(ImportItem(name: "\(scope)/\(name)", value: value, kind: cls == .secret ? EnvImport.guessKind(name, value) ?? .token : .value,
+                                     agentSafe: false, note: "brought in from \(target.label)", service: Services.guess(key: name, value: value)))
+        }
+        if let only = req.only {
+            let wanted = Set(only), offered = Set(saving.map { ItemID($0.name)?.name ?? $0.name })
+            if let n = wanted.subtracting(offered).sorted().first {
+                return refuse(have.contains(n) ? "\(n) is already in \(scope)" : ignored[n].map { "\(n) isn't brought in (\($0))" } ?? "\(n.debugDescription) isn't there")
+            }
+            saving.removeAll { !wanted.contains(ItemID($0.name)?.name ?? $0.name) }
+        }
+        func answer(_ saved: [ImportItem], error: String? = nil) -> Response {
+            var r = Response(ok: error == nil, error: error, added: saved.map(\.name), skipped: skipped)
+            r.secrets = saved.map { SecretInfo(name: $0.name, kind: $0.kind ?? .token, agentSafe: false, note: $0.note ?? "", updatedAt: Date(), service: $0.service) }
+            r.ignored = ignored
+            return r
+        }
+        if dryRun || saving.isEmpty { return answer(saving) }
+
+        let names = saving.map(\.name), plain = saving.filter { $0.kind == .value }.map(\.name)
+        let label = target.approvalLabel + (route.map { " (token: \($0.item))" } ?? "")
+        var what = "add \(Self.count(names)) from \(label)"
+        if !plain.isEmpty { what += " and save \(Self.count(plain)) as plain values (not masked, pushed as plain text)" }
+        var request = approvalRequest(.pull, names, peer, req, "\(what), asked by \(Self.who(peer))")
+        request.targets = [label]
+        request.production = target.isProduction
+        request.effect = "Nothing changes at \(target.service.label), and items you already have stay as they are."
+        guard try decide(request).allowed else {
+            log("pull", names, "denied", peer, req)
+            return Response(ok: false, error: "bringing the values in was not approved")
+        }
+        var done: [ImportItem] = [], failure: String?
+        for i in saving {
+            do {
+                try store.save(name: i.name, value: i.value, kind: i.kind, agentSafe: i.agentSafe, note: i.note, usedIn: nil,
+                               service: i.service, fillSites: nil, username: nil, url: nil, expires: nil)
+                done.append(i)
+            } catch { failure = "saved \(done.count) of \(saving.count), then \(i.name) failed: \(error)"; break }
+        }
+        log("pull", done.map(\.name), "approved (\(target.label)\(route.map { ", token \($0.item)" } ?? "")\(failure == nil ? "" : ", stopped early"))", peer, req)
+        try addToOwnEnvironment(done.map(\.name))
+        return answer(done, error: failure)
+    }
+
     /// Sends an environment's values to its links with the services' own tools. Always asks, every time: no
     /// grant covers a push, production needs its own confirmation, and only the app does it.
     func push(_ req: Request, peer: PeerInfo) throws -> Response {
@@ -2172,7 +2252,7 @@ public final class Broker: @unchecked Sendable {
         /// accept a client's claimed cwd, argv or ancestry in place of the kernel-derived PeerInfo.
         public static let commandLineTool = Gate(identifier: CodeIdentity.toolIdentifier, ops: [
             "status", "list", "check", "verify-log", "log", "get", "set", "rm", "import", "grants", "grant", "revoke",
-            "move", "update", "history", "deleted", "version", "restore", "forget", "links", "link", "unlink", "remote-status", "push", "push-remove",
+            "move", "update", "history", "deleted", "version", "restore", "forget", "links", "link", "unlink", "remote-status", "push", "push-remove", "pull",
             "environments", "environment-add", "environment-set", "environment-remove", "export", "projects", "project-link", "project-unlink",
             "duplicates", "combine", "scan", "sign-in", "sign-in-status", "accounts"
         ])

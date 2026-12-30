@@ -330,6 +330,36 @@ In the app: **Remote Locations… › Check Status**, then **Remove…** beside 
 | GitLab | not available | `DELETE …/variables/{NAME}?filter[environment_scope]={environment}` |
 | SSH | not available: a credential script can't list or remove | |
 
+## Bringing in what's already there
+
+A project set up in Railway's dashboard has values Pistachio doesn't. Link its environment, then bring them in:
+
+```bash
+pst pull shop/production --dry-run
+pst pull shop/production
+pst pull shop/production --from <link> --only API_KEY,DB_PASSWORD
+```
+
+In the app: **Remote Locations…**, then **Bring In…** in the link's menu, or beside "Only there" after **Check Status**.
+
+- **Railway only, for now.** GitHub's secrets and Vercel's sensitive values can't be read back by anyone. For the rest,
+  save an env file from the service and [import it](cli.md).
+- **What's saved:** variables the environment doesn't have, as its own items. Passwords and connection strings, tokens
+  and plain settings such as `PORT` are told apart the way an import does it, and nothing is made agent-safe. If the
+  environment has a record, the new items join it.
+- **What's never touched:** an item or variable you already have, even when Railway's value differs, and anything at Railway.
+- **What's left at Railway,** each with its reason: references such as `${{Postgres.DATABASE_URL}}` or
+  `${{shared.API_KEY}}`, which Railway fills in; the names it sets itself; and empty values. A variable sealed in Railway
+  can't be read by anyone, so it isn't listed.
+- **It asks for itself,** once per link, naming every variable and the place. No grant covers it, a recent Touch ID
+  doesn't stand for it, and production needs **I mean to bring in production values** ticked. It runs only in the app.
+  Railway is asked again after you approve, and a new variable there means a new question.
+- **Values stay in the app.** They go from Railway to the keychain; `pst pull` prints names and kinds.
+- **It isn't a push,** so the new items show as never pushed until you push them.
+- **How it reads:** `railway api` with the tool, or `backboard.railway.com` with a token item: the `variables` query with
+  `unrendered: true`. `railway variable list` isn't used, because it fills references in. An older Railway tool without
+  `railway api` needs `railway upgrade`.
+
 ## After a push
 
 After a push, Pistachio records when each item was pushed to each link. An item changed since then shows an orange badge
