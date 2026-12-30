@@ -368,10 +368,11 @@ pistachio grant 'shop/development/*' --command "npm test" --for 2h</pre><a class
         </div>
       </div>
       <div class="card-grid g3">
-        <article class="card"><span class="cico" aria-hidden="true"><i class="ic ic-upload"></i></span><h3>Deployment platforms <span class="avail">In this build</span></h3><p>Link an environment to Vercel, GitHub Actions, Railway or Fly, see names missing on either side, and push with each service's own tool. A service on your own Linux server can take its credentials over ssh, one file each. Every push asks; production needs a second confirmation. Pushes run in the app.</p>
+        <article class="card"><span class="cico" aria-hidden="true"><i class="ic ic-upload"></i></span><h3>Deployment platforms <span class="avail">In this build</span></h3><p>Link an environment to Vercel, GitHub Actions, Railway, Fly, Cloudflare, Netlify, Render or GitLab, see names missing on either side, and push with each service's own tool or API. Bring in what a Railway service or Vercel project already has. A service on your own Linux server can take its credentials over ssh, one file each. Every push asks; production needs a second confirmation. Pushes run in the app.</p>
           <pre>pistachio remote link shop/production fly app=shop-api
 pistachio remote status shop/production
-pistachio push shop/production --dry-run</pre><a class="more" href="developers/cli.html#remote">Remote locations</a></article>
+pistachio push shop/production --dry-run
+pistachio pull shop/production --dry-run</pre><a class="more" href="developers/cli.html#remote">Remote locations</a></article>
         <article class="card"><span class="cico" aria-hidden="true"><i class="ic ic-safari"></i></span><h3>Fill a field from Pistachio <span class="avail">In this build</span></h3><p>In a field that takes a key, a badge offers the items that may be filled on that site: the item's service and the deployment platforms, or the sites you choose. Touch ID every time.</p>
           <pre>pistachio update shop/production/PAYMENTS_KEY --fill-sites vercel.com</pre><a class="more" href="developers/cli.html#items">pistachio update</a></article>
         <article class="card"><span class="cico" aria-hidden="true"><i class="ic ic-shield"></i></span><h3>Key proxy <span class="avail">In this build</span></h3><p>OpenAI and Anthropic keys stay in <code>pistachio run</code>; the command gets a placeholder and a local base URL, and the real key goes only to the provider's host. It serves only the command and what it started, and can limit models and requests.</p>

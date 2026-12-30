@@ -201,7 +201,7 @@
       <h1><span class="moves">Push</span> env vars to your deploy platforms</h1>
       <p class="lede">Your keys live in one place on your Mac and in a dashboard for each service that runs your code. Every change means pasting the same value again, and nobody remembers which copy is stale.</p>
       <p class="byline"><span>By <a href="https://zachshallbetter.com/" rel="author">Zach Shallbetter</a></span><span>Published 14 November 2026</span><span>Needs <a href="../cli.html">the command-line tool</a></span></p>
-      <nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#why-the-copies-drift">Why the copies drift</a></li><li><a href="#push-an-environment">Push an environment</a></li><li><a href="#push-through-an-api-instead">Push through an API instead</a></li><li><a href="#a-service-on-a-linux-server">A service on a Linux server</a></li><li><a href="#what-this-doesn-t-do">What this doesn't do</a></li></ul></nav>
+      <nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#why-the-copies-drift">Why the copies drift</a></li><li><a href="#push-an-environment">Push an environment</a></li><li><a href="#bring-in-what-s-already-there">Bring in what's already there</a></li><li><a href="#push-through-an-api-instead">Push through an API instead</a></li><li><a href="#a-service-on-a-linux-server">A service on a Linux server</a></li><li><a href="#what-this-doesn-t-do">What this doesn't do</a></li></ul></nav>
       <div class="short"><p><b>In short</b>Link an environment once with <code>pistachio remote link</code>, check it with <code>pistachio remote status</code>, and send it with <code>pistachio push</code>. Every push asks you to approve it, and nothing is deployed: new values apply on the service's next deploy.</p></div>
 <h2 id="why-the-copies-drift">Why the copies drift</h2>
 <p>A deployed app can't read your keychain, so each platform keeps its own copy of every value. Vercel has one, GitHub Actions has another, Railway and Fly have more. You change a key on your Mac, paste it into one dashboard, and forget the other two. Weeks later a build fails and nothing says which copy is old.</p>
@@ -236,6 +236,13 @@ pistachio push shop/production --to LINK_ID --only shop/production/DATABASE_URL<
 <p>After a push, Pistachio records when each item went to each link. An item changed since then gets an orange badge in the list and "Changed since last push" in its detail. <b>Review</b> has a <b>Changes</b> filter that lists those items, and also items not pushed yet, with a <b>Push…</b> action.</p>
 </li>
 </ol>
+
+<h2 id="bring-in-what-s-already-there">Bring in what's already there</h2>
+<p>A project set up in Railway's or Vercel's dashboard has values Pistachio doesn't. Link the environment, then bring them in:</p>
+<figure class="code"><figcaption><span>Terminal</span><button class="copy" type="button" aria-label="Copy code">Copy</button></figcaption><pre><code data-lang="bash">pistachio pull shop/production --dry-run
+pistachio pull shop/production</code></pre></figure>
+<p>The first command lists names and saves nothing. The second asks once for each link, then saves only the variables you don't have. It never overwrites an item, never prints a value and changes nothing at the service. In the app, use <b>Bring In…</b> in the link's menu.</p>
+<p>Some stay where they are, each with its reason: Railway references such as <code>${{Postgres.DATABASE_URL}}</code>, names the service sets itself, and Vercel's sensitive variables, which Vercel never gives back.</p>
 
 <h2 id="push-through-an-api-instead">Push through an API instead</h2>
 <p>If you'd rather not depend on the command-line tools, keep the service's access token as an ordinary Pistachio item and name it in the link. Use a token limited to what you push.</p>

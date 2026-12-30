@@ -158,7 +158,16 @@
     <article class="doc">
       <h1>Changelog</h1>
       <p class="lede">What changed in each version of Pistachio, newest first. The app shows the same notes once after it updates, and again from <b>What's New…</b> in the app menu.</p>
-      <p class="fine">Latest: <a href="#v0.8.0">0.8.0</a>, 21 December 2026. <a href="https://github.com/SnackStudio/pistachio/releases/latest">Download</a>.</p>
+      <p class="fine">Latest: <a href="#v0.9.0">0.9.0</a>, 30 December 2026. <a href="https://github.com/SnackStudio/pistachio/releases/latest">Download</a>.</p>
+
+      <h2 id="v0.9.0">0.9.0</h2>
+      <p class="fine">30 December 2026</p>
+<h3>Bring in what&#x27;s already there</h3>
+<ul><li><code>pst pull PROJECT/ENV</code>, or <b>Bring In…</b> in Remote Locations, saves the variables a linked Railway service or Vercel project has and the environment doesn&#x27;t, so a project set up in their dashboards can move into Pistachio without copying by hand. It lists them first (<code>--dry-run</code> stops there), asks for each link, never overwrites an item and changes nothing at the service. References such as <code>${{Postgres.DATABASE_URL}}</code> stay on Railway. Vercel never gives back sensitive values, so those are listed and left (#30).</li><li>Importing an env file leaves more well-known settings in the file instead of saving them as secrets: <code>RUST_LOG</code>, lists of allowed origins and hosts (<code>CORS_ALLOWED_ORIGINS</code>, <code>ALLOWED_HOSTS</code>) and a few others. <b>Bring In</b> saves them as plain values. One whose value holds a credential is still a secret (#30).</li></ul>
+<h3>Moving from Latchkey</h3>
+<ul><li>When the app&#x27;s bundle is deleted while it runs (an upgrade from Homebrew&#x27;s old <code>latchkey</code> cask), Pistachio opens the new copy and quits, instead of holding the socket from a deleted app so every command was refused. The cask quits the app before an upgrade removes it, and a Homebrew install still named Latchkey.app says which commands move it to <code>snackstudio/tap</code> (#214).</li><li>Pistachio.app copied in beside an older Latchkey.app puts the old app in the Trash when it starts, so opening Latchkey from the Dock or Spotlight can&#x27;t start the old version, which finds none of the renamed items (#214).</li></ul>
+<h3>Fixed</h3>
+<ul><li>A grant limited to a number of uses releases nothing when the keychain can&#x27;t record the use, instead of releasing a use that a restart would give back. The command says to unlock the keychain and try again (#199).</li><li>A one-use grant releases once even when two copies of Pistachio are running and both are asked at the same moment (#285).</li><li>When a command hangs up while it waits for your approval, Activity shows that the values it was approved for were never delivered (#200).</li><li>Services&#x27; tools run without the settings a coding agent gives its programs. When an agent&#x27;s shell had started Pistachio, a tool could answer with instructions for the agent instead of data (#30).</li></ul>
 
       <h2 id="v0.8.0">0.8.0</h2>
       <p class="fine">21 December 2026</p>

@@ -1,28 +1,37 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 (2026-12-30)
+
+### Bring in what's already there
 
 - `pst pull PROJECT/ENV`, or **Bring In…** in Remote Locations, saves the variables a linked Railway service or Vercel
   project has and the environment doesn't, so a project set up in their dashboards can move into Pistachio without copying
-  by hand. It asks for each link, never overwrites an item, and leaves references such as `${{Postgres.DATABASE_URL}}` on
-  Railway. Vercel never gives back sensitive values, so those are listed and left (#30).
-- Services' tools run without the settings a coding agent gives its programs, so one started from an agent's shell gives
-  Pistachio data, not instructions for the agent (#30).
-- Importing leaves more well-known settings in the file instead of saving them as secrets: `RUST_LOG`, lists of allowed
-  origins and hosts (`CORS_ALLOWED_ORIGINS`, `ALLOWED_HOSTS`) and a few others. **Bring In** saves them as plain values.
-  One whose value holds a credential is still a secret (#30).
-- A grant limited to a number of uses releases nothing when the keychain can't record the use, instead of releasing
-  a use that a restart would give back. The command says to unlock the keychain and try again (#199).
-- When a command hangs up while it waits for your approval, Activity shows that the values it was approved for were
-  never delivered (#200).
+  by hand. It lists them first (`--dry-run` stops there), asks for each link, never overwrites an item and changes nothing
+  at the service. References such as `${{Postgres.DATABASE_URL}}` stay on Railway. Vercel never gives back sensitive
+  values, so those are listed and left (#30).
+- Importing an env file leaves more well-known settings in the file instead of saving them as secrets: `RUST_LOG`, lists
+  of allowed origins and hosts (`CORS_ALLOWED_ORIGINS`, `ALLOWED_HOSTS`) and a few others. **Bring In** saves them as
+  plain values. One whose value holds a credential is still a secret (#30).
+
+### Moving from Latchkey
+
 - When the app's bundle is deleted while it runs (an upgrade from Homebrew's old `latchkey` cask), Pistachio opens
-  the new copy and quits, instead of holding the socket from a deleted app so every command was refused (#214). The
+  the new copy and quits, instead of holding the socket from a deleted app so every command was refused. The
   cask quits the app before an upgrade removes it, and a Homebrew install still named Latchkey.app says which
-  commands move it to `snackstudio/tap`.
+  commands move it to `snackstudio/tap` (#214).
 - Pistachio.app copied in beside an older Latchkey.app puts the old app in the Trash when it starts, so opening
   Latchkey from the Dock or Spotlight can't start the old version, which finds none of the renamed items (#214).
+
+### Fixed
+
+- A grant limited to a number of uses releases nothing when the keychain can't record the use, instead of releasing
+  a use that a restart would give back. The command says to unlock the keychain and try again (#199).
 - A one-use grant releases once even when two copies of Pistachio are running and both are asked at the same moment
   (#285).
+- When a command hangs up while it waits for your approval, Activity shows that the values it was approved for were
+  never delivered (#200).
+- Services' tools run without the settings a coding agent gives its programs. When an agent's shell had started
+  Pistachio, a tool could answer with instructions for the agent instead of data (#30).
 
 ## 0.8.0 (2026-12-21)
 

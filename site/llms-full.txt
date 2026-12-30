@@ -216,7 +216,20 @@ URL: https://secretsinashell.com/changelog.html
 
 # Changelog
 What changed in each version of Pistachio, newest first. The app shows the same notes once after it updates, and again from What's New… in the app menu.
-Latest: 0.8.0, 21 December 2026. Download.
+Latest: 0.9.0, 30 December 2026. Download.
+## 0.9.0
+30 December 2026
+### Bring in what's already there
+- pst pull PROJECT/ENV, or Bring In… in Remote Locations, saves the variables a linked Railway service or Vercel project has and the environment doesn't, so a project set up in their dashboards can move into Pistachio without copying by hand. It lists them first (--dry-run stops there), asks for each link, never overwrites an item and changes nothing at the service. References such as ${{Postgres.DATABASE_URL}} stay on Railway. Vercel never gives back sensitive values, so those are listed and left (#30).
+- Importing an env file leaves more well-known settings in the file instead of saving them as secrets: RUST_LOG, lists of allowed origins and hosts (CORS_ALLOWED_ORIGINS, ALLOWED_HOSTS) and a few others. Bring In saves them as plain values. One whose value holds a credential is still a secret (#30).
+### Moving from Latchkey
+- When the app's bundle is deleted while it runs (an upgrade from Homebrew's old latchkey cask), Pistachio opens the new copy and quits, instead of holding the socket from a deleted app so every command was refused. The cask quits the app before an upgrade removes it, and a Homebrew install still named Latchkey.app says which commands move it to snackstudio/tap (#214).
+- Pistachio.app copied in beside an older Latchkey.app puts the old app in the Trash when it starts, so opening Latchkey from the Dock or Spotlight can't start the old version, which finds none of the renamed items (#214).
+### Fixed
+- A grant limited to a number of uses releases nothing when the keychain can't record the use, instead of releasing a use that a restart would give back. The command says to unlock the keychain and try again (#199).
+- A one-use grant releases once even when two copies of Pistachio are running and both are asked at the same moment (#285).
+- When a command hangs up while it waits for your approval, Activity shows that the values it was approved for were never delivered (#200).
+- Services' tools run without the settings a coding agent gives its programs. When an agent's shell had started Pistachio, a tool could answer with instructions for the agent instead of data (#30).
 ## 0.8.0
 21 December 2026
 ### Before you update
@@ -621,7 +634,7 @@ Command line
 # The command-line tool
 Install the pistachio command and check that it can reach the running app.
 ## With the disk image
-Download Pistachio-0.8.0.dmg, drag Pistachio.app to Applications, and open it. Choose Pistachio › Install Command Line Tool…. It links pistachio, pst and pist (lk and latchkey also work, as older names) in ~/.local/bin.
+Download Pistachio-0.9.0.dmg, drag Pistachio.app to Applications, and open it. Choose Pistachio › Install Command Line Tool…. It links pistachio, pst and pist (lk and latchkey also work, as older names) in ~/.local/bin.
 ## With Homebrew
 Use the cask for the app and CLI together. Use brew install snackstudio/tap/pistachio-cli if you already have a compatible app and need just the CLI.
 Terminal
@@ -629,7 +642,7 @@ Terminal
 brew install --cask snackstudio/tap/pistachio
 ```
 ## With the standalone ZIP
-Download pistachio-cli-0.8.0.zip. The ZIP contains a binary named pistachio. In a terminal, go to the folder where you extracted it, then install it and add a symlink for each short name you want:
+Download pistachio-cli-0.9.0.zip. The ZIP contains a binary named pistachio. In a terminal, go to the folder where you extracted it, then install it and add a symlink for each short name you want:
 Terminal
 ```
 mkdir -p "$HOME/.local/bin"
@@ -875,6 +888,7 @@ linknames: the scope, targetlinks
 unlinknames: the link IDok
 remote-statusnames: the scoperemoteStatus
 pushnames: the scope, link, onlypushResults
+pullnames: the scope, link, only (variable names), dryRunsecrets (names and kinds), added, skipped, ignored (name to reason)
 origin: "mcp" marks a request from pistachio mcp: the approval panel says an agent asked, and a grant it asks for must be its own folder, for the agent’s session, and nothing in production or a whole project. The label is the request’s own claim: it adds limits, never permissions. Unknown op values are refused.
 ### Responses
 Every response has ok. When it’s false, error says why: bad input, a change you didn’t approve, a keychain failure. Reads report per item instead: get answers ok: true with denied for items you refused and missing for IDs that don’t exist, and if anything was denied, no values are released at all. The command-line tool maps these to exit codes 77 and 66.
@@ -1166,15 +1180,20 @@ Pistachio can’t make the new key for you: Stripe, GitHub, OpenAI and most serv
 ## Remote locations
 CommandWhat it does
 pistachio remote list [PROJECT/ENV]Links, with when each was last pushed.
-pistachio remote link PROJECT/ENV SERVICE KEY=VALUE...Link an environment. SERVICE is vercel, github, railway, fly or ssh (host= and script=; see a service on a Linux server). Asks.
+pistachio remote link PROJECT/ENV SERVICE KEY=VALUE...Link an environment. SERVICE is vercel, github, railway, fly, cloudflare, netlify, render, gitlab or ssh (host= and script=; see a service on a Linux server). Asks.
 pistachio remote unlink LINKRemove a link. Doesn’t ask.
 pistachio remote status PROJECT/ENVNames missing on each side, and values changed since the last push.
 pistachio push PROJECT/ENV [--to LINK] [--only IDS] [--dry-run]Push values with each service’s own tool, values on standard input. Asks every time; production needs its own confirmation in the app. Nothing is deployed.
+pistachio pull PROJECT/ENV [--from LINK] [--only NAMES] [--dry-run]Save the variables a linked Railway service or Vercel project has and this environment doesn’t. Lists names first, never values, and never overwrites an item. Asks for each link; production needs its own confirmation in the app. Railway references and Vercel’s sensitive variables stay there.
 ServiceKeysTool
 vercelenvironment= (development, preview or production), and project= or dir=; optional branch= for one preview branchvercel
 githubrepo=owner/repo; optional environment= (leave out for repository secrets)gh
 railwayenvironment=, service=, and project= or dir=railway
 flyapp=flyctl
+cloudflareworker=, account=, token=None: the service’s API
+netlifyproject=, environment= (production, deploy-preview or branch-deploy); optional branch=, token=None: the service’s API
+renderservice= (its ID), token=None: the service’s API
+gitlabproject=; optional environment=, token=None: the service’s API
 ## The log
 CommandWhat it does
 pistachio log [--limit 20]Recent access log entries: time, what, decision, items, who, folder and command. Never values; likely secrets in command lines are redacted.
@@ -1251,7 +1270,7 @@ URL: https://secretsinashell.com/developers/quickstart.html
 # Quickstart
 From an env file full of secrets to a command that gets them at start-up, in four steps.
 ## 1. Install
-Download Pistachio-0.8.0.dmg, drag Pistachio.app to Applications, and open it.
+Download Pistachio-0.9.0.dmg, drag Pistachio.app to Applications, and open it.
 Choose Pistachio › Install Command Line Tool… to add pistachio, pst and pist (lk and latchkey also work, as older names) to ~/.local/bin. Add that folder to your PATH if you need to:
 Terminal
 ```
@@ -1461,11 +1480,12 @@ Save a new key from the page that shows it, push values to deployment platforms 
 When a provider shows you a new key, Pistachio for Safari can recognize it and offer to save it: a Save to Pistachio button sits on the box that holds it. You choose what to save, where it goes and its name; approve, and the panel gives you the reference to use. Spotting happens in the page and nothing leaves it until you press Save. Detection depends on page permissions and supported patterns.
 What the extension can and can't reach
 ### Deployment platforms In this build
-Link an environment to Vercel, GitHub Actions, Railway or Fly, see names missing on either side, and push with each service's own tool. A service on your own Linux server can take its credentials over ssh, one file each. Every push asks; production needs a second confirmation. Pushes run in the app.
+Link an environment to Vercel, GitHub Actions, Railway, Fly, Cloudflare, Netlify, Render or GitLab, see names missing on either side, and push with each service's own tool or API. Bring in what a Railway service or Vercel project already has. A service on your own Linux server can take its credentials over ssh, one file each. Every push asks; production needs a second confirmation. Pushes run in the app.
 ```
 pistachio remote link shop/production fly app=shop-api
 pistachio remote status shop/production
 pistachio push shop/production --dry-run
+pistachio pull shop/production --dry-run
 ```
 Remote locations
 ### Fill a field from Pistachio In this build
@@ -1888,7 +1908,7 @@ Give agents what a task needs, and nothing they could keep.
 Give coding agents API keys without handing them overApprovals, grants, and keys an agent can use but never read.Hide your OpenAI or Anthropic key from an AI agentLet a command call OpenAI or Anthropic without holding the key.Rotate the keys an AI agent touchedList what an agent was given, then replace each key in one pass.Keep API keys out of MCP server configsStart the server through pistachio run so the config holds references.
 ## Deploying
 Get values to platforms, build tools and cloud accounts.
-Push env vars to your deploy platformsSend one environment's values to Vercel, GitHub, Railway or Fly.Push credentials to a Linux serverSend each credential over ssh to a root-only file your service loads.Use short-lived AWS credentials locallyGive a command AWS credentials that expire, not your long-lived key.Use an App Store Connect key with fastlaneGive fastlane a .p8 key as a temporary file that is deleted when it exits.
+Push env vars to your deploy platformsSend one environment's values to Vercel, GitHub, Railway, Fly and others.Push credentials to a Linux serverSend each credential over ssh to a root-only file your service loads.Use short-lived AWS credentials locallyGive a command AWS credentials that expire, not your long-lived key.Use an App Store Connect key with fastlaneGive fastlane a .p8 key as a temporary file that is deleted when it exits.
 ## Everyday use
 Other Macs, Safari, and a record of every read.
 Use your secrets on another Mac over SSHRun commands on another Mac and approve each secret read on yours.Save an API key straight from the provider's pageSave a new key from the provider's page, and fill it back in later.See which programs read your secretsSee which programs read which secrets, and check the log is intact.
@@ -1965,7 +1985,7 @@ Change a value in Pistachio and push again; the script replaces the file and res
 - It's in the direct download only: the Mac App Store version can't run ssh. One value is at most 64 KiB, and empty values aren't sent.
 The script contract has every rule in one place, and Push env vars to your deploy platforms covers Vercel, GitHub, Railway and Fly.
 ## Related
-Push env vars to your deploy platformsSend one environment's values to Vercel, GitHub, Railway or Fly.Use your secrets on another Mac over SSHApprove on your own Mac what a command on another one asks for.
+Push env vars to your deploy platformsSend one environment's values to Vercel, GitHub, Railway, Fly and others.Use your secrets on another Mac over SSHApprove on your own Mac what a command on another one asks for.
 
 ---
 
@@ -2116,7 +2136,7 @@ Terminal
 ```
 pistachio export shop/production --values --out .env.production.local
 ```
-If the environment is linked to Vercel, GitHub, Railway or Fly, pistachio push shop/production sends the values directly. It asks every time, and production needs its own confirmation in the app. See Push to deployment platforms.
+If the environment is linked to Vercel, GitHub, Railway, Fly, Cloudflare, Netlify, Render or GitLab, pistachio push shop/production sends the values directly. It asks every time, and production needs its own confirmation in the app. See Push to deployment platforms.
 ## What this doesn't do
 - A copy cannot be traced afterwards. The access log records "copied to the clipboard", never the values or where they went.
 - Once pasted, the values live in the dashboard, outside Pistachio.
@@ -2275,6 +2295,15 @@ pistachio push shop/production --to LINK_ID --only shop/production/DATABASE_URL
 Every push asks, every time, and no grant covers one. A production target also needs I mean to change production ticked in the approval panel. The Pistachio app does the pushing, so it must be running; pistachio push asks it. With a command-line tool, values reach the tool on standard input, never as arguments. Find a link's ID for --to with pistachio remote list shop/production.
 ### See what changed since the last push
 After a push, Pistachio records when each item went to each link. An item changed since then gets an orange badge in the list and "Changed since last push" in its detail. Review has a Changes filter that lists those items, and also items not pushed yet, with a Push… action.
+## Bring in what's already there
+A project set up in Railway's or Vercel's dashboard has values Pistachio doesn't. Link the environment, then bring them in:
+Terminal
+```
+pistachio pull shop/production --dry-run
+pistachio pull shop/production
+```
+The first command lists names and saves nothing. The second asks once for each link, then saves only the variables you don't have. It never overwrites an item, never prints a value and changes nothing at the service. In the app, use Bring In… in the link's menu.
+Some stay where they are, each with its reason: Railway references such as ${{Postgres.DATABASE_URL}}, names the service sets itself, and Vercel's sensitive variables, which Vercel never gives back.
 ## Push through an API instead
 If you'd rather not depend on the command-line tools, keep the service's access token as an ordinary Pistachio item and name it in the link. Use a token limited to what you push.
 Terminal
@@ -2652,7 +2681,7 @@ pistachio run --proxy --env shop/development -- npm test
 pistachio run --aws-role arn:aws:iam::123456789012:role/dev -- terraform plan
 ```
 ## Works with your terminal, coding agents, deploy platforms and Safari
-Terminal and CLIRun commands with values filled in, check what a run would get, and manage items, environments and history with pistachio. Coding agentsA skill for Claude Code, Codex, Gemini CLI and Cursor; an MCP server with no secret-read tool; approvals and scoped grants. Deployment platformsLink an environment to Vercel, GitHub Actions, Railway or Fly, see what's missing, and push with each service's own tool. Browser and providersPistachio for Safari saves a new key from the page where you made it. The proxy covers OpenAI and Anthropic; STS covers AWS.
+Terminal and CLIRun commands with values filled in, check what a run would get, and manage items, environments and history with pistachio. Coding agentsA skill for Claude Code, Codex, Gemini CLI and Cursor; an MCP server with no secret-read tool; approvals and scoped grants. Deployment platformsLink an environment to Vercel, GitHub Actions, Railway, Fly, Cloudflare, Netlify, Render or GitLab, see what's missing, push to it, or bring in what's already there. Browser and providersPistachio for Safari saves a new key from the page where you made it. The proxy covers OpenAI and Anthropic; STS covers AWS.
 ## What it protects, and where it stops
 Values live in iCloud Keychain in an access group only the signed Pistachio app can read. The pistachio tool checks the app's signature before sending anything, the app reads each caller's identity from the kernel, and every release, change and refusal goes in a tamper-evident log. The limits are stated as precisely as the protections.
 A released value is out of its handsA command you allowed has the key, and Pistachio can't control what it does with it. --proxy is the exception, for OpenAI and Anthropic: the command gets a placeholder, never the key. A reference isn't permissionIt names a secret; it doesn't grant access to it. A committed file of references gives away names, not values, and every read that isn't agent-safe or granted still asks. Anything running as you can askAny program in your Mac account can ask, not only agents. The panel names who asked and from where; keep grants narrow and short, and deny what you don't recognize.
@@ -2688,10 +2717,10 @@ Pistachio is designed and built by Zach Shallbetter, a systems engineer in Spoka
 ## A safer home for your secrets.
 Keep the project moving. Keep access in your hands. Pistachio is free to download and use, and the core is meant to stay free. Pro will add more for a one-time price in the Mac App Store.
 Download freeSee what Pro adds
-- 1Download and installOpen the v0.8.0 disk image and drag Pistachio.app to Applications, or run brew install --cask snackstudio/tap/pistachio.
+- 1Download and installOpen the v0.9.0 disk image and drag Pistachio.app to Applications, or run brew install --cask snackstudio/tap/pistachio.
 - 2Add the command-line toolThe Homebrew cask adds the commands for you. With the disk image, open Pistachio.app and choose Pistachio › Install Command Line Tool…. It links pistachio, pst and pist (lk and latchkey also work, as older names) in ~/.local/bin.
 - 3Check itRun pistachio status to confirm the tool can reach the open app. See the Quickstart if you need to add it to your PATH.
-Development previewLatest version 0.8.0 (what's new). Notarized by Apple and free. macOS 15 or later; Intel verification is pending; iCloud Keychain on for sync between Macs. Installation steps · Source · Command reference
+Development previewLatest version 0.9.0 (what's new). Notarized by Apple and free. macOS 15 or later; Intel verification is pending; iCloud Keychain on for sync between Macs. Installation steps · Source · Command reference
 
 ---
 
@@ -2789,7 +2818,7 @@ URL: https://secretsinashell.com/privacy.html
 
 # Privacy policy
 Pistachio itself collects nothing about you. There is no Pistachio server, account, telemetry, analytics or advertising. Snack Studio never receives your credentials or anything about how you use them.
-Effective 19 December 2026. Applies to the Pistachio app, its command-line tool, MCP server and browser extensions, and to this website.
+Effective 30 December 2026. Applies to the Pistachio app, its command-line tool, MCP server and browser extensions, and to this website.
 ## What stays on your Macs
 - Your values are kept in your keychain: iCloud Keychain, which syncs them end to end encrypted between your own Apple devices, or this Mac's login keychain. Apple can't read iCloud Keychain contents, and neither can we.
 - Item details, environment records, grants and the access log are kept in your keychain and in Pistachio's folder on your Mac. They never leave it except through iCloud Keychain sync or an export you ask for.
@@ -2798,6 +2827,7 @@ Effective 19 December 2026. Applies to the Pistachio app, its command-line tool,
 Only when you, or a command you allowed, sends them:
 - Commands you run with pistachio run receive the values you approved, and do with them what they do.
 - Deployment platforms you push to (Vercel, Railway, Fly, Cloudflare, Netlify, Render, GitLab, and, in the copy downloaded from this site, GitHub and your own Linux hosts over ssh) receive the values you push, either through their own command-line tools and your own sign-in to them, or, in the Mac App Store version and for any link where you choose a token item, in direct requests from the app to the service’s own API (api.vercel.com, backboard.railway.com, api.machines.dev, api.cloudflare.com, api.netlify.com, api.render.com, gitlab.com, and api.github.com from the downloaded copy only) using the access token in the item you chose, which is sent only to that service. The Mac App Store version doesn’t push to GitHub. Their privacy policies apply.
+- Bringing in values from Railway or Vercel (pst pull, Bring In…) reads them from the service the same two ways, straight into your keychain, when you ask. Nothing you keep is sent there.
 - The key proxy forwards your requests to OpenAI or Anthropic with your key, when you run a command with --proxy.
 - Short-lived AWS credentials are requested from AWS (sts.amazonaws.com) with your key, when you ask for them.
 - The Safari extension, and the Chrome and Firefox ones now in testing, fill or save values on the pages you choose, after your approval. If you turn on Always fill for a site, or allow an agent to sign in from a folder, they fill that login there without asking again until you remove the grant or it ends.

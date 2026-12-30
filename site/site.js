@@ -23,7 +23,8 @@
     history: "Earlier values of an item: when and by whom. Never values",
     restore: "Put back an earlier value, or a deleted item",
     push: "Send an environment's values to its linked services",
-    remote: "Link environments to Vercel, GitHub Actions, Railway, Fly or a Linux server over ssh",
+    pull: "Save variables a linked Railway service or Vercel project has and this environment doesn't",
+    remote: "Link environments to Vercel, GitHub Actions, Railway, Fly, Cloudflare, Netlify, Render, GitLab or a Linux server over ssh",
     mcp: "Serve Pistachio's tools to an agent over MCP",
     log: "The access log: every release, change and refusal",
     status: "Where values are kept, and how you approve"
@@ -70,6 +71,7 @@
     "--push": ["Push the new values to linked environments"],
     "--only": ["Only these", "item IDs or keys"],
     "--to": ["Only this link", "a link ID"],
+    "--from": ["Only this link", "a link ID"],
     "--json": ["Print JSON"],
     "--verify": ["Check that no entry was changed, removed or added"],
     "--limit": ["How many", "a number"],
