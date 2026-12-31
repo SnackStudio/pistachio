@@ -19,8 +19,8 @@
     "repositories": [
       {
         "path": ".",
-        "commit": "abe15494c758374f363b16715ef0f636f591c4b1",
-        "branch": "release-0.9.0",
+        "commit": "7548f0289b9679a97f1298c2213a51dd3b4d2edb",
+        "branch": "appcast-0.9.0",
         "dirty": false,
         "remote": "https://github.com/SnackStudio/pistachio.git"
       }
